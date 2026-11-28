@@ -22,7 +22,9 @@ export type AdminCopy = {
   };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
-  errors: { network: string; tooMany: string; unavailable: string; generic: string };
+  errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
+  loading: string;
+  noScript: string;
   roles: Record<StaffRole, string>;
   permissions: Record<Permission, string>;
 };
@@ -94,7 +96,10 @@ const en: AdminCopy = {
     tooMany: "Too many tries. Please wait a few minutes and try again.",
     unavailable: "This is not available right now. Please try again later.",
     generic: "Something went wrong. Please try again.",
+    signOutFailed: "Sign-out did not go through. Try again, or close the browser.",
   },
+  loading: "Loading the staff area…",
+  noScript: "The staff area needs JavaScript. Please turn it on and reload this page.",
   roles: { super_admin: "Super Admin", admin: "Admin", lead_inbox_agent: "Lead Inbox Agent" },
   permissions: {
     "leads:view": "See leads",
@@ -110,6 +115,7 @@ const en: AdminCopy = {
     "policies:view": "See policies",
     "policies:edit-draft": "Edit policy drafts",
     "policies:publish": "Publish policies",
+    "audit:view": "Read the audit log",
   },
 };
 
@@ -180,7 +186,10 @@ const ar: AdminCopy = {
     tooMany: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.",
     unavailable: "هذا غير متاح الآن. حاول لاحقًا.",
     generic: "حدث خطأ. حاول مرة أخرى.",
+    signOutFailed: "لم يكتمل الخروج. حاول مرة أخرى، أو أغلق المتصفح.",
   },
+  loading: "جارٍ تحميل منطقة الفريق…",
+  noScript: "منطقة الفريق تحتاج JavaScript. فعّله ثم أعد تحميل الصفحة.",
   roles: { super_admin: "مدير عام", admin: "مدير", lead_inbox_agent: "موظف صندوق العملاء" },
   permissions: {
     "leads:view": "عرض العملاء المحتملين",
@@ -196,6 +205,7 @@ const ar: AdminCopy = {
     "policies:view": "عرض السياسات",
     "policies:edit-draft": "تعديل مسودات السياسات",
     "policies:publish": "نشر السياسات",
+    "audit:view": "قراءة سجل التدقيق",
   },
 };
 

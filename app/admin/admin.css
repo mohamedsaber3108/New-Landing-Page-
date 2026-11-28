@@ -6,12 +6,16 @@
 .admin-brand{font-weight:850;letter-spacing:.08em;color:var(--accent)}
 .admin-panel{max-width:640px;margin:20px auto 40px;padding:28px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .admin-panel h1{font-size:1.75rem;line-height:1.2;margin:0 0 12px;letter-spacing:-.02em}
+/* Letter-spacing breaks Arabic letter joins (review-023 #10). */
+.admin-app[dir="rtl"] :is(h1,h2,.admin-brand){letter-spacing:0}
 .admin-panel h1:focus{outline:none}
 .admin-panel h1:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
 .admin-panel h2{font-size:1.15rem;margin:24px 0 8px}
 .admin-panel p{margin:0 0 14px}
-.admin-status:empty{display:none}
 .admin-status{padding:10px 14px;border-radius:10px;background:var(--surface-2);border-inline-start:4px solid var(--accent)}
+/* Empty: no box, but the live region stays in the tree (never display:none),
+   so the next message is announced (review-023 #2). */
+.admin-status:empty{padding:0;margin:0;border:0;background:none}
 .admin-form{display:grid;gap:16px;margin-block:8px 16px}
 .admin-field{display:grid;gap:6px}
 .admin-field label{font-weight:750}
@@ -27,6 +31,7 @@
 .admin-app :is(button,input,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .admin-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
 .admin-setup{display:grid;gap:6px;margin:0 0 14px}
+.admin-secret,.admin-uri{text-align:left}
 .admin-setup dt{font-weight:750}
 .admin-setup dd{margin:0 0 10px}
 .admin-secret,.admin-uri{display:block;padding:10px 12px;background:var(--surface-2);border-radius:8px;overflow-wrap:anywhere;font-size:.95rem}

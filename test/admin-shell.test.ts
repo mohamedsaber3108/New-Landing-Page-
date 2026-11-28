@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/request-locale", () => ({ requestLocale: async () => "ar" }));
 
 import { generateMetadata } from "@/app/admin/page";
+import { AdminApp } from "@/components/admin/admin-app";
 import { USAMSite } from "@/components/usam-site";
 import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits } from "@/lib/admin/copy";
 import { PERMISSIONS, ROLE_PERMISSIONS } from "@/lib/api/staff-permissions";
@@ -47,6 +48,18 @@ describe("admin copy", () => {
     expect(westernDigits("١٢٣٤٥٦")).toBe("123456");
     expect(westernDigits("۷۸۹۰۱۲")).toBe("789012");
     expect(westernDigits("ABCDE-FGHIJ")).toBe("ABCDE-FGHIJ");
+  });
+});
+
+describe("first HTML (before JavaScript)", () => {
+  it("has the live region in the tree, a loading line and a no-JavaScript message, in the page language", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const html = renderToStaticMarkup(createElement(AdminApp, { locale }));
+      expect(html).toContain('role="status" aria-live="polite"');
+      expect(html).toContain(adminCopy[locale].loading);
+      expect(html).toContain(`<noscript><p class="admin-error">${adminCopy[locale].noScript}</p></noscript>`);
+      expect(html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
+    }
   });
 });
 

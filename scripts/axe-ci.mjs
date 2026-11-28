@@ -8,7 +8,8 @@
 //    cookie. HTML must also carry Vary: Cookie and Cache-Control: no-store.
 //    Any failure exits 1 even when AXE_REPORT_ONLY=1.
 // 2. Report-only axe scan of the main pages in English and Arabic.
-//    Exit 1 on violations unless AXE_REPORT_ONLY=1 (CI sets it).
+//    Exit 1 on violations unless AXE_REPORT_ONLY=1 (CI sets it). EXCEPT
+//    /admin: any critical or serious violation there exits 1 always.
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -53,8 +54,9 @@ for (const { cookie, lang, dir } of [
 for (const f of langDirFailures) console.log(`FAIL ${f}`);
 console.log(`lang-dir check: ${langDirFailures.length === 0 ? "pass" : `${langDirFailures.length} failure(s)`} (blocking)`);
 
-// ---- 2. axe (report-only in CI) ----
+// ---- 2. axe (report-only in CI, except critical/serious on /admin) ----
 let total = 0;
+const adminBlocking = [];
 for (const locale of locales) {
   const context = await browser.newContext();
   // The server reads the cookie; the client also restores from localStorage.
@@ -74,10 +76,16 @@ for (const locale of locales) {
         console.log(`  - ${v.id} (${v.impact}): ${v.nodes.length} node(s) - ${v.help}`);
       }
       total += violations.length;
+      // /admin is new and clean: critical or serious there is BLOCKING even
+      // in report-only mode (review-023 #3).
+      if (path === "/admin") {
+        for (const v of violations.filter((x) => x.impact === "critical" || x.impact === "serious")) adminBlocking.push(`[${locale}] ${v.id} (${v.impact})`);
+      }
     } catch (error) {
       // A page that cannot load or scan counts as one error, not a crash.
       console.log(`[${locale}] ${path}: ERROR ${error instanceof Error ? error.message : error}`);
       total += 1;
+      if (path === "/admin") adminBlocking.push(`[${locale}] could not scan`);
     } finally {
       await page.close();
     }
@@ -86,5 +94,7 @@ for (const locale of locales) {
 }
 await browser.close();
 console.log(`axe total violations: ${total}${reportOnly ? " (report-only)" : ""}`);
-if (langDirFailures.length > 0) process.exit(1);
+for (const f of adminBlocking) console.log(`FAIL /admin ${f}`);
+console.log(`/admin critical+serious: ${adminBlocking.length === 0 ? "none" : adminBlocking.length} (blocking)`);
+if (langDirFailures.length > 0 || adminBlocking.length > 0) process.exit(1);
 process.exit(total > 0 && !reportOnly ? 1 : 0);

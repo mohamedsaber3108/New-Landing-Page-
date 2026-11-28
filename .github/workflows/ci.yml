@@ -90,7 +90,9 @@ jobs:
           echo "::add-mask::$token"
           echo "::add-mask::$mfa"
           echo "::add-mask::$staff"
-          printf 'USAM_ADMIN_TOKEN=%s\nUSAM_MFA_ENCRYPTION_KEY=%s\n' "$token" "$mfa" > .dev.vars
+          audit="$(openssl rand -hex 32)"
+          echo "::add-mask::$audit"
+          printf 'USAM_ADMIN_TOKEN=%s\nUSAM_MFA_ENCRYPTION_KEY=%s\nUSAM_AUDIT_HMAC_KEY=%s\n' "$token" "$mfa" "$audit" > .dev.vars
           echo "E2E_ADMIN_TOKEN=$token" >> "$GITHUB_ENV"
           echo "E2E_STAFF_PASSPHRASE=$staff" >> "$GITHUB_ENV"
       - name: Test staff account for e2e/admin.spec.mjs (test D1 only)

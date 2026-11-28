@@ -8,9 +8,13 @@
 // Screens: sign-in, MFA code, enrol (key + link, no QR), backup codes once,
 // home (role + what it can do). A warning shows 2 minutes before the 30-minute
 // idle end (WCAG 2.2.1) with "Stay signed in".
+//
+// review-023: the language switch changes state only (no reload), so one-time
+// values (set-up key, backup codes) stay on screen; server text is never shown
+// (only our own copy, in the page language); one dialog at a time.
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type Ref } from "react";
-import { writeLocaleCookie } from "@/lib/locale";
+import { dirFor, writeLocaleCookie } from "@/lib/locale";
 import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { Modal } from "./modal";
@@ -18,7 +22,8 @@ import { Modal } from "./modal";
 type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[] };
 type Mfa = { enabled: boolean; required: boolean; setupRequired: boolean };
 type Screen = "loading" | "signin" | "mfa" | "enrol" | "codes" | "home";
-type ApiResult = { status: number; data: Record<string, unknown> | null; message: string | null };
+type Dialog = "step-up" | "idle" | null;
+type ApiResult = { status: number; data: Record<string, unknown> | null };
 
 async function api(path: string, method: "GET" | "POST" = "GET", body?: unknown): Promise<ApiResult> {
   try {
@@ -29,14 +34,14 @@ async function api(path: string, method: "GET" | "POST" = "GET", body?: unknown)
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const json = (await res.json().catch(() => null)) as { data?: Record<string, unknown>; error?: { message?: string } } | null;
-    return { status: res.status, data: json?.data ?? null, message: json?.error?.message ?? null };
+    const json = (await res.json().catch(() => null)) as { data?: Record<string, unknown> } | null;
+    return { status: res.status, data: json?.data ?? null };
   } catch {
-    return { status: 0, data: null, message: null };
+    return { status: 0, data: null };
   }
 }
 
-/** Plain-language text for a failed call (never a raw server message for 5xx). */
+/** Our own words for a failed call, in the page language. */
 function failText(t: AdminCopy, r: ApiResult, fallback: string): string {
   if (r.status === 0) return t.errors.network;
   if (r.status === 429) return t.errors.tooMany;
@@ -59,10 +64,14 @@ function Field({
   );
 }
 
-/** One code form (MFA sign-in, enrol confirm, step-up). Paste allowed; Arabic digits accepted. */
+/**
+ * One code form (MFA sign-in, enrol confirm, step-up). Paste allowed; Arabic
+ * digits accepted. `totpOnly` = 6 digits only (numeric keypad); otherwise a
+ * backup code (letters) is allowed too.
+ */
 function CodeForm({
-  id, label, hint, submit, onCode, autoFocus,
-}: { id: string; label: string; hint: string; submit: string; onCode: (code: string) => Promise<string | null>; autoFocus?: boolean }) {
+  id, label, hint, submit, onCode, autoFocus, totpOnly,
+}: { id: string; label: string; hint: string; submit: string; onCode: (code: string) => Promise<string | null>; autoFocus?: boolean; totpOnly?: boolean }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
@@ -92,8 +101,9 @@ function CodeForm({
     <form className="admin-form" onSubmit={onSubmit} noValidate>
       <Field
         id={id} label={label} hint={hint} error={error} ref={input} value={code} data-autofocus={autoFocus ? "" : undefined}
-        onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" inputMode="text" spellCheck={false}
-        autoCapitalize="characters" maxLength={32} dir="ltr" required
+        onChange={(e) => { setCode(e.target.value); setError(undefined); }}
+        autoComplete="one-time-code" inputMode={totpOnly ? "numeric" : "text"} spellCheck={false}
+        autoCapitalize={totpOnly ? "off" : "characters"} maxLength={32} dir="ltr" required
       />
       <button type="submit" className="admin-button" disabled={busy}>{busy ? "…" : submit}</button>
     </form>
@@ -116,7 +126,8 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
   );
 }
 
-export function AdminApp({ locale }: { locale: AdminLocale }) {
+export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
+  const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   const t = adminCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -124,11 +135,11 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
   const [status, setStatus] = useState("");
   const [setup, setSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
   const [codes, setCodes] = useState<string[] | null>(null);
-  const [stepUpOpen, setStepUpOpen] = useState(false);
-  const [warn, setWarn] = useState(false);
+  const [dialog, setDialog] = useState<Dialog>(null);
   const [minutesLeft, setMinutesLeft] = useState(2);
   const lastActivity = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const codesHeading = useRef<HTMLHeadingElement>(null);
   const signedIn = screen === "home" || screen === "enrol" || screen === "codes";
 
   /** Every successful call while signed in counts as activity (the server touches the session). */
@@ -157,9 +168,13 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
     if (screen !== "loading") heading.current?.focus();
   }, [screen]);
 
+  // New backup codes on the home screen (after step-up): focus their heading.
+  useEffect(() => {
+    if (screen === "home" && codes) codesHeading.current?.focus();
+  }, [screen, codes]);
+
   const endSession = useCallback((message: string) => {
-    setWarn(false);
-    setStepUpOpen(false);
+    setDialog(null);
     setUser(null);
     setSetup(null);
     setCodes(null);
@@ -167,7 +182,8 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
     setScreen("signin");
   }, []);
 
-  // Idle warning: 2 minutes before the server's 30-minute idle end.
+  // Idle warning: 2 minutes before the server's 30-minute idle end. It
+  // replaces any other dialog (one dialog at a time).
   useEffect(() => {
     if (!signedIn) return;
     const tick = () => {
@@ -175,27 +191,44 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
       if (idle >= ADMIN_IDLE_MS) endSession(t.signIn.ended);
       else if (idle >= ADMIN_IDLE_MS - ADMIN_WARN_BEFORE_MS) {
         setMinutesLeft(Math.max(1, Math.ceil((ADMIN_IDLE_MS - idle) / 60_000)));
-        setWarn(true);
+        setDialog("idle");
       }
     };
     const timer = window.setInterval(tick, 10_000);
     return () => window.clearInterval(timer);
   }, [signedIn, endSession, t]);
 
+  /** Touch the session only: the screen, ticks and focus stay as they are. */
   const stay = async () => {
-    const ok = await loadMe();
-    if (ok) setWarn(false);
-    else endSession(t.signIn.ended);
+    const r = await call("/auth/me");
+    if (r.status === 200) setDialog(null);
+    else if (r.status === 401) endSession(t.signIn.ended);
+    else setStatus(failText(t, r, t.errors.generic));
   };
 
   const signOut = async () => {
-    await api("/auth/logout", "POST");
-    endSession("");
+    const r = await api("/auth/logout", "POST");
+    if (r.status === 200) endSession("");
+    else {
+      setDialog(null);
+      setStatus(failText(t, r, t.errors.signOutFailed));
+    }
   };
 
+  /** No reload: one-time values on screen (set-up key, backup codes) are kept. */
   const toggleLanguage = () => {
-    writeLocaleCookie(locale === "en" ? "ar" : "en");
-    window.location.reload();
+    const next: AdminLocale = locale === "en" ? "ar" : "en";
+    writeLocaleCookie(next);
+    setLocale(next);
+    document.documentElement.lang = next;
+    document.documentElement.dir = dirFor(next);
+    document.title = adminCopy[next].title;
+  };
+
+  /** 401 on a signed-in call means the session ended. */
+  const handleSignedInFailure = (r: ApiResult) => {
+    if (r.status === 401) endSession(t.signIn.ended);
+    else setStatus(failText(t, r, t.errors.generic));
   };
 
   // ---- sign-in ----
@@ -206,6 +239,8 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
 
+  // A field error is said once: as the text the focused field points to
+  // (aria-describedby). The live status line is for progress and notices.
   const onSignIn = async (event: FormEvent) => {
     event.preventDefault();
     if (!email.trim() || !pass) {
@@ -218,15 +253,13 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
     const r = await call("/auth/login", "POST", { email, passphrase: pass });
     setBusy(false);
     setPass("");
+    setStatus("");
     if (r.status !== 200 || !r.data) {
-      const text = failText(t, r, t.signIn.bad);
-      setSignInError(text);
-      setStatus(text);
+      setSignInError(failText(t, r, t.signIn.bad));
       passRef.current?.focus();
       return;
     }
     setSignInError(undefined);
-    setStatus("");
     if (r.data.mfaRequired) setScreen("mfa");
     else await loadMe();
   };
@@ -245,7 +278,7 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
   const startSetup = async () => {
     const r = await call("/auth/mfa/setup", "POST");
     if (r.status === 200 && r.data) setSetup(r.data as { secret: string; otpauthUri: string });
-    else setStatus(failText(t, r, r.message ?? t.errors.generic));
+    else handleSignedInFailure(r);
   };
   const onEnrolCode = async (code: string) => {
     const r = await call("/auth/mfa/verify", "POST", { code });
@@ -254,6 +287,11 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
       setCodes(r.data.backupCodes as string[]);
       setSetup(null);
       setScreen("codes");
+      return null;
+    }
+    // Wrong code and an ended session both answer 401 (by design): ask me.
+    if (r.status === 401 && (await api("/auth/me")).status === 401) {
+      endSession(t.signIn.ended);
       return null;
     }
     return failText(t, r, t.enrol.bad);
@@ -266,41 +304,50 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
       setCodes(r.data.backupCodes as string[]);
       setStatus(t.home.newCodesDone);
     } else if (r.status === 403) {
-      setStepUpOpen(true);
+      setDialog((d) => d ?? "step-up");
     } else {
-      setStatus(failText(t, r, r.message ?? t.errors.generic));
+      handleSignedInFailure(r);
     }
   };
   const onStepUp = async (code: string) => {
     const r = await call("/auth/mfa/step-up", "POST", { code });
     if (r.status !== 200) return failText(t, r, t.stepUp.bad);
-    setStepUpOpen(false);
+    setDialog(null);
     await newCodes();
     return null;
   };
 
   const h1 = (text: string) => <h1 ref={heading} tabIndex={-1}>{text}</h1>;
-
+  // While one-time values are on screen the switch still works (no reload);
+  // it is a plain button that only changes the words.
   return (
-    <div className="admin-app" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+    <div className="admin-app" dir={dirFor(locale)} lang={locale}>
       <div className="admin-main">
         <header className="admin-header">
           <span className="admin-brand" lang="en">USAM</span>
           <button type="button" className="admin-link-button" onClick={toggleLanguage} lang={locale === "en" ? "ar" : "en"}>{t.language}</button>
         </header>
         <main id="main-content" className="admin-panel">
+          {/* Always in the tree, so screen readers hear every change. */}
           <p className="admin-status" role="status" aria-live="polite">{status}</p>
 
-          {screen === "loading" && <p aria-busy="true">…</p>}
+          {screen === "loading" && (
+            <>
+              <p className="admin-loading">{t.loading}</p>
+              <noscript><p className="admin-error">{t.noScript}</p></noscript>
+            </>
+          )}
 
           {screen === "signin" && (
             <>
               {h1(t.signIn.heading)}
               <form className="admin-form" onSubmit={onSignIn} noValidate>
                 <Field id="email" label={t.signIn.email} type="email" autoComplete="username" value={email} ref={emailRef}
-                  onChange={(e) => setEmail(e.target.value)} error={signInError && !email.trim() ? signInError : undefined} dir="ltr" required />
+                  onChange={(e) => { setEmail(e.target.value); setSignInError(undefined); }}
+                  error={signInError && !email.trim() ? signInError : undefined} dir="ltr" required />
                 <Field id="passphrase" label={t.signIn.passphrase} type="password" autoComplete="current-password" value={pass} ref={passRef}
-                  onChange={(e) => setPass(e.target.value)} error={signInError && email.trim() ? signInError : undefined} required />
+                  onChange={(e) => { setPass(e.target.value); setSignInError(undefined); }}
+                  error={signInError && email.trim() ? signInError : undefined} required />
                 <button type="submit" className="admin-button" disabled={busy}>{busy ? t.signIn.busy : t.signIn.submit}</button>
               </form>
             </>
@@ -323,14 +370,14 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
                 <button type="button" className="admin-button" onClick={startSetup}>{t.enrol.start}</button>
               ) : (
                 <>
-                  <dl className="admin-setup" dir="ltr">
+                  <dl className="admin-setup">
                     <dt>{t.enrol.secretLabel}</dt>
-                    <dd><code className="admin-secret">{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</code></dd>
+                    <dd><code className="admin-secret" dir="ltr" lang="en">{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</code></dd>
                     <dt>{t.enrol.uriLabel}</dt>
-                    <dd><code className="admin-uri">{setup.otpauthUri}</code></dd>
+                    <dd><code className="admin-uri" dir="ltr" lang="en">{setup.otpauthUri}</code></dd>
                   </dl>
                   <p className="admin-hint">{t.enrol.noQr}</p>
-                  <CodeForm id="enrol-code" label={t.enrol.code} hint={t.enrol.hint} submit={t.enrol.confirm} onCode={onEnrolCode} autoFocus />
+                  <CodeForm id="enrol-code" label={t.enrol.code} hint={t.enrol.hint} submit={t.enrol.confirm} onCode={onEnrolCode} autoFocus totpOnly />
                 </>
               )}
               <button type="button" className="admin-link-button" onClick={signOut}>{t.home.signOut}</button>
@@ -360,7 +407,7 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
               </ul>
               {codes && (
                 <section aria-labelledby="new-codes-heading">
-                  <h2 id="new-codes-heading">{t.enrol.codesHeading}</h2>
+                  <h2 id="new-codes-heading" ref={codesHeading} tabIndex={-1}>{t.enrol.codesHeading}</h2>
                   <p>{t.enrol.codesIntro}</p>
                   <BackupCodes codes={codes} t={t} onDone={() => setCodes(null)} />
                 </section>
@@ -375,16 +422,16 @@ export function AdminApp({ locale }: { locale: AdminLocale }) {
         </main>
       </div>
 
-      <Modal open={stepUpOpen} onClose={() => setStepUpOpen(false)} labelId="step-up-heading">
+      <Modal open={dialog === "step-up"} onClose={() => setDialog(null)} labelId="step-up-heading" describedById="step-up-intro">
         <h2 id="step-up-heading">{t.stepUp.heading}</h2>
-        <p>{t.stepUp.intro}</p>
+        <p id="step-up-intro">{t.stepUp.intro}</p>
         <CodeForm id="step-up-code" label={t.stepUp.code} hint={t.mfa.hint} submit={t.stepUp.submit} onCode={onStepUp} autoFocus />
-        <button type="button" className="admin-link-button" onClick={() => setStepUpOpen(false)}>{t.stepUp.cancel}</button>
+        <button type="button" className="admin-link-button" onClick={() => setDialog(null)}>{t.stepUp.cancel}</button>
       </Modal>
 
-      <Modal open={warn} onClose={stay} labelId="timeout-heading" role="alertdialog">
+      <Modal open={dialog === "idle"} onClose={stay} labelId="timeout-heading" describedById="timeout-body" role="alertdialog">
         <h2 id="timeout-heading">{t.timeout.heading}</h2>
-        <p>{t.timeout.body(minutesLeft)}</p>
+        <p id="timeout-body">{t.timeout.body(minutesLeft)}</p>
         <div className="admin-actions">
           <button type="button" className="admin-button" onClick={stay} data-autofocus="">{t.timeout.stay}</button>
           <button type="button" className="admin-link-button" onClick={signOut}>{t.timeout.signOut}</button>
