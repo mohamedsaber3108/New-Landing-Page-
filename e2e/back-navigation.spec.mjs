@@ -54,14 +54,22 @@ async function walk(page, { prepare }) {
     expect(now.lang, `${dir} ${i} lang`).toBe(seen[i].lang);
     expect(now.dir, `${dir} ${i} dir`).toBe(seen[i].dir);
     expect(now.app, `${dir} ${i} locale/theme classes`).toBe(seen[i].app);
-    // Restored at once, not animated: html must not use smooth scrolling, or
-    // Back/Forward visibly scrolls from the top to the saved position.
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), `${dir} ${i} scroll-behavior`).not.toBe("smooth");
-    await expect.poll(async () => (await snapshot(page)).y, { message: `${dir} ${i} scroll restored`, timeout: 3000 }).toBeGreaterThan(seen[i].y / 2);
-    // shortcut: the position is only checked to be "not back at the top" (more than half of
-    // the saved offset). Pages are full document loads whose height changes while the
-    // client renders, so Chromium lands up to ~40% off the saved offset (400 -> 245).
-    // Tighten to the exact offset once the page height is stable at first paint.
+    // The bug on main: html had scroll-behavior smooth, so after Back the page
+    // started near the top and slid down (read at once: 0-298 px of 400).
+    // Restored at once means: the position read right after the navigation is
+    // the position 500 ms later (no animation), and on Back it is the saved one.
+    const atOnce = now.y;
+    await page.waitForTimeout(500);
+    const settled = (await snapshot(page)).y;
+    expect(Math.abs(settled - atOnce), `${dir} ${i} scroll did not move after restore (${atOnce} -> ${settled})`).toBeLessThanOrEqual(2);
+    if (dir === "back") {
+      expect(Math.abs(atOnce - seen[i].y), `${dir} ${i} scroll restored to ${seen[i].y} (got ${atOnce})`).toBeLessThanOrEqual(20);
+    } else {
+      // shortcut: on Forward, Chromium's own scroll-anchor restore lands off the saved offset
+      // (400 -> 245 on /about, set before any app code runs), so Forward checks only that the
+      // page is not back at the top. Tighten when Chromium restores Forward exactly.
+      expect(atOnce, `${dir} ${i} scroll not back at the top`).toBeGreaterThan(seen[i].y / 2);
+    }
   };
   for (let i = PAGES.length - 2; i >= 0; i--) {
     await page.goBack();
@@ -123,9 +131,17 @@ test("public pages stay private to shared caches but are not no-store", async ({
   }
 });
 
-test("admin and API responses keep no-store", async ({ request }) => {
+test("/admin keeps no-store; API routes keep their own Cache-Control (the proxy skips them)", async ({ request }) => {
   const res = await request.get("/admin", { headers: { "X-Real-IP": nextIp() } });
-  expect(res.headers()["cache-control"] ?? "").toContain("no-store");
+  expect(res.headers()["cache-control"] ?? "").toBe("private, no-store");
+
+  // These routes set no page cache header of their own, so none of the
+  // proxy's page headers (private Cache-Control, Vary: Cookie) may appear.
+  for (const path of ["/api/v1/status", "/api/v1/admin/auth/me"]) {
+    const api = await request.get(path, { headers: { "X-Real-IP": nextIp() } });
+    expect(api.headers()["cache-control"] ?? "", `${path} Cache-Control`).not.toMatch(/private/);
+    expect(api.headers()["vary"] ?? "", `${path} Vary`).not.toMatch(/cookie/i);
+  }
 });
 
 test("Chromium does not name Cache-Control no-store as a reason against bfcache", async () => {
