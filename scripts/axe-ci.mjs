@@ -13,7 +13,8 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
 const base = process.env.AXE_BASE_URL ?? "http://127.0.0.1:3000";
-const pages = ["/", "/for-individuals", "/for-enterprises", "/government", "/explore", "/how-it-works", "/faq", "/trust"];
+// /admin: the staff sign-in screen (L-A3a); the signed-in screens are scanned in e2e/admin.spec.mjs.
+const pages = ["/", "/for-individuals", "/for-enterprises", "/government", "/explore", "/how-it-works", "/faq", "/trust", "/admin"];
 const locales = ["en", "ar"];
 const reportOnly = process.env.AXE_REPORT_ONLY === "1";
 

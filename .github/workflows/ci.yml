@@ -82,12 +82,19 @@ jobs:
       - run: npm run build
       - name: Test D1 (all migrations, fresh local state)
         run: node scripts/e2e-migrate.mjs
-      - name: CI-only admin token (random per run, masked, never committed)
+      - name: CI-only secrets (random per run, masked, never committed)
         run: |
           token="$(openssl rand -hex 32)"
+          mfa="$(openssl rand -hex 32)"
+          staff="$(openssl rand -hex 24)"
           echo "::add-mask::$token"
-          printf 'USAM_ADMIN_TOKEN=%s\n' "$token" > .dev.vars
+          echo "::add-mask::$mfa"
+          echo "::add-mask::$staff"
+          printf 'USAM_ADMIN_TOKEN=%s\nUSAM_MFA_ENCRYPTION_KEY=%s\n' "$token" "$mfa" > .dev.vars
           echo "E2E_ADMIN_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "E2E_STAFF_PASSPHRASE=$staff" >> "$GITHUB_ENV"
+      - name: Test staff account for e2e/admin.spec.mjs (test D1 only)
+        run: node scripts/e2e-seed-staff.mjs
       - name: Start server (npm start = wrangler dev --local, as in production)
         run: |
           npm start -- --port 3000 > server.log 2>&1 &

@@ -9,15 +9,21 @@
 // assets and every file with an extension (svg, png, fonts, robots.txt,
 // sitemap.xml, ...) never reach it, so they keep their own caching.
 
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-export function proxy() {
+export function proxy(request?: NextRequest) {
   const response = NextResponse.next();
   // Append: vinext merges this with its own Vary values (RSC, Next-Router-*),
   // it does not replace them.
   response.headers.append("Vary", "Cookie");
   response.headers.set("Cache-Control", "private, no-store");
+  // L-A3a: the staff area is never indexed (the page also has robots noindex).
+  if (request && isAdminPath(request.nextUrl.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   return response;
+}
+
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
 export const config = {
