@@ -40,29 +40,90 @@ for (const path of ["/", "/about", "/contact", "/kids"]) {
   });
 }
 
-test("dark mode: logo turns white on the dark header (invert + screen)", async ({ page }) => {
-  await page.goto("/");
-  const img = page.locator(".site-header a.usam-logo-nav img");
-  expect(await img.evaluate((el) => getComputedStyle(el).mixBlendMode)).toBe("multiply");
-  await page.locator("button.icon-button").first().click();
-  await expect(page.locator(".usam-app.theme-dark")).toBeVisible();
-  const style = await img.evaluate((el) => ({ filter: getComputedStyle(el).filter, blend: getComputedStyle(el).mixBlendMode }));
-  expect(style).toEqual({ filter: "invert(1)", blend: "screen" });
-  // Pixel check: draw the PNG with the same filter; the strokes must come out white.
-  const lum = await page.evaluate(async () => {
-    const el = document.querySelector(".site-header a.usam-logo-nav img");
+/**
+ * Real pixels: screenshot the logo as the page paints it (blend and filter
+ * included), then read the screenshot in the page. The darkest and brightest
+ * 5% of pixels give the stroke and background luminance (0-1).
+ */
+async function paintedLuma(page, locator) {
+  await locator.scrollIntoViewIfNeeded();
+  const png = (await locator.screenshot({ animations: "disabled" })).toString("base64");
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
     const c = document.createElement("canvas");
-    c.width = el.naturalWidth; c.height = el.naturalHeight;
+    c.width = img.width; c.height = img.height;
     const ctx = c.getContext("2d");
-    ctx.filter = "invert(1)";
-    ctx.drawImage(el, 0, 0);
+    ctx.drawImage(img, 0, 0);
     const d = ctx.getImageData(0, 0, c.width, c.height).data;
-    let bright = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i] > 200) bright += 1;
-    return bright / (d.length / 4);
-  });
-  // After invert the strokes are white; at least some share of pixels must be bright.
-  expect(lum).toBeGreaterThan(0.1);
+    const l = [];
+    for (let i = 0; i < d.length; i += 4) l.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255);
+    l.sort((a, b) => a - b);
+    const n = Math.max(1, Math.floor(l.length * 0.05));
+    const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+    return { dark: +avg(l.slice(0, n)).toFixed(3), light: +avg(l.slice(-n)).toFixed(3) };
+  }, png);
+}
+
+const HEADER = ".site-header a.usam-logo-nav img";
+const FOOTER = ".footer-brand .usam-logo-full img";
+
+test("light and dark: header and footer logo strokes contrast with the real background", async ({ page }) => {
+  await page.goto("/");
+  for (const sel of [HEADER, FOOTER]) {
+    const { dark, light } = await paintedLuma(page, page.locator(sel));
+    console.log(`light ${sel}: stroke ${dark} background ${light}`);
+    expect(dark, `light ${sel}: strokes black`).toBeLessThan(0.2);
+    expect(light, `light ${sel}: no white box, page background shows`).toBeGreaterThan(0.85);
+  }
+  await page.locator("button.icon-button").first().click();
+  await expect(page.locator(".usam-app.usam-dark")).toBeVisible();
+  for (const sel of [HEADER, FOOTER]) {
+    const { dark, light } = await paintedLuma(page, page.locator(sel));
+    console.log(`dark ${sel}: background ${dark} stroke ${light}`);
+    expect(light, `dark ${sel}: strokes white`).toBeGreaterThan(0.8);
+    expect(dark, `dark ${sel}: no white box, dark background shows`).toBeLessThan(0.15);
+    expect(await page.locator(sel).evaluate((el) => getComputedStyle(el).mixBlendMode)).toBe("screen");
+  }
+});
+
+test("forced colours (High Contrast): logo keeps black strokes on its own white box, light and dark", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  for (const theme of ["light", "dark"]) {
+    if (theme === "dark") {
+      await page.locator("button.icon-button").first().click();
+      await expect(page.locator(".usam-app.usam-dark")).toBeVisible();
+    }
+    for (const sel of [HEADER, FOOTER]) {
+      const style = await page.locator(sel).evaluate((el) => { const s = getComputedStyle(el); return { blend: s.mixBlendMode, filter: s.filter, bg: s.backgroundColor }; });
+      expect(style, `${theme} ${sel}`).toEqual({ blend: "normal", filter: "none", bg: "rgb(255, 255, 255)" });
+      const { dark, light } = await paintedLuma(page, page.locator(sel));
+      expect(light - dark, `${theme} ${sel}: strokes visible (contrast)`).toBeGreaterThan(0.7);
+    }
+  }
+});
+
+test("logo home link keeps language and theme, and Back/Forward work around it", async ({ page }) => {
+  await page.goto("/about");
+  await page.locator(".locale-button").click();
+  await page.locator("button.icon-button").first().click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".usam-app.usam-dark")).toBeVisible();
+  const logo = page.locator(".site-header a.usam-logo-nav");
+  await expect(logo).toHaveAttribute("aria-label", "الصفحة الرئيسية لـ USAM");
+  await logo.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator(".usam-app.usam-dark.locale-ar")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".usam-app.usam-dark.locale-ar")).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".usam-app.usam-dark.locale-ar")).toBeVisible();
 });
 
 test("/admin shell header shows the logo", async ({ page }) => {

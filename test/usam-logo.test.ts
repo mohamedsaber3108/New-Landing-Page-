@@ -1,12 +1,11 @@
-// O17-LOGO: the shared USAM logo (components/usam-logo.tsx) and its use on
-// every page of the site shell (home + every info route, EN and AR).
+// Component-only test for the shared USAM logo. It imports nothing but the
+// component and its CSS, so other USAM sites copy it unchanged with
+// components/usam-logo.tsx, components/usam-logo.css and the two PNGs.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { USAM_LOGO_FILES, UsamLogo } from "@/components/usam-logo";
-import { USAMSite } from "@/components/usam-site";
-import { routes } from "@/data/products";
 
 const render = (props: Parameters<typeof UsamLogo>[0]) => renderToStaticMarkup(createElement(UsamLogo, props));
 
@@ -32,27 +31,26 @@ describe("UsamLogo", () => {
     expect(render({ href: "/", locale: "ar" })).toContain('aria-label="الصفحة الرئيسية لـ USAM"');
   });
 
+  it("linkAs renders the site's own link component", () => {
+    const Custom = ({ href, className, children, ...rest }: { href: string; className?: string; "aria-label"?: string; children?: ReactNode }) =>
+      createElement("a", { href, className, "aria-label": rest["aria-label"], "data-soft": "yes" }, children);
+    expect(render({ href: "/", linkAs: Custom })).toMatch(/^<a href="\/" class="usam-logo usam-logo-full" aria-label="USAM home" data-soft="yes">/);
+  });
+
   it("priority loads eagerly; default is lazy", () => {
     expect(render({ priority: true })).toContain('loading="eager"');
     expect(render({})).toContain('loading="lazy"');
   });
 
-  it("tone light is white on dark (invert + screen); auto leaves it to the theme CSS", () => {
-    expect(render({ tone: "light" })).toContain("filter:invert(1);mix-blend-mode:screen");
-    expect(render({})).not.toContain("style=");
-    const css = readFileSync("app/globals.css", "utf8");
-    expect(css).toContain(".theme-dark .usam-logo img{filter:invert(1);mix-blend-mode:screen}");
+  it("tone adds a class; auto adds none", () => {
+    expect(render({ tone: "light" })).toContain('class="usam-logo usam-logo-full usam-logo-light"');
+    expect(render({ tone: "dark" })).toContain('class="usam-logo usam-logo-full usam-logo-dark"');
+    expect(render({})).toContain('class="usam-logo usam-logo-full"');
   });
-});
 
-describe.each(["en", "ar"] as const)("logo on every page (%s)", (locale) => {
-  const pages: [string, string][] = [
-    ["home", renderToStaticMarkup(createElement(USAMSite, { initialLocale: locale }))],
-    ...Object.keys(routes).sort().map((slug): [string, string] => [`/${slug}`, renderToStaticMarkup(createElement(USAMSite, { kind: "info", slug, initialLocale: locale }))]),
-  ];
-  it.each(pages)("%s: header (nav logo, home link) and footer (full logo)", (_page, html) => {
-    expect(html).toMatch(/<a href="\/" class="usam-logo usam-logo-nav brand" aria-label="[^"]+"><img src="\/brand\/usam-navigation-logo.png" width="86" height="48" alt="USAM"/);
-    expect(html).toMatch(/<span class="usam-logo usam-logo-full"><img src="\/brand\/usam-logo.png" width="81" height="44" alt="USAM"/);
-    expect(html).not.toContain("usam-wordmark.png");
+  it("CSS: dark via a usam-dark ancestor or tone light; forced colours keep the logo visible", () => {
+    const css = readFileSync("components/usam-logo.css", "utf8");
+    expect(css).toContain(".usam-dark .usam-logo:not(.usam-logo-dark) img,.usam-logo-light img{filter:invert(1);mix-blend-mode:screen}");
+    expect(css).toContain("@media (forced-colors:active){.usam-logo img{mix-blend-mode:normal!important;filter:none!important;forced-color-adjust:none;background:#fff}}");
   });
 });

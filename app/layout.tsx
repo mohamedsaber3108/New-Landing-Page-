@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./research-landing.css";
+import "../components/usam-logo.css";
 import { siteUrl } from "@/lib/site";
 import { dirFor } from "@/lib/locale";
 import { requestLocale } from "@/lib/request-locale";
