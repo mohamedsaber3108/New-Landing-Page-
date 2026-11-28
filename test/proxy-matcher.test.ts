@@ -1,6 +1,6 @@
 // proxy.ts: the matcher (checked with vinext's own matcher code) sends only
 // page paths to the proxy, and the proxy appends Cookie to Vary and sets
-// Cache-Control: private, no-store.
+// Cache-Control: private, no-cache (private, no-store on /admin).
 
 import { describe, expect, it, vi } from "vitest";
 // Not in vinext's package exports, so imported by path (the real matcher code).
@@ -41,9 +41,14 @@ describe("proxy matcher", () => {
 });
 
 describe("proxy headers", () => {
-  it("appends Cookie to Vary and sets private, no-store", () => {
+  it("appends Cookie to Vary and sets private, no-cache (bfcache allowed) on public pages", () => {
     const res = proxy();
     expect(res.headers.get("Vary")).toContain("Cookie");
+    expect(res.headers.get("Cache-Control")).toBe("private, no-cache");
+  });
+
+  it("keeps private, no-store on /admin", () => {
+    const res = proxy({ nextUrl: { pathname: "/admin/leads" } } as never);
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
   });
 });

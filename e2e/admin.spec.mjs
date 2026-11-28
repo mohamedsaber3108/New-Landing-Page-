@@ -205,6 +205,7 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
   await expect(stepUp).toHaveCount(0);
   await expect(page.locator("#new-codes-heading")).toBeFocused(); // review-023 #8
   await expect(page.locator(".admin-code-list li")).toHaveCount(10);
+  shared.codes = await page.locator(".admin-code-list li").allInnerTexts(); // the old ones no longer work
   await page.getByLabel("I saved my backup codes").check();
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -232,5 +233,40 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
   await expect(idle).toHaveCount(0);
 
   await signOut.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
+});
+
+test("admin: Back and a back-forward-cache restore never bring back backup codes (review-024 #1)", async ({ page }) => {
+  test.skip(!PASS || !shared.codes.length, "needs the enrolled account and codes from the tests before");
+  await page.goto("/admin");
+  await signIn(page);
+  await page.getByLabel("Code or backup code").fill(shared.codes[1]);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  const list = page.locator(".admin-code-list li");
+  const makeCodes = page.getByRole("button", { name: "Make new backup codes" });
+
+  // 1. Real Back: codes on screen, go to another page, press Back.
+  await makeCodes.click(); // fresh sign-in, so no step-up needed
+  await expect(list).toHaveCount(10);
+  const firstCodes = await list.allInnerTexts();
+  await page.goto("/about");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(list).toHaveCount(0);
+  for (const code of firstCodes) await expect(page.getByText(code, { exact: true })).toHaveCount(0);
+
+  // 2. Restore from the back-forward cache. Headless Chromium never restores
+  // a page from it here (BackForwardCacheDisabledForDelegate), so send the
+  // same event a browser sends then: pageshow with persisted = true.
+  await makeCodes.click();
+  await expect(list).toHaveCount(10);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await expect(list).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible(); // re-checked with auth/me
+  await expect(makeCodes).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
 });
