@@ -9,15 +9,25 @@
 // assets and every file with an extension (svg, png, fonts, robots.txt,
 // sitemap.xml, ...) never reach it, so they keep their own caching.
 
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-export function proxy() {
+export function proxy(request?: NextRequest) {
   const response = NextResponse.next();
   // Append: vinext merges this with its own Vary values (RSC, Next-Router-*),
   // it does not replace them.
   response.headers.append("Vary", "Cookie");
-  response.headers.set("Cache-Control", "private, no-store");
+  // Public pages: "private, no-cache" keeps shared caches (CDN, proxy) from
+  // storing them and makes the browser revalidate, but unlike "no-store" it
+  // lets browsers use the back-forward cache, so Back and Forward restore the
+  // page, language, theme and scroll position (LND-FE-01). The staff area
+  // keeps "no-store": it must never sit in any cache.
+  const admin = request ? isAdminPath(request.nextUrl.pathname) : false;
+  response.headers.set("Cache-Control", admin ? "private, no-store" : "private, no-cache");
   return response;
+}
+
+export function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
 export const config = {

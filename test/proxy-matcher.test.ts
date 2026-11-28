@@ -41,9 +41,14 @@ describe("proxy matcher", () => {
 });
 
 describe("proxy headers", () => {
-  it("appends Cookie to Vary and sets private, no-store", () => {
+  it("appends Cookie to Vary and sets private, no-cache (bfcache allowed) on public pages", () => {
     const res = proxy();
     expect(res.headers.get("Vary")).toContain("Cookie");
+    expect(res.headers.get("Cache-Control")).toBe("private, no-cache");
+  });
+
+  it("keeps private, no-store on /admin", () => {
+    const res = proxy({ nextUrl: { pathname: "/admin/leads" } } as never);
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
   });
 });
