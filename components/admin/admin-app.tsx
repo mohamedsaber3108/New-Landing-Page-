@@ -164,6 +164,23 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     void loadMe().then((ok) => { if (!ok) setScreen("signin"); });
   }, [loadMe]);
 
+  // review-024 #1: "no-store" does not keep /admin out of the back-forward
+  // cache in every browser. When the page comes back from it (Back/Forward),
+  // drop the one-time values (set-up key, backup codes) and any dialog, and ask
+  // the server again who is signed in.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setSetup(null);
+      setCodes(null);
+      setDialog(null);
+      setScreen("loading");
+      void loadMe().then((ok) => { if (!ok) setScreen("signin"); });
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [loadMe]);
+
   // Move focus to the new screen's heading (keyboard and screen reader users).
   useEffect(() => {
     if (screen !== "loading") heading.current?.focus();

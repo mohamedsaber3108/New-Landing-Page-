@@ -5,7 +5,8 @@
 // 1. BLOCKING: server-rendered <html lang dir> from the usam-locale cookie.
 //    With JavaScript OFF (so only the server HTML counts), "/" and "/faq" must
 //    be lang=ar dir=rtl with cookie usam-locale=ar, and lang=en dir=ltr with no
-//    cookie. HTML must also carry Vary: Cookie and Cache-Control: no-store.
+//    cookie. HTML must also carry Vary: Cookie and Cache-Control: private, no-cache
+//    (not no-store: that disables the back-forward cache).
 //    Any failure exits 1 even when AXE_REPORT_ONLY=1.
 // 2. Report-only axe scan of the main pages in English and Arabic.
 //    Exit 1 on violations unless AXE_REPORT_ONLY=1 (CI sets it). EXCEPT
@@ -42,7 +43,7 @@ for (const { cookie, lang, dir } of [
       console.log(`${label}: status=${response?.status()} lang=${gotLang} dir=${gotDir} | Vary: ${vary} | Cache-Control: ${cacheControl}`);
       if (gotLang !== lang || gotDir !== dir) langDirFailures.push(`${label}: expected lang=${lang} dir=${dir}`);
       if (!/(^|,\s*)cookie(\s*,|$)/i.test(vary)) langDirFailures.push(`${label}: Vary has no Cookie`);
-      if (!/no-store/i.test(cacheControl)) langDirFailures.push(`${label}: Cache-Control has no no-store`);
+      if (!/private/i.test(cacheControl) || /no-store/i.test(cacheControl)) langDirFailures.push(`${label}: Cache-Control must be private and must not be no-store (bfcache)`);
     } catch (error) {
       langDirFailures.push(`${label}: ERROR ${error instanceof Error ? error.message : error}`);
     } finally {
