@@ -18,6 +18,7 @@ import { dirFor, writeLocaleCookie } from "@/lib/locale";
 import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { Modal } from "./modal";
+import { UsamLogo } from "../usam-logo";
 
 type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[] };
 type Mfa = { enabled: boolean; required: boolean; setupRequired: boolean };
@@ -324,7 +325,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     <div className="admin-app" dir={dirFor(locale)} lang={locale}>
       <div className="admin-main">
         <header className="admin-header">
-          <span className="admin-brand" lang="en">USAM</span>
+          <UsamLogo variant="nav" height={36} className="admin-brand" priority />
           <button type="button" className="admin-link-button" onClick={toggleLanguage} lang={locale === "en" ? "ar" : "en"}>{t.language}</button>
         </header>
         <main id="main-content" className="admin-panel">
