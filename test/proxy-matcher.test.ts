@@ -1,6 +1,6 @@
 // proxy.ts: the matcher (checked with vinext's own matcher code) sends only
 // page paths to the proxy, and the proxy appends Cookie to Vary and sets
-// Cache-Control: private, no-store.
+// Cache-Control: private, no-cache (private, no-store on /admin).
 
 import { describe, expect, it, vi } from "vitest";
 // Not in vinext's package exports, so imported by path (the real matcher code).

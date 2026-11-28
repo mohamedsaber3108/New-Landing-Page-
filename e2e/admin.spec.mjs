@@ -1,0 +1,236 @@
+// Admin shell in a real browser (L-A1c / L-A3a, review-023). Needs the test
+// staff account from scripts/e2e-seed-staff.mjs and USAM_MFA_ENCRYPTION_KEY +
+// USAM_AUDIT_HMAC_KEY in the server's .dev.vars (made per run by the CI e2e
+// job). The tests run in order on one account:
+//   1. sign in, enrol MFA with a TOTP computed here, backup codes once (the
+//      language switch keeps them), home, sign out;
+//   2. sign in with a backup code, the step-up dialog (focus trap, Esc, focus
+//      return, then a real step-up), the idle warning (browser clock), sign out.
+// axe runs on every screen and dialog: no critical or serious violation.
+import { createHmac } from "node:crypto";
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const EMAIL = process.env.E2E_STAFF_EMAIL ?? "e2e.admin@example.test";
+const PASS = process.env.E2E_STAFF_PASSPHRASE;
+const shared = { secret: "", codes: [] };
+
+let ipSeq = 0;
+test.beforeEach(async ({ context }) => {
+  ipSeq += 1;
+  await context.setExtraHTTPHeaders({ "X-Real-IP": `10.78.0.${ipSeq}` });
+});
+
+function base32Decode(text) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0;
+  let value = 0;
+  const out = [];
+  for (const ch of text.replace(/[\s=]/g, "").toUpperCase()) {
+    value = (value << 5) | alphabet.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(out);
+}
+
+/** RFC 6238 TOTP, SHA-1, 6 digits, 30 s (same as lib/api/staff-mfa.ts). */
+function totp(secret, now = Date.now()) {
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(now / 30_000)));
+  const mac = createHmac("sha1", base32Decode(secret)).update(counter).digest();
+  const offset = mac[mac.length - 1] & 15;
+  const bin = ((mac[offset] & 127) << 24) | (mac[offset + 1] << 16) | (mac[offset + 2] << 8) | mac[offset + 3];
+  return String(bin % 1_000_000).padStart(6, "0");
+}
+
+/** review-023 #3: critical AND serious fail (contrast is "serious"). */
+async function noSerious(page, label) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const bad = violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+  expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help}`), `axe critical/serious on ${label}`).toEqual([]);
+}
+
+async function focusedInside(locator) {
+  return locator.evaluate((el) => el.contains(document.activeElement));
+}
+
+async function signIn(page) {
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Passphrase").fill(PASS);
+  await page.keyboard.press("Enter");
+}
+
+test.describe.configure({ mode: "serial" });
+
+test("admin: not indexed, private, sign-in screen in Arabic RTL at 360 px", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  await context.addCookies([{ name: "usam-locale", value: "ar", url: baseURL }]);
+  const page = await context.newPage();
+  const res = await page.goto("/admin");
+  expect(res.headers()["x-robots-tag"]).toMatch(/noindex/);
+  expect(res.headers()["cache-control"]).toMatch(/no-store/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1, name: "دخول الفريق" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await noSerious(page, "sign-in ar 360");
+  await context.close();
+});
+
+test("admin: sign in, enrol MFA, backup codes once (language switch keeps them), home, sign out", async ({ page }) => {
+  test.skip(!PASS, "E2E_STAFF_PASSPHRASE is set by the CI job");
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
+  // The live region is in the tree even when empty (review-023 #2).
+  await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveCount(1);
+  await noSerious(page, "sign-in");
+
+  // Wrong passphrase: text error linked to the field; it clears while typing.
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Passphrase").fill("not the passphrase at all");
+  await page.keyboard.press("Enter");
+  const pass = page.getByLabel("Passphrase");
+  await expect(pass).toHaveAttribute("aria-invalid", "true");
+  await expect(pass).toBeFocused();
+  await expect(page.locator("#passphrase-error")).toHaveText("Email or passphrase is not correct.");
+  await expect(pass).toHaveAttribute("aria-describedby", /passphrase-error/);
+  await pass.fill(PASS);
+  await expect(pass).not.toHaveAttribute("aria-invalid", "true");
+  await page.keyboard.press("Enter");
+
+  // Enrol-only session (admin without MFA).
+  await expect(page.getByRole("heading", { level: 1, name: "Set up two-step sign-in" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Start set-up" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const secret = (await page.locator(".admin-secret").innerText()).replace(/\s/g, "");
+  expect(secret).toMatch(/^[A-Z2-7]{32}$/);
+  shared.secret = secret;
+  await expect(page.locator(".admin-uri")).toContainText("otpauth://totp/");
+  await expect(page.getByText(/A QR code is not shown/)).toBeVisible();
+  const codeField = page.getByLabel("6-digit code from the app");
+  await expect(codeField).toBeFocused();
+  await expect(codeField).toHaveAttribute("inputmode", "numeric");
+  await noSerious(page, "enrol");
+  await page.keyboard.type(totp(secret));
+  await page.keyboard.press("Enter");
+
+  // Backup codes, shown once; Continue only after "I saved".
+  await expect(page.getByRole("heading", { level: 1, name: "Your backup codes" })).toBeVisible();
+  const list = page.locator(".admin-code-list li");
+  await expect(list).toHaveCount(10);
+  shared.codes = await list.allInnerTexts();
+  // review-023 #1: switching language must not lose the one-time codes.
+  await page.getByRole("button", { name: "العربية" }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1, name: "رموزك الاحتياطية" })).toBeVisible();
+  await expect(list).toHaveText(shared.codes);
+  await noSerious(page, "backup codes ar");
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  const cont = page.getByRole("button", { name: "Continue" });
+  await expect(cont).toBeDisabled();
+  await noSerious(page, "backup codes");
+  await page.getByLabel("I saved my backup codes").focus();
+  await page.keyboard.press("Space");
+  await expect(cont).toBeEnabled();
+  await cont.focus();
+  await page.keyboard.press("Enter");
+
+  // Home: role and what it can do.
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.locator(".admin-who")).toContainText("Admin");
+  await expect(page.locator(".admin-perms li")).toContainText(["See leads", "Edit policy drafts"]);
+  await expect(page.locator(".admin-perms")).not.toContainText("Publish policies");
+  await noSerious(page, "home");
+  const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
+  expect(small).toBe(0);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
+  expect((await page.request.get("/api/v1/admin/auth/me")).status()).toBe(401);
+});
+
+test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, Esc, focus return)", async ({ page }) => {
+  test.skip(!PASS || !shared.secret, "needs the enrolled account from the test before");
+  await page.clock.install();
+  await page.goto("/admin");
+  await signIn(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Enter your code" })).toBeFocused();
+  await expect(page.getByLabel("Code or backup code")).toHaveAttribute("inputmode", "text");
+  await noSerious(page, "mfa");
+  await page.getByLabel("Code or backup code").fill(shared.codes[0].toLowerCase()); // pasted, any case
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+
+  // Step-up: the first answer is a "needs a fresh code" 403 (as after 5 min).
+  await page.route("**/api/v1/admin/auth/mfa/backup-codes", (route) =>
+    route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: { code: "forbidden", message: "step-up", retryable: false, requestId: "e2e" } }) }),
+    { times: 1 },
+  );
+  const opener = page.getByRole("button", { name: "Make new backup codes" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  const stepUp = page.locator('[role="dialog"][aria-modal="true"]');
+  await expect(stepUp).toBeVisible();
+  await expect(stepUp).toHaveAttribute("aria-labelledby", "step-up-heading");
+  await expect(stepUp).toHaveAttribute("aria-describedby", "step-up-intro");
+  await expect(page.getByLabel("Code or backup code")).toBeFocused();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Tab");
+  expect(await focusedInside(stepUp)).toBe(true);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+Tab");
+  expect(await focusedInside(stepUp)).toBe(true);
+  await expect(page.locator(".admin-main")).toHaveAttribute("inert", "");
+  await noSerious(page, "step-up dialog");
+  await page.keyboard.press("Escape");
+  await expect(stepUp).toHaveCount(0);
+  await expect(opener).toBeFocused();
+
+  // Again, with a real step-up code: the dialog closes and the new codes come.
+  await page.route("**/api/v1/admin/auth/mfa/backup-codes", (route) =>
+    route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: { code: "forbidden", message: "step-up", retryable: false, requestId: "e2e" } }) }),
+    { times: 1 },
+  );
+  await page.keyboard.press("Enter");
+  await expect(stepUp).toBeVisible();
+  await page.keyboard.type("000000");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#step-up-code-error")).toHaveText("The code is not correct.");
+  await page.keyboard.type(totp(shared.secret, Date.now() + 30_000));
+  await page.keyboard.press("Enter");
+  await expect(stepUp).toHaveCount(0);
+  await expect(page.locator("#new-codes-heading")).toBeFocused(); // review-023 #8
+  await expect(page.locator(".admin-code-list li")).toHaveCount(10);
+  await page.getByLabel("I saved my backup codes").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Idle warning 2 minutes before the 30-minute end (browser clock).
+  const signOut = page.getByRole("button", { name: "Sign out" });
+  await signOut.focus();
+  await page.clock.fastForward("28:10");
+  const idle = page.locator('[role="alertdialog"][aria-modal="true"]');
+  await expect(idle).toBeVisible();
+  await expect(idle).toHaveAttribute("aria-describedby", "timeout-body");
+  await expect(page.locator("#timeout-body")).toContainText("signed out in about 2 minutes");
+  await expect(page.getByRole("button", { name: "Stay signed in" })).toBeFocused();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  expect(await focusedInside(idle)).toBe(true);
+  await noSerious(page, "idle dialog");
+  await page.keyboard.press("Escape"); // Esc = stay signed in
+  await expect(idle).toHaveCount(0);
+  await expect(signOut).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible(); // screen kept (review-023 #6)
+
+  // Once more, with the button.
+  await page.clock.fastForward("28:10");
+  await expect(idle).toBeVisible();
+  await page.getByRole("button", { name: "Stay signed in" }).click();
+  await expect(idle).toHaveCount(0);
+
+  await signOut.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
+});

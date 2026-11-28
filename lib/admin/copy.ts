@@ -1,0 +1,223 @@
+// Admin screens copy (L-A1c / L-A3a), English and Arabic in one typed shape.
+// test/admin-copy.test.ts checks both languages have the same keys and that
+// every permission in lib/api/staff-permissions.ts has a label.
+
+import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
+
+export type AdminLocale = "en" | "ar";
+
+export type AdminCopy = {
+  title: string;
+  language: string;
+  signIn: { heading: string; email: string; passphrase: string; submit: string; busy: string; bad: string; missing: string; ended: string };
+  mfa: { heading: string; intro: string; code: string; hint: string; submit: string; bad: string; restart: string };
+  enrol: {
+    heading: string; intro: string; start: string; uriLabel: string; secretLabel: string; noQr: string;
+    code: string; hint: string; confirm: string; bad: string;
+    codesHeading: string; codesIntro: string; saved: string; continue: string;
+  };
+  home: {
+    heading: string; signedInAs: string; role: string; canDo: string; signOut: string;
+    newCodes: string; newCodesDone: string; next: string;
+  };
+  stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
+  timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
+  errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
+  loading: string;
+  noScript: string;
+  roles: Record<StaffRole, string>;
+  permissions: Record<Permission, string>;
+};
+
+const en: AdminCopy = {
+  title: "USAM staff sign-in",
+  language: "العربية",
+  signIn: {
+    heading: "Staff sign-in",
+    email: "Email",
+    passphrase: "Passphrase",
+    submit: "Sign in",
+    busy: "Signing in…",
+    bad: "Email or passphrase is not correct.",
+    missing: "Enter your email and passphrase.",
+    ended: "Your session has ended. Please sign in again.",
+  },
+  mfa: {
+    heading: "Enter your code",
+    intro: "Open your authenticator app and enter the 6-digit code. You can also use one of your backup codes.",
+    code: "Code or backup code",
+    hint: "6 digits, or a backup code like ABCDE-FGHIJ. You can paste it.",
+    submit: "Continue",
+    bad: "The code is not correct.",
+    restart: "Start again",
+  },
+  enrol: {
+    heading: "Set up two-step sign-in",
+    intro: "Your role must use an authenticator app. Add this account to the app, then enter the code it shows.",
+    start: "Start set-up",
+    uriLabel: "Set-up link (for apps that accept a link)",
+    secretLabel: "Set-up key (type it into the app)",
+    noQr: "A QR code is not shown: this page makes no outside requests and has no local QR maker yet. Use the set-up key or the link.",
+    code: "6-digit code from the app",
+    hint: "You can paste it.",
+    confirm: "Confirm",
+    bad: "The code is not correct.",
+    codesHeading: "Your backup codes",
+    codesIntro: "Each code works once if you lose your phone. They are shown only now. Save them somewhere safe.",
+    saved: "I saved my backup codes",
+    continue: "Continue",
+  },
+  home: {
+    heading: "Staff area",
+    signedInAs: "Signed in as",
+    role: "Role",
+    canDo: "What this role can do",
+    signOut: "Sign out",
+    newCodes: "Make new backup codes",
+    newCodesDone: "New backup codes are ready. The old ones no longer work.",
+    next: "The Lead Inbox comes next.",
+  },
+  stepUp: {
+    heading: "Confirm it is you",
+    intro: "This action needs a fresh code from your authenticator app or a backup code.",
+    code: "Code or backup code",
+    submit: "Confirm",
+    cancel: "Cancel",
+    bad: "The code is not correct.",
+  },
+  timeout: {
+    heading: "Still there?",
+    body: (m) => `You will be signed out in about ${m} minute${m === 1 ? "" : "s"} because nothing happened.`,
+    stay: "Stay signed in",
+    signOut: "Sign out now",
+  },
+  errors: {
+    network: "Could not reach the server. Check your connection and try again.",
+    tooMany: "Too many tries. Please wait a few minutes and try again.",
+    unavailable: "This is not available right now. Please try again later.",
+    generic: "Something went wrong. Please try again.",
+    signOutFailed: "Sign-out did not go through. Try again, or close the browser.",
+  },
+  loading: "Loading the staff area…",
+  noScript: "The staff area needs JavaScript. Please turn it on and reload this page.",
+  roles: { super_admin: "Super Admin", admin: "Admin", lead_inbox_agent: "Lead Inbox Agent" },
+  permissions: {
+    "leads:view": "See leads",
+    "leads:assign": "Assign leads",
+    "leads:update-status": "Change a lead's status",
+    "privacy_requests:view": "See privacy requests",
+    "privacy_requests:assign": "Assign privacy requests",
+    "privacy_requests:answer": "Answer privacy requests",
+    "privacy_requests:close": "Close privacy requests",
+    "consent:view": "See consent records",
+    "outbox:view": "See the message outbox",
+    "outbox:retry": "Retry outbox messages",
+    "policies:view": "See policies",
+    "policies:edit-draft": "Edit policy drafts",
+    "policies:publish": "Publish policies",
+    "audit:view": "Read the audit log",
+  },
+};
+
+const ar: AdminCopy = {
+  title: "دخول فريق يوزم",
+  language: "English",
+  signIn: {
+    heading: "دخول الفريق",
+    email: "البريد الإلكتروني",
+    passphrase: "عبارة المرور",
+    submit: "دخول",
+    busy: "جارٍ الدخول…",
+    bad: "البريد الإلكتروني أو عبارة المرور غير صحيحة.",
+    missing: "اكتب بريدك الإلكتروني وعبارة المرور.",
+    ended: "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  },
+  mfa: {
+    heading: "اكتب الرمز",
+    intro: "افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. يمكنك أيضًا استخدام أحد الرموز الاحتياطية.",
+    code: "الرمز أو الرمز الاحتياطي",
+    hint: "6 أرقام، أو رمز احتياطي مثل ABCDE-FGHIJ. يمكنك لصقه.",
+    submit: "متابعة",
+    bad: "الرمز غير صحيح.",
+    restart: "ابدأ من جديد",
+  },
+  enrol: {
+    heading: "إعداد الدخول بخطوتين",
+    intro: "دورك يتطلب تطبيق مصادقة. أضف هذا الحساب إلى التطبيق، ثم اكتب الرمز الذي يظهر فيه.",
+    start: "ابدأ الإعداد",
+    uriLabel: "رابط الإعداد (للتطبيقات التي تقبل رابطًا)",
+    secretLabel: "مفتاح الإعداد (اكتبه في التطبيق)",
+    noQr: "لا يظهر رمز QR: هذه الصفحة لا ترسل أي طلب خارجي ولا يوجد بعد صانع QR محلي. استخدم مفتاح الإعداد أو الرابط.",
+    code: "الرمز من التطبيق (6 أرقام)",
+    hint: "يمكنك لصقه.",
+    confirm: "تأكيد",
+    bad: "الرمز غير صحيح.",
+    codesHeading: "رموزك الاحتياطية",
+    codesIntro: "كل رمز يعمل مرة واحدة إذا فقدت هاتفك. تظهر الآن فقط. احفظها في مكان آمن.",
+    saved: "حفظت رموزي الاحتياطية",
+    continue: "متابعة",
+  },
+  home: {
+    heading: "منطقة الفريق",
+    signedInAs: "دخلت باسم",
+    role: "الدور",
+    canDo: "ما يستطيع هذا الدور فعله",
+    signOut: "خروج",
+    newCodes: "إنشاء رموز احتياطية جديدة",
+    newCodesDone: "الرموز الاحتياطية الجديدة جاهزة. الرموز القديمة لم تعد تعمل.",
+    next: "صندوق العملاء المحتملين يأتي لاحقًا.",
+  },
+  stepUp: {
+    heading: "أكّد أنك أنت",
+    intro: "هذا الإجراء يحتاج رمزًا جديدًا من تطبيق المصادقة أو رمزًا احتياطيًا.",
+    code: "الرمز أو الرمز الاحتياطي",
+    submit: "تأكيد",
+    cancel: "إلغاء",
+    bad: "الرمز غير صحيح.",
+  },
+  timeout: {
+    heading: "هل ما زلت هنا؟",
+    body: (m) => `سيتم إخراجك خلال ${m} دقيقة تقريبًا لعدم وجود نشاط.`,
+    stay: "ابقَ متصلًا",
+    signOut: "اخرج الآن",
+  },
+  errors: {
+    network: "تعذّر الوصول إلى الخادم. تحقق من الاتصال وحاول مرة أخرى.",
+    tooMany: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.",
+    unavailable: "هذا غير متاح الآن. حاول لاحقًا.",
+    generic: "حدث خطأ. حاول مرة أخرى.",
+    signOutFailed: "لم يكتمل الخروج. حاول مرة أخرى، أو أغلق المتصفح.",
+  },
+  loading: "جارٍ تحميل منطقة الفريق…",
+  noScript: "منطقة الفريق تحتاج JavaScript. فعّله ثم أعد تحميل الصفحة.",
+  roles: { super_admin: "مدير عام", admin: "مدير", lead_inbox_agent: "موظف صندوق العملاء" },
+  permissions: {
+    "leads:view": "عرض العملاء المحتملين",
+    "leads:assign": "إسناد العملاء المحتملين",
+    "leads:update-status": "تغيير حالة العميل المحتمل",
+    "privacy_requests:view": "عرض طلبات الخصوصية",
+    "privacy_requests:assign": "إسناد طلبات الخصوصية",
+    "privacy_requests:answer": "الرد على طلبات الخصوصية",
+    "privacy_requests:close": "إغلاق طلبات الخصوصية",
+    "consent:view": "عرض سجلات الموافقة",
+    "outbox:view": "عرض صندوق الرسائل الصادرة",
+    "outbox:retry": "إعادة إرسال الرسائل الصادرة",
+    "policies:view": "عرض السياسات",
+    "policies:edit-draft": "تعديل مسودات السياسات",
+    "policies:publish": "نشر السياسات",
+    "audit:view": "قراءة سجل التدقيق",
+  },
+};
+
+export const adminCopy: Record<AdminLocale, AdminCopy> = { en, ar };
+
+/** Same as lib/api/staff-session.ts SESSION_IDLE_MS (test checks it). Kept here so the browser bundle needs no server code. */
+export const ADMIN_IDLE_MS = 30 * 60_000;
+export const ADMIN_WARN_BEFORE_MS = 2 * 60_000;
+
+/** Arabic-Indic and Eastern Arabic-Indic digits to 0-9 (the server does the same). */
+export function westernDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}

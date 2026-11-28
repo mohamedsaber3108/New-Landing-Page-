@@ -23,6 +23,8 @@ export function proxy(request?: NextRequest) {
   // keeps "no-store": it must never sit in any cache.
   const admin = request ? isAdminPath(request.nextUrl.pathname) : false;
   response.headers.set("Cache-Control", admin ? "private, no-store" : "private, no-cache");
+  // L-A3a: the staff area is never indexed (the page also has robots noindex).
+  if (admin) response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   return response;
 }
 
