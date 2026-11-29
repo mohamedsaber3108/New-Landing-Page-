@@ -15,6 +15,8 @@ export type PackageCard = {
   price?: { en: string; ar: string };
 };
 
+// Default taken, owner may change: the /pricing path and the package ids below.
+// Each product site confirms its own path and ids before launch.
 export const packageCards: PackageCard[] = [
   { product: "education", packageId: "education-plans", checkoutPath: "/pricing" },
   { product: "career", packageId: "career-plans", checkoutPath: "/pricing" },
@@ -23,10 +25,12 @@ export const packageCards: PackageCard[] = [
 ];
 
 /** Link to the product checkout. Only trusted product hosts; query has the package id and a source tag only (no personal data). */
-export function checkoutUrl(card: PackageCard): string {
-  const product = products.find((p) => p.id === card.product);
-  if (!product) return "/pricing";
-  const base = trustedDomain(product.domain);
+export function checkoutUrl(
+  card: PackageCard,
+  domain: string | undefined = products.find((p) => p.id === card.product)?.domain,
+): string {
+  if (!domain) return "/pricing";
+  const base = trustedDomain(domain);
   if (base === "/") return "/pricing";
   // checkoutPath must be a path on the product host; anything else falls back to the product root.
   const path = card.checkoutPath.startsWith("/") && !card.checkoutPath.startsWith("//") ? card.checkoutPath : "/";

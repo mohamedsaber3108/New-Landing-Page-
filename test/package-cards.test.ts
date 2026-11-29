@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PackageCards } from "@/components/package-cards";
 import { products } from "@/data/products";
 import { checkoutUrl, packageCards } from "@/lib/packages";
 
@@ -22,6 +25,38 @@ describe("package cards (owner order 017)", () => {
     const bad = { product: "education" as const, packageId: "x", checkoutPath: "https://evil.example/pay" };
     const url = checkoutUrl(bad);
     expect(new URL(url).hostname).toBe(new URL(products[0].domain).hostname);
+  });
+
+  it.each([
+    "//evil.example/x",
+    "/\\evil.example/x",
+    "/\t/evil.example/x",
+    "javascript:alert(1)",
+    "https://edu.usamif.com@evil.example/",
+    "https://evil.example/pay",
+  ])("keeps checkoutPath %j on the product host", (checkoutPath) => {
+    const url = new URL(checkoutUrl({ product: "education", packageId: "x", checkoutPath }));
+    expect(url.hostname).toBe(new URL(products.find((p) => p.id === "education")!.domain).hostname);
+    expect(url.protocol).toBe("https:");
+  });
+
+  it("falls back to a local page when the product domain is not trusted", () => {
+    expect(checkoutUrl(packageCards[0], "https://evil.example")).toBe("/pricing");
+    expect(checkoutUrl(packageCards[0], "not a url")).toBe("/pricing");
+  });
+
+  it.each(["en", "ar"] as const)("renders new-tab links whose name starts with the visible text (%s)", (locale) => {
+    const html = renderToStaticMarkup(createElement(PackageCards, { locale }));
+    const links = [...html.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
+    expect(links).toHaveLength(packageCards.length);
+    const visible = locale === "ar" ? "عرض الباقات" : "See packages";
+    for (const a of links) {
+      expect(a).toMatch(/ target="_blank"/);
+      expect(a).toMatch(/ rel="noopener noreferrer"/);
+      const label = /aria-label="([^"]*)"/.exec(a)![1];
+      expect(label.startsWith(visible + "،") || label.startsWith(visible + ",")).toBe(true);
+      expect(a).toContain(">" + visible + "<");
+    }
   });
 
   it("invents no prices: no card has a price until the owner sets one", () => {
