@@ -30,6 +30,10 @@ export type SiteCopy = {
     kidsParents: string;
     about: string;
     notSure: string;
+    /** aria-label for the logo link to the home page. */
+    homeLabel: string;
+    mainNavigation: string;
+    productDestinations: string;
   };
   home: {
     kicker: string;
