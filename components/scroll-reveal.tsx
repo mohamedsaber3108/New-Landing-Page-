@@ -16,7 +16,10 @@ export function ScrollReveal({ routeKey }: { routeKey: string }) {
   useEffect(() => {
     if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const sections = [...document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)].slice(1);
+    // Outermost sections only: a hidden parent would keep a shown child invisible.
+    const sections = [...document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)]
+      .filter((el) => !el.parentElement?.closest(REVEAL_SELECTOR))
+      .slice(1);
     const hashTarget = hashElement();
     const pending = sections.filter(
       (el) => el.getBoundingClientRect().top > window.innerHeight && !(hashTarget && el.contains(hashTarget)),

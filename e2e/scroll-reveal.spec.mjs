@@ -80,3 +80,22 @@ test("print shows every section", async ({ page }) => {
   const faded = await page.locator(sections).evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
   expect(faded).toBe(0);
 });
+
+test("no section inside a section is ever marked", async ({ page }) => {
+  await page.goto("/");
+  const nested = await page.locator("#main-content section section[data-reveal]").count();
+  expect(nested).toBe(0);
+});
+
+test("first load of /#packages in a fresh page: the target is never hidden", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, extraHTTPHeaders: { "X-Real-IP": "10.82.2.1" } });
+  const page = await context.newPage();
+  await page.goto("/#packages");
+  await page.waitForLoadState("load");
+  const state = await page.locator("#packages").evaluate((el) => {
+    const sec = el.closest("[data-reveal]");
+    return sec ? sec.getAttribute("data-reveal") : "none";
+  });
+  expect(state).not.toBe("hidden");
+  await context.close();
+});
