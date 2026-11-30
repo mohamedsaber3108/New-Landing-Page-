@@ -1,0 +1,12 @@
+/* USAM logo styles (components/usam-logo.tsx). Copy this file unchanged and
+   import it once in the root layout. See docs/usam-logo-component.md.
+   The PNGs are black on solid white:
+   - light: multiply hides the white;
+   - dark (an ancestor with class "usam-dark", or tone="light"): invert +
+     screen gives a white logo and hides the box;
+   - forced colours (Windows High Contrast): blend and filter are dropped and
+     the logo keeps its own white background, so it never disappears. */
+.usam-logo{display:inline-flex;align-items:center;flex:0 0 auto;line-height:0}
+.usam-logo img{display:block;max-width:100%;mix-blend-mode:multiply}
+.usam-dark .usam-logo:not(.usam-logo-dark) img,.usam-logo-light img{filter:invert(1);mix-blend-mode:screen}
+@media (forced-colors:active){.usam-logo img{mix-blend-mode:normal!important;filter:none!important;forced-color-adjust:none;background:#fff}}

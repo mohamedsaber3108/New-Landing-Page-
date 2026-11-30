@@ -3,7 +3,6 @@
    focus is a visible 3 px outline. Uses the site colour variables. */
 .admin-app{min-height:100dvh;background:var(--surface);color:var(--ink);font-size:1rem;line-height:1.55}
 .admin-header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:640px;margin-inline:auto;padding:20px 20px 0}
-.admin-brand{font-weight:850;letter-spacing:.08em;color:var(--accent)}
 .admin-panel{max-width:640px;margin:20px auto 40px;padding:28px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .admin-panel h1{font-size:1.75rem;line-height:1.2;margin:0 0 12px;letter-spacing:-.02em}
 /* Letter-spacing breaks Arabic letter joins (review-023 #10). */
