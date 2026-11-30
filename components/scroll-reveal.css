@@ -1,0 +1,20 @@
+/* Scroll reveal (LND-FE-03). Values from app/motion-tokens.css (kit copy). */
+[data-reveal] {
+  transition:
+    opacity var(--usam-motion-duration-page-fade) var(--usam-motion-easing-standard),
+    transform var(--usam-motion-duration-page-fade) var(--usam-motion-easing-standard);
+}
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(var(--usam-motion-distance-rise));
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+@media print {
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
