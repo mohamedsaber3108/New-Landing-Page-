@@ -420,7 +420,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <dt>{t.home.role}</dt>
                 <dd>{t.roles[user.role] ?? user.role}</dd>
               </dl>
-              <AdminOverview t={t} locale={locale} />
+              <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
               <h2>{t.home.canDo}</h2>
               <ul className="admin-perms">
                 {user.permissions.map((p) => <li key={p}>{t.permissions[p] ?? p}</li>)}

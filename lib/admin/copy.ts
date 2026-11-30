@@ -21,7 +21,7 @@ export type AdminCopy = {
     newCodes: string; newCodesDone: string; next: string;
   };
   overview: {
-    heading: string; asOf: string; loading: string; unavailable: string; failed: string; retry: string; none: string; noAudit: string;
+    heading: string; asOf: string; loading: string; unavailable: string; failed: string; retry: string; refresh: string; updated: string; none: string; noAudit: string;
     cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit", { title: string; definition: string }>;
   };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
@@ -88,6 +88,8 @@ const en: AdminCopy = {
     unavailable: "Could not read this number.",
     failed: "The overview could not be loaded.",
     retry: "Try again",
+    refresh: "Refresh",
+    updated: "The numbers are updated.",
     none: "Your role has no overview numbers.",
     noAudit: "No entries yet",
     cards: {
@@ -195,6 +197,8 @@ const ar: AdminCopy = {
     unavailable: "تعذّرت قراءة هذا الرقم.",
     failed: "تعذّر تحميل النظرة العامة.",
     retry: "حاول مرة أخرى",
+    refresh: "تحديث",
+    updated: "تم تحديث الأرقام.",
     none: "لا توجد أرقام لدورك في النظرة العامة.",
     noAudit: "لا توجد سجلات بعد",
     cards: {

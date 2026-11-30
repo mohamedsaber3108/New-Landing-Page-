@@ -5,6 +5,7 @@ import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, value: unknown) => ({ kind: "eq", col, value }),
+  count: () => ({ kind: "count" }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
   isNull: (col: unknown) => ({ kind: "isNull", col }),

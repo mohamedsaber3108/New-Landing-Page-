@@ -205,6 +205,12 @@ export class FakeStore {
           let rows = rowsOf(t).filter((r) => (pred ? matches(t, r, pred) : true));
           if (newestFirst) rows = [...rows].sort((a, b) => (b.id as number) - (a.id as number));
           rows = rows.slice(0, lim);
+          // count(): drizzle-orm count() mocked as { kind: "count" } returns one row.
+          if (cols && Object.values(cols).some((c) => (c as { kind?: string } | null)?.kind === "count")) {
+            const out: Row = {};
+            for (const [alias, col] of Object.entries(cols)) if ((col as { kind?: string }).kind === "count") out[alias] = rows.length;
+            return [out];
+          }
           if (cols) {
             return rows.map((r) => {
               const out: Row = {};

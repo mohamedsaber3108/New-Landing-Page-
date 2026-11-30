@@ -5,6 +5,7 @@ import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, value: unknown) => ({ kind: "eq", col, value }),
+  count: () => ({ kind: "count" }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
   gte: (col: unknown, value: unknown) => ({ kind: "gte", col, value }),
@@ -56,6 +57,24 @@ describe("admin overview (LND-ADM-07)", () => {
     expect(v.last_audit).toBeNull();
   });
 
+  it("last audit entry skips the overview reads themselves", async () => {
+    store.tables.admin_audit = [
+      { id: 1, ts: "2026-11-30T10:00:00.000Z", action: "leads:view" },
+      { id: 2, ts: "2026-11-30T11:00:00.000Z", action: "overview:view" },
+      { id: 3, ts: "2026-11-30T12:00:00.000Z", action: "overview:view" },
+    ];
+    const { cards } = await readOverview({ type: "break_glass" });
+    expect(cards.find((c) => c.id === "last_audit")).toEqual({ id: "last_audit", ok: true, value: "2026-11-30T10:00:00.000Z" });
+  });
+
+  it("last audit entry looks past a long run of overview reads", async () => {
+    const rows: Record<string, unknown>[] = [{ id: 1, ts: "2026-11-29T09:00:00.000Z", action: "consent:view" }];
+    for (let i = 2; i <= 120; i++) rows.push({ id: i, ts: "2026-11-30T12:00:00.000Z", action: "overview:view" });
+    store.tables.admin_audit = rows;
+    const { cards } = await readOverview({ type: "break_glass" });
+    expect(cards.find((c) => c.id === "last_audit")).toMatchObject({ ok: true, value: "2026-11-29T09:00:00.000Z" });
+  });
+
   it("each role sees only the cards of its own areas", () => {
     expect(visibleCards({ type: "staff", id: 1, role: "super_admin" })).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit"]);
     expect(visibleCards({ type: "staff", id: 2, role: "admin" })).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit"]);
@@ -90,6 +109,8 @@ describe("admin overview (LND-ADM-07)", () => {
     expect(Number.isNaN(Date.parse(json.data.asOf))).toBe(false);
     const audit = store.tables.admin_audit as { action: string; result: string }[];
     expect(audit.some((a) => a.action === "overview:view" && a.result === "success")).toBe(true);
+    const lastAudit = (json.data.cards as unknown as { id: string; value: unknown }[]).find((c) => c.id === "last_audit");
+    expect(lastAudit?.value, "the card must not show this very read").toBeNull();
   });
 
   it("route: no credentials -> 401 and no numbers", async () => {
