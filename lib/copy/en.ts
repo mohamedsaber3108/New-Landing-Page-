@@ -223,5 +223,20 @@ export const en: SiteCopy = {
     noMatches: "No matches. Try another term.",
     needHelp: "Need help choosing a starting point?",
     openGuide: "Open USAM Guide",
+    statusHelp: {
+      stepsHeading: "If a platform does not open",
+      steps: [
+        "Reload the page once. If it still fails, try a private window.",
+        "Open another website to check your own connection.",
+        "Write down the time, the page address and any error message.",
+        "Wait a few minutes and try again.",
+        "Still not working? Contact support for that platform below.",
+      ],
+      supportHeading: "Support for each platform",
+      supportNote: "Use the help link inside the platform first. If the platform does not open or you cannot sign in, email us and include what you wrote down.",
+      openLabel: "Open",
+      emailLabel: "Email support about",
+      emailSubject: "Access problem:",
+    },
   },
 };

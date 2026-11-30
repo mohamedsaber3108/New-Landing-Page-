@@ -10,6 +10,7 @@ import { EnquiryForm } from "./enquiry-form";
 import { LegalCenter, LegalPolicy } from "./legal-content";
 import { POLICY_TYPES, type PolicyType } from "@/lib/legal/policies";
 import { siteCopy } from "@/lib/copy";
+import { StatusHelp } from "./status-help";
 
 const LEGAL_SLUGS = new Set<string>(POLICY_TYPES);
 
@@ -81,7 +82,8 @@ export function PageContent({slug,locale,onGuide}:{slug:string;locale:Locale;onG
  {slug==="contact"&&<ContactLeadForm locale={locale}/>}
  {slug==="ecosystem"&&<ConnectedJourney locale={locale}/>}
  {slug==="explore"&&<ExploreSearch locale={locale}/>}
- {!["faq","cookies"].includes(slug)&&<section><h2>{c.chooseDestination}</h2><div className="page-product-grid">{matches.map(p=><article key={p.id}><h3>{ar?p.arabicName:p.name}</h3><p>{ar?p.arabicDescription:p.description}</p><ul>{(ar?p.arabicFeatures:p.features).map(f=><li key={f}>{f}</li>)}</ul><a className="product-link" href={p.domain} target="_blank" rel="noreferrer">{ar?p.arabicCta:p.cta}</a></article>)}</div>{matches.length===0&&<p role="status">{c.noMatches}</p>}</section>}
+ {slug==="status"&&<StatusHelp locale={locale}/>}
+ {!["faq","cookies","status"].includes(slug)&&<section><h2>{c.chooseDestination}</h2><div className="page-product-grid">{matches.map(p=><article key={p.id}><h3>{ar?p.arabicName:p.name}</h3><p>{ar?p.arabicDescription:p.description}</p><ul>{(ar?p.arabicFeatures:p.features).map(f=><li key={f}>{f}</li>)}</ul><a className="product-link" href={p.domain} target="_blank" rel="noreferrer">{ar?p.arabicCta:p.cta}</a></article>)}</div>{matches.length===0&&<p role="status">{c.noMatches}</p>}</section>}
  {!["privacy","terms","cookies","status"].includes(slug)&&<section className="page-help"><h2>{c.needHelp}</h2><button className="primary-button" onClick={onGuide}>{c.openGuide}</button></section>}
  {slug==="for-enterprises"&&<div id="enquiry-form" className="enquiry-anchor"><EnquiryForm locale={locale} variant="enterprise"/></div>}
  {slug==="government"&&<div id="enquiry-form" className="enquiry-anchor"><EnquiryForm locale={locale} variant="government"/></div>}
