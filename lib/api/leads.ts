@@ -408,15 +408,24 @@ export async function listOwnLeads(): Promise<
  * authorization — it performs no auth itself. Supports simple filtering by
  * `kind` and cursor-less pagination via `limit`/`beforeId`.
  */
+/**
+ * Fields the staff list returns: only what the Leads screen shows
+ * (judges, PR #33). Phone, role, country, structured fields and the user id
+ * stay in the database; a later audited single-lead read may return them.
+ */
+export const STAFF_LIST_FIELDS = ["id", "reference", "createdAt", "kind", "status", "name", "email", "organization", "message"] as const;
+
 export async function listAllLeads(opts: {
   kind?: string | null;
+  status?: string | null;
   limit?: number;
   beforeId?: number | null;
 }): Promise<
   | { ok: true; leads: Array<Record<string, unknown>> }
   | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
 > {
-  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  // 201: the admin route asks for one extra row to know whether an older page exists.
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 201);
   try {
     const db = getDb() as unknown as Db;
     const base = db
@@ -429,25 +438,13 @@ export async function listAllLeads(opts: {
         name: enquiries.name,
         email: enquiries.email,
         organization: enquiries.organization,
-        role: enquiries.role,
-        phone: enquiries.phone,
-        country: enquiries.country,
-        product: enquiries.product,
-        enquiryType: enquiries.enquiryType,
-        participantRange: enquiries.participantRange,
-        timeline: enquiries.timeline,
-        budgetRange: enquiries.budgetRange,
-        beneficiaries: enquiries.beneficiaries,
         message: enquiries.message,
-        marketingOptIn: enquiries.marketingOptIn,
-        privacyNoticeVersion: enquiries.privacyNoticeVersion,
-        privacyAcknowledgedAt: enquiries.privacyAcknowledgedAt,
-        userId: enquiries.userId,
       })
       .from(enquiries);
 
     const conditions = [];
     if (opts.kind) conditions.push(eq(enquiries.kind, opts.kind));
+    if (opts.status) conditions.push(eq(enquiries.status, opts.status));
     if (opts.beforeId != null) conditions.push(lt(enquiries.id, opts.beforeId));
 
     const rows = await (conditions.length

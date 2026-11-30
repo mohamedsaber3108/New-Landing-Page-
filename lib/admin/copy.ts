@@ -24,6 +24,14 @@ export type AdminCopy = {
     heading: string; asOf: string; loading: string; unavailable: string; failed: string; retry: string; refresh: string; updated: string; none: string; noAudit: string;
     cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit", { title: string; definition: string }>;
   };
+  leads: {
+    tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
+    reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
+    statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
+    kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise", string>;
+  };
+  tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
   errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
@@ -99,6 +107,32 @@ const en: AdminCopy = {
       last_audit: { title: "Last audit entry", definition: "Time of the newest audit log row (UTC)." },
     },
   },
+  leads: {
+    tab: "Leads",
+    heading: "Leads",
+    status: "Status",
+    kind: "Type",
+    all: "All",
+    apply: "Show",
+    loading: "Loading leads…",
+    failed: "The leads could not be loaded.",
+    retry: "Try again",
+    empty: "No leads match these filters.",
+    more: "Show older leads",
+    showMessage: "Show message",
+    hideMessage: "Hide message",
+    received: "Received",
+    age: (d, h) => (d > 0 ? `${d} d ${h} h ago` : `${h} h ago`),
+    reference: "Reference",
+    from: "From",
+    email: "Email",
+    organization: "Organization",
+    message: "Message",
+    count: (n) => (n === 1 ? "1 lead shown" : `${n} leads shown`),
+    statuses: { received: "Received", triaged: "Triaged", assigned: "Assigned", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
+    kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise" },
+  },
+  tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
     heading: "Confirm it is you",
     intro: "This action needs a fresh code from your authenticator app or a backup code.",
@@ -208,6 +242,32 @@ const ar: AdminCopy = {
       last_audit: { title: "آخر سجل تدقيق", definition: "وقت أحدث صف في سجل التدقيق (بتوقيت UTC)." },
     },
   },
+  leads: {
+    tab: "العملاء المحتملون",
+    heading: "العملاء المحتملون",
+    status: "الحالة",
+    kind: "النوع",
+    all: "الكل",
+    apply: "عرض",
+    loading: "جارٍ تحميل العملاء المحتملين…",
+    failed: "تعذّر تحميل العملاء المحتملين.",
+    retry: "حاول مرة أخرى",
+    empty: "لا يوجد عملاء محتملون بهذه الفلاتر.",
+    more: "عرض الأقدم",
+    showMessage: "عرض الرسالة",
+    hideMessage: "إخفاء الرسالة",
+    received: "تاريخ الاستلام",
+    age: (d, h) => (d > 0 ? `منذ ${d} يوم و${h} ساعة` : `منذ ${h} ساعة`),
+    reference: "الرقم المرجعي",
+    from: "المرسل",
+    email: "البريد الإلكتروني",
+    organization: "المؤسسة",
+    message: "الرسالة",
+    count: (n) => `المعروض: ${n}`,
+    statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
+    kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال" },
+  },
+  tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
     heading: "أكّد أنك أنت",
     intro: "هذا الإجراء يحتاج رمزًا جديدًا من تطبيق المصادقة أو رمزًا احتياطيًا.",
