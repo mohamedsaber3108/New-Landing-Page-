@@ -190,6 +190,18 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   const rows = audit.body.data.entries;
   expect(rows.some((r) => r.targetId === reference && r.result === "success" && r.afterJson.includes("triaged"))).toBe(true);
   await noSerious(page, "lead status");
+
+  // O19-L13 audit log viewer: the status change shows as one row with its change.
+  await page.getByRole("button", { name: "Audit log" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Audit log" })).toBeVisible();
+  const auditRow = page.locator(".admin-audit-row[data-action=\"leads:update-status\"]", { hasText: reference });
+  await expect(auditRow).toBeVisible();
+  await expect(auditRow).toContainText("status: received -> triaged");
+  await expect(auditRow.locator(".admin-tag")).toHaveText("Done");
+  await page.getByLabel("Result", { exact: true }).selectOption("denied");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(page.locator(".admin-audit-row.result-success")).toHaveCount(0);
+  await noSerious(page, "audit log");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 
