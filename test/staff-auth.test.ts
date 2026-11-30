@@ -267,6 +267,7 @@ describe("session lifetime", () => {
 type Handler = (r: Request) => Promise<Response>;
 const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: unknown }> = {
   "GET /api/v1/admin/leads": { handler: leadsRoute.GET },
+  "PATCH /api/v1/admin/leads": { handler: leadsRoute.PATCH, body: { reference: "USAM-NONE00", status: "triaged" } },
   "GET /api/v1/admin/privacy-requests": { handler: privacyRoute.GET },
   "PATCH /api/v1/admin/privacy-requests": { handler: privacyRoute.PATCH, body: { reference: "PRQ-NONE00", assignedTo: "x" } },
   "GET /api/v1/admin/consent": { handler: consentRoute.GET },

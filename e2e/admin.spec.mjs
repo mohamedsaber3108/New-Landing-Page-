@@ -173,6 +173,17 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(card.locator(".admin-lead-message")).toHaveText("An enquiry for the admin leads e2e test.");
   expect(page.url()).not.toContain("e2e.lead");
   await noSerious(page, "leads");
+
+  // Status change (audited write): received -> triaged, shown on the card and in the audit log.
+  await card.getByLabel("Change status").selectOption("triaged");
+  await card.getByRole("button", { name: "Save status" }).click();
+  await expect(card.locator(".admin-lead-note")).toContainText("status is now Triaged");
+  await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
+  const auditRows = await page.request.get("/api/v1/admin/audit?action=leads:update-status");
+  expect(auditRows.status()).toBe(200);
+  const rows = (await auditRows.json()).data.entries;
+  expect(rows.some((r) => r.targetId === reference && r.result === "success" && r.afterJson.includes("triaged"))).toBe(true);
+  await noSerious(page, "lead status");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 

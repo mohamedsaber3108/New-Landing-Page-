@@ -15,9 +15,9 @@
 // (beforeId enables simple descending-id pagination).
 
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
-import { authorizeAdmin } from "@/lib/api/admin-auth";
+import { auditFailed, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
-import { listAllLeads } from "@/lib/api/leads";
+import { listAllLeads, readLeadStatus, updateLeadStatus, updateLeadStatusSchema } from "@/lib/api/leads";
 import { ENQUIRY_KINDS, LEAD_STATUSES } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -62,3 +62,45 @@ export async function GET(request: Request) {
 
   return ok({ count: leads.length, leads }, { requestId, nextCursor, headers: { "Cache-Control": "no-store" } });
 }
+
+// PATCH /api/v1/admin/leads  { reference, status }: change the triage status
+// (permission leads:update-status). Audited write: the entry with the target,
+// the status before and after is written FIRST (no entry, no change); a change
+// that then fails or lost a race gets a "failed" entry. The update only applies
+// when the status is still the one the entry recorded.
+export async function PATCH(request: Request) {
+  const requestId = newRequestId();
+  const denied = await authorizeAdmin(request, requestId, ROUTE_PERMISSIONS["PATCH /api/v1/admin/leads"]);
+  if (denied) return denied;
+
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return fail({ code: "bad_request", message: "Request body must be valid JSON.", requestId });
+  }
+  const parsed = updateLeadStatusSchema.safeParse(raw);
+  if (!parsed.success) return fail({ code: "validation_failed", message: "Invalid status change.", requestId });
+  const { reference, status } = parsed.data;
+
+  const current = await readLeadStatus(reference);
+  if (!current.ok) return fail({ code: current.error.code, message: current.error.message, requestId });
+  if (current.status === null) return fail({ code: "not_found", message: "No lead with that reference.", requestId });
+  if (current.status === status) return ok({ reference, status, changed: false }, { requestId, headers: { "Cache-Control": "no-store" } });
+
+  const target = { action: "leads:update-status" as const, targetType: "lead", targetId: reference, before: { status: current.status }, after: { status } };
+  const auditDenied = await auditSensitive(request, requestId, target);
+  if (auditDenied) return auditDenied;
+
+  const result = await updateLeadStatus(reference, current.status, status);
+  if (!result.ok) {
+    await auditFailed(request, requestId, target);
+    return fail({ code: result.error.code, message: result.error.message, requestId });
+  }
+  if (!result.changed) {
+    await auditFailed(request, requestId, target);
+    return fail({ code: "conflict", message: "The status changed meanwhile. Reload and try again.", requestId });
+  }
+  return ok({ reference, status, changed: true }, { requestId, headers: { "Cache-Control": "no-store" } });
+}
+

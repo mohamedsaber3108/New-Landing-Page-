@@ -430,7 +430,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 )}
               </nav>
               {section === "leads" && user.permissions.includes("leads:view")
-                ? <AdminLeads t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
               <h2>{t.home.canDo}</h2>
               <ul className="admin-perms">

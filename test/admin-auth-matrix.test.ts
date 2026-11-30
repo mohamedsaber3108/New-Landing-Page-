@@ -60,9 +60,11 @@ type Case = {
 };
 
 let prqRef = "";
+let leadRef = "";
 const CASES: Case[] = [
   { route: "consent", method: "GET", handler: consentRoute.GET, url: "/api/v1/admin/consent?ref=USAM-AAAAAA" },
   { route: "leads", method: "GET", handler: leadsRoute.GET },
+  { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },
   {
@@ -107,6 +109,7 @@ async function seed() {
     input: { name: SECRET_NAME, email: SECRET_EMAIL, kind: "general", locale: "en", message: "A private enquiry for the matrix test.", marketingOptIn: false },
   });
   if (!lead.ok) throw new Error("seed lead failed");
+  leadRef = lead.body.reference;
   const prq = await createPrivacyRequest({ input: { requestType: "access", name: SECRET_NAME, email: SECRET_EMAIL, locale: "en" } });
   if (!prq.ok) throw new Error("seed privacy request failed");
   prqRef = prq.body.reference;

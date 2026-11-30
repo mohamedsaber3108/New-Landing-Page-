@@ -86,4 +86,8 @@
 .admin-lead-facts dd{margin:0;overflow-wrap:anywhere}
 .admin-panel .admin-lead-message{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-link-button{min-block-size:44px}
-
+.admin-lead-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-block-start:10px}
+.admin-lead-status label{font-weight:700}
+.admin-lead-status select{min-block-size:44px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit}
+.admin-lead-note{flex-basis:100%}
+.admin-lead-note:empty{display:block;min-block-size:0}
