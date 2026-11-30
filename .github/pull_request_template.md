@@ -1,4 +1,4 @@
-<!-- One row per PR. Keep the PR small and non-draft. Delete a section only when it says "if". -->
+<!-- One row per PR. Keep the PR small and non-draft. Delete a section only when it says "if". CI checks lint, types, tests, build, e2e, secrets, npm audit and dev shortcuts in the build; every other box is the author's own statement, checked by the Reviewer. -->
 
 ## What and why
 
@@ -18,14 +18,14 @@
 
 ## Delivery package
 
-- Matrix rows and PRS.md updated.
-- Deploy notes: migrations, settings, the owner's live checks after deploy.
-- Undo: how to go back if it fails after deploy.
+- [ ] Matrix rows and PRS.md updated.
+- [ ] Deploy notes: migrations, settings, the owner's live checks after deploy.
+- [ ] Undo: how to go back if it fails after deploy.
 
 ## Adoption checklist, if this PR adds or upgrades a package, font, asset, model or service (LM-SHR-07, LM-SEC-15)
 
 - Name, version, source link:
-- Licence: <!-- MIT / Apache-2.0 / BSD / ISC / OFL are fine. AGPL, SSPL, BUSL and other source-available terms are not adopted. MPL / LGPL / EPL only with owner sign-off and the files kept separate. Model weights: the weight licence is read on its own; no-commercial-use weights are not adopted. -->
+- Licence: <!-- MIT / Apache-2.0 / BSD / ISC / OFL are fine. Not adopted: GPL, AGPL, SSPL, BUSL and other source-available terms; no licence or an unknown licence; CC-NC or other no-commercial-use assets and model weights. MPL / LGPL / EPL only with owner sign-off and the files kept separate; a dev-only tool under MPL (for example axe-core) needs that sign-off once, not per PR. Model weights: the weight licence is read on its own. -->
 - Open security advisories (npm audit / GitHub advisories):
 - Telemetry or calls home, and how it is turned off:
 - Free tier or paid plan, limits, what happens when the limit is hit:
@@ -36,7 +36,7 @@
 
 ## Production hardening (LM-SEC-16)
 
-- [ ] No demo, dev or test shortcut can run in production: dev sign-in, seed users, test passphrases, fixed codes, debug routes or flags that skip auth. CI step "No dev shortcuts in the build" stays green.
+- [ ] No demo, dev or test shortcut can run in production: dev sign-in, seed users, test passphrases, fixed codes, debug routes or flags that skip auth. CI step "No dev shortcuts in the build" (added by PR #39) stays green.
 - [ ] Secrets only in env or the host vault; none in code, logs, tests or the PR text.
 - [ ] Payments stay off (PAYMENTS_ENABLED) unless the owner turned them on.
 - [ ] New staff actions check permission on the server and write an audit row; failures are closed, not open.
