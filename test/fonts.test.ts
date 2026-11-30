@@ -32,6 +32,10 @@ describe("self-hosted Arabic fonts", () => {
     expect(readFileSync(path.join(root, "app/globals.css"), "utf8")).toContain(".locale-ar{font-family:var(--usam-font-ar)}");
   });
 
+  it("Arabic headings never get letter-spacing (it breaks joined letters)", () => {
+    expect(css).toMatch(/\.locale-ar :is\(h1,h2,h3[^)]*\)[^{]*\{letter-spacing:0!important\}/);
+  });
+
   it("no stylesheet requests a third-party font host", () => {
     const files = ["app", "components"].flatMap((d) => readdirSync(path.join(root, d), { recursive: true }).map((f) => path.join(root, d, String(f)))).filter((f) => f.endsWith(".css"));
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/fonts\.googleapis|fonts\.gstatic|use\.typekit|fonts\.bunny/);

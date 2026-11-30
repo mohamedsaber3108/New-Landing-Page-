@@ -12,3 +12,5 @@
 .locale-ar .research-home em,.locale-ar .journey-manifesto em{font-family:var(--usam-font-ar-heading)}
 .admin-app[dir="rtl"]{font-family:var(--usam-font-ar)}
 .admin-app[dir="rtl"] :is(h1,h2,h3){font-family:var(--usam-font-ar-heading)}
+/* Letter-spacing breaks Arabic letter joins (review-036): no tracking on Arabic text. */
+.locale-ar :is(h1,h2,h3,h1 *,h2 *,h3 *,.hero-kicker,.section-heading>span),.admin-app[dir="rtl"] :is(h1,h2,h3){letter-spacing:0!important}
