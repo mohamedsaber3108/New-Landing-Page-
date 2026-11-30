@@ -22,7 +22,6 @@ export const ar: SiteCopy = {
     kidsParents: "الأطفال وأولياء الأمور",
     about: "عن يوزم",
     notSure: "لا تعرف من أين تبدأ؟",
-    homeLabel: "الصفحة الرئيسية ليوزم",
     mainNavigation: "التنقل الرئيسي",
     productDestinations: "وجهات المنتجات",
   },

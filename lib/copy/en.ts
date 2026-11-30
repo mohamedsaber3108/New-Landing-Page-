@@ -23,7 +23,6 @@ export const en: SiteCopy = {
     kidsParents: "Kids & Parents",
     about: "About",
     notSure: "Not sure where to start?",
-    homeLabel: "USAM home",
     mainNavigation: "Main navigation",
     productDestinations: "Product destinations",
   },
