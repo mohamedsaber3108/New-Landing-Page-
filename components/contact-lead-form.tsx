@@ -1,5 +1,6 @@
 "use client";
 
+import { formErrorText } from "./form-error";
 import { useRef, useState } from "react";
 import { ENQUIRY_KINDS, ENQUIRY_PRODUCTS } from "@/db/schema";
 import { isolateLtr } from "./bidi";
@@ -124,7 +125,7 @@ export function ContactLeadForm({ locale }: { locale: Locale }) {
 
       setState({
         kind: "error",
-        message: json?.error?.message ?? L.required,
+        message: formErrorText(locale, response.status, json?.error?.message, L.required),
         fieldErrors: json?.error?.fieldErrors,
       });
     } catch {

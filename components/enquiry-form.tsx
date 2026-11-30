@@ -10,6 +10,7 @@
 // Two variants differ in their field set and controlled vocabularies; both
 // post to the same canonical endpoint. No field is concatenated into message.
 
+import { formErrorText } from "./form-error";
 import { useRef, useState } from "react";
 import {
   BUDGET_RANGES,
@@ -193,7 +194,7 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
         return;
       }
       // Error: keep the entered data (form is not reset) so the user can retry.
-      setState({ kind: "error", message: json?.error?.message ?? C.required, fieldErrors: json?.error?.fieldErrors });
+      setState({ kind: "error", message: formErrorText(locale, response.status, json?.error?.message, C.required), fieldErrors: json?.error?.fieldErrors });
     } catch {
       setState({ kind: "error", message: C.offline });
     }
