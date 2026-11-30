@@ -11,7 +11,7 @@ function boot(opts: { path?: string; reduce?: boolean; navType?: string; referre
   const attrs: Record<string, string> = {};
   const origin = "https://usamif.com";
   runInNewContext(INTRO_BOOT, {
-    location: { pathname: opts.path ?? "/", origin },
+    location: { pathname: opts.path ?? "/", origin, hostname: "usamif.com" },
     matchMedia: () => ({ matches: !!opts.reduce }),
     performance: { getEntriesByType: () => [{ type: opts.navType ?? "navigate" }] },
     document: { referrer: opts.referrer ?? "", documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } } },
@@ -31,6 +31,13 @@ describe("home intro boot script (LND-FE-04)", () => {
     expect(boot({ navType: "reload" })).toBeUndefined();
     expect(boot({ navType: "back_forward" })).toBeUndefined();
     expect(boot({ referrer: "https://usamif.com/about" })).toBeUndefined();
+    expect(boot({ referrer: "https://www.usamif.com/" })).toBeUndefined();
+    expect(boot({ referrer: "https://edu.usamif.com/pricing" })).toBeUndefined();
+    expect(boot({ referrer: "https://jobs.usamif.com/" })).toBeUndefined();
+  });
+  it("a look-alike domain is not treated as USAM", () => {
+    expect(boot({ referrer: "https://evilusamif.com/" })).toBe("play");
+    expect(boot({ referrer: "https://usamif.com.evil.example/" })).toBe("play");
   });
   it("stores nothing: no cookie, no storage", () => {
     expect(INTRO_BOOT).not.toMatch(/cookie|localStorage|sessionStorage/);
@@ -45,9 +52,13 @@ describe("home intro CSS", () => {
     const props = [...frames.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
     expect([...new Set(props)].sort()).toEqual(["opacity", "transform"]);
   });
-  it("the h1 never fades (first contentful paint is not delayed)", () => {
+  it("large blocks (h1, paragraph, card) never fade, so LCP is not delayed", () => {
     const lift = /@keyframes usam-intro-lift \{([\s\S]*?)\n\}/.exec(css)![1];
     expect(lift).not.toContain("opacity");
+    const rise = /([^{}]+)\{\s*animation: usam-intro-rise/.exec(css)![1];
+    for (const big of ["h1", "hero-intro > p", "hero-route-card"]) expect(rise).not.toContain(big);
+    const liftSel = /([^{}]+)\{\s*animation: usam-intro-lift/.exec(css)![1];
+    for (const big of ["h1", "hero-intro > p", "hero-route-card"]) expect(liftSel).toContain(big);
   });
   it("is off under reduced motion and in print", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*html\[data-intro\] \.hero-reframe \* \{ animation: none !important; \}/);

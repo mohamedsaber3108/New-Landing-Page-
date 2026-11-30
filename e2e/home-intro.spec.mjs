@@ -12,6 +12,8 @@ const intro = (page) => page.evaluate(() => document.documentElement.getAttribut
 
 test("plays on a fresh visit, h1 stays visible, ends by itself after about 5 s", async ({ page }) => {
   await page.addInitScript(() => {
+    window.__lcp = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true });
     window.__cls = 0;
     new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
   });
@@ -22,6 +24,7 @@ test("plays on a fresh visit, h1 stays visible, ends by itself after about 5 s",
   await expect.poll(() => intro(page), { timeout: 8000 }).toBe("done");
   await expect(page.locator("button.intro-skip")).toHaveCount(0);
   expect(await page.evaluate(() => window.__cls), "layout shift during the intro").toBeLessThan(0.1);
+  expect(await page.evaluate(() => window.__lcp), "largest contentful paint (ms)").toBeLessThan(1500);
 });
 
 test("Skip button ends it at once (Arabic label)", async ({ page, context, baseURL }) => {
@@ -61,4 +64,26 @@ test("reduced motion: never plays", async ({ browser, baseURL }) => {
   expect(await intro(page)).toBeNull();
   await expect(page.locator("button.intro-skip")).toHaveCount(0);
   await context.close();
+});
+
+for (const locale of ["en", "ar"]) {
+  test(`Skip button does not cover the Ask USAM button (${locale})`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "usam-locale", value: locale, url: baseURL }]);
+    await page.goto("/");
+    const a = await page.locator("button.intro-skip").boundingBox();
+    const b = await page.locator(".ai-connector").first().boundingBox();
+    expect(a && b, "both buttons on screen").toBeTruthy();
+    const overlap = !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+    expect(overlap).toBe(false);
+    expect(a.height).toBeGreaterThanOrEqual(44);
+  });
+}
+
+test("first Tab ends the intro, so focus never lands on a control still fading in", async ({ page }) => {
+  await page.goto("/");
+  expect(await intro(page)).toBe("play");
+  await page.keyboard.press("Tab");
+  expect(await intro(page)).toBe("done");
+  const faded = await page.locator(".hero-reframe *").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
+  expect(faded).toBe(0);
 });

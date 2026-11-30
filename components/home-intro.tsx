@@ -34,13 +34,20 @@ export function HomeIntroSkip({ locale }: { locale: "en" | "ar" }) {
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(endIntro, heroMs() + 100);
+    // Esc ends it; so does the first Tab or any focus move outside the Skip
+    // button, so keyboard users never land on a control that is still fading in.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") endIntro();
+      if (e.key === "Escape" || e.key === "Tab") endIntro();
     };
+    const onFocus = (e: FocusEvent) => {
+      if (!(e.target as Element | null)?.closest?.(".intro-skip")) endIntro();
+    };
+    document.addEventListener("focusin", onFocus);
     window.addEventListener("keydown", onKey);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
     };
   }, [playing]);
   if (!playing) return null;
