@@ -26,4 +26,7 @@ test("status page: Arabic steps and support links", async ({ page, context, base
   await expect(steps.getByRole("listitem")).toHaveCount(5);
   const support = page.getByRole("region", { name: "\u0627\u0644\u062f\u0639\u0645 \u0644\u0643\u0644 \u0645\u0646\u0635\u0629" });
   await expect(support.locator("a[href^=\"mailto:support@usamif.com?subject=\"]").first()).toBeVisible();
+  const text = (await steps.innerText()) + " " + (await support.innerText());
+  expect(text).not.toMatch(/\u064a\u0639\u0645\u0644 \u0628\u0634\u0643\u0644 \u0637\u0628\u064a\u0639\u064a|\u062c\u0645\u064a\u0639 \u0627\u0644\u0623\u0646\u0638\u0645\u0629/);
+  await page.screenshot({ path: test.info().outputPath("status-ar.png"), fullPage: true });
 });

@@ -233,7 +233,7 @@ export const en: SiteCopy = {
         "Still not working? Contact support for that platform below.",
       ],
       supportHeading: "Support for each platform",
-      supportNote: "Use the help link inside the platform first. If the platform does not open or you cannot sign in, email us and include what you wrote down.",
+      supportNote: "If the platform has a help or support link, try it first. If the platform does not open or you cannot sign in, email us and include what you wrote down.",
       openLabel: "Open",
       emailLabel: "Email support about",
       emailSubject: "Access problem:",
