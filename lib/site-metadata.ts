@@ -1,0 +1,41 @@
+// Site title, description and Open Graph per locale (order 017 full Arabic, matrix LND-FE-08).
+// The layout reads the usam-locale cookie and asks for the matching set.
+import type { Metadata } from "next";
+import type { SiteLocale } from "@/lib/locale";
+import { siteUrl } from "@/lib/site";
+
+const text: Record<SiteLocale, { title: string; description: string; ogLocale: string }> = {
+  en: {
+    title: "USAM — Learn, Grow, Earn",
+    description: "USAM connects learning, career growth, freelancing, and early discovery in one ecosystem.",
+    ogLocale: "en_US",
+  },
+  ar: {
+    title: "يوزم — تعلّم، تطوّر، اكسب",
+    description: "يوزم تربط بين التعلّم والنمو المهني والعمل الحر واكتشاف الأطفال في منظومة واحدة.",
+    ogLocale: "ar_AR",
+  },
+};
+
+export function siteMetadata(locale: SiteLocale): Metadata {
+  const t = text[locale];
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: t.title,
+    description: t.description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title: t.title,
+      description: t.description,
+      url: siteUrl(),
+      siteName: locale === "ar" ? "يوزم" : "USAM",
+      locale: t.ogLocale,
+      alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
+      type: "website",
+    },
+    icons: {
+      icon: "/favicon.svg?v=10",
+      shortcut: "/favicon.svg?v=10",
+    },
+  };
+}

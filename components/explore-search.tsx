@@ -1,5 +1,6 @@
 "use client";
 
+import { formErrorText } from "./form-error";
 import { useEffect, useRef, useState } from "react";
 
 type Locale = "en" | "ar";
@@ -66,7 +67,7 @@ export function ExploreSearch({ locale }: { locale: Locale }) {
         if (res.ok && json?.data) {
           setState({ kind: "ready", results: json.data.results, query: q });
         } else {
-          setState({ kind: "error", message: json?.error?.message ?? L.error });
+          setState({ kind: "error", message: formErrorText(locale, res.status, json?.error?.message, L.error) });
         }
       } catch {
         setState({ kind: "error", message: L.error });
