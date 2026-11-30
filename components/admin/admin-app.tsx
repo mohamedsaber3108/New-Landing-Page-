@@ -424,9 +424,9 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <dd>{t.roles[user.role] ?? user.role}</dd>
               </dl>
               <nav className="admin-tabs" aria-label={t.tabs.label}>
-                <button type="button" className="admin-tab" aria-pressed={section === "overview"} onClick={() => setSection("overview")}>{t.tabs.overview}</button>
+                <button type="button" className="admin-tab" aria-current={section === "overview" ? "true" : undefined} onClick={() => setSection("overview")}>{t.tabs.overview}</button>
                 {user.permissions.includes("leads:view") && (
-                  <button type="button" className="admin-tab" aria-pressed={section === "leads"} onClick={() => setSection("leads")}>{t.leads.tab}</button>
+                  <button type="button" className="admin-tab" aria-current={section === "leads" ? "true" : undefined} onClick={() => setSection("leads")}>{t.leads.tab}</button>
                 )}
               </nav>
               {section === "leads" && user.permissions.includes("leads:view")

@@ -417,7 +417,8 @@ export async function listAllLeads(opts: {
   | { ok: true; leads: Array<Record<string, unknown>> }
   | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
 > {
-  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  // 201: the admin route asks for one extra row to know whether an older page exists.
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 201);
   try {
     const db = getDb() as unknown as Db;
     const base = db

@@ -265,7 +265,7 @@ const ar: AdminCopy = {
     message: "الرسالة",
     count: (n) => `المعروض: ${n}`,
     statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
-    kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "مؤسسة" },
+    kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال" },
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {

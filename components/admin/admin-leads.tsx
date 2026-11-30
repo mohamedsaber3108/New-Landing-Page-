@@ -83,22 +83,34 @@ export function AdminLeads({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
     return () => { live = false; };
   }, [apply]);
 
+  // review-033: the list always belongs to ONE applied filter. "Show older"
+  // and "Try again" reuse the request that made the list, never the menus.
+  type Req = { status: string; kind: string; before: string | null };
+  const applied = useRef<Req>({ status: "", kind: "", before: null });
+  const lastFailed = useRef<Req | null>(null);
+  const run = (req: Req) => {
+    setBusy(true);
+    void load(req.status, req.kind, req.before).then((r) => {
+      lastFailed.current = r.kind === "failed" ? req : null;
+      apply(r, req.before !== null);
+    });
+  };
   const show = (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    setBusy(true);
     setOpen(null);
-    void load(status, kind, null).then((r) => apply(r, false));
+    setLeads([]);
+    setNext(null);
+    applied.current = { status, kind, before: null };
+    run(applied.current);
   };
-  const retryFirst = () => {
+  const retry = () => {
     if (busy) return;
-    setBusy(true);
-    void load(status, kind, null).then((r) => apply(r, false));
+    run(lastFailed.current ?? { ...applied.current, before: null });
   };
   const more = () => {
     if (busy || !next) return;
-    setBusy(true);
-    void load(status, kind, next).then((r) => apply(r, true));
+    run({ status: applied.current.status, kind: applied.current.kind, before: next });
   };
 
   return (
@@ -136,10 +148,10 @@ export function AdminLeads({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
                   <dt>{L.received}</dt>
                   <dd><time dateTime={lead.createdAt}>{utc(lead.createdAt, locale)}</time>{w && <> ({L.age(w.days, w.hours)})</>}</dd>
                   <dt>{L.from}</dt>
-                  <dd>{lead.name}</dd>
+                  <dd dir="auto">{lead.name}</dd>
                   <dt>{L.email}</dt>
                   <dd dir="ltr">{lead.email}</dd>
-                  {lead.organization && <><dt>{L.organization}</dt><dd>{lead.organization}</dd></>}
+                  {lead.organization && <><dt>{L.organization}</dt><dd dir="auto">{lead.organization}</dd></>}
                 </dl>
                 <button type="button" className="admin-link-button" aria-expanded={isOpen} aria-controls={msgId} onClick={() => setOpen(isOpen ? null : lead.id)}>
                   {isOpen ? L.hideMessage : L.showMessage}
@@ -152,7 +164,7 @@ export function AdminLeads({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
       )}
       {(next || failed) && (
         <p>
-          <button type="button" className="admin-button secondary" onClick={failed && leads.length === 0 ? retryFirst : more} aria-disabled={busy}>
+          <button type="button" className="admin-button secondary" onClick={failed ? retry : more} aria-disabled={busy}>
             {failed ? L.retry : L.more}
           </button>
         </p>

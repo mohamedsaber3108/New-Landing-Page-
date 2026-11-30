@@ -49,13 +49,15 @@ export async function GET(request: Request) {
     return fail({ code: "validation_failed", message: "beforeId must be a number.", requestId });
   }
 
-  const result = await listAllLeads({ kind, status, limit, beforeId });
+  // One extra row tells whether an older page exists, so the last page is never empty.
+  const result = await listAllLeads({ kind, status, limit: limit + 1, beforeId });
   if (!result.ok) {
     return fail({ code: result.error.code, message: result.error.message, requestId });
   }
 
-  const nextCursor =
-    result.leads.length === limit ? String(result.leads[result.leads.length - 1]?.id ?? "") : undefined;
+  const more = result.leads.length > limit;
+  const leads = more ? result.leads.slice(0, limit) : result.leads;
+  const nextCursor = more ? String(leads[leads.length - 1]?.id ?? "") : undefined;
 
-  return ok({ count: result.leads.length, leads: result.leads }, { requestId, nextCursor, headers: { "Cache-Control": "no-store" } });
+  return ok({ count: leads.length, leads }, { requestId, nextCursor, headers: { "Cache-Control": "no-store" } });
 }

@@ -51,6 +51,20 @@ describe("admin leads list (LND-ADM-03)", () => {
     expect(both.data.leads.map((l) => l.reference)).toEqual(["USAM-000003"]);
   });
 
+  it("the older-page cursor keeps the status filter, and the last page is never empty", async () => {
+    const lead = (id: number, status: string) => ({ id, reference: `USAM-1${String(id).padStart(5, "0")}`, createdAt: "2026-11-30 10:00:00", kind: "general", status, name: "N", email: `q${id}@example.org`, message: "m", locale: "en", marketingOptIn: false });
+    // Newest first in the real DB; the fake keeps insertion order, so insert newest first.
+    store.tables.enquiries = [lead(9, "received"), lead(8, "closed"), lead(7, "received"), lead(6, "received"), lead(5, "closed"), lead(4, "received")];
+    type Body = { data: { leads: { id: number; status: string }[] }; meta: { nextCursor?: string } };
+    const p1 = (await (await get("?status=received&limit=2")).json()) as Body;
+    expect(p1.data.leads.map((l) => l.id)).toEqual([9, 7]);
+    expect(p1.meta.nextCursor).toBe("7");
+    const p2 = (await (await get(`?status=received&limit=2&beforeId=${p1.meta.nextCursor}`)).json()) as Body;
+    expect(p2.data.leads.map((l) => l.id)).toEqual([6, 4]);
+    expect(p2.data.leads.every((l) => l.status === "received")).toBe(true);
+    expect(p2.meta.nextCursor, "exactly limit rows were left: no empty extra page").toBeUndefined();
+  });
+
   it("an unknown status or type is a 422 validation error, never an empty inbox", async () => {
     expect((await get("?status=recieved")).status).toBe(422);
     expect((await get("?kind=vip")).status).toBe(422);
