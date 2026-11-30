@@ -20,6 +20,10 @@ export type AdminCopy = {
     heading: string; signedInAs: string; role: string; canDo: string; signOut: string;
     newCodes: string; newCodesDone: string; next: string;
   };
+  overview: {
+    heading: string; asOf: string; loading: string; unavailable: string; failed: string; retry: string; none: string; noAudit: string;
+    cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit", { title: string; definition: string }>;
+  };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
   errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
@@ -77,6 +81,22 @@ const en: AdminCopy = {
     newCodesDone: "New backup codes are ready. The old ones no longer work.",
     next: "The Lead Inbox comes next.",
   },
+  overview: {
+    heading: "Overview",
+    asOf: "Updated",
+    loading: "Loading the numbers…",
+    unavailable: "Could not read this number.",
+    failed: "The overview could not be loaded.",
+    retry: "Try again",
+    none: "Your role has no overview numbers.",
+    noAudit: "No entries yet",
+    cards: {
+      new_leads: { title: "New leads", definition: "Enquiries with status received, not yet triaged." },
+      open_privacy_requests: { title: "Open privacy requests", definition: "Requests not completed or rejected." },
+      failed_outbox: { title: "Failed notifications", definition: "Outbox events failed or moved to dead letter." },
+      last_audit: { title: "Last audit entry", definition: "Time of the newest audit log row (UTC)." },
+    },
+  },
   stepUp: {
     heading: "Confirm it is you",
     intro: "This action needs a fresh code from your authenticator app or a backup code.",
@@ -116,6 +136,7 @@ const en: AdminCopy = {
     "policies:edit-draft": "Edit policy drafts",
     "policies:publish": "Publish policies",
     "audit:view": "Read the audit log",
+    "overview:view": "See the overview numbers",
   },
 };
 
@@ -167,6 +188,22 @@ const ar: AdminCopy = {
     newCodesDone: "الرموز الاحتياطية الجديدة جاهزة. الرموز القديمة لم تعد تعمل.",
     next: "صندوق العملاء المحتملين يأتي لاحقًا.",
   },
+  overview: {
+    heading: "نظرة عامة",
+    asOf: "آخر تحديث",
+    loading: "جارٍ تحميل الأرقام…",
+    unavailable: "تعذّرت قراءة هذا الرقم.",
+    failed: "تعذّر تحميل النظرة العامة.",
+    retry: "حاول مرة أخرى",
+    none: "لا توجد أرقام لدورك في النظرة العامة.",
+    noAudit: "لا توجد سجلات بعد",
+    cards: {
+      new_leads: { title: "عملاء محتملون جدد", definition: "استفسارات بحالة «مستلم» لم تُفرز بعد." },
+      open_privacy_requests: { title: "طلبات خصوصية مفتوحة", definition: "طلبات لم تكتمل ولم تُرفض." },
+      failed_outbox: { title: "إشعارات فاشلة", definition: "أحداث صندوق الإرسال الفاشلة أو المنقولة إلى قائمة الإخفاق." },
+      last_audit: { title: "آخر سجل تدقيق", definition: "وقت أحدث صف في سجل التدقيق (بتوقيت UTC)." },
+    },
+  },
   stepUp: {
     heading: "أكّد أنك أنت",
     intro: "هذا الإجراء يحتاج رمزًا جديدًا من تطبيق المصادقة أو رمزًا احتياطيًا.",
@@ -206,6 +243,7 @@ const ar: AdminCopy = {
     "policies:edit-draft": "تعديل مسودات السياسات",
     "policies:publish": "نشر السياسات",
     "audit:view": "قراءة سجل التدقيق",
+    "overview:view": "عرض أرقام النظرة العامة",
   },
 };
 

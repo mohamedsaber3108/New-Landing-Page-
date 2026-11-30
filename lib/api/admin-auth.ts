@@ -89,6 +89,11 @@ export async function authorizeAdmin(request: Request, requestId: string, permis
 /** Who passed authorizeAdmin() for this request (for the audit entry). */
 const ACTORS = new WeakMap<Request, AuditActor>();
 
+/** The actor that passed authorizeAdmin() for this request, or null. */
+export function adminActor(request: Request): AuditActor | null {
+  return ACTORS.get(request) ?? null;
+}
+
 /**
  * Sensitive action (ADMIN.md s.5): write the audit entry BEFORE doing it.
  * Returns null to go on, or a 503 to return: no entry, no action.
