@@ -170,8 +170,8 @@ exports[`server HTML (ar) > /trust 1`] = `
 
 exports[`server HTML (ar) > home 1`] = `
 {
-  "bytes": 70965,
-  "sha256": "e4a3a0e70f6199fc341dc7cd388a276c3045f43954ea41f031feba131e82e264",
+  "bytes": 74738,
+  "sha256": "afd4f12fb45545c6915fa170406d7adfa414ace55e7bc1bb82af134a3cc2eddd",
 }
 `;
 
@@ -345,7 +345,7 @@ exports[`server HTML (en) > /trust 1`] = `
 
 exports[`server HTML (en) > home 1`] = `
 {
-  "bytes": 72362,
-  "sha256": "e15ca1fa47a953c0760fa8d63b4caa21d51328ef28f1852a1d85a78e3c44bc83",
+  "bytes": 76186,
+  "sha256": "bb37d38c2dfda0543932e661c6c711c7303ebe8d02e11690079ad1555940ba4c",
 }
 `;
