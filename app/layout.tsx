@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./research-landing.css";
 import "../components/usam-logo.css";
+import "./motion-tokens.css";
+import "../components/scroll-reveal.css";
 import { siteMetadata } from "@/lib/site-metadata";
 import { dirFor } from "@/lib/locale";
 import { requestLocale } from "@/lib/request-locale";
