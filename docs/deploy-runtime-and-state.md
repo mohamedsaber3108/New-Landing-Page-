@@ -10,10 +10,13 @@
 - Adds scripts/smoke-workerd.mjs: GETs /, / in Arabic, /about, /contact and /api/v1/status against the real runtime (`npm start`), 50 rounds by default; fails on any non-200, connection error or cut-short home page.
 
 ## Deploy rule from now on
-1. Stop the service, then copy the WHOLE `.wrangler/state` folder to a dated folder OUTSIDE the repo: `cp -a /home/ubuntu/usam/.wrangler/state /home/ubuntu/usam-state-backup-<date>`.
-2. After `npm ci`, check `npm ls wrangler` shows the expected version before starting.
-3. After start, run `node scripts/smoke-workerd.mjs http://127.0.0.1:8787 50`. Any FAIL: roll back.
-4. Undo: stop the service, move the current `.wrangler/state` aside, copy the backup folder back, then check out the old commit, `npm ci`, build, start.
+1. Pre-check: the service must be running healthy on the current commit before the deploy. That proves the current runtime opens this state. If not, stop and restore the disk snapshot first.
+2. Stop the service, then copy the WHOLE `.wrangler/state` folder to a dated folder OUTSIDE the repo and verify it: `sudo systemctl stop usam && B=/home/ubuntu/usam-state-backup-$(date +%Y%m%d-%H%M) && cp -a /home/ubuntu/usam/.wrangler/state "$B" && diff -rq /home/ubuntu/usam/.wrangler/state "$B" && echo BACKUP-OK "$B"`.
+3. After `npm ci`, check `npm ls wrangler workerd` shows the expected versions before starting.
+4. After start, run `node scripts/smoke-workerd.mjs http://127.0.0.1:8787 50`. Any FAIL: roll back.
+5. Undo: stop the service, move the current `.wrangler/state` aside, copy the backup folder back and verify it with `diff -rq`, then check out the old commit, `npm ci`, build, start. If the old commit still does not start, restore the disk snapshot.
+
+Incident note: restoring only the D1 file was not enough. The newer workerd also rewrote d1 `metadata.sqlite` (-wal/-shm), and the flagship, kv, r2, cache and observability folders under `.wrangler/state/v3`. Always copy and restore the whole folder.
 
 ## Upgrading the runtime later
 Only after a test on a COPY of the live `.wrangler/state` with the same CPU type as the live server, plus the smoke test. Never on the live folder first.
