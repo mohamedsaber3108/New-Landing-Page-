@@ -180,9 +180,14 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await card.getByRole("button", { name: "Save status" }).click();
   await expect(card.locator(".admin-lead-note")).toContainText("status is now Triaged");
   await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
-  const auditRows = await page.request.get("/api/v1/admin/audit?action=leads:update-status");
-  expect(auditRows.status()).toBe(200);
-  const rows = (await auditRows.json()).data.entries;
+  // Read the log the way the admin page does (same-origin fetch with the session
+  // cookie); the separate request context got a 401 in CI.
+  const audit = await page.evaluate(async () => {
+    const r = await fetch("/api/v1/admin/audit?action=leads:update-status", { credentials: "same-origin", cache: "no-store" });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  });
+  expect(audit.status).toBe(200);
+  const rows = audit.body.data.entries;
   expect(rows.some((r) => r.targetId === reference && r.result === "success" && r.afterJson.includes("triaged"))).toBe(true);
   await noSerious(page, "lead status");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
