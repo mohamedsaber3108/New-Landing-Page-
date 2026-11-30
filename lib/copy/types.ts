@@ -30,6 +30,8 @@ export type SiteCopy = {
     kidsParents: string;
     about: string;
     notSure: string;
+    mainNavigation: string;
+    productDestinations: string;
   };
   home: {
     kicker: string;

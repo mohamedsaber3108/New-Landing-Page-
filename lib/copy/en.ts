@@ -23,6 +23,8 @@ export const en: SiteCopy = {
     kidsParents: "Kids & Parents",
     about: "About",
     notSure: "Not sure where to start?",
+    mainNavigation: "Main navigation",
+    productDestinations: "Product destinations",
   },
   home: {
     kicker: "THE INTELLIGENT FRONT DOOR",

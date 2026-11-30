@@ -10,6 +10,7 @@
 // Mirrors the existing lead-form architecture: idempotency key per instance,
 // success only on a genuine reference, entered data preserved on error.
 
+import { formErrorText } from "./form-error";
 import { useRef, useState } from "react";
 import { PRIVACY_REQUEST_TYPES } from "@/db/schema";
 import { isolateLtr } from "./bidi";
@@ -118,7 +119,7 @@ export function PrivacyRequestForm({ locale }: { locale: Locale }) {
         setState({ kind: "success", reference: json.data.reference });
         return;
       }
-      setState({ kind: "error", message: json?.error?.message ?? L.required });
+      setState({ kind: "error", message: formErrorText(locale, response.status, json?.error?.message, L.required) });
     } catch {
       setState({ kind: "error", message: L.offline });
     }
