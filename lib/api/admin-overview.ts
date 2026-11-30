@@ -2,7 +2,7 @@
 // D1 at request time, never typed in. Each card is shown only to a role that
 // may view its area, and a card that cannot be read says so: it is never
 // shown as 0.
-import { count, desc, eq, lt } from "drizzle-orm";
+import { count, desc, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   adminAudit, enquiries, outboxEvents, privacyRequests,
@@ -30,8 +30,6 @@ export const OUTBOX_FAILED_STATUSES = ["failed", "dead_letter"] as const satisfi
 
 /** Audit rows of this very read are left out of the last-audit card (else it always says now). */
 const OWN_ACTION = "overview:view";
-const AUDIT_PAGE = 50;
-const AUDIT_PAGES = 4;
 
 export type OverviewCard =
   | { id: OverviewCardId; ok: true; value: number | string | null }
@@ -65,18 +63,9 @@ async function read(id: OverviewCardId): Promise<number | string | null> {
     case "failed_outbox":
       return countWhere(outboxEvents, OUTBOX_FAILED_STATUSES);
     case "last_audit": {
-      // Newest row that is not an Overview read. Pages of 50, at most 200 rows.
-      let before: number | null = null;
-      for (let page = 0; page < AUDIT_PAGES; page++) {
-        const base = db().select({ id: adminAudit.id, ts: adminAudit.ts, action: adminAudit.action }).from(adminAudit);
-        const q = before === null ? base.orderBy(desc(adminAudit.id)) : base.where(lt(adminAudit.id, before)).orderBy(desc(adminAudit.id));
-        const rows = (await q.limit(AUDIT_PAGE)) as { id: number; ts: string; action: string }[];
-        const hit = rows.find((r) => r.action !== OWN_ACTION);
-        if (hit) return hit.ts;
-        if (rows.length < AUDIT_PAGE) return null;
-        before = rows[rows.length - 1].id;
-      }
-      return null;
+      // Newest row that is not an Overview read: one query (admin_audit_action_idx helps).
+      const rows = (await db().select({ ts: adminAudit.ts }).from(adminAudit).where(ne(adminAudit.action, OWN_ACTION)).orderBy(desc(adminAudit.id)).limit(1)) as { ts: string }[];
+      return rows[0]?.ts ?? null;
     }
   }
 }

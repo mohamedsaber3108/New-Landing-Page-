@@ -6,6 +6,7 @@ import { FakeStore } from "./fake-db";
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, value: unknown) => ({ kind: "eq", col, value }),
   count: () => ({ kind: "count" }),
+  ne: (col: unknown, value: unknown) => ({ kind: "ne", col, value }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
   gte: (col: unknown, value: unknown) => ({ kind: "gte", col, value }),
@@ -67,9 +68,9 @@ describe("admin overview (LND-ADM-07)", () => {
     expect(cards.find((c) => c.id === "last_audit")).toEqual({ id: "last_audit", ok: true, value: "2026-11-30T10:00:00.000Z" });
   });
 
-  it("last audit entry looks past a long run of overview reads", async () => {
+  it("last audit entry looks past any run of overview reads (500 here)", async () => {
     const rows: Record<string, unknown>[] = [{ id: 1, ts: "2026-11-29T09:00:00.000Z", action: "consent:view" }];
-    for (let i = 2; i <= 120; i++) rows.push({ id: i, ts: "2026-11-30T12:00:00.000Z", action: "overview:view" });
+    for (let i = 2; i <= 500; i++) rows.push({ id: i, ts: "2026-11-30T12:00:00.000Z", action: "overview:view" });
     store.tables.admin_audit = rows;
     const { cards } = await readOverview({ type: "break_glass" });
     expect(cards.find((c) => c.id === "last_audit")).toMatchObject({ ok: true, value: "2026-11-29T09:00:00.000Z" });
