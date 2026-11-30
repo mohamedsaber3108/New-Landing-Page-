@@ -15,6 +15,8 @@ export function PackageCards({ locale }: { locale: Locale }) {
         <h2 id="packages-title">{ar ? "اختر منتجًا لترى خططه." : "Pick a product to see its plans."}</h2>
         <p>{ar ? "يعرض موقع كل منتج خططه وأسعاره، والدفع يتم هناك." : "Each product site shows its own plans and prices; you pay there."}</p>
       </div>
+      {/* role=list kept on purpose: Safari/VoiceOver drops list semantics when list-style is none. */}
+      {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
       <ul className="package-grid" role="list">
         {packageCards.map((card) => {
           const product = products.find((p) => p.id === card.product);
