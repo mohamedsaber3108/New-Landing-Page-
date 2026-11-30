@@ -4,8 +4,9 @@
 // Lists enquiries from GET /api/v1/admin/leads (real D1 rows, newest first),
 // filtered by status and type, with how long each has waited. Personal data
 // is shown only here, to a role with leads:view; every read is audited by the
-// route. Nothing personal goes into the URL. Status change and assignment
-// come in the next PR (they need an audited write route and an assignee field).
+// route. Nothing personal goes into the URL. Status change (role with
+// leads:update-status) goes through the audited PATCH; assignment comes later
+// (it needs an assignee column).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 
@@ -53,7 +54,52 @@ export function waited(value: string, now: number): { days: number; hours: numbe
   return { days: Math.floor(h / 24), hours: h % 24 };
 }
 
-export function AdminLeads({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
+
+/** Change the status of one lead (PATCH /api/v1/admin/leads, audited write). */
+function LeadStatusForm({ lead, L, onSaved, onSessionEnd }: {
+  lead: Lead; L: AdminCopy["leads"]; onSaved: (status: string) => void; onSessionEnd: () => void;
+}) {
+  const id = useId();
+  const [value, setValue] = useState(lead.status);
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState("");
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving || value === lead.status) return;
+    setSaving(true);
+    setNote(L.saving);
+    try {
+      const res = await fetch("/api/v1/admin/leads", {
+        method: "PATCH",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: lead.reference, status: value }),
+      });
+      if (res.status === 401) { onSessionEnd(); return; }
+      if (res.status === 409) { setNote(L.conflict); return; }
+      if (!res.ok) { setNote(L.saveFailed); return; }
+      onSaved(value);
+      setNote(L.saved(lead.reference, L.statuses[value as keyof typeof L.statuses] ?? value));
+    } catch {
+      setNote(L.saveFailed);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <form className="admin-lead-status" onSubmit={save}>
+      <label htmlFor={`${id}-s`}>{L.changeStatus}</label>
+      <select id={`${id}-s`} value={value} onChange={(e) => setValue(e.target.value)}>
+        {(Object.keys(L.statuses) as (keyof typeof L.statuses)[]).map((s) => <option key={s} value={s}>{L.statuses[s]}</option>)}
+      </select>
+      <button type="submit" className="admin-button secondary" aria-disabled={saving || value === lead.status}>{L.save}</button>
+      <span className="admin-lead-note" role="status" aria-live="polite">{note}</span>
+    </form>
+  );
+}
+
+export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canUpdate?: boolean }) {
   const L = t.leads;
   const ids = useId();
   const [status, setStatus] = useState("");
@@ -157,6 +203,14 @@ export function AdminLeads({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
                   {isOpen ? L.hideMessage : L.showMessage}
                 </button>
                 <p id={msgId} className="admin-lead-message" hidden={!isOpen} dir="auto">{lead.message}</p>
+                {canUpdate && (
+                  <LeadStatusForm
+                    lead={lead}
+                    L={L}
+                    onSessionEnd={() => ended.current()}
+                    onSaved={(st) => setLeads((old) => old.map((l) => (l.id === lead.id ? { ...l, status: st } : l)))}
+                  />
+                )}
               </li>
             );
           })}

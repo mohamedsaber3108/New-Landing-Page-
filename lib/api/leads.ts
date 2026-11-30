@@ -11,6 +11,7 @@ import {
   ENQUIRY_PRODUCTS,
   ENTERPRISE_ENQUIRY_TYPES,
   GOVERNMENT_INITIATIVE_TYPES,
+  LEAD_STATUSES,
   PARTICIPANT_RANGES,
   TIMELINE_OPTIONS,
   enquiries,
@@ -495,3 +496,50 @@ function dependencyError(error: unknown): Extract<LeadResult, { ok: false }> {
     error: { code: "internal_error", message: "An unexpected error occurred.", retryable: false },
   };
 }
+
+// ---- staff: change the status of a lead (LND-ADM-03, O19-L09) ---------------
+
+export const updateLeadStatusSchema = z.object({
+  reference: z.string().trim().min(4).max(40),
+  status: z.enum(LEAD_STATUSES),
+});
+export type UpdateLeadStatusInput = z.infer<typeof updateLeadStatusSchema>;
+
+/** Current status by reference, or null when there is no such lead. */
+export async function readLeadStatus(reference: string): Promise<
+  | { ok: true; status: string | null }
+  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db.select({ status: enquiries.status }).from(enquiries).where(eq(enquiries.reference, reference)).limit(1)) as { status: string }[];
+    return { ok: true, status: rows[0]?.status ?? null };
+  } catch (error) {
+    const d = dependencyError(error);
+    return { ok: false, status: d.status, error: d.error };
+  }
+}
+
+/**
+ * Set the status only if it is still `from` (no lost update when two staff act
+ * at once). Returns changed=false when the row moved on in the meantime.
+ * Call only after authorizeAdmin and the required audit entry.
+ */
+export async function updateLeadStatus(reference: string, from: string, to: string): Promise<
+  | { ok: true; changed: boolean }
+  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .update(enquiries)
+      .set({ status: to })
+      .where(and(eq(enquiries.reference, reference), eq(enquiries.status, from)))
+      .returning({ id: enquiries.id })) as { id: number }[];
+    return { ok: true, changed: rows.length === 1 };
+  } catch (error) {
+    const d = dependencyError(error);
+    return { ok: false, status: d.status, error: d.error };
+  }
+}
+

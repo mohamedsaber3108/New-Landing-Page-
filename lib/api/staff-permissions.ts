@@ -70,6 +70,13 @@ export function mfaRequired(role: string): boolean {
 export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish"];
 export const STEP_UP_MS = 5 * 60_000;
 
+/**
+ * Writes whose route records its OWN required audit entry (target, before and
+ * after) BEFORE acting, via auditSensitive(): authorizeAdmin() then skips its
+ * generic row and refuses at once when the log cannot be written. No step-up.
+ */
+export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status"];
+
 export function roleHas(role: string, permission: Permission): boolean {
   return (ROLE_PERMISSIONS as Record<string, readonly Permission[] | undefined>)[role]?.includes(permission) ?? false;
 }
@@ -80,6 +87,7 @@ export function roleHas(role: string, permission: Permission): boolean {
  */
 export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/leads": "leads:view",
+  "PATCH /api/v1/admin/leads": "leads:update-status",
   "GET /api/v1/admin/privacy-requests": "privacy_requests:view",
   "PATCH /api/v1/admin/privacy-requests": "privacy_requests:answer",
   "GET /api/v1/admin/consent": "consent:view",

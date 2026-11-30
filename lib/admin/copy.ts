@@ -28,6 +28,7 @@ export type AdminCopy = {
     tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string; retry: string;
     empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
     reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
+    changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
     kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise", string>;
   };
@@ -129,6 +130,12 @@ const en: AdminCopy = {
     organization: "Organization",
     message: "Message",
     count: (n) => (n === 1 ? "1 lead shown" : `${n} leads shown`),
+    changeStatus: "Change status",
+    save: "Save status",
+    saving: "Saving…",
+    saved: (ref, st) => `${ref}: status is now ${st}.`,
+    conflict: "Someone changed this lead meanwhile. Show the list again, then retry.",
+    saveFailed: "The status could not be saved.",
     statuses: { received: "Received", triaged: "Triaged", assigned: "Assigned", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
     kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise" },
   },
@@ -264,6 +271,12 @@ const ar: AdminCopy = {
     organization: "المؤسسة",
     message: "الرسالة",
     count: (n) => `المعروض: ${n}`,
+    changeStatus: "تغيير الحالة",
+    save: "حفظ الحالة",
+    saving: "جارٍ الحفظ…",
+    saved: (ref, st) => `${ref}: أصبحت الحالة ${st}.`,
+    conflict: "غيّر شخص آخر هذا الطلب في الأثناء. اعرض القائمة من جديد ثم حاول مرة أخرى.",
+    saveFailed: "تعذّر حفظ الحالة.",
     statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
     kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال" },
   },
