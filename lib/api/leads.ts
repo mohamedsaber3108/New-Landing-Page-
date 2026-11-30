@@ -408,6 +408,13 @@ export async function listOwnLeads(): Promise<
  * authorization — it performs no auth itself. Supports simple filtering by
  * `kind` and cursor-less pagination via `limit`/`beforeId`.
  */
+/**
+ * Fields the staff list returns: only what the Leads screen shows
+ * (judges, PR #33). Phone, role, country, structured fields and the user id
+ * stay in the database; a later audited single-lead read may return them.
+ */
+export const STAFF_LIST_FIELDS = ["id", "reference", "createdAt", "kind", "status", "name", "email", "organization", "message"] as const;
+
 export async function listAllLeads(opts: {
   kind?: string | null;
   status?: string | null;
@@ -431,20 +438,7 @@ export async function listAllLeads(opts: {
         name: enquiries.name,
         email: enquiries.email,
         organization: enquiries.organization,
-        role: enquiries.role,
-        phone: enquiries.phone,
-        country: enquiries.country,
-        product: enquiries.product,
-        enquiryType: enquiries.enquiryType,
-        participantRange: enquiries.participantRange,
-        timeline: enquiries.timeline,
-        budgetRange: enquiries.budgetRange,
-        beneficiaries: enquiries.beneficiaries,
         message: enquiries.message,
-        marketingOptIn: enquiries.marketingOptIn,
-        privacyNoticeVersion: enquiries.privacyNoticeVersion,
-        privacyAcknowledgedAt: enquiries.privacyAcknowledgedAt,
-        userId: enquiries.userId,
       })
       .from(enquiries);
 

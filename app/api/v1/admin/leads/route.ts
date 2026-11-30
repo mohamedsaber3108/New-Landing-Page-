@@ -3,7 +3,8 @@
 // This closes a real gap: the owner-scoped GET /api/v1/leads only returns a
 // signed-in user's OWN leads, so anonymous enterprise/government submissions
 // (which have no owner) were unreachable by the team. This endpoint returns ALL
-// enquiries with their structured fields, for triage and follow-up.
+// enquiries for triage and follow-up. The list returns only the fields the
+// Leads screen shows (STAFF_LIST_FIELDS in lib/api/leads.ts; judges, PR #33).
 //
 // Security: gated server-side by USAM_ADMIN_TOKEN via the shared authorizeAdmin
 // helper. FAILS CLOSED when the token is unset (403). The token is supplied as

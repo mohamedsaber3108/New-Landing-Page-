@@ -65,6 +65,15 @@ describe("admin leads list (LND-ADM-03)", () => {
     expect(p2.meta.nextCursor, "exactly limit rows were left: no empty extra page").toBeUndefined();
   });
 
+  it("the list answer holds only the fields the screen shows (no phone, role, country, user id ...)", async () => {
+    store.tables.enquiries = [{ id: 1, reference: "USAM-000001", createdAt: "2026-11-30 10:00:00", kind: "government", status: "received", name: "N", email: "n@example.org", organization: "Ministry", message: "m", locale: "en", marketingOptIn: false, phone: "+20 100 000 0000", role: "Head", country: "Egypt", beneficiaries: "Students", userId: "u_1", budgetRange: "50k", enquiryType: "youth-program", details: "{}" }];
+    const body = (await (await get("")).json()) as { data: { leads: Record<string, unknown>[] } };
+    expect(body.data.leads).toHaveLength(1);
+    expect(Object.keys(body.data.leads[0]).sort()).toEqual(["createdAt", "email", "id", "kind", "message", "name", "organization", "reference", "status"]);
+    const text = JSON.stringify(body);
+    for (const secret of ["+20 100 000 0000", "Head", "Egypt", "Students", "u_1", "50k", "youth-program"]) expect(text).not.toContain(secret);
+  });
+
   it("an unknown status or type is a 422 validation error, never an empty inbox", async () => {
     expect((await get("?status=recieved")).status).toBe(422);
     expect((await get("?kind=vip")).status).toBe(422);

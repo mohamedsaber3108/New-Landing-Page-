@@ -19,7 +19,7 @@ vi.mock("@/app/chatgpt-auth", () => ({
   getChatGPTUser: async () => userRef.current,
 }));
 
-import { createLead, listAllLeads, listOwnLeads, notificationChannelConfigured } from "@/lib/api/leads";
+import { STAFF_LIST_FIELDS, createLead, listAllLeads, listOwnLeads, notificationChannelConfigured } from "@/lib/api/leads";
 
 const base = {
   name: "Example Person",
@@ -250,10 +250,12 @@ describe("listAllLeads (staff inbox)", () => {
       expect(res.leads.length).toBe(2);
       const kinds = res.leads.map((l) => l.kind).sort();
       expect(kinds).toEqual(["enterprise", "government"]);
-      // Structured fields are present for staff triage.
+      // Only the fields the Leads screen shows (judges, PR #33); structured
+      // fields stay in the database (checked by the persistence tests above).
       const ent = res.leads.find((l) => l.kind === "enterprise")!;
       expect(ent.organization).toBe("Acme");
-      expect(ent.enquiryType).toBe("hiring");
+      for (const lead of res.leads) expect(Object.keys(lead).sort()).toEqual([...STAFF_LIST_FIELDS].sort());
+      expect(store.tables.enquiries.find((r) => r.kind === "enterprise")!.enquiryType).toBe("hiring");
     }
   });
 
