@@ -36,7 +36,7 @@ describe("admin copy", () => {
     }
     for (const p of PERMISSIONS) expect(adminCopy.ar.permissions[p]).toMatch(/[\u0600-\u06ff]/);
     // The home list comes from the fixed role list.
-    expect(ROLE_PERMISSIONS.lead_inbox_agent.map((p) => adminCopy.en.permissions[p])).toEqual(["See leads", "Assign leads", "Change a lead's status"]);
+    expect(ROLE_PERMISSIONS.lead_inbox_agent.map((p) => adminCopy.en.permissions[p])).toEqual(["See leads", "Assign leads", "Change a lead's status", "See the overview numbers"]);
   });
 
   it("the idle warning matches the server's idle end and comes 2 minutes before it", () => {

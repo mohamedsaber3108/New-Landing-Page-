@@ -5,6 +5,8 @@ import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, value: unknown) => ({ kind: "eq", col, value }),
+  count: () => ({ kind: "count" }),
+  ne: (col: unknown, value: unknown) => ({ kind: "ne", col, value }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
   isNull: (col: unknown) => ({ kind: "isNull", col }),
@@ -18,6 +20,7 @@ vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
+import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -223,7 +226,7 @@ describe("session lifetime", () => {
     const { cookie } = await signIn("agent@example.test");
     const ok = await meGET(req("/api/v1/admin/auth/me", { cookie }));
     expect(ok.status).toBe(200);
-    expect(((await ok.json()) as { data: { user: { permissions: string[] } } }).data.user.permissions).toEqual(["leads:view", "leads:assign", "leads:update-status"]);
+    expect(((await ok.json()) as { data: { user: { permissions: string[] } } }).data.user.permissions).toEqual(["leads:view", "leads:assign", "leads:update-status", "overview:view"]);
     expect((await meGET(req("/api/v1/admin/auth/me"))).status).toBe(401);
   });
 
@@ -271,6 +274,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "GET /api/v1/admin/policies": { handler: policiesRoute.GET },
   "POST /api/v1/admin/policies": { handler: policiesRoute.POST, body: { policyType: "terms", locale: "en", version: "role-test" } },
   "GET /api/v1/admin/audit": { handler: auditRoute.GET },
+  "GET /api/v1/admin/overview": { handler: overviewRoute.GET },
 };
 
 describe("role x route (permission from lib/api/staff-permissions.ts)", () => {

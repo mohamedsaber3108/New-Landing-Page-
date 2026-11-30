@@ -1,0 +1,101 @@
+"use client";
+
+// Admin Overview cards (LND-ADM-07, order 019 s.11). Numbers come from
+// GET /api/v1/admin/overview (real D1 counts at request time). The server
+// returns only the cards this role may see. A card that could not be read
+// says so in words; it is never shown as 0.
+// review-032: the Refresh button stays in place while loading (focus is kept),
+// a live region says when the numbers are updated, and a 401 ends the session.
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import type { OverviewCard } from "@/lib/api/admin-overview";
+
+type Data = { cards: OverviewCard[]; asOf: string };
+type Result = { kind: "ok"; data: Data } | { kind: "failed" } | { kind: "ended" };
+
+async function load(): Promise<Result> {
+  try {
+    const res = await fetch("/api/v1/admin/overview", { credentials: "same-origin", cache: "no-store" });
+    if (res.status === 401) return { kind: "ended" };
+    if (!res.ok) return { kind: "failed" };
+    const json = (await res.json()) as { data?: Partial<Data> };
+    if (!json.data?.cards || !json.data.asOf) return { kind: "failed" };
+    return { kind: "ok", data: { cards: json.data.cards, asOf: json.data.asOf } };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+function utc(iso: string, locale: AdminLocale): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
+  }).format(d) + " UTC";
+}
+
+export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
+  const o = t.overview;
+  const [data, setData] = useState<Data | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [said, setSaid] = useState("");
+  const ended = useRef(onSessionEnd);
+  useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
+
+  const apply = useCallback((r: Result, announce: boolean) => {
+    setBusy(false);
+    if (r.kind === "ended") { ended.current(); return; }
+    if (r.kind === "failed") { setFailed(true); setSaid(o.failed); return; }
+    setFailed(false);
+    setData(r.data);
+    if (announce) setSaid(o.updated);
+  }, [o.failed, o.updated]);
+
+  useEffect(() => {
+    let live = true;
+    void load().then((r) => { if (live) apply(r, false); });
+    return () => { live = false; };
+  }, [apply]);
+
+  const refresh = () => {
+    if (busy) return;
+    setBusy(true);
+    setSaid(o.loading);
+    void load().then((r) => apply(r, true));
+  };
+
+  return (
+    <section className="admin-overview" aria-labelledby="admin-overview-heading" aria-busy={busy}>
+      <h2 id="admin-overview-heading">{o.heading}</h2>
+      <p className="admin-status" role="status" aria-live="polite">{said}</p>
+      {busy && !data && !failed && <p>{o.loading}</p>}
+      {failed && !data && <p className="admin-overview-failed">{o.failed}</p>}
+      {data && data.cards.length === 0 && <p>{o.none}</p>}
+      {data && data.cards.length > 0 && (
+        <ul className="admin-cards" role="list">
+          {data.cards.map((card) => {
+            const c = o.cards[card.id];
+            let value: string;
+            if (!card.ok) value = o.unavailable;
+            else if (card.id === "last_audit") value = typeof card.value === "string" ? utc(card.value, locale) : o.noAudit;
+            else value = String(card.value);
+            return (
+              <li key={card.id} className={"admin-card" + (card.ok ? "" : " is-error")} data-card={card.id}>
+                <h3>{c.title}</h3>
+                <p className="admin-card-value" dir="auto">{value}</p>
+                <p className="admin-card-definition">{c.definition}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="admin-overview-asof">
+        {data && <>{o.asOf}: <time dateTime={data.asOf}>{utc(data.asOf, locale)}</time>{" "}</>}
+        <button type="button" className="admin-button secondary" onClick={refresh} aria-disabled={busy}>
+          {failed ? o.retry : o.refresh}
+        </button>
+      </p>
+    </section>
+  );
+}

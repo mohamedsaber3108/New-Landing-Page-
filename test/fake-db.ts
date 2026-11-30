@@ -21,6 +21,7 @@ type Row = Record<string, unknown>;
 // --- predicate descriptors (shadow drizzle's eq/and/lt just enough) ---------
 type Pred =
   | { kind: "eq"; col: ColRef; value: unknown }
+  | { kind: "ne"; col: ColRef; value: unknown }
   | { kind: "lt"; col: ColRef; value: unknown }
   | { kind: "lte"; col: ColRef; value: unknown }
   | { kind: "isNull"; col: ColRef }
@@ -102,6 +103,7 @@ export class FakeStore {
     if (pred.kind === "and") return pred.parts.every((p) => this.matches(table, row, p));
     const { name } = colName(pred.col);
     if (pred.kind === "isNull") return row[name] == null;
+    if (pred.kind === "ne") return row[name] !== pred.value;
     if (pred.kind === "gte") return String(row[name]) >= String(pred.value);
     if (pred.kind === "lt") return (row[name] as number) < (pred.value as number);
     // Same as SQLite text comparison for ISO timestamps.
@@ -205,6 +207,12 @@ export class FakeStore {
           let rows = rowsOf(t).filter((r) => (pred ? matches(t, r, pred) : true));
           if (newestFirst) rows = [...rows].sort((a, b) => (b.id as number) - (a.id as number));
           rows = rows.slice(0, lim);
+          // count(): drizzle-orm count() mocked as { kind: "count" } returns one row.
+          if (cols && Object.values(cols).some((c) => (c as { kind?: string } | null)?.kind === "count")) {
+            const out: Row = {};
+            for (const [alias, col] of Object.entries(cols)) if ((col as { kind?: string }).kind === "count") out[alias] = rows.length;
+            return [out];
+          }
           if (cols) {
             return rows.map((r) => {
               const out: Row = {};

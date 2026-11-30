@@ -17,6 +17,8 @@ import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, value: unknown) => ({ kind: "eq", col, value }),
+  count: () => ({ kind: "count" }),
+  ne: (col: unknown, value: unknown) => ({ kind: "ne", col, value }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
   and: (...parts: unknown[]) => ({ kind: "and", parts }),
@@ -29,6 +31,7 @@ vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
+import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -70,6 +73,7 @@ const CASES: Case[] = [
   },
   { route: "privacy-requests", method: "GET", handler: privacyRoute.GET },
   { route: "audit", method: "GET", handler: auditRoute.GET },
+  { route: "overview", method: "GET", handler: overviewRoute.GET },
   {
     route: "privacy-requests",
     method: "PATCH",

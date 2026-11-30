@@ -48,3 +48,23 @@
 .admin-modal{inline-size:min(480px,100%);max-block-size:calc(100dvh - 32px);overflow:auto;padding:24px;background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:0 30px 80px rgba(3,29,27,.35)}
 .admin-modal h2{margin:0 0 10px;font-size:1.3rem}
 @media(max-width:480px){.admin-panel{margin:12px;padding:20px}.admin-code-list{grid-template-columns:1fr}.admin-panel h1{font-size:1.5rem}}
+/* Overview cards (LND-ADM-07). Text states, not colour alone: an unreadable
+   number says so in words. Cards rise into place (no fade). Motion uses the shared kit tokens and is off under
+   reduced motion (the kit sets the durations to 0.01ms). */
+.admin-overview{margin-block:20px 8px}
+.admin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:0 0 10px;padding:0;list-style:none}
+.admin-card{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);animation:admin-card-in var(--usam-motion-duration-page-fade-admin,150ms) var(--usam-motion-easing-standard,ease-out) both}
+.admin-card:nth-child(2){animation-delay:var(--usam-motion-duration-stagger,40ms)}
+.admin-card:nth-child(3){animation-delay:calc(var(--usam-motion-duration-stagger,40ms) * 2)}
+.admin-card:nth-child(4){animation-delay:calc(var(--usam-motion-duration-stagger,40ms) * 3)}
+.admin-panel .admin-card h3{margin:0 0 6px;font-size:.95rem;font-weight:750}
+.admin-panel .admin-card-value{margin:0 0 6px;font-size:1.6rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.admin-panel .admin-card.is-error .admin-card-value{font-size:1rem;font-weight:700}
+.admin-card.is-error{border-inline-start:4px solid var(--accent)}
+.admin-panel .admin-card-definition{margin:0;font-size:.85rem}
+.admin-panel .admin-overview-asof{font-size:.85rem}
+.admin-overview .admin-button{min-block-size:44px;margin-inline-start:8px}
+/* Transform only: text never passes through low contrast while it moves. */
+@keyframes admin-card-in{from{transform:translateY(var(--usam-motion-distance-rise,8px))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.admin-card{animation:none}}
+
