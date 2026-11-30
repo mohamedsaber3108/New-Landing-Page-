@@ -1,0 +1,57 @@
+/* 5-second home intro (LND-FE-04). Plays only while <html data-intro="play">.
+   Times are fractions of --usam-motion-duration-hero (kit: 5000ms; 0.01ms
+   under reduced motion). Opacity and transform only: no layout shift.
+   The h1 never fades (it stays the first contentful paint); it only lifts. */
+@keyframes usam-intro-rise {
+  from { opacity: 0; transform: translateY(var(--usam-motion-distance-slide)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes usam-intro-lift {
+  from { transform: translateY(var(--usam-motion-distance-slide)); }
+  to { transform: none; }
+}
+html[data-intro="play"] .hero-reframe .hero-kicker,
+html[data-intro="play"] .hero-reframe .hero-intro > p,
+html[data-intro="play"] .hero-reframe .hero-actions,
+html[data-intro="play"] .hero-reframe .hero-route-card,
+html[data-intro="play"] .hero-reframe .route-lanes > div {
+  animation: usam-intro-rise calc(var(--usam-motion-duration-hero) * 0.12) var(--usam-motion-easing-standard) both;
+}
+html[data-intro="play"] .hero-reframe h1 {
+  animation: usam-intro-lift calc(var(--usam-motion-duration-hero) * 0.16) var(--usam-motion-easing-standard) both;
+}
+html[data-intro="play"] .hero-reframe .hero-kicker { animation-delay: 0ms; }
+html[data-intro="play"] .hero-reframe h1 { animation-delay: calc(var(--usam-motion-duration-hero) * 0.04); }
+html[data-intro="play"] .hero-reframe .hero-intro > p { animation-delay: calc(var(--usam-motion-duration-hero) * 0.24); }
+html[data-intro="play"] .hero-reframe .hero-actions { animation-delay: calc(var(--usam-motion-duration-hero) * 0.38); }
+html[data-intro="play"] .hero-reframe .hero-route-card { animation-delay: calc(var(--usam-motion-duration-hero) * 0.52); }
+html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(1) { animation-delay: calc(var(--usam-motion-duration-hero) * 0.64); }
+html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(2) { animation-delay: calc(var(--usam-motion-duration-hero) * 0.76); }
+html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(3) { animation-delay: calc(var(--usam-motion-duration-hero) * 0.88); }
+
+.intro-skip {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-end: 20px;
+  z-index: 60;
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: var(--surface, #fff);
+  color: var(--ink, #092522);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.usam-dark .intro-skip { background: #082f2c; color: #f1f5f4; }
+.intro-skip:focus-visible { outline: 3px solid var(--accent, #16736d); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro] .hero-reframe * { animation: none !important; }
+  .intro-skip { display: none; }
+}
+@media print {
+  html[data-intro] .hero-reframe * { animation: none !important; }
+  .intro-skip { display: none; }
+}

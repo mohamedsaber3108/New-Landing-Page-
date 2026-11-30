@@ -1,0 +1,64 @@
+// LND-FE-04 in a real browser: the 5-second home intro plays once per visit,
+// can be skipped by button or Esc, never under reduced motion, no layout shift.
+import { test, expect } from "@playwright/test";
+
+let ipSeq = 0;
+test.beforeEach(async ({ context }) => {
+  ipSeq += 1;
+  await context.setExtraHTTPHeaders({ "X-Real-IP": `10.83.0.${ipSeq}` });
+});
+
+const intro = (page) => page.evaluate(() => document.documentElement.getAttribute("data-intro"));
+
+test("plays on a fresh visit, h1 stays visible, ends by itself after about 5 s", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/");
+  expect(await intro(page)).toBe("play");
+  expect(await page.locator(".hero-reframe h1").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  await expect(page.locator("button.intro-skip")).toBeVisible();
+  await expect.poll(() => intro(page), { timeout: 8000 }).toBe("done");
+  await expect(page.locator("button.intro-skip")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__cls), "layout shift during the intro").toBeLessThan(0.1);
+});
+
+test("Skip button ends it at once (Arabic label)", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "usam-locale", value: "ar", url: baseURL }]);
+  await page.goto("/");
+  const skip = page.locator("button.intro-skip");
+  await expect(skip).toHaveText("تخطي المقدمة");
+  await skip.click();
+  expect(await intro(page)).toBe("done");
+  await expect(skip).toHaveCount(0);
+  const faded = await page.locator(".hero-reframe *").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
+  expect(faded).toBe(0);
+});
+
+test("Esc ends it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("button.intro-skip")).toBeVisible();
+  await page.keyboard.press("Escape");
+  expect(await intro(page)).toBe("done");
+});
+
+test("not again on reload or when coming back from another page", async ({ page }) => {
+  await page.goto("/");
+  expect(await intro(page)).toBe("play");
+  await page.reload();
+  expect(await intro(page)).toBeNull();
+  await page.goto("/about");
+  await page.locator("a[href=\"/\"]").first().click();
+  await page.waitForURL(/\/$/);
+  expect(await intro(page)).toBeNull();
+});
+
+test("reduced motion: never plays", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce", baseURL, extraHTTPHeaders: { "X-Real-IP": "10.83.1.1" } });
+  const page = await context.newPage();
+  await page.goto("/");
+  expect(await intro(page)).toBeNull();
+  await expect(page.locator("button.intro-skip")).toHaveCount(0);
+  await context.close();
+});

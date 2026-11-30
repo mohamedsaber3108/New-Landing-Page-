@@ -2,6 +2,7 @@
 
 // Primary navigation uses plain <a> anchors (see components/nav-link.tsx) so
 // links always navigate even if client hydration is incomplete.
+import { HomeIntroSkip } from "./home-intro";
 import { ScrollReveal } from "./scroll-reveal";
 import Link from "./nav-link";
 import { ContactInfo } from "./contact-info";
@@ -81,7 +82,7 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide }: { locale: Locale; 
 
 function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
   const h = siteCopy[locale].home;
-  return <ResearchLanding locale={locale} onGuide={onGuide} hero={<section className="hero-reframe section-shell"><div className="hero-intro"><span className="hero-kicker"><i />{h.kicker}</span><h1><>{h.heading.line1}<br /><em>{h.heading.em}</em><br />{h.heading.line3}</></h1><p>{h.intro}</p><div className="hero-actions"><button className="primary-button" onClick={onGuide}><Sparkles size={18} />{h.describe}</button><a className="quiet-button" href="#ecosystem">{h.seeEcosystem}</a></div></div><div className="hero-route-card"><div className="route-card-head"><span>{h.howYouStart}</span><b>{h.fromGoal}</b></div><div className="route-lanes">{h.steps.map((step, i) => <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><strong>{step.title}</strong><p>{step.body}</p></div>)}</div></div></section>} />;
+  return <ResearchLanding locale={locale} onGuide={onGuide} hero={<section className="hero-reframe section-shell"><HomeIntroSkip locale={locale} /><div className="hero-intro"><span className="hero-kicker"><i />{h.kicker}</span><h1><>{h.heading.line1}<br /><em>{h.heading.em}</em><br />{h.heading.line3}</></h1><p>{h.intro}</p><div className="hero-actions"><button className="primary-button" onClick={onGuide}><Sparkles size={18} />{h.describe}</button><a className="quiet-button" href="#ecosystem">{h.seeEcosystem}</a></div></div><div className="hero-route-card"><div className="route-card-head"><span>{h.howYouStart}</span><b>{h.fromGoal}</b></div><div className="route-lanes">{h.steps.map((step, i) => <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><strong>{step.title}</strong><p>{step.body}</p></div>)}</div></div></section>} />;
 }
 
 function InfoPage({ slug, locale, onGuide }: { slug: string; locale: Locale; onGuide: () => void }) {
