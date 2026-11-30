@@ -163,8 +163,9 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   const reference = (await sent.json()).data.reference;
   await page.getByRole("button", { name: "Leads" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
-  await page.getByLabel("Status").selectOption("received");
-  await page.getByLabel("Type").selectOption("enterprise");
+  // exact: each lead card also has a "Change status" menu (strict-mode clash in CI).
+  await page.getByLabel("Status", { exact: true }).selectOption("received");
+  await page.getByLabel("Type", { exact: true }).selectOption("enterprise");
   await page.getByRole("button", { name: "Show", exact: true }).click();
   const card = page.locator(".admin-lead", { hasText: reference });
   await expect(card).toBeVisible();
