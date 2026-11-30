@@ -105,3 +105,8 @@
   .nav-menu-panel,.nav-menu[data-open="true"] .nav-menu-panel{transform:none}
   .nav-menu-chevron svg,.mobile-nav-toggle svg{transition:none}
 }
+
+/* Package cards (owner order 017). Logical properties only, so RTL mirrors. */
+.packages-section{padding-block:80px;border-top:1px solid var(--line)}.packages-section .section-heading{max-width:720px;margin-bottom:36px}.packages-section .section-heading p{color:var(--ink-soft)}.package-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}.package-card{display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink)}.package-card h3{font-size:1.25rem;margin:0}.package-price{font-weight:650;color:var(--ink);margin:0}.package-features{list-style:none;margin:0;padding:0;color:var(--ink-soft);font-size:.9375rem;display:grid;gap:6px;flex:1}.package-cta{align-self:flex-start;min-height:44px;gap:8px}.package-note{margin-top:24px;font-size:.875rem;color:var(--ink-soft)}
+@media(max-width:1100px){.package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.package-grid{grid-template-columns:1fr}.packages-section{padding-block:56px}}
