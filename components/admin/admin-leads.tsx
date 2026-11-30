@@ -1,0 +1,162 @@
+"use client";
+
+// Admin Leads screen (LND-ADM-03, order 019 s.11, matrix O19-L09), read part.
+// Lists enquiries from GET /api/v1/admin/leads (real D1 rows, newest first),
+// filtered by status and type, with how long each has waited. Personal data
+// is shown only here, to a role with leads:view; every read is audited by the
+// route. Nothing personal goes into the URL. Status change and assignment
+// come in the next PR (they need an audited write route and an assignee field).
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+
+type Lead = {
+  id: number; reference: string; createdAt: string; kind: string; status: string;
+  name: string; email: string; organization: string | null; message: string;
+};
+type Page = { leads: Lead[]; next: string | null };
+type Result = { kind: "ok"; page: Page } | { kind: "failed" } | { kind: "ended" };
+
+async function load(status: string, kind: string, before: string | null): Promise<Result> {
+  const q = new URLSearchParams({ limit: "25" });
+  if (status) q.set("status", status);
+  if (kind) q.set("kind", kind);
+  if (before) q.set("beforeId", before);
+  try {
+    const res = await fetch(`/api/v1/admin/leads?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
+    if (res.status === 401) return { kind: "ended" };
+    if (!res.ok) return { kind: "failed" };
+    const json = (await res.json()) as { data?: { leads?: Lead[] }; meta?: { nextCursor?: string } };
+    if (!Array.isArray(json.data?.leads)) return { kind: "failed" };
+    return { kind: "ok", page: { leads: json.data.leads, next: json.meta?.nextCursor ?? null } };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+/** D1 CURRENT_TIMESTAMP is UTC without a zone (2026-11-30 18:05:00). */
+export function parseUtc(value: string): Date {
+  return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : value.replace(" ", "T") + "Z");
+}
+
+function utc(value: string, locale: AdminLocale): string {
+  const d = parseUtc(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
+  }).format(d) + " UTC";
+}
+
+export function waited(value: string, now: number): { days: number; hours: number } | null {
+  const t = parseUtc(value).getTime();
+  if (Number.isNaN(t)) return null;
+  const h = Math.max(0, Math.floor((now - t) / 3_600_000));
+  return { days: Math.floor(h / 24), hours: h % 24 };
+}
+
+export function AdminLeads({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
+  const L = t.leads;
+  const ids = useId();
+  const [status, setStatus] = useState("");
+  const [kind, setKind] = useState("");
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const ended = useRef(onSessionEnd);
+  useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
+
+  const apply = useCallback((r: Result, append: boolean) => {
+    setBusy(false);
+    setNow(Date.now());
+    if (r.kind === "ended") { ended.current(); return; }
+    if (r.kind === "failed") { setFailed(true); return; }
+    setFailed(false);
+    setLeads((old) => (append ? [...old, ...r.page.leads] : r.page.leads));
+    setNext(r.page.next);
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    void load("", "", null).then((r) => { if (live) apply(r, false); });
+    return () => { live = false; };
+  }, [apply]);
+
+  const show = (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setOpen(null);
+    void load(status, kind, null).then((r) => apply(r, false));
+  };
+  const retryFirst = () => {
+    if (busy) return;
+    setBusy(true);
+    void load(status, kind, null).then((r) => apply(r, false));
+  };
+  const more = () => {
+    if (busy || !next) return;
+    setBusy(true);
+    void load(status, kind, next).then((r) => apply(r, true));
+  };
+
+  return (
+    <section className="admin-leads" aria-labelledby={`${ids}-h`} aria-busy={busy}>
+      <h2 id={`${ids}-h`}>{L.heading}</h2>
+      <form className="admin-filters" onSubmit={show}>
+        <label htmlFor={`${ids}-status`}>{L.status}</label>
+        <select id={`${ids}-status`} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">{L.all}</option>
+          {(Object.keys(L.statuses) as (keyof typeof L.statuses)[]).map((s) => <option key={s} value={s}>{L.statuses[s]}</option>)}
+        </select>
+        <label htmlFor={`${ids}-kind`}>{L.kind}</label>
+        <select id={`${ids}-kind`} value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="">{L.all}</option>
+          {(Object.keys(L.kinds) as (keyof typeof L.kinds)[]).map((k) => <option key={k} value={k}>{L.kinds[k]}</option>)}
+        </select>
+        <button type="submit" className="admin-button secondary" aria-disabled={busy}>{L.apply}</button>
+      </form>
+      <p className="admin-status" role="status" aria-live="polite">{busy ? L.loading : failed ? L.failed : L.count(leads.length)}</p>
+      {!busy && !failed && leads.length === 0 && <p>{L.empty}</p>}
+      {leads.length > 0 && (
+        <ul className="admin-lead-list" role="list">
+          {leads.map((lead) => {
+            const w = waited(lead.createdAt, now);
+            const msgId = `${ids}-msg-${lead.id}`;
+            const isOpen = open === lead.id;
+            return (
+              <li key={lead.id} className="admin-lead" data-status={lead.status}>
+                <div className="admin-lead-head">
+                  <h3><bdi dir="ltr">{lead.reference}</bdi></h3>
+                  <span className="admin-tag">{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</span>
+                  <span className="admin-tag">{L.kinds[lead.kind as keyof typeof L.kinds] ?? lead.kind}</span>
+                </div>
+                <dl className="admin-lead-facts">
+                  <dt>{L.received}</dt>
+                  <dd><time dateTime={lead.createdAt}>{utc(lead.createdAt, locale)}</time>{w && <> ({L.age(w.days, w.hours)})</>}</dd>
+                  <dt>{L.from}</dt>
+                  <dd>{lead.name}</dd>
+                  <dt>{L.email}</dt>
+                  <dd dir="ltr">{lead.email}</dd>
+                  {lead.organization && <><dt>{L.organization}</dt><dd>{lead.organization}</dd></>}
+                </dl>
+                <button type="button" className="admin-link-button" aria-expanded={isOpen} aria-controls={msgId} onClick={() => setOpen(isOpen ? null : lead.id)}>
+                  {isOpen ? L.hideMessage : L.showMessage}
+                </button>
+                <p id={msgId} className="admin-lead-message" hidden={!isOpen} dir="auto">{lead.message}</p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {(next || failed) && (
+        <p>
+          <button type="button" className="admin-button secondary" onClick={failed && leads.length === 0 ? retryFirst : more} aria-disabled={busy}>
+            {failed ? L.retry : L.more}
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}

@@ -18,6 +18,7 @@ import { dirFor, writeLocaleCookie } from "@/lib/locale";
 import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { AdminOverview } from "./admin-overview";
+import { AdminLeads } from "./admin-leads";
 import { Modal } from "./modal";
 import { UsamLogo } from "../usam-logo";
 
@@ -130,6 +131,8 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
 
 export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
+  // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
+  const [section, setSection] = useState<"overview" | "leads">("overview");
   const t = adminCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -420,7 +423,15 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <dt>{t.home.role}</dt>
                 <dd>{t.roles[user.role] ?? user.role}</dd>
               </dl>
-              <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+              <nav className="admin-tabs" aria-label={t.tabs.label}>
+                <button type="button" className="admin-tab" aria-pressed={section === "overview"} onClick={() => setSection("overview")}>{t.tabs.overview}</button>
+                {user.permissions.includes("leads:view") && (
+                  <button type="button" className="admin-tab" aria-pressed={section === "leads"} onClick={() => setSection("leads")}>{t.leads.tab}</button>
+                )}
+              </nav>
+              {section === "leads" && user.permissions.includes("leads:view")
+                ? <AdminLeads t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
               <h2>{t.home.canDo}</h2>
               <ul className="admin-perms">
                 {user.permissions.map((p) => <li key={p}>{t.permissions[p] ?? p}</li>)}

@@ -153,6 +153,26 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(page.locator(".admin-card[data-card=last_audit] .admin-card-value")).toContainText("UTC");
   await expect(page.locator(".admin-overview .is-error")).toHaveCount(0);
   await noSerious(page, "home");
+
+  // LND-ADM-03 Leads screen: a real enquiry sent through the public API shows up.
+  const sent = await page.request.post("/api/v1/leads", {
+    headers: { "Content-Type": "application/json", "Idempotency-Key": `e2e-lead-${Date.now()}` },
+    data: { name: "E2E Lead Person", email: "e2e.lead@example.test", kind: "enterprise", locale: "en", message: "An enquiry for the admin leads e2e test." },
+  });
+  expect(sent.status(), await sent.text()).toBeLessThan(300);
+  const reference = (await sent.json()).data.reference;
+  await page.getByRole("button", { name: "Leads" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
+  await page.getByLabel("Status").selectOption("received");
+  await page.getByLabel("Type").selectOption("enterprise");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  const card = page.locator(".admin-lead", { hasText: reference });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("e2e.lead@example.test");
+  await card.getByRole("button", { name: "Show message" }).click();
+  await expect(card.locator(".admin-lead-message")).toHaveText("An enquiry for the admin leads e2e test.");
+  expect(page.url()).not.toContain("e2e.lead");
+  await noSerious(page, "leads");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 

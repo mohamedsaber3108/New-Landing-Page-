@@ -410,6 +410,7 @@ export async function listOwnLeads(): Promise<
  */
 export async function listAllLeads(opts: {
   kind?: string | null;
+  status?: string | null;
   limit?: number;
   beforeId?: number | null;
 }): Promise<
@@ -448,6 +449,7 @@ export async function listAllLeads(opts: {
 
     const conditions = [];
     if (opts.kind) conditions.push(eq(enquiries.kind, opts.kind));
+    if (opts.status) conditions.push(eq(enquiries.status, opts.status));
     if (opts.beforeId != null) conditions.push(lt(enquiries.id, opts.beforeId));
 
     const rows = await (conditions.length
