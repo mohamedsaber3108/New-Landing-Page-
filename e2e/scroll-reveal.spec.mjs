@@ -47,3 +47,36 @@ test("Back to home after scrolling: sections stay visible", async ({ page }) => 
   );
   expect(hidden, "sections on screen after Back are fully visible").toBe(0);
 });
+
+test("keyboard: a focused link is never inside a hidden section", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(page.locator(sections).last()).toHaveAttribute("data-reveal", "hidden");
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      const sec = el && el.closest("[data-reveal]");
+      return sec ? sec.getAttribute("data-reveal") : "none";
+    });
+    expect(state, `focus after Tab ${i + 1}`).not.toBe("hidden");
+  }
+});
+
+test("a #hash link to a lower section shows it at once", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.goto("/#packages");
+  const target = page.locator("#packages");
+  expect(await target.getAttribute("data-reveal")).not.toBe("hidden");
+  await expect.poll(() => target.evaluate((el) => getComputedStyle(el.closest("section")).opacity)).toBe("1");
+});
+
+test("print shows every section", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(page.locator(sections).last()).toHaveAttribute("data-reveal", "hidden");
+  await page.emulateMedia({ media: "print" });
+  const faded = await page.locator(sections).evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
+  expect(faded).toBe(0);
+});

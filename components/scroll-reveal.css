@@ -16,5 +16,5 @@
   [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 @media print {
-  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
