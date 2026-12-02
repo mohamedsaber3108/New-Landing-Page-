@@ -27,9 +27,29 @@ export function proxy(request?: NextRequest) {
   if (admin) response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   for (const [name, value] of Object.entries(PAGE_SECURITY_HEADERS)) response.headers.set(name, value);
   // LM-SEC-05 full CSP: a fresh nonce per page response. vinext reads the
-  // nonce from this response header and puts it on every script it writes.
-  response.headers.set("Content-Security-Policy", pageCsp(newNonce()));
+  // nonce from this response header (enforced or report-only) and puts it on
+  // every script it writes.
+  response.headers.set(cspHeaderName(), pageCsp(newNonce()));
   return response;
+}
+
+/**
+ * CSP_MODE picks how the browser treats the policy, without a code change:
+ *   "enforce"      -> Content-Security-Policy (blocks what the policy forbids)
+ *   anything else  -> Content-Security-Policy-Report-Only (default: the
+ *                     browser only logs what it would block)
+ * The default is report-only for the first deploy (judges, PR #43). Set
+ * CSP_MODE=enforce in the server env once the console shows no refusals,
+ * then restart the service. The nonce is sent in both modes.
+ * Trade-off in report-only: only ONE CSP header is sent, because vinext reads
+ * the nonce from the enforced header when one exists and would then find no
+ * script-src. So frame-ancestors, base-uri, form-action and object-src are
+ * reported, not enforced, until CSP_MODE=enforce. Framing stays blocked by
+ * X-Frame-Options: DENY in both modes.
+ */
+export function cspHeaderName(): "Content-Security-Policy" | "Content-Security-Policy-Report-Only" {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+  return env.CSP_MODE?.trim().toLowerCase() === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
 }
 
 /** 16 random bytes, base64. Only [A-Za-z0-9+/=], so it is safe in HTML. */
