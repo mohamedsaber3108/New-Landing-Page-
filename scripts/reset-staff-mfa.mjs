@@ -19,7 +19,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { appendRowSync, readKey } from "./audit-chain.mjs";
+import { appendRowSync, readKey, rowHash } from "./audit-chain.mjs";
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
@@ -33,15 +33,42 @@ function ask(prompt) {
   });
 }
 
+// Same rules as scrubText in lib/api/audit.ts: no e-mail or phone number in
+// the log, 200 code points at most.
+const EMAIL = /[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+/g;
+const PHONE = /\+?\d[\d\s().-]{5,}\d/g;
+export function scrubReason(text) {
+  const clean = String(text)
+    .replace(EMAIL, "[email]")
+    .replace(PHONE, (m) => (m.replace(/\D/g, "").length >= 8 && !/^\d{4}-\d{2}-\d{2}/.test(m) ? "[number]" : m));
+  return Array.from(clean).slice(0, 200).join("");
+}
+
+/** The newest audit row must verify with this key, so a wrong key never extends the chain. */
+export function checkChainHead(db, key) {
+  const last = db.prepare("SELECT * FROM admin_audit ORDER BY id DESC LIMIT 1").get();
+  if (!last) return;
+  if (rowHash(key, last.prev_hash, last) !== last.hash) {
+    throw new Error("The newest audit row does not verify with this USAM_AUDIT_HMAC_KEY (wrong key or a changed log). Nothing changed; run scripts/audit-verify.mjs.");
+  }
+}
+
+/** Who the e-mail belongs to, for the confirm step (no secrets). */
+export function findStaff(db, email) {
+  return db.prepare("SELECT id, display_name, role, mfa_enabled_at FROM staff_users WHERE email = ?").get(email) ?? null;
+}
+
 /**
  * Reset MFA for the account with this e-mail, with its audit entry, in one
  * transaction (all or nothing). Returns { id, backupCodes, sessions }.
  */
 export function resetStaffMfa(db, { email, reason }, auditKey) {
-  const cleanReason = String(reason ?? "").trim();
-  if (cleanReason.length < 5 || cleanReason.length > 200) throw new Error("--reason is required (5 to 200 characters), for the audit log.");
+  const raw = String(reason ?? "").trim();
+  if (raw.length < 5 || raw.length > 200) throw new Error("--reason is required (5 to 200 characters), for the audit log.");
+  const cleanReason = scrubReason(raw);
   db.exec("BEGIN IMMEDIATE");
   try {
+    checkChainHead(db, auditKey);
     const user = db.prepare("SELECT id, role, mfa_enabled_at FROM staff_users WHERE email = ?").get(email);
     if (!user) throw new Error("No staff account with that email.");
     const id = Number(user.id);
@@ -76,8 +103,6 @@ async function main() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("--email must be a valid email.");
   // Fail closed before touching anything: no audit key, no reset.
   const auditKey = readKey(arg("vars"));
-  const again = (await ask("Type the email again to reset MFA for it: ")).trim().toLowerCase();
-  if (again !== email) throw new Error("The emails do not match. Nothing changed.");
 
   const dir = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject";
   const files = readdirSync(dir).filter((f) => f.endsWith(".sqlite") && f !== "metadata.sqlite");
@@ -85,6 +110,11 @@ async function main() {
   const { DatabaseSync } = await import("node:sqlite");
   const db = new DatabaseSync(join(dir, files[0]));
   try {
+    const user = findStaff(db, email);
+    if (!user) throw new Error("No staff account with that email. Nothing changed.");
+    console.log(`Found staff #${user.id}: ${user.display_name}, role ${user.role}, MFA ${user.mfa_enabled_at ? "on" : "off"}.`);
+    const again = (await ask("Type the email again to reset MFA for this person: ")).trim().toLowerCase();
+    if (again !== email) throw new Error("The emails do not match. Nothing changed.");
     const r = resetStaffMfa(db, { email, reason }, auditKey);
     console.log(`MFA reset for staff #${r.id}: ${r.backupCodes} backup codes removed, ${r.sessions} sessions ended. They must enrol again at /admin.`);
   } finally {

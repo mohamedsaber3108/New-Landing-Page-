@@ -6,7 +6,8 @@ import path from "node:path";
 import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import * as chain from "../scripts/audit-chain.mjs";
-import { resetStaffMfa } from "../scripts/reset-staff-mfa.mjs";
+import { scrubText } from "@/lib/api/audit";
+import { findStaff, resetStaffMfa, scrubReason } from "../scripts/reset-staff-mfa.mjs";
 
 const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as { DatabaseSync: typeof DatabaseSyncType };
 const KEY = "r".repeat(40); // test-only
@@ -70,5 +71,36 @@ describe("reset-staff-mfa (L-A1d)", () => {
     expect(one("SELECT mfa_secret_enc FROM staff_users WHERE id = 1").mfa_secret_enc).toBe("enc-secret");
     expect(one("SELECT COUNT(*) AS n FROM staff_sessions WHERE user_id = 1").n).toBe(2);
     expect(one("SELECT COUNT(*) AS n FROM staff_backup_codes WHERE user_id = 1").n).toBe(10);
+  });
+
+  it("the reason is scrubbed like the app's audit text (no e-mail or phone)", () => {
+    resetStaffMfa(db, { email: "lost.phone@example.test", reason: "asked by boss@example.org, call +20 100 123 4567" }, KEY);
+    const reasonText = String(audit()[0].reason);
+    expect(reasonText).toBe(scrubText("asked by boss@example.org, call +20 100 123 4567"));
+    expect(reasonText).not.toMatch(/boss|example\.org|4567/);
+    for (const sample of ["on 2026-12-02 by phone", "x a@b.co y", "call 0100 123 4567 now", "😀".repeat(250)]) expect(scrubReason(sample)).toBe(scrubText(sample));
+  });
+
+  it("a wrong audit key never extends the chain: nothing changes", () => {
+    resetStaffMfa(db, { email: "other@example.test", reason: "first reset, right key" }, KEY);
+    expect(() => resetStaffMfa(db, { email: "lost.phone@example.test", reason: "second reset, wrong key" }, "w".repeat(40))).toThrow(/does not verify/);
+    expect(audit()).toHaveLength(1);
+    expect(one("SELECT mfa_secret_enc FROM staff_users WHERE id = 1").mfa_secret_enc).toBe("enc-secret");
+  });
+
+  it("the confirm step names the person (id, name, role) and an unknown e-mail finds no one", () => {
+    expect(findStaff(db, "lost.phone@example.test")).toMatchObject({ id: 1, display_name: "Lost Phone", role: "admin" });
+    expect(findStaff(db, "nobody@example.test")).toBeNull();
+  });
+
+  it("no audit key: readKey refuses before anything is read", () => {
+    const ENV = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process!.env!;
+    const saved = ENV.USAM_AUDIT_HMAC_KEY;
+    delete ENV.USAM_AUDIT_HMAC_KEY;
+    try {
+      expect(() => chain.readKey("/nonexistent/dev.vars")).toThrow(/USAM_AUDIT_HMAC_KEY is not set/);
+    } finally {
+      if (saved !== undefined) ENV.USAM_AUDIT_HMAC_KEY = saved;
+    }
   });
 });
