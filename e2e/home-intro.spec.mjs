@@ -97,12 +97,14 @@ test("320 px: a cookie banner has priority, the Skip button moves clear of it", 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   expect(await intro(page)).toBe("play");
-  // The real banner shows only when optional tech exists (none today): add one with the real class.
+  await expect(page.locator("button.intro-skip")).toBeVisible();
+  // The real banner shows only when optional tech exists (none today): add one with the real
+  // class, outside the React root and after hydration, so React does not redo the page.
   await page.evaluate(() => {
     const b = document.createElement("div");
     b.className = "cookie-banner";
     b.innerHTML = "<div class=cookie-banner-inner><div class=cookie-banner-text><strong>Cookies</strong><p>Test banner with two lines of text to give it a real height on a small screen.</p></div></div>";
-    document.querySelector(".usam-app").appendChild(b);
+    document.body.appendChild(b);
   });
   const a = await page.locator("button.intro-skip").boundingBox();
   const b = await page.locator(".cookie-banner").boundingBox();
