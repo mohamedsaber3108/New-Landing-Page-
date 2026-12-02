@@ -32,6 +32,14 @@ export type AdminCopy = {
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
     kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise", string>;
   };
+  audit: {
+    tab: string; heading: string; intro: string; result: string; from: string; to: string; all: string; apply: string;
+    loading: string; failed: string; retry: string; empty: string; more: string; count: (n: number) => string;
+    when: string; who: string; action: string; target: string; change: string; badDates: string;
+    results: Record<"success" | "denied" | "failed", string>;
+    actors: Record<"staff" | "break_glass" | "anonymous" | "server_cli", string>;
+    actions: Record<string, string>;
+  };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
@@ -138,6 +146,36 @@ const en: AdminCopy = {
     saveFailed: "The status could not be saved.",
     statuses: { received: "Received", triaged: "Triaged", assigned: "Assigned", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
     kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise" },
+  },
+  audit: {
+    tab: "Audit log",
+    heading: "Audit log",
+    intro: "Every staff action, sign-in and refused try, newest first. Rows cannot be edited.",
+    result: "Result",
+    from: "From (UTC date)",
+    to: "To (UTC date)",
+    all: "All",
+    apply: "Show",
+    loading: "Loading the audit log…",
+    failed: "The audit log could not be loaded.",
+    retry: "Try again",
+    empty: "No entries match these filters.",
+    more: "Show older entries",
+    count: (n) => (n === 1 ? "1 entry shown" : `${n} entries shown`),
+    when: "When",
+    who: "Who",
+    action: "Action",
+    target: "Target",
+    change: "Change",
+    badDates: "The start date must be on or before the end date.",
+    results: { success: "Done", denied: "Refused", failed: "Failed" },
+    actors: { staff: "Staff", break_glass: "Emergency token", anonymous: "Not signed in", server_cli: "Server tool" },
+    actions: {
+      "auth:login": "Sign-in", "auth:login-mfa": "Sign-in code", "auth:logout": "Sign-out",
+      "auth:mfa-setup": "Two-step set-up started", "auth:mfa-verify": "Two-step set-up confirmed",
+      "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes",
+      "staff:create": "Staff account created",
+    },
   },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
@@ -279,6 +317,36 @@ const ar: AdminCopy = {
     saveFailed: "تعذّر حفظ الحالة.",
     statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
     kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال" },
+  },
+  audit: {
+    tab: "سجل التدقيق",
+    heading: "سجل التدقيق",
+    intro: "كل إجراء للموظفين وكل تسجيل دخول وكل محاولة مرفوضة، الأحدث أولًا. لا يمكن تعديل السجلات.",
+    result: "النتيجة",
+    from: "من (تاريخ UTC)",
+    to: "إلى (تاريخ UTC)",
+    all: "الكل",
+    apply: "عرض",
+    loading: "جارٍ تحميل سجل التدقيق…",
+    failed: "تعذّر تحميل سجل التدقيق.",
+    retry: "حاول مرة أخرى",
+    empty: "لا توجد سجلات بهذه الفلاتر.",
+    more: "عرض الأقدم",
+    count: (n) => `المعروض: ${n}`,
+    when: "الوقت",
+    who: "المنفّذ",
+    action: "الإجراء",
+    target: "الهدف",
+    change: "التغيير",
+    badDates: "يجب أن يكون تاريخ البداية في يوم النهاية أو قبله.",
+    results: { success: "تم", denied: "مرفوض", failed: "فشل" },
+    actors: { staff: "موظف", break_glass: "رمز الطوارئ", anonymous: "غير مسجّل الدخول", server_cli: "أداة الخادم" },
+    actions: {
+      "auth:login": "تسجيل الدخول", "auth:login-mfa": "رمز تسجيل الدخول", "auth:logout": "تسجيل الخروج",
+      "auth:mfa-setup": "بدء إعداد التحقق بخطوتين", "auth:mfa-verify": "تأكيد التحقق بخطوتين",
+      "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة",
+      "staff:create": "إنشاء حساب موظف",
+    },
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
