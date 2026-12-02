@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./fonts.css";
 import "./globals.css";
 import "./research-landing.css";
 import "../components/usam-logo.css";
 import "./motion-tokens.css";
 import "../components/scroll-reveal.css";
+import "../components/home-intro.css";
+import { INTRO_BOOT } from "@/lib/intro";
 import { siteMetadata } from "@/lib/site-metadata";
 import { dirFor } from "@/lib/locale";
 import { requestLocale } from "@/lib/request-locale";
@@ -25,8 +28,14 @@ export default async function RootLayout({
   // Server-rendered from the usam-locale cookie; unknown -> lang=en dir=ltr.
   const locale = await requestLocale();
   return (
-    <html lang={locale} dir={dirFor(locale)}>
-      <body className="antialiased">{children}</body>
+    // suppressHydrationWarning: the intro script may set data-intro on <html> before React hydrates.
+    <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
+      <body className="antialiased">
+        {/* Constant script, no user input: starts the home intro before first paint (lib/intro.ts).
+            next/script beforeInteractive puts it at the top of <head> with the page's CSP nonce (PR #43). */}
+        <Script id="usam-intro-boot" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
+        {children}
+      </body>
     </html>
   );
 }
