@@ -31,7 +31,8 @@ test("Skip button ends it at once (Arabic label)", async ({ page, context, baseU
   await context.addCookies([{ name: "usam-locale", value: "ar", url: baseURL }]);
   await page.goto("/");
   const skip = page.locator("button.intro-skip");
-  await expect(skip).toHaveText("تخطي المقدمة");
+  await expect(skip).toHaveAccessibleName("تخطي المقدمة");
+  await expect(skip.locator("kbd")).toHaveText("Esc");
   await skip.click();
   expect(await intro(page)).toBe("done");
   await expect(skip).toHaveCount(0);
@@ -79,11 +80,45 @@ for (const locale of ["en", "ar"]) {
   });
 }
 
-test("first Tab ends the intro, so focus never lands on a control still fading in", async ({ page }) => {
+test("Skip is first in tab order; the next Tab ends the intro, so focus never lands on a control still fading in", async ({ page }) => {
   await page.goto("/");
+  expect(await intro(page)).toBe("play");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("button.intro-skip")).toBeFocused();
+  await expect(page.locator("button.intro-skip")).toHaveAttribute("aria-keyshortcuts", "Escape");
   expect(await intro(page)).toBe("play");
   await page.keyboard.press("Tab");
   expect(await intro(page)).toBe("done");
   const faded = await page.locator(".hero-reframe *").evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length);
   expect(faded).toBe(0);
+});
+
+test("320 px: a cookie banner has priority, the Skip button moves clear of it", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  expect(await intro(page)).toBe("play");
+  // The real banner shows only when optional tech exists (none today): add one with the real class.
+  await page.evaluate(() => {
+    const b = document.createElement("div");
+    b.className = "cookie-banner";
+    b.innerHTML = "<div class=cookie-banner-inner><div class=cookie-banner-text><strong>Cookies</strong><p>Test banner with two lines of text to give it a real height on a small screen.</p></div></div>";
+    document.querySelector(".usam-app").appendChild(b);
+  });
+  const a = await page.locator("button.intro-skip").boundingBox();
+  const b = await page.locator(".cookie-banner").boundingBox();
+  expect(a && b).toBeTruthy();
+  const overlap = !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+  expect(overlap, "Skip covers the cookie banner").toBe(false);
+  expect(a.x + a.width).toBeLessThanOrEqual(320);
+  const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollW).toBeLessThanOrEqual(320);
+});
+
+test("the boot script carries the page CSP nonce (PR #43)", async ({ page }) => {
+  const res = await page.goto("/");
+  const h = res.headers();
+  const nonce = /'nonce-([^']+)'/.exec(h["content-security-policy"] ?? h["content-security-policy-report-only"] ?? "")?.[1];
+  const boot = page.locator("script#usam-intro-boot");
+  await expect(boot).toHaveCount(1);
+  if (nonce) expect(await boot.evaluate((el) => el.nonce)).toBe(nonce);
 });

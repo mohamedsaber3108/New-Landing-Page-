@@ -34,10 +34,11 @@ export function HomeIntroSkip({ locale }: { locale: "en" | "ar" }) {
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(endIntro, heroMs() + 100);
-    // Esc ends it; so does the first Tab or any focus move outside the Skip
-    // button, so keyboard users never land on a control that is still fading in.
+    // Esc ends it. The Skip button is the first thing in the page (judges,
+    // PR #30), so the first Tab lands on it; any focus move outside it ends the
+    // intro, so keyboard users never land on a control still fading in.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "Tab") endIntro();
+      if (e.key === "Escape") endIntro();
     };
     const onFocus = (e: FocusEvent) => {
       if (!(e.target as Element | null)?.closest?.(".intro-skip")) endIntro();
@@ -52,8 +53,10 @@ export function HomeIntroSkip({ locale }: { locale: "en" | "ar" }) {
   }, [playing]);
   if (!playing) return null;
   return (
-    <button type="button" className="intro-skip" onClick={endIntro}>
+    <button type="button" className="intro-skip" onClick={endIntro} aria-keyshortcuts="Escape" lang={locale}>
       {LABEL[locale]}
+      {/* Visible hint that Esc also skips; the accessible name stays the label. */}
+      <kbd className="intro-skip-key" aria-hidden="true">Esc</kbd>
     </button>
   );
 }

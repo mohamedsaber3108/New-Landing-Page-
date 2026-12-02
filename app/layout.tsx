@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./fonts.css";
 import "./globals.css";
 import "./research-landing.css";
@@ -30,8 +31,9 @@ export default async function RootLayout({
     // suppressHydrationWarning: the intro script may set data-intro on <html> before React hydrates.
     <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
       <body className="antialiased">
-        {/* Constant script, no user input: starts the home intro before first paint (lib/intro.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
+        {/* Constant script, no user input: starts the home intro before first paint (lib/intro.ts).
+            next/script beforeInteractive puts it at the top of <head> with the page's CSP nonce (PR #43). */}
+        <Script id="usam-intro-boot" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
         {children}
       </body>
     </html>

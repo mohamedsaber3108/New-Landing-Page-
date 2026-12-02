@@ -47,6 +47,19 @@ html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(3) { animatio
   font-weight: 600;
   cursor: pointer;
 }
+.intro-skip { display: inline-flex; align-items: center; gap: 10px; }
+.intro-skip-key {
+  font: inherit;
+  font-size: .78em;
+  font-weight: 700;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  opacity: .8;
+}
+/* A cookie banner (fixed bottom bar) has priority: the Skip button moves to
+   the top, below the header, so it never covers the banner (judges, PR #30). */
+html:has(.cookie-banner) .intro-skip { inset-block-end: auto; inset-block-start: 92px; }
 .usam-dark .intro-skip { background: #082f2c; color: #f1f5f4; }
 .intro-skip:focus-visible { outline: 3px solid var(--accent, #16736d); outline-offset: 3px; }
 
