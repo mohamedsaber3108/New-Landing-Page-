@@ -14,6 +14,19 @@
 // --vars file, default ~/.usam/dev.vars): nothing changes. The e-mail is never
 // written to the audit log. After it: the person signs in with their
 // passphrase and enrols MFA again (super_admin and admin must).
+//
+// What it does NOT change: the passphrase stays the same. Because the reset
+// also clears the lock and failed tries, a stolen passphrase plus a convincing
+// phone call is the whole attack, so the identity check matters:
+//   - Only the OWNER approves a reset, never the person asking for it.
+//   - Call the person back on a number already on file (not one they give in
+//     the request) and check who they are before running this.
+//   - Keep names and numbers out of --reason: it shows in the process list.
+// Undo: if the wrong person was reset, stop the service and restore the
+// .wrangler/state backup taken before the run, or have the person enrol
+// again. The audit row stays and is correct either way.
+// Last step: run node scripts/audit-verify.mjs (exit 0 = chain intact).
+// Runbook: docs/staff-mfa-reset.md.
 
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
