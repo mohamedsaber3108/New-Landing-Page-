@@ -26,19 +26,53 @@ export function proxy(request?: NextRequest) {
   // L-A3a: the staff area is never indexed (the page also has robots noindex).
   if (admin) response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   for (const [name, value] of Object.entries(PAGE_SECURITY_HEADERS)) response.headers.set(name, value);
+  // LM-SEC-05 full CSP: a fresh nonce per page response. vinext reads the
+  // nonce from this response header and puts it on every script it writes.
+  response.headers.set("Content-Security-Policy", pageCsp(newNonce()));
   return response;
 }
 
+/** 16 random bytes, base64. Only [A-Za-z0-9+/=], so it is safe in HTML. */
+export function newNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
 /**
- * Security headers for every page (LM-SEC-05). Safe set that does not touch
- * scripts: the pages carry inline framework data scripts, so a script-src
- * policy needs nonces first (follow-up). HSTS is set where TLS ends (nginx).
+ * The page Content-Security-Policy. Scripts run only with this response's
+ * nonce ('strict-dynamic' lets those scripts load the app's own chunks).
+ * Styles keep 'unsafe-inline' because React writes style attributes; the
+ * rest is same-origin only. HSTS is set where TLS ends (nginx).
+ */
+export function pageCsp(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join("; ");
+}
+
+/**
+ * Security headers for every page (LM-SEC-05). The Content-Security-Policy is
+ * set per response in proxy() because it carries a fresh nonce.
  */
 export const PAGE_SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
-  "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
 } as const;
 
