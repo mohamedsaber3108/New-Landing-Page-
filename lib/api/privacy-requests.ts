@@ -132,6 +132,15 @@ export async function createPrivacyRequest(args: {
   return { ok: true, status: 201, body: { ...body } };
 }
 
+/**
+ * Fields the staff Privacy screen shows (O19-L10). The list returns only
+ * these: no user id, staff note or assignee (those come with the write step).
+ */
+export const STAFF_PRIVACY_LIST_FIELDS = [
+  "id", "reference", "createdAt", "requestType", "status", "identityVerified",
+  "name", "email", "relatedReference", "locale", "message",
+] as const;
+
 /** Staff: list privacy requests for the admin queue. */
 export async function listPrivacyRequests(opts: {
   status?: string | null;
@@ -141,10 +150,25 @@ export async function listPrivacyRequests(opts: {
   | { ok: true; requests: Array<Record<string, unknown>> }
   | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
 > {
-  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  // 201: the admin route asks for one extra row to know whether an older page exists.
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 201);
   try {
     const db = getDb() as unknown as Db;
-    const base = db.select().from(privacyRequests);
+    const base = db
+      .select({
+        id: privacyRequests.id,
+        reference: privacyRequests.reference,
+        createdAt: privacyRequests.createdAt,
+        requestType: privacyRequests.requestType,
+        status: privacyRequests.status,
+        identityVerified: privacyRequests.identityVerified,
+        name: privacyRequests.name,
+        email: privacyRequests.email,
+        relatedReference: privacyRequests.relatedReference,
+        locale: privacyRequests.locale,
+        message: privacyRequests.message,
+      })
+      .from(privacyRequests);
     const conditions = [];
     if (opts.status) conditions.push(eq(privacyRequests.status, opts.status));
     if (opts.beforeId != null) conditions.push(lt(privacyRequests.id, opts.beforeId));

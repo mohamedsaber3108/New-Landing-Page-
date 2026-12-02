@@ -97,3 +97,6 @@
 .admin-audit-row.result-failed,.admin-audit-row.result-denied{border-inline-start:4px solid var(--accent)}
 .admin-filters input[type=date]{min-block-size:44px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit}
 .admin-field-error{flex-basis:100%;margin:0;font-weight:700}
+.admin-table{inline-size:100%;border-collapse:collapse;margin:0 0 16px}
+.admin-table th,.admin-table td{padding:8px 10px;border-block-end:1px solid var(--line);text-align:start}
+.admin-table th{font-weight:700}
