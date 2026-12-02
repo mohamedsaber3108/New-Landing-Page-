@@ -75,3 +75,27 @@ test("Arabic contact form errors have no English", async ({ page }) => {
   await expect(page.locator(".lead-error[role=\"alert\"]")).toBeVisible();
   expect(await englishLeft(page, "main"), "contact page with errors").toEqual([]);
 });
+
+test("Arabic pages load the self-hosted Arabic fonts; English pages fetch at most the body file", async ({ page, browser, baseURL }) => {
+  const fontUrls = [];
+  page.on("request", (r) => { if (r.resourceType() === "font") fontUrls.push(new URL(r.url()).host + new URL(r.url()).pathname); });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check("700 16px \"Noto Kufi Arabic\"", "\u0646\u0635"))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check("400 16px \"Noto Sans Arabic\"", "\u0646\u0635"))).toBe(true);
+  expect(fontUrls.length).toBeGreaterThan(0);
+  const host = new URL(baseURL).host;
+  expect(fontUrls.every((u) => u.startsWith(host + "/fonts/"))).toBe(true);
+
+  const en = await browser.newContext({ baseURL, extraHTTPHeaders: { "X-Real-IP": "10.81.9.1" } });
+  const p2 = await en.newPage();
+  const enFonts = [];
+  p2.on("request", (r) => { if (r.resourceType() === "font") enFonts.push(r.url()); });
+  await p2.goto("/");
+  await p2.evaluate(() => document.fonts.ready);
+  // The English page shows one Arabic word (the language switch), so at most the
+  // small body file may load; the heading font never does.
+  expect(enFonts.filter((u) => u.includes("/fonts/noto-kufi")), "English home must not download the Arabic heading font").toEqual([]);
+  expect(enFonts.filter((u) => u.includes("/fonts/noto-")).length).toBeLessThanOrEqual(1);
+  await en.close();
+});

@@ -18,7 +18,20 @@ const SIGN_IN_PATH = "/signin-with-chatgpt";
 const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
 
+/**
+ * LM-SEC-06: the oai-authenticated-user-* headers are only true when a trusted
+ * platform in front of this app sets them and drops any copy a visitor sent.
+ * The self-hosted server (nginx -> wrangler dev) does neither, so anyone could
+ * send them and pose as a signed-in user. They are therefore IGNORED unless
+ * USAM_TRUST_PLATFORM_IDENTITY=1 (set it only behind such a platform).
+ */
+export function platformIdentityTrusted(): boolean {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+  return env.USAM_TRUST_PLATFORM_IDENTITY === "1";
+}
+
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
+  if (!platformIdentityTrusted()) return null;
   const requestHeaders = await headers();
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
