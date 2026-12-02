@@ -149,8 +149,8 @@ exports[`server HTML (ar) > /sitemap 1`] = `
 
 exports[`server HTML (ar) > /status 1`] = `
 {
-  "bytes": 33596,
-  "sha256": "98badc7b00ac7d034d75b301471dc297cbe2e2f056d15603d808c2de78e3da15",
+  "bytes": 35081,
+  "sha256": "dcbeded3ec7e0d74cf2d93d97e16382cee6ec19ec675066a6fc1b697194dddc9",
 }
 `;
 
@@ -324,8 +324,8 @@ exports[`server HTML (en) > /sitemap 1`] = `
 
 exports[`server HTML (en) > /status 1`] = `
 {
-  "bytes": 33890,
-  "sha256": "ce38f6707af4be60518512e4332d180e641b75121cf12ecbd6cd62ab055c392d",
+  "bytes": 34860,
+  "sha256": "d0ff31b678b7b8fc73d436f6b6980b855778a1502ce7b919793885deda6ff5ce",
 }
 `;
 
