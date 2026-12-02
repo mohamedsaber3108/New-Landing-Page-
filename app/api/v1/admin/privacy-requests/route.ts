@@ -14,6 +14,7 @@ import {
   updatePrivacyRequest,
   updatePrivacyRequestSchema,
 } from "@/lib/api/privacy-requests";
+import { PRIVACY_REQUEST_STATUSES } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -24,23 +25,31 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const status = url.searchParams.get("status");
+  // O19-L10: a filter must be a known status, so a typo never looks like an empty queue.
+  if (status && !(PRIVACY_REQUEST_STATUSES as readonly string[]).includes(status)) {
+    return fail({ code: "validation_failed", message: "Unknown status.", requestId });
+  }
   const limitParam = url.searchParams.get("limit");
   const beforeIdParam = url.searchParams.get("beforeId");
   const limit = limitParam ? Number.parseInt(limitParam, 10) : 50;
   if (limitParam && (!Number.isFinite(limit) || limit < 1 || limit > 200)) {
     return fail({ code: "validation_failed", message: "limit must be between 1 and 200.", requestId });
   }
-  const beforeId = beforeIdParam ? Number.parseInt(beforeIdParam, 10) : null;
+  // Digits only: "5abc" or "-3" must not pass as a cursor (parseInt would read 5).
+  const beforeId = beforeIdParam && /^\d{1,15}$/.test(beforeIdParam) ? Number(beforeIdParam) : null;
+  if (beforeIdParam && beforeId === null) {
+    return fail({ code: "validation_failed", message: "beforeId must be a number.", requestId });
+  }
 
-  const result = await listPrivacyRequests({ status, limit, beforeId });
+  // One extra row tells whether an older page exists, so the last page is never empty.
+  const result = await listPrivacyRequests({ status, limit: limit + 1, beforeId });
   if (!result.ok) {
     return fail({ code: result.error.code, message: result.error.message, requestId });
   }
-  const nextCursor =
-    result.requests.length === limit
-      ? String(result.requests[result.requests.length - 1]?.id ?? "")
-      : undefined;
-  return ok({ count: result.requests.length, requests: result.requests }, { requestId, nextCursor });
+  const more = result.requests.length > limit;
+  const requests = more ? result.requests.slice(0, limit) : result.requests;
+  const nextCursor = more ? String(requests[requests.length - 1]?.id ?? "") : undefined;
+  return ok({ count: requests.length, requests }, { requestId, nextCursor, headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: Request) {

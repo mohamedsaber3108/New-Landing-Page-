@@ -202,6 +202,36 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await page.getByRole("button", { name: "Show", exact: true }).click();
   await expect(page.locator(".admin-audit-row.result-success")).toHaveCount(0);
   await noSerious(page, "audit log");
+
+  // O19-L10 Privacy requests screen: a real request sent through the public API shows up, read only.
+  const prq = await page.request.post("/api/v1/privacy-requests", {
+    headers: { "Content-Type": "application/json", "Idempotency-Key": `e2e-prq-${Date.now()}` },
+    data: { requestType: "access", name: "E2E Privacy Person", email: "e2e.privacy@example.test", locale: "en", message: "Please show me my data (e2e)." },
+  });
+  expect(prq.status(), await prq.text()).toBeLessThan(300);
+  const prqRef = (await prq.json()).data.reference;
+  await page.getByRole("button", { name: "Privacy requests" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Privacy requests" })).toBeVisible();
+  await page.getByLabel("Status", { exact: true }).selectOption("received");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  const prqCard = page.locator(".admin-privacy .admin-lead", { hasText: prqRef });
+  await expect(prqCard).toBeVisible();
+  await expect(prqCard).toContainText("e2e.privacy@example.test");
+  await expect(prqCard).toContainText("See my data");
+  await expect(prqCard).toContainText("Identity not checked yet");
+  await prqCard.getByRole("button", { name: "Show message" }).click();
+  await expect(prqCard.locator(".admin-lead-message")).toHaveText("Please show me my data (e2e).");
+  await expect(page.locator(".admin-privacy select")).toHaveCount(1);
+  expect(page.url()).not.toContain("e2e.privacy");
+  await noSerious(page, "privacy requests");
+
+  // Consent records: counts only, no names (the lead above recorded consent events).
+  await page.getByRole("button", { name: "Consent records" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Consent records" })).toBeVisible();
+  await expect(page.locator(".admin-consent table").first()).toBeVisible();
+  await expect(page.locator(".admin-consent")).toContainText("Product news by email");
+  await expect(page.locator(".admin-consent")).not.toContainText("E2E Lead Person");
+  await noSerious(page, "consent records");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 

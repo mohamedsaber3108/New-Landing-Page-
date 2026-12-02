@@ -43,7 +43,7 @@ export async function GET(request: Request) {
         .where(eq(consentEvents.subjectRef, ref))
         .orderBy(desc(consentEvents.id))
         .limit(100);
-      return ok({ reference: ref, events: rows }, { requestId });
+      return ok({ reference: ref, events: rows }, { requestId, headers: { "Cache-Control": "no-store" } });
     }
 
     const byType = await db
@@ -64,7 +64,7 @@ export async function GET(request: Request) {
       .from(consentEvents)
       .groupBy(consentEvents.policyType, consentEvents.policyVersion);
 
-    return ok({ byType, byVersion }, { requestId });
+    return ok({ byType, byVersion }, { requestId, headers: { "Cache-Control": "no-store" } });
   } catch {
     return fail({
       code: "dependency_unavailable",

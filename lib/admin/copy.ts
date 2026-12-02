@@ -40,6 +40,22 @@ export type AdminCopy = {
     actors: Record<"staff" | "break_glass" | "anonymous" | "server_cli", string>;
     actions: Record<string, string>;
   };
+  privacy: {
+    tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    empty: string; more: string; count: (n: number) => string; received: string; reference: string; type: string; from: string; email: string;
+    related: string; language: string; message: string; showMessage: string; hideMessage: string;
+    verified: string; notVerified: string; readOnly: string;
+    statuses: Record<"received" | "identity_verification" | "in_review" | "action_in_progress" | "completed" | "rejected", string>;
+    types: Record<"access" | "correction" | "deletion" | "withdraw-consent" | "question", string>;
+    languages: Record<"en" | "ar", string>;
+  };
+  consent: {
+    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
+    byType: string; byVersion: string; event: string; result: string; policy: string; version: string; count: string; noVersion: string;
+    events: Record<"terms_acceptance" | "privacy_acknowledgement" | "privacy_notice_presented" | "marketing_consent" | "cookie_choice", string>;
+    statuses: Record<"granted" | "denied" | "withdrawn", string>;
+    policies: Record<string, string>;
+  };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
@@ -176,6 +192,56 @@ const en: AdminCopy = {
       "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes",
       "staff:create": "Staff account created",
     },
+  },
+  privacy: {
+    tab: "Privacy requests",
+    heading: "Privacy requests",
+    intro: "Requests from the Privacy Requests page, newest first. Check the person's identity before any data is shared, changed or deleted. This screen only reads.",
+    status: "Status",
+    all: "All",
+    apply: "Show",
+    loading: "Loading privacy requests…",
+    failed: "The privacy requests could not be loaded.",
+    retry: "Try again",
+    empty: "No privacy requests match this filter.",
+    more: "Show older requests",
+    count: (n) => (n === 1 ? "1 request shown" : `${n} requests shown`),
+    received: "Received",
+    reference: "Reference",
+    type: "Request",
+    from: "From",
+    email: "Email",
+    related: "Their reference",
+    language: "Language",
+    message: "Message",
+    showMessage: "Show message",
+    hideMessage: "Hide message",
+    verified: "Identity checked",
+    notVerified: "Identity not checked yet",
+    readOnly: "Changing a request comes in a later step.",
+    statuses: { received: "Received", identity_verification: "Checking identity", in_review: "In review", action_in_progress: "Action in progress", completed: "Completed", rejected: "Rejected" },
+    types: { access: "See my data", correction: "Correct my data", deletion: "Delete my data", "withdraw-consent": "Withdraw consent", question: "Question" },
+    languages: { en: "English", ar: "Arabic" },
+  },
+  consent: {
+    tab: "Consent records",
+    heading: "Consent records",
+    intro: "Counts of recorded consent events. Each event keeps its policy version and time; no names are shown here.",
+    loading: "Loading consent records…",
+    failed: "The consent records could not be loaded.",
+    retry: "Try again",
+    empty: "No consent events are recorded yet.",
+    byType: "By event and answer",
+    byVersion: "By policy version",
+    event: "Event",
+    result: "Answer",
+    policy: "Policy",
+    version: "Version",
+    count: "Events",
+    noVersion: "No version",
+    events: { terms_acceptance: "Terms accepted", privacy_acknowledgement: "Privacy notice acknowledged", privacy_notice_presented: "Privacy notice shown", marketing_consent: "Product news by email", cookie_choice: "Cookie choice" },
+    statuses: { granted: "Yes", denied: "No", withdrawn: "Withdrawn" },
+    policies: { privacy: "Privacy Policy", terms: "Terms of Use", cookies: "Cookie Policy" },
   },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
@@ -347,6 +413,56 @@ const ar: AdminCopy = {
       "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة",
       "staff:create": "إنشاء حساب موظف",
     },
+  },
+  privacy: {
+    tab: "طلبات الخصوصية",
+    heading: "طلبات الخصوصية",
+    intro: "الطلبات الواردة من صفحة طلبات الخصوصية، الأحدث أولًا. تحقّق من هوية الشخص قبل مشاركة أي بيانات أو تعديلها أو حذفها. هذه الشاشة للعرض فقط.",
+    status: "الحالة",
+    all: "الكل",
+    apply: "عرض",
+    loading: "جارٍ تحميل طلبات الخصوصية…",
+    failed: "تعذّر تحميل طلبات الخصوصية.",
+    retry: "حاول مرة أخرى",
+    empty: "لا توجد طلبات خصوصية بهذا الفلتر.",
+    more: "عرض الأقدم",
+    count: (n) => `المعروض: ${n}`,
+    received: "تاريخ الاستلام",
+    reference: "الرقم المرجعي",
+    type: "الطلب",
+    from: "المرسل",
+    email: "البريد الإلكتروني",
+    related: "رقمه المرجعي",
+    language: "اللغة",
+    message: "الرسالة",
+    showMessage: "عرض الرسالة",
+    hideMessage: "إخفاء الرسالة",
+    verified: "تم التحقق من الهوية",
+    notVerified: "لم يتم التحقق من الهوية بعد",
+    readOnly: "تعديل الطلب يأتي في خطوة لاحقة.",
+    statuses: { received: "مستلم", identity_verification: "جارٍ التحقق من الهوية", in_review: "قيد المراجعة", action_in_progress: "جارٍ التنفيذ", completed: "مكتمل", rejected: "مرفوض" },
+    types: { access: "الاطلاع على بياناتي", correction: "تصحيح بياناتي", deletion: "حذف بياناتي", "withdraw-consent": "سحب الموافقة", question: "سؤال" },
+    languages: { en: "الإنجليزية", ar: "العربية" },
+  },
+  consent: {
+    tab: "سجلات الموافقة",
+    heading: "سجلات الموافقة",
+    intro: "أعداد أحداث الموافقة المسجّلة. يحتفظ كل حدث بإصدار السياسة ووقته، ولا تظهر هنا أي أسماء.",
+    loading: "جارٍ تحميل سجلات الموافقة…",
+    failed: "تعذّر تحميل سجلات الموافقة.",
+    retry: "حاول مرة أخرى",
+    empty: "لا توجد أحداث موافقة مسجّلة بعد.",
+    byType: "حسب الحدث والإجابة",
+    byVersion: "حسب إصدار السياسة",
+    event: "الحدث",
+    result: "الإجابة",
+    policy: "السياسة",
+    version: "الإصدار",
+    count: "عدد الأحداث",
+    noVersion: "بدون إصدار",
+    events: { terms_acceptance: "قبول الشروط", privacy_acknowledgement: "الإقرار بإشعار الخصوصية", privacy_notice_presented: "عرض إشعار الخصوصية", marketing_consent: "أخبار المنتجات بالبريد", cookie_choice: "اختيار ملفات الارتباط" },
+    statuses: { granted: "نعم", denied: "لا", withdrawn: "مسحوبة" },
+    policies: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام", cookies: "سياسة ملفات الارتباط" },
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
