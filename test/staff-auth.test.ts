@@ -287,7 +287,7 @@ describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
         const { cookie } = await signIn(email);
         const [method, path] = key.split(" ");
         const { handler, body } = ROUTES[key];
-        const query = path.endsWith("/consent") ? "?ref=USAM-AAAAAA" : path.endsWith("/policies") && method === "GET" ? "?type=terms" : "";
+        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : "";
         const res = await handler(req(path + query, { method, cookie, body }));
         if (allowed) expect([401, 403]).not.toContain(res.status);
         else expect(res.status).toBe(403);
@@ -301,6 +301,72 @@ describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
     expect(roleHas("admin", "policies:publish")).toBe(false);
     expect(roleHas("super_admin", "policies:publish")).toBe(true);
     expect(roleHas("unknown-role", "leads:view")).toBe(false);
+  });
+});
+
+describe("Privacy and Consent screens: negative per role (judges, PR #44)", () => {
+  const SECRET = "role.private@example.org";
+  const seedScreens = () => {
+    store.tables.privacy_requests.push({ id: 1, reference: "PRQ-ROLE01", createdAt: "2026-12-02 10:00:00", requestType: "access", status: "received", identityVerified: false, name: "Role Private", email: SECRET, relatedReference: null, locale: "en", message: "private message", userId: "u_role", staffNote: "internal", assignedTo: null });
+    store.tables.consent_events.push({ id: 1, eventType: "marketing_consent", purpose: "marketing_updates", status: "granted", policyType: null, policyVersion: null, actor: "anon:role", subjectRef: "USAM-ROLE01", locale: "en", detail: null });
+  };
+  const screens = [
+    ["privacy requests", "/api/v1/admin/privacy-requests", privacyRoute.GET],
+    ["consent records", "/api/v1/admin/consent", consentRoute.GET],
+  ] as const;
+
+  for (const [name, path, handler] of screens) {
+    it(`lead_inbox_agent is refused ${name} with 403 and gets none of the data`, async () => {
+      seedScreens();
+      const { cookie } = await signIn("agent@example.test");
+      const res = await handler(req(path, { cookie }));
+      expect(res.status).toBe(403);
+      const text = await res.text();
+      for (const secret of [SECRET, "Role Private", "PRQ-ROLE01", "anon:role", "USAM-ROLE01", "granted"]) expect(text).not.toContain(secret);
+      expect(Object.keys(JSON.parse(text))).toEqual(["error"]);
+    });
+    it(`USAM_ADMIN_TOKEN unset and no session: ${name} fails closed with 403 and no data`, async () => {
+      seedScreens();
+      delete ENV.USAM_ADMIN_TOKEN;
+      const res = await handler(req(path));
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain(SECRET);
+    });
+    it(`no session and no token is refused ${name} with 401 and no data`, async () => {
+      seedScreens();
+      ENV.USAM_ADMIN_TOKEN = TOKEN;
+      const res = await handler(req(path));
+      expect(res.status).toBe(401);
+      expect(await res.text()).not.toContain(SECRET);
+    });
+    for (const email of ["owner@example.test", "admin@example.test"]) {
+      it(`${email.split("@")[0]} can read ${name}`, async () => {
+        seedScreens();
+        const { cookie } = await signIn(email);
+        const res = await handler(req(path, { cookie }));
+        expect(res.status).toBe(200);
+        expect(res.headers.get("cache-control")).toBe("no-store");
+        const text = await res.text();
+        if (path.endsWith("/consent")) {
+          // Counts only, even for an allowed role.
+          for (const secret of ["anon:role", "USAM-ROLE01"]) expect(text).not.toContain(secret);
+          expect(text).toContain("marketing_consent");
+        } else {
+          expect(text).toContain("PRQ-ROLE01");
+          for (const hidden of ["u_role", "internal"]) expect(text).not.toContain(hidden);
+        }
+      });
+    }
+  }
+
+  it("the consent ?ref= lookup is gone: 422 even for an allowed role, no rows or actor", async () => {
+    seedScreens();
+    const { cookie } = await signIn("owner@example.test");
+    const res = await consentRoute.GET(req("/api/v1/admin/consent?ref=USAM-ROLE01", { cookie }));
+    expect(res.status).toBe(422);
+    const text = await res.text();
+    expect(text).not.toContain("anon:role");
+    expect(text).not.toContain("marketing_updates");
   });
 });
 
@@ -321,7 +387,7 @@ describe("break-glass x-admin-token (unchanged behaviour)", () => {
     for (const key of Object.keys(ROUTES) as (keyof typeof ROUTES)[]) {
       const [method, path] = key.split(" ");
       const { handler, body } = ROUTES[key];
-      const query = path.endsWith("/consent") ? "?ref=USAM-AAAAAA" : path.endsWith("/policies") && method === "GET" ? "?type=terms" : "";
+      const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : "";
       const res = await handler(req(path + query, { method, body, token: TOKEN, origin: null }));
       expect([401, 403], key).not.toContain(res.status);
     }

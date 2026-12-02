@@ -62,7 +62,7 @@ type Case = {
 let prqRef = "";
 let leadRef = "";
 const CASES: Case[] = [
-  { route: "consent", method: "GET", handler: consentRoute.GET, url: "/api/v1/admin/consent?ref=USAM-AAAAAA" },
+  { route: "consent", method: "GET", handler: consentRoute.GET },
   { route: "leads", method: "GET", handler: leadsRoute.GET },
   { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },

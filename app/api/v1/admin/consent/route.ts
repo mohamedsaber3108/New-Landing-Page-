@@ -1,18 +1,16 @@
-// Staff consent-evidence view (ref 02 §5/§27). Gated by USAM_ADMIN_TOKEN.
-//   GET            -> aggregate counts by event type + status, and by policy
-//                     version, so staff can see coverage and withdrawals.
-//   GET ?ref=<r>   -> the consent events tied to a specific enquiry reference,
-//                     so a submission's evidence can be inspected beside it.
-//
-// Returns minimal data: counts and (for a reference) the event rows, which hold
-// an actor key rather than profile data.
+// Staff consent-evidence view (ref 02 §5/§27). Permission consent:view.
+//   GET -> aggregate counts by event type + status, and by policy version, so
+//          staff can see coverage and withdrawals. Counts only: no actor, no
+//          subject reference, no per-person rows.
+// The old ?ref=<reference> lookup returned full event rows with the actor and
+// no screen used it (judges, PR #44), so it is removed: a ref asks for 422.
 
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
 import { authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import { getDb } from "@/db";
 import { consentEvents } from "@/db/schema";
-import { desc, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/api/idempotency";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +20,9 @@ export async function GET(request: Request) {
   const denied = await authorizeAdmin(request, requestId, ROUTE_PERMISSIONS["GET /api/v1/admin/consent"]);
   if (denied) return denied;
 
-  const ref = new URL(request.url).searchParams.get("ref");
+  if (new URL(request.url).searchParams.has("ref")) {
+    return fail({ code: "validation_failed", message: "ref is not supported: this endpoint returns counts only.", requestId });
+  }
 
   let db: Db;
   try {
@@ -36,16 +36,6 @@ export async function GET(request: Request) {
   }
 
   try {
-    if (ref) {
-      const rows = await db
-        .select()
-        .from(consentEvents)
-        .where(eq(consentEvents.subjectRef, ref))
-        .orderBy(desc(consentEvents.id))
-        .limit(100);
-      return ok({ reference: ref, events: rows }, { requestId, headers: { "Cache-Control": "no-store" } });
-    }
-
     const byType = await db
       .select({
         eventType: consentEvents.eventType,
