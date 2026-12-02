@@ -1,8 +1,8 @@
 # USAM Master — Project Status & Handover
 
-**Last updated:** 2026-10-20
-**Deployed production commit:** `9346c97c32134f7f8c03571ab0fdf047886bf40f` (= `origin/main` = server `HEAD`)
-**Rollback target (previous production):** `27009f0`
+**Last updated:** 2026-12-02
+**Deployed production commit:** `f41e530f6f0526c1ae0ca131f1d0e98367a80f63` (deployed 2026-12-02 14:05 UTC; see §7)
+**Rollback target (previous production):** the release live before it (8e16c7f era), restored with the undo in DEPLOY_NOW part 3 (usam-ops-status repo, `outputs/landing/DEPLOY_NOW-3.md`)
 **Live site:** https://usamif.com
 
 This file is the single source of truth for resuming work. It is written to be
@@ -222,6 +222,10 @@ Do not invent them; do not reintroduce public draft banners to cover for them.
 
 ## 7. Deploy / secret-staging / data (operational facts)
 
+- **Live release (2026-12-02 14:05 UTC): `f41e530f6f0526c1ae0ca131f1d0e98367a80f63`**, deployed by the owner with the three-part DEPLOY_NOW sheet (usam-ops-status repo, `outputs/landing/DEPLOY_NOW-1.md` to `-3.md`). Migrations 0005 to 0007 were all skipped as already applied; GET / gave 200; the workerd smoke test passed 250 requests; a 10-minute workerd log watch showed no errors and the service ended active. Runtime unchanged: wrangler 4.92.0, workerd 1.20260515.1, miniflare 4.20260515.0 (lock identical to 8e16c7f).
+- **Settings in force:** `CSP_MODE` unset, so the page CSP is report-only (`Content-Security-Policy-Report-Only`, nonce in every page). Set `CSP_MODE=enforce` in `~/.usam/dev.vars` and restart only after the browser console shows no "[Report Only] Refused to" lines (optional step in DEPLOY_NOW part 3). `USAM_TRUST_PLATFORM_IDENTITY` unset: platform identity headers are ignored on this self-hosted server.
+- **The deploy steps below are the old (2026-10) workflow.** Use the current DEPLOY_NOW sheet instead: it adds a full state backup, a runtime-version check (the 3d03cf1 deploy crashed workerd after a runtime bump), migrations, a smoke test and an undo that restores the state first.
+
 - **Deploy (established safe workflow), run on the EC2 host:**
   ```bash
   cd /home/ubuntu/usam
@@ -233,9 +237,9 @@ Do not invent them; do not reintroduce public draft banners to cover for them.
   # boot window, not a failure — wait ~20s, then: curl -I https://usamif.com/
   ```
   **Rollback:** `git reset --hard 27009f0 && rm -rf dist .vinext && npm ci && npm run build && sudo systemctl restart usam`
-- **No DB migration pending.** Migration `0004` (consent_events,
-  privacy_requests, policy_publications) is already applied. Do not re-run
-  applied migrations.
+- **No DB migration pending.** Migrations up to `0007` (staff accounts, MFA,
+  admin audit log) are applied on the live D1 (confirmed 2026-12-02). The
+  apply script skips what already exists.
 - **Secret staging:** `prestart` runs `scripts/stage-dev-vars.mjs`, copying
   `~/.usam/dev.vars` (stable, gitignored) → `dist/server/.dev.vars` so Miniflare
   sees `USAM_ADMIN_TOKEN` etc. `dist/` is wiped each deploy, which is why the
