@@ -30,8 +30,8 @@ exports[`server HTML (ar) > /cookies 1`] = `
 
 exports[`server HTML (ar) > /ecosystem 1`] = `
 {
-  "bytes": 41167,
-  "sha256": "7fa02bffcb0ce530adeb42b3b65e882096c9da080b2b0c4ad0c289687670be84",
+  "bytes": 41302,
+  "sha256": "633e203559e732a3921f6ed7dec62d4bb1f5300b6046beb0c79777aefd7ba467",
 }
 `;
 
@@ -170,8 +170,8 @@ exports[`server HTML (ar) > /trust 1`] = `
 
 exports[`server HTML (ar) > home 1`] = `
 {
-  "bytes": 74758,
-  "sha256": "774f9a38ac202269ed25b7242ce0c1b5cb4c7e43be5c8a608090a24773f6523c",
+  "bytes": 74985,
+  "sha256": "a5367dd04432e5ecb8bae5559bf866a8dc74c4472d21b7b852d09797ba0c2a4b",
 }
 `;
 
@@ -205,8 +205,8 @@ exports[`server HTML (en) > /cookies 1`] = `
 
 exports[`server HTML (en) > /ecosystem 1`] = `
 {
-  "bytes": 41598,
-  "sha256": "336f0cdcf738d035308f111ccb963c07ebc9be80cd77b5e72c42a0a3b9cc3183",
+  "bytes": 41733,
+  "sha256": "dbb3f9237854c934a1f1649fda6c2e15d5113c2e30d639aacb7b5de906d2b5a4",
 }
 `;
 
@@ -345,7 +345,7 @@ exports[`server HTML (en) > /trust 1`] = `
 
 exports[`server HTML (en) > home 1`] = `
 {
-  "bytes": 76213,
-  "sha256": "c8027300862ffff7641f33e98dfa95c31fba31791cc45a1186a4f697d110130b",
+  "bytes": 76440,
+  "sha256": "b5c982c0c6a21c113bceb7a36ffb860769ac4d912a33ca514f4e572a8d942020",
 }
 `;
