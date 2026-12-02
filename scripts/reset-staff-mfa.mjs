@@ -1,0 +1,100 @@
+// Reset one staff member's two-step sign-in (MFA) in the LOCAL D1 the
+// service uses (L-A1d). For a staff member who lost their phone AND all
+// backup codes. Run on the server, from the repo root, with the service
+// stopped and after a backup of .wrangler/state:
+//
+//   node scripts/reset-staff-mfa.mjs --email person@example.com --reason "lost phone, checked by call" [--vars <file>]
+//
+// It asks you to type the e-mail again (stdin) before it changes anything.
+// In ONE write transaction it: clears the stored MFA secret, the enabled time
+// and the last used step; clears failed tries and any lock; removes the
+// person's backup codes; ends all their sessions; and appends one audit
+// entry "staff:mfa-reset" (actor server_cli, target = staff id, before and
+// after counts, the reason). No audit key (USAM_AUDIT_HMAC_KEY in env or the
+// --vars file, default ~/.usam/dev.vars): nothing changes. The e-mail is never
+// written to the audit log. After it: the person signs in with their
+// passphrase and enrols MFA again (super_admin and admin must).
+
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { appendRowSync, readKey } from "./audit-chain.mjs";
+
+function arg(name) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : undefined;
+}
+
+function ask(prompt) {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    rl.question(prompt, (answer) => { rl.close(); resolve(answer); });
+  });
+}
+
+/**
+ * Reset MFA for the account with this e-mail, with its audit entry, in one
+ * transaction (all or nothing). Returns { id, backupCodes, sessions }.
+ */
+export function resetStaffMfa(db, { email, reason }, auditKey) {
+  const cleanReason = String(reason ?? "").trim();
+  if (cleanReason.length < 5 || cleanReason.length > 200) throw new Error("--reason is required (5 to 200 characters), for the audit log.");
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const user = db.prepare("SELECT id, role, mfa_enabled_at FROM staff_users WHERE email = ?").get(email);
+    if (!user) throw new Error("No staff account with that email.");
+    const id = Number(user.id);
+    const codes = Number(db.prepare("SELECT COUNT(*) AS n FROM staff_backup_codes WHERE user_id = ?").get(id).n);
+    const sessions = Number(db.prepare("SELECT COUNT(*) AS n FROM staff_sessions WHERE user_id = ?").get(id).n);
+    db.prepare(
+      "UPDATE staff_users SET mfa_secret_enc = NULL, mfa_enabled_at = NULL, mfa_last_step = 0, failed_count = 0, locked_until = NULL WHERE id = ?",
+    ).run(id);
+    db.prepare("DELETE FROM staff_backup_codes WHERE user_id = ?").run(id);
+    db.prepare("DELETE FROM staff_sessions WHERE user_id = ?").run(id);
+    appendRowSync(db, auditKey, {
+      actor_type: "server_cli",
+      action: "staff:mfa-reset",
+      target_type: "staff_user",
+      target_id: id,
+      before_json: JSON.stringify({ mfa: user.mfa_enabled_at ? "on" : "off", backupCodes: codes, sessions }),
+      after_json: JSON.stringify({ mfa: "off", backupCodes: 0, sessions: 0 }),
+      reason: cleanReason,
+      result: "success",
+    });
+    db.exec("COMMIT");
+    return { id, backupCodes: codes, sessions };
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+async function main() {
+  const email = (arg("email") ?? "").trim().toLowerCase();
+  const reason = arg("reason");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("--email must be a valid email.");
+  // Fail closed before touching anything: no audit key, no reset.
+  const auditKey = readKey(arg("vars"));
+  const again = (await ask("Type the email again to reset MFA for it: ")).trim().toLowerCase();
+  if (again !== email) throw new Error("The emails do not match. Nothing changed.");
+
+  const dir = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject";
+  const files = readdirSync(dir).filter((f) => f.endsWith(".sqlite") && f !== "metadata.sqlite");
+  if (files.length !== 1) throw new Error(`Expected one D1 sqlite file in ${dir}, found ${files.length}.`);
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(join(dir, files[0]));
+  try {
+    const r = resetStaffMfa(db, { email, reason }, auditKey);
+    console.log(`MFA reset for staff #${r.id}: ${r.backupCodes} backup codes removed, ${r.sessions} sessions ended. They must enrol again at /admin.`);
+  } finally {
+    db.close();
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((error) => {
+    console.error(`reset-staff-mfa: ${error.message}`);
+    process.exit(1);
+  });
+}
