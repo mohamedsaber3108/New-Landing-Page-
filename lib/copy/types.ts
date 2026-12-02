@@ -88,5 +88,15 @@ export type SiteCopy = {
     noMatches: string;
     needHelp: string;
     openGuide: string;
+    /** LM-NF-21: /status fallback. No live monitoring, so no status badge. */
+    statusHelp: {
+      stepsHeading: string;
+      steps: string[];
+      supportHeading: string;
+      supportNote: string;
+      openLabel: string;
+      emailLabel: string;
+      emailSubject: string;
+    };
   };
 };
