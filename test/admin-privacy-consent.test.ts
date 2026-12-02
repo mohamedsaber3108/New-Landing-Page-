@@ -21,6 +21,7 @@ vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
+import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import { PRIVACY_REQUEST_STATUSES, PRIVACY_REQUEST_TYPES } from "@/db/schema";
 import { STAFF_PRIVACY_LIST_FIELDS } from "@/lib/api/privacy-requests";
 import { adminCopy } from "@/lib/admin/copy";
@@ -57,7 +58,10 @@ describe("admin privacy requests list (O19-L10)", () => {
 
   it("an unknown status is a 422, never an empty queue", async () => {
     expect((await get("?status=recieved")).status).toBe(422);
-    expect((await get("?beforeId=abc")).status).toBe(422);
+    for (const bad of ["abc", "5abc", "-3", "1.5", ""]) {
+      if (bad === "") continue;
+      expect((await get(`?beforeId=${bad}`)).status, bad).toBe(422);
+    }
   });
 
   it("returns only the shown fields (no user id, staff note or assignee)", async () => {
@@ -91,5 +95,21 @@ describe("admin privacy requests list (O19-L10)", () => {
     for (const v of [...Object.values(ar.privacy.statuses), ...Object.values(ar.privacy.types), ...Object.values(ar.consent.events), ar.privacy.heading, ar.consent.heading]) {
       expect(v).toMatch(/[\u0600-\u06ff]/);
     }
+  });
+
+  it("consent summary: counts only, no names or actors, never cached", async () => {
+    store.tables.consent_events = [
+      { id: 1, eventType: "marketing_consent", purpose: "marketing_updates", status: "granted", policyType: null, policyVersion: null, actor: "anon:abc", subjectRef: "USAM-000001", locale: "en", detail: null },
+      { id: 2, eventType: "cookie_choice", purpose: "site_cookies", status: "denied", policyType: "cookies", policyVersion: "2026-11", actor: "anon:def", subjectRef: null, locale: "ar", detail: null },
+    ];
+    const r = await consentRoute.GET(new Request("https://x.test/api/v1/admin/consent", { headers: { "x-admin-token": TOKEN, "X-Real-IP": `10.93.1.${++ip}` } }));
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    const body = (await r.json()) as { data: { byType: { eventType: string; status: string; count: number }[] } };
+    expect(body.data.byType.map((x) => [x.eventType, x.status, x.count]).sort()).toEqual([["cookie_choice", "denied", 1], ["marketing_consent", "granted", 1]]);
+    const text = JSON.stringify(body);
+    for (const secret of ["anon:abc", "anon:def", "USAM-000001"]) expect(text).not.toContain(secret);
+    expect(text).toContain("byType");
+    expect(text).toContain("byVersion");
   });
 });

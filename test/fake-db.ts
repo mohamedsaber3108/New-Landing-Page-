@@ -6,7 +6,7 @@
 //       honors the composite primary key / unique index: a duplicate key
 //       affects zero rows and returns [], exactly like SQLite.
 //   - insert(table).values(row)        (no returning)
-//   - select(cols?).from(table).where(pred).orderBy().limit(n)
+//   - select(cols?).from(table).where(pred).orderBy().limit(n), and .groupBy(...cols) with sql`count(*)`
 //   - update(table).set(patch).where(pred)
 //   - transaction(cb)                  runs cb against the same store
 //
@@ -184,9 +184,15 @@ export class FakeStore {
         let pred: Pred | null = null;
         let lim = Infinity;
         let newestFirst = false;
+        let groupCols: unknown[] | null = null;
         const builder = {
           where(p: Pred) {
             pred = p;
+            return builder;
+          },
+          // groupBy(...cols) with a sql`count(*)` column: one row per group.
+          groupBy(...gcols: unknown[]) {
+            groupCols = gcols;
             return builder;
           },
           orderBy() {
@@ -207,6 +213,22 @@ export class FakeStore {
           let rows = rowsOf(t).filter((r) => (pred ? matches(t, r, pred) : true));
           if (newestFirst) rows = [...rows].sort((a, b) => (b.id as number) - (a.id as number));
           rows = rows.slice(0, lim);
+          if (groupCols && cols) {
+            const isCount = (c: unknown) => /count\(\*\)/.test(String((c as { _sql?: string } | null)?._sql ?? ""));
+            const groups = new Map<string, Row>();
+            for (const r of rows) {
+              const keyVals = (groupCols as unknown[]).map((g) => r[colName(g).name]);
+              const key = JSON.stringify(keyVals);
+              let out = groups.get(key);
+              if (!out) {
+                out = {};
+                for (const [alias, col] of Object.entries(cols)) out[alias] = isCount(col) ? 0 : r[colName(col).name];
+                groups.set(key, out);
+              }
+              for (const [alias, col] of Object.entries(cols)) if (isCount(col)) (out[alias] as number) += 1;
+            }
+            return [...groups.values()];
+          }
           // count(): drizzle-orm count() mocked as { kind: "count" } returns one row.
           if (cols && Object.values(cols).some((c) => (c as { kind?: string } | null)?.kind === "count")) {
             const out: Row = {};

@@ -35,8 +35,9 @@ export async function GET(request: Request) {
   if (limitParam && (!Number.isFinite(limit) || limit < 1 || limit > 200)) {
     return fail({ code: "validation_failed", message: "limit must be between 1 and 200.", requestId });
   }
-  const beforeId = beforeIdParam ? Number.parseInt(beforeIdParam, 10) : null;
-  if (beforeIdParam && !Number.isFinite(beforeId as number)) {
+  // Digits only: "5abc" or "-3" must not pass as a cursor (parseInt would read 5).
+  const beforeId = beforeIdParam && /^\d{1,15}$/.test(beforeIdParam) ? Number(beforeIdParam) : null;
+  if (beforeIdParam && beforeId === null) {
     return fail({ code: "validation_failed", message: "beforeId must be a number.", requestId });
   }
 

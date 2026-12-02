@@ -204,8 +204,8 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
       {data?.kind === "ok" && data.byType.length === 0 && <p>{C.empty}</p>}
       {data?.kind === "ok" && data.byType.length > 0 && (
         <>
-          <h3>{C.byType}</h3>
-          <table className="admin-table">
+          <h3 id={`${ids}-t1`}>{C.byType}</h3>
+          <table className="admin-table" aria-labelledby={`${ids}-t1`}>
             <thead><tr><th scope="col">{C.event}</th><th scope="col">{C.result}</th><th scope="col">{C.count}</th></tr></thead>
             <tbody>
               {data.byType.map((r) => (
@@ -217,8 +217,8 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
               ))}
             </tbody>
           </table>
-          <h3>{C.byVersion}</h3>
-          <table className="admin-table">
+          <h3 id={`${ids}-t2`}>{C.byVersion}</h3>
+          <table className="admin-table" aria-labelledby={`${ids}-t2`}>
             <thead><tr><th scope="col">{C.policy}</th><th scope="col">{C.version}</th><th scope="col">{C.count}</th></tr></thead>
             <tbody>
               {data.byVersion.map((r) => (
