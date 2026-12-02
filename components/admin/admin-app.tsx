@@ -6,7 +6,7 @@
 //   mfa/backup-codes behind the step-up dialog (mfa/step-up).
 // The session cookie is HttpOnly; this page learns its state from auth/me.
 // Screens: sign-in, MFA code, enrol (key + link, no QR), backup codes once,
-// home (role + what it can do). A warning shows 2 minutes before the 30-minute
+// home (role, Overview counts from /api/v1/admin/overview, what it can do). A warning shows 2 minutes before the 30-minute
 // idle end (WCAG 2.2.1) with "Stay signed in".
 //
 // review-023: the language switch changes state only (no reload), so one-time
@@ -17,6 +17,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTM
 import { dirFor, writeLocaleCookie } from "@/lib/locale";
 import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
+import { AdminOverview } from "./admin-overview";
+import { AdminLeads } from "./admin-leads";
+import { AdminAudit } from "./admin-audit";
 import { Modal } from "./modal";
 import { UsamLogo } from "../usam-logo";
 
@@ -129,6 +132,8 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
 
 export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
+  // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
+  const [section, setSection] = useState<"overview" | "leads" | "audit">("overview");
   const t = adminCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -419,6 +424,20 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <dt>{t.home.role}</dt>
                 <dd>{t.roles[user.role] ?? user.role}</dd>
               </dl>
+              <nav className="admin-tabs" aria-label={t.tabs.label}>
+                <button type="button" className="admin-tab" aria-current={section === "overview" ? "true" : undefined} onClick={() => setSection("overview")}>{t.tabs.overview}</button>
+                {user.permissions.includes("leads:view") && (
+                  <button type="button" className="admin-tab" aria-current={section === "leads" ? "true" : undefined} onClick={() => setSection("leads")}>{t.leads.tab}</button>
+                )}
+                {user.permissions.includes("audit:view") && (
+                  <button type="button" className="admin-tab" aria-current={section === "audit" ? "true" : undefined} onClick={() => setSection("audit")}>{t.audit.tab}</button>
+                )}
+              </nav>
+              {section === "audit" && user.permissions.includes("audit:view")
+                ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                : section === "leads" && user.permissions.includes("leads:view")
+                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
+                : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
               <h2>{t.home.canDo}</h2>
               <ul className="admin-perms">
                 {user.permissions.map((p) => <li key={p}>{t.permissions[p] ?? p}</li>)}

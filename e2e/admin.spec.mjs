@@ -146,7 +146,62 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(page.locator(".admin-who")).toContainText("Admin");
   await expect(page.locator(".admin-perms li")).toContainText(["See leads", "Edit policy drafts"]);
   await expect(page.locator(".admin-perms")).not.toContainText("Publish policies");
+  // LND-ADM-07 Overview: the four cards of an Admin, each a real number or the last-audit time, never a blank.
+  const cards = page.locator(".admin-overview .admin-card");
+  await expect(cards).toHaveCount(4);
+  await expect(page.locator(".admin-card[data-card=new_leads] .admin-card-value")).toHaveText(/^\d+$/);
+  await expect(page.locator(".admin-card[data-card=last_audit] .admin-card-value")).toContainText("UTC");
+  await expect(page.locator(".admin-overview .is-error")).toHaveCount(0);
   await noSerious(page, "home");
+
+  // LND-ADM-03 Leads screen: a real enquiry sent through the public API shows up.
+  const sent = await page.request.post("/api/v1/leads", {
+    headers: { "Content-Type": "application/json", "Idempotency-Key": `e2e-lead-${Date.now()}` },
+    data: { name: "E2E Lead Person", email: "e2e.lead@example.test", kind: "enterprise", locale: "en", message: "An enquiry for the admin leads e2e test." },
+  });
+  expect(sent.status(), await sent.text()).toBeLessThan(300);
+  const reference = (await sent.json()).data.reference;
+  await page.getByRole("button", { name: "Leads" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
+  // exact: each lead card also has a "Change status" menu (strict-mode clash in CI).
+  await page.getByLabel("Status", { exact: true }).selectOption("received");
+  await page.getByLabel("Type", { exact: true }).selectOption("enterprise");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  const card = page.locator(".admin-lead", { hasText: reference });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("e2e.lead@example.test");
+  await card.getByRole("button", { name: "Show message" }).click();
+  await expect(card.locator(".admin-lead-message")).toHaveText("An enquiry for the admin leads e2e test.");
+  expect(page.url()).not.toContain("e2e.lead");
+  await noSerious(page, "leads");
+
+  // Status change (audited write): received -> triaged, shown on the card and in the audit log.
+  await card.getByLabel("Change status").selectOption("triaged");
+  await card.getByRole("button", { name: "Save status" }).click();
+  await expect(card.locator(".admin-lead-note")).toContainText("status is now Triaged");
+  await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
+  // Read the log the way the admin page does (same-origin fetch with the session
+  // cookie); the separate request context got a 401 in CI.
+  const audit = await page.evaluate(async () => {
+    const r = await fetch("/api/v1/admin/audit?action=leads:update-status", { credentials: "same-origin", cache: "no-store" });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  });
+  expect(audit.status).toBe(200);
+  const rows = audit.body.data.entries;
+  expect(rows.some((r) => r.targetId === reference && r.result === "success" && r.afterJson.includes("triaged"))).toBe(true);
+  await noSerious(page, "lead status");
+
+  // O19-L13 audit log viewer: the status change shows as one row with its change.
+  await page.getByRole("button", { name: "Audit log" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Audit log" })).toBeVisible();
+  const auditRow = page.locator(".admin-audit-row[data-action=\"leads:update-status\"]", { hasText: reference });
+  await expect(auditRow).toBeVisible();
+  await expect(auditRow).toContainText("status: received -> triaged");
+  await expect(auditRow.locator(".admin-tag")).toHaveText("Done");
+  await page.getByLabel("Result", { exact: true }).selectOption("denied");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(page.locator(".admin-audit-row.result-success")).toHaveCount(0);
+  await noSerious(page, "audit log");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 

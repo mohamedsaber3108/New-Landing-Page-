@@ -20,6 +20,27 @@ export type AdminCopy = {
     heading: string; signedInAs: string; role: string; canDo: string; signOut: string;
     newCodes: string; newCodesDone: string; next: string;
   };
+  overview: {
+    heading: string; asOf: string; loading: string; unavailable: string; failed: string; retry: string; refresh: string; updated: string; none: string; noAudit: string;
+    cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit", { title: string; definition: string }>;
+  };
+  leads: {
+    tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
+    reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
+    changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
+    statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
+    kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise", string>;
+  };
+  audit: {
+    tab: string; heading: string; intro: string; result: string; from: string; to: string; all: string; apply: string;
+    loading: string; failed: string; retry: string; empty: string; more: string; count: (n: number) => string;
+    when: string; who: string; action: string; target: string; change: string; badDates: string;
+    results: Record<"success" | "denied" | "failed", string>;
+    actors: Record<"staff" | "break_glass" | "anonymous" | "server_cli", string>;
+    actions: Record<string, string>;
+  };
+  tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
   errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
@@ -77,6 +98,86 @@ const en: AdminCopy = {
     newCodesDone: "New backup codes are ready. The old ones no longer work.",
     next: "The Lead Inbox comes next.",
   },
+  overview: {
+    heading: "Overview",
+    asOf: "Updated",
+    loading: "Loading the numbers…",
+    unavailable: "Could not read this number.",
+    failed: "The overview could not be loaded.",
+    retry: "Try again",
+    refresh: "Refresh",
+    updated: "The numbers are updated.",
+    none: "Your role has no overview numbers.",
+    noAudit: "No entries yet",
+    cards: {
+      new_leads: { title: "New leads", definition: "Enquiries with status received, not yet triaged." },
+      open_privacy_requests: { title: "Open privacy requests", definition: "Requests not completed or rejected." },
+      failed_outbox: { title: "Failed notifications", definition: "Outbox events failed or moved to dead letter." },
+      last_audit: { title: "Last audit entry", definition: "Time of the newest audit log row (UTC)." },
+    },
+  },
+  leads: {
+    tab: "Leads",
+    heading: "Leads",
+    status: "Status",
+    kind: "Type",
+    all: "All",
+    apply: "Show",
+    loading: "Loading leads…",
+    failed: "The leads could not be loaded.",
+    retry: "Try again",
+    empty: "No leads match these filters.",
+    more: "Show older leads",
+    showMessage: "Show message",
+    hideMessage: "Hide message",
+    received: "Received",
+    age: (d, h) => (d > 0 ? `${d} d ${h} h ago` : `${h} h ago`),
+    reference: "Reference",
+    from: "From",
+    email: "Email",
+    organization: "Organization",
+    message: "Message",
+    count: (n) => (n === 1 ? "1 lead shown" : `${n} leads shown`),
+    changeStatus: "Change status",
+    save: "Save status",
+    saving: "Saving…",
+    saved: (ref, st) => `${ref}: status is now ${st}.`,
+    conflict: "Someone changed this lead meanwhile. Show the list again, then retry.",
+    saveFailed: "The status could not be saved.",
+    statuses: { received: "Received", triaged: "Triaged", assigned: "Assigned", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
+    kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise" },
+  },
+  audit: {
+    tab: "Audit log",
+    heading: "Audit log",
+    intro: "Every staff action, sign-in and refused try, newest first. Rows cannot be edited.",
+    result: "Result",
+    from: "From (UTC date)",
+    to: "To (UTC date)",
+    all: "All",
+    apply: "Show",
+    loading: "Loading the audit log…",
+    failed: "The audit log could not be loaded.",
+    retry: "Try again",
+    empty: "No entries match these filters.",
+    more: "Show older entries",
+    count: (n) => (n === 1 ? "1 entry shown" : `${n} entries shown`),
+    when: "When",
+    who: "Who",
+    action: "Action",
+    target: "Target",
+    change: "Change",
+    badDates: "The start date must be on or before the end date.",
+    results: { success: "Done", denied: "Refused", failed: "Failed" },
+    actors: { staff: "Staff", break_glass: "Emergency token", anonymous: "Not signed in", server_cli: "Server tool" },
+    actions: {
+      "auth:login": "Sign-in", "auth:login-mfa": "Sign-in code", "auth:logout": "Sign-out",
+      "auth:mfa-setup": "Two-step set-up started", "auth:mfa-verify": "Two-step set-up confirmed",
+      "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes",
+      "staff:create": "Staff account created",
+    },
+  },
+  tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
     heading: "Confirm it is you",
     intro: "This action needs a fresh code from your authenticator app or a backup code.",
@@ -116,6 +217,7 @@ const en: AdminCopy = {
     "policies:edit-draft": "Edit policy drafts",
     "policies:publish": "Publish policies",
     "audit:view": "Read the audit log",
+    "overview:view": "See the overview numbers",
   },
 };
 
@@ -167,6 +269,86 @@ const ar: AdminCopy = {
     newCodesDone: "الرموز الاحتياطية الجديدة جاهزة. الرموز القديمة لم تعد تعمل.",
     next: "صندوق العملاء المحتملين يأتي لاحقًا.",
   },
+  overview: {
+    heading: "نظرة عامة",
+    asOf: "آخر تحديث",
+    loading: "جارٍ تحميل الأرقام…",
+    unavailable: "تعذّرت قراءة هذا الرقم.",
+    failed: "تعذّر تحميل النظرة العامة.",
+    retry: "حاول مرة أخرى",
+    refresh: "تحديث",
+    updated: "تم تحديث الأرقام.",
+    none: "لا توجد أرقام لدورك في النظرة العامة.",
+    noAudit: "لا توجد سجلات بعد",
+    cards: {
+      new_leads: { title: "عملاء محتملون جدد", definition: "استفسارات بحالة «مستلم» لم تُفرز بعد." },
+      open_privacy_requests: { title: "طلبات خصوصية مفتوحة", definition: "طلبات لم تكتمل ولم تُرفض." },
+      failed_outbox: { title: "إشعارات فاشلة", definition: "أحداث صندوق الإرسال الفاشلة أو المنقولة إلى قائمة الإخفاق." },
+      last_audit: { title: "آخر سجل تدقيق", definition: "وقت أحدث صف في سجل التدقيق (بتوقيت UTC)." },
+    },
+  },
+  leads: {
+    tab: "العملاء المحتملون",
+    heading: "العملاء المحتملون",
+    status: "الحالة",
+    kind: "النوع",
+    all: "الكل",
+    apply: "عرض",
+    loading: "جارٍ تحميل العملاء المحتملين…",
+    failed: "تعذّر تحميل العملاء المحتملين.",
+    retry: "حاول مرة أخرى",
+    empty: "لا يوجد عملاء محتملون بهذه الفلاتر.",
+    more: "عرض الأقدم",
+    showMessage: "عرض الرسالة",
+    hideMessage: "إخفاء الرسالة",
+    received: "تاريخ الاستلام",
+    age: (d, h) => (d > 0 ? `منذ ${d} يوم و${h} ساعة` : `منذ ${h} ساعة`),
+    reference: "الرقم المرجعي",
+    from: "المرسل",
+    email: "البريد الإلكتروني",
+    organization: "المؤسسة",
+    message: "الرسالة",
+    count: (n) => `المعروض: ${n}`,
+    changeStatus: "تغيير الحالة",
+    save: "حفظ الحالة",
+    saving: "جارٍ الحفظ…",
+    saved: (ref, st) => `${ref}: أصبحت الحالة ${st}.`,
+    conflict: "غيّر شخص آخر هذا الطلب في الأثناء. اعرض القائمة من جديد ثم حاول مرة أخرى.",
+    saveFailed: "تعذّر حفظ الحالة.",
+    statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
+    kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال" },
+  },
+  audit: {
+    tab: "سجل التدقيق",
+    heading: "سجل التدقيق",
+    intro: "كل إجراء للموظفين وكل تسجيل دخول وكل محاولة مرفوضة، الأحدث أولًا. لا يمكن تعديل السجلات.",
+    result: "النتيجة",
+    from: "من (تاريخ UTC)",
+    to: "إلى (تاريخ UTC)",
+    all: "الكل",
+    apply: "عرض",
+    loading: "جارٍ تحميل سجل التدقيق…",
+    failed: "تعذّر تحميل سجل التدقيق.",
+    retry: "حاول مرة أخرى",
+    empty: "لا توجد سجلات بهذه الفلاتر.",
+    more: "عرض الأقدم",
+    count: (n) => `المعروض: ${n}`,
+    when: "الوقت",
+    who: "المنفّذ",
+    action: "الإجراء",
+    target: "الهدف",
+    change: "التغيير",
+    badDates: "يجب أن يكون تاريخ البداية في يوم النهاية أو قبله.",
+    results: { success: "تم", denied: "مرفوض", failed: "فشل" },
+    actors: { staff: "موظف", break_glass: "رمز الطوارئ", anonymous: "غير مسجّل الدخول", server_cli: "أداة الخادم" },
+    actions: {
+      "auth:login": "تسجيل الدخول", "auth:login-mfa": "رمز تسجيل الدخول", "auth:logout": "تسجيل الخروج",
+      "auth:mfa-setup": "بدء إعداد التحقق بخطوتين", "auth:mfa-verify": "تأكيد التحقق بخطوتين",
+      "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة",
+      "staff:create": "إنشاء حساب موظف",
+    },
+  },
+  tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
     heading: "أكّد أنك أنت",
     intro: "هذا الإجراء يحتاج رمزًا جديدًا من تطبيق المصادقة أو رمزًا احتياطيًا.",
@@ -206,6 +388,7 @@ const ar: AdminCopy = {
     "policies:edit-draft": "تعديل مسودات السياسات",
     "policies:publish": "نشر السياسات",
     "audit:view": "قراءة سجل التدقيق",
+    "overview:view": "عرض أرقام النظرة العامة",
   },
 };
 

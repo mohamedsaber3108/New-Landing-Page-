@@ -32,7 +32,7 @@
 
 import { fail } from "./envelope";
 import { clientIp, limitKey } from "./rate-limit";
-import { STEP_UP_MS, STEP_UP_PERMISSIONS, mfaRequired, roleHas, type Permission } from "./staff-permissions";
+import { AUDITED_WRITE_PERMISSIONS, STEP_UP_MS, STEP_UP_PERMISSIONS, mfaRequired, roleHas, type Permission } from "./staff-permissions";
 import { getSession, isWrite, originAllowed, readSessionCookie, type ActiveSession } from "./staff-session";
 import { AuditUnavailable, appendAudit, auditConfigured, staffActor, type AuditActor, type AuditEntry } from "./audit";
 
@@ -76,8 +76,8 @@ export async function authorizeAdmin(request: Request, requestId: string, permis
     return denied;
   }
   ACTORS.set(request, ctx.actor);
-  if (STEP_UP_PERMISSIONS.includes(permission)) {
-    // Sensitive: the route writes a REQUIRED entry before acting
+  if (STEP_UP_PERMISSIONS.includes(permission) || AUDITED_WRITE_PERMISSIONS.includes(permission)) {
+    // Sensitive or audited write: the route writes a REQUIRED entry before acting
     // (auditSensitive). Refuse at once when the log cannot be written.
     if (!auditConfigured()) return fail({ code: "dependency_unavailable", message: new AuditUnavailable("key").message, requestId });
     return null;
@@ -88,6 +88,11 @@ export async function authorizeAdmin(request: Request, requestId: string, permis
 
 /** Who passed authorizeAdmin() for this request (for the audit entry). */
 const ACTORS = new WeakMap<Request, AuditActor>();
+
+/** The actor that passed authorizeAdmin() for this request, or null. */
+export function adminActor(request: Request): AuditActor | null {
+  return ACTORS.get(request) ?? null;
+}
 
 /**
  * Sensitive action (ADMIN.md s.5): write the audit entry BEFORE doing it.

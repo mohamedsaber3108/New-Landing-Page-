@@ -11,6 +11,7 @@ import {
   ENQUIRY_PRODUCTS,
   ENTERPRISE_ENQUIRY_TYPES,
   GOVERNMENT_INITIATIVE_TYPES,
+  LEAD_STATUSES,
   PARTICIPANT_RANGES,
   TIMELINE_OPTIONS,
   enquiries,
@@ -408,15 +409,24 @@ export async function listOwnLeads(): Promise<
  * authorization — it performs no auth itself. Supports simple filtering by
  * `kind` and cursor-less pagination via `limit`/`beforeId`.
  */
+/**
+ * Fields the staff list returns: only what the Leads screen shows
+ * (judges, PR #33). Phone, role, country, structured fields and the user id
+ * stay in the database; a later audited single-lead read may return them.
+ */
+export const STAFF_LIST_FIELDS = ["id", "reference", "createdAt", "kind", "status", "name", "email", "organization", "message"] as const;
+
 export async function listAllLeads(opts: {
   kind?: string | null;
+  status?: string | null;
   limit?: number;
   beforeId?: number | null;
 }): Promise<
   | { ok: true; leads: Array<Record<string, unknown>> }
   | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
 > {
-  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  // 201: the admin route asks for one extra row to know whether an older page exists.
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 201);
   try {
     const db = getDb() as unknown as Db;
     const base = db
@@ -429,25 +439,13 @@ export async function listAllLeads(opts: {
         name: enquiries.name,
         email: enquiries.email,
         organization: enquiries.organization,
-        role: enquiries.role,
-        phone: enquiries.phone,
-        country: enquiries.country,
-        product: enquiries.product,
-        enquiryType: enquiries.enquiryType,
-        participantRange: enquiries.participantRange,
-        timeline: enquiries.timeline,
-        budgetRange: enquiries.budgetRange,
-        beneficiaries: enquiries.beneficiaries,
         message: enquiries.message,
-        marketingOptIn: enquiries.marketingOptIn,
-        privacyNoticeVersion: enquiries.privacyNoticeVersion,
-        privacyAcknowledgedAt: enquiries.privacyAcknowledgedAt,
-        userId: enquiries.userId,
       })
       .from(enquiries);
 
     const conditions = [];
     if (opts.kind) conditions.push(eq(enquiries.kind, opts.kind));
+    if (opts.status) conditions.push(eq(enquiries.status, opts.status));
     if (opts.beforeId != null) conditions.push(lt(enquiries.id, opts.beforeId));
 
     const rows = await (conditions.length
@@ -498,3 +496,50 @@ function dependencyError(error: unknown): Extract<LeadResult, { ok: false }> {
     error: { code: "internal_error", message: "An unexpected error occurred.", retryable: false },
   };
 }
+
+// ---- staff: change the status of a lead (LND-ADM-03, O19-L09) ---------------
+
+export const updateLeadStatusSchema = z.object({
+  reference: z.string().trim().min(4).max(40),
+  status: z.enum(LEAD_STATUSES),
+});
+export type UpdateLeadStatusInput = z.infer<typeof updateLeadStatusSchema>;
+
+/** Current status by reference, or null when there is no such lead. */
+export async function readLeadStatus(reference: string): Promise<
+  | { ok: true; status: string | null }
+  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db.select({ status: enquiries.status }).from(enquiries).where(eq(enquiries.reference, reference)).limit(1)) as { status: string }[];
+    return { ok: true, status: rows[0]?.status ?? null };
+  } catch (error) {
+    const d = dependencyError(error);
+    return { ok: false, status: d.status, error: d.error };
+  }
+}
+
+/**
+ * Set the status only if it is still `from` (no lost update when two staff act
+ * at once). Returns changed=false when the row moved on in the meantime.
+ * Call only after authorizeAdmin and the required audit entry.
+ */
+export async function updateLeadStatus(reference: string, from: string, to: string): Promise<
+  | { ok: true; changed: boolean }
+  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .update(enquiries)
+      .set({ status: to })
+      .where(and(eq(enquiries.reference, reference), eq(enquiries.status, from)))
+      .returning({ id: enquiries.id })) as { id: number }[];
+    return { ok: true, changed: rows.length === 1 };
+  } catch (error) {
+    const d = dependencyError(error);
+    return { ok: false, status: d.status, error: d.error };
+  }
+}
+

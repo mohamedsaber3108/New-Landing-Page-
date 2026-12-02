@@ -134,9 +134,11 @@ for (const variant of ["enterprise", "government"]) {
     expect(lead, `lead ${ref}`).toBeTruthy();
     expect(lead.kind).toBe(variant);
     expect(lead.organization).toBe(`E2E ${variant} Org`);
-    expect(lead.enquiryType).toBe(firstType);
-    expect(lead.phone).toBe("+20 100 000 0000");
-    if (variant === "government") expect(lead.beneficiaries).toBe("Public sector staff");
+    // The staff list returns only the shown fields (PR #33 judges): no phone,
+    // role, country or structured fields leave the server here. Their storage
+    // is checked by test/leads.test.ts.
+    expect(Object.keys(lead).sort()).toEqual(["createdAt", "email", "id", "kind", "message", "name", "organization", "reference", "status"]);
+    expect(JSON.stringify(lead)).not.toContain("+20 100 000 0000");
   });
 }
 

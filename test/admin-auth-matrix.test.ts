@@ -17,6 +17,8 @@ import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, value: unknown) => ({ kind: "eq", col, value }),
+  count: () => ({ kind: "count" }),
+  ne: (col: unknown, value: unknown) => ({ kind: "ne", col, value }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
   and: (...parts: unknown[]) => ({ kind: "and", parts }),
@@ -29,6 +31,7 @@ vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
+import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -57,9 +60,11 @@ type Case = {
 };
 
 let prqRef = "";
+let leadRef = "";
 const CASES: Case[] = [
   { route: "consent", method: "GET", handler: consentRoute.GET, url: "/api/v1/admin/consent?ref=USAM-AAAAAA" },
   { route: "leads", method: "GET", handler: leadsRoute.GET },
+  { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },
   {
@@ -70,6 +75,7 @@ const CASES: Case[] = [
   },
   { route: "privacy-requests", method: "GET", handler: privacyRoute.GET },
   { route: "audit", method: "GET", handler: auditRoute.GET },
+  { route: "overview", method: "GET", handler: overviewRoute.GET },
   {
     route: "privacy-requests",
     method: "PATCH",
@@ -103,6 +109,7 @@ async function seed() {
     input: { name: SECRET_NAME, email: SECRET_EMAIL, kind: "general", locale: "en", message: "A private enquiry for the matrix test.", marketingOptIn: false },
   });
   if (!lead.ok) throw new Error("seed lead failed");
+  leadRef = lead.body.reference;
   const prq = await createPrivacyRequest({ input: { requestType: "access", name: SECRET_NAME, email: SECRET_EMAIL, locale: "en" } });
   if (!prq.ok) throw new Error("seed privacy request failed");
   prqRef = prq.body.reference;

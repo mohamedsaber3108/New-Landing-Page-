@@ -23,6 +23,9 @@ export const PERMISSIONS = [
   "policies:publish",
   // L-A2: read the admin audit log (Super Admin and Admin).
   "audit:view",
+  // LND-ADM-07: the Overview counts. Every role; each card still needs the
+  // view permission of its own area (lib/api/admin-overview.ts).
+  "overview:view",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -46,9 +49,10 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     "policies:view",
     "policies:edit-draft",
     "audit:view",
+    "overview:view",
   ],
   // ADMIN.md s.2: view, assign, change status of leads. Nothing else.
-  lead_inbox_agent: ["leads:view", "leads:assign", "leads:update-status"],
+  lead_inbox_agent: ["leads:view", "leads:assign", "leads:update-status", "overview:view"],
 };
 
 /** L-A1b (ADMIN.md s.6): these roles must use MFA; until set up they may only enrol. */
@@ -66,6 +70,13 @@ export function mfaRequired(role: string): boolean {
 export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish"];
 export const STEP_UP_MS = 5 * 60_000;
 
+/**
+ * Writes whose route records its OWN required audit entry (target, before and
+ * after) BEFORE acting, via auditSensitive(): authorizeAdmin() then skips its
+ * generic row and refuses at once when the log cannot be written. No step-up.
+ */
+export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status"];
+
 export function roleHas(role: string, permission: Permission): boolean {
   return (ROLE_PERMISSIONS as Record<string, readonly Permission[] | undefined>)[role]?.includes(permission) ?? false;
 }
@@ -76,6 +87,7 @@ export function roleHas(role: string, permission: Permission): boolean {
  */
 export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/leads": "leads:view",
+  "PATCH /api/v1/admin/leads": "leads:update-status",
   "GET /api/v1/admin/privacy-requests": "privacy_requests:view",
   "PATCH /api/v1/admin/privacy-requests": "privacy_requests:answer",
   "GET /api/v1/admin/consent": "consent:view",
@@ -83,4 +95,5 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/policies": "policies:view",
   "POST /api/v1/admin/policies": "policies:publish",
   "GET /api/v1/admin/audit": "audit:view",
+  "GET /api/v1/admin/overview": "overview:view",
 } as const satisfies Record<string, Permission>;
