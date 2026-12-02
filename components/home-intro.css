@@ -1,0 +1,73 @@
+/* 5-second home intro (LND-FE-04). Plays only while <html data-intro="play">.
+   Times are fractions of --usam-motion-duration-hero (kit: 5000ms; 0.01ms
+   under reduced motion). Opacity and transform only: no layout shift.
+   Large blocks (h1, intro paragraph, "How you start" card) never fade, they
+   only lift, so the largest contentful paint is not delayed. Only small
+   items (kicker, buttons, the three steps) fade in. */
+@keyframes usam-intro-rise {
+  from { opacity: 0; transform: translateY(var(--usam-motion-distance-slide)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes usam-intro-lift {
+  from { transform: translateY(var(--usam-motion-distance-slide)); }
+  to { transform: none; }
+}
+html[data-intro="play"] .hero-reframe .hero-kicker,
+html[data-intro="play"] .hero-reframe .hero-actions,
+html[data-intro="play"] .hero-reframe .route-lanes > div {
+  animation: usam-intro-rise calc(var(--usam-motion-duration-hero) * 0.12) var(--usam-motion-easing-standard) both;
+}
+html[data-intro="play"] .hero-reframe h1,
+html[data-intro="play"] .hero-reframe .hero-intro > p,
+html[data-intro="play"] .hero-reframe .hero-route-card {
+  animation: usam-intro-lift calc(var(--usam-motion-duration-hero) * 0.16) var(--usam-motion-easing-standard) both;
+}
+html[data-intro="play"] .hero-reframe .hero-kicker { animation-delay: 0ms; }
+html[data-intro="play"] .hero-reframe h1 { animation-delay: calc(var(--usam-motion-duration-hero) * 0.04); }
+html[data-intro="play"] .hero-reframe .hero-intro > p { animation-delay: calc(var(--usam-motion-duration-hero) * 0.24); }
+html[data-intro="play"] .hero-reframe .hero-actions { animation-delay: calc(var(--usam-motion-duration-hero) * 0.38); }
+html[data-intro="play"] .hero-reframe .hero-route-card { animation-delay: calc(var(--usam-motion-duration-hero) * 0.52); }
+html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(1) { animation-delay: calc(var(--usam-motion-duration-hero) * 0.64); }
+html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(2) { animation-delay: calc(var(--usam-motion-duration-hero) * 0.76); }
+html[data-intro="play"] .hero-reframe .route-lanes > div:nth-child(3) { animation-delay: calc(var(--usam-motion-duration-hero) * 0.88); }
+
+.intro-skip {
+  position: fixed;
+  /* Start side: the Ask USAM button (.ai-connector) sits on the end side. */
+  inset-block-end: 22px;
+  inset-inline-start: 22px;
+  z-index: 60;
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: var(--surface, #fff);
+  color: var(--ink, #092522);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.intro-skip { display: inline-flex; align-items: center; gap: 10px; }
+.intro-skip-key {
+  font: inherit;
+  font-size: .78em;
+  font-weight: 700;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  opacity: .8;
+}
+/* A cookie banner (fixed bottom bar) has priority: the Skip button moves to
+   the top, below the header, so it never covers the banner (judges, PR #30). */
+html:has(.cookie-banner) .intro-skip { inset-block-end: auto; inset-block-start: 92px; }
+.usam-dark .intro-skip { background: #082f2c; color: #f1f5f4; }
+.intro-skip:focus-visible { outline: 3px solid var(--accent, #16736d); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro] .hero-reframe * { animation: none !important; }
+  .intro-skip { display: none; }
+}
+@media print {
+  html[data-intro] .hero-reframe * { animation: none !important; }
+  .intro-skip { display: none; }
+}
