@@ -126,6 +126,7 @@ integrations produce a `not_configured` / disabled state and never fake success.
 | `USAM_LEAD_NOTIFY_EMAIL` | Optional. Marks an email channel (provider wiring is a gated task). |
 | `USAM_SITE_URL` | Optional. Public origin for sitemap/robots; default `https://usamif.com`. |
 | `USAM_TRUST_CF_CONNECTING_IP` | Optional, lands with the rate limits (PR #7). `1` = trust `CF-Connecting-IP` as client IP; only if the origin accepts Cloudflare traffic alone. |
+| `USAM_TRUST_PLATFORM_IDENTITY` | Optional (LM-SEC-06). `1` = read the `oai-authenticated-user-*` identity headers; only behind a platform that sets them and strips client copies. Unset on the self-hosted server, so a forged header gives no identity. |
 | `USAM_DEV_VARS_FILE` | Optional, launcher only. Path of the secrets file to stage instead of the defaults. |
 
 The database is the D1 binding `DB` (`.openai/hosting.json`), not a variable.

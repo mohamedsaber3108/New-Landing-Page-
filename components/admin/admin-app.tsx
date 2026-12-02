@@ -19,6 +19,7 @@ import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits, type Adm
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { AdminOverview } from "./admin-overview";
 import { AdminLeads } from "./admin-leads";
+import { AdminAudit } from "./admin-audit";
 import { Modal } from "./modal";
 import { UsamLogo } from "../usam-logo";
 
@@ -132,7 +133,7 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
 export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
-  const [section, setSection] = useState<"overview" | "leads">("overview");
+  const [section, setSection] = useState<"overview" | "leads" | "audit">("overview");
   const t = adminCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -428,8 +429,13 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 {user.permissions.includes("leads:view") && (
                   <button type="button" className="admin-tab" aria-current={section === "leads" ? "true" : undefined} onClick={() => setSection("leads")}>{t.leads.tab}</button>
                 )}
+                {user.permissions.includes("audit:view") && (
+                  <button type="button" className="admin-tab" aria-current={section === "audit" ? "true" : undefined} onClick={() => setSection("audit")}>{t.audit.tab}</button>
+                )}
               </nav>
-              {section === "leads" && user.permissions.includes("leads:view")
+              {section === "audit" && user.permissions.includes("audit:view")
+                ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                : section === "leads" && user.permissions.includes("leads:view")
                 ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
               <h2>{t.home.canDo}</h2>
