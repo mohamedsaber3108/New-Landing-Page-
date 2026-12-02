@@ -15,6 +15,7 @@ export const ALLOWED = [
   // Real names and codes kept in Latin script inside Arabic legal text.
   /\b(?:Google Workspace|Google|ChatGPT|AWS|IP|EGP)\b/g,
   /\ben أو ar\b/g, // cookie value "en or ar"
+  /\bEsc\b/g, // the key name printed on the keyboard (intro Skip hint, PR #30)
 ];
 
 export const ATTRS = ["aria-label", "aria-description", "aria-valuetext", "aria-placeholder", "alt", "title", "placeholder", "label"];
