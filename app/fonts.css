@@ -1,0 +1,16 @@
+/* Self-hosted Arabic fonts (LM-FE-06, LM-SEC-18; order 017 full Arabic).
+   Noto Sans Arabic (body, 400 and 700) and Noto Kufi Arabic (headings, 700),
+   Arabic subset only, from @fontsource 5.3.0 (files copied, no package added).
+   Licence: SIL Open Font License 1.1, public/fonts/OFL.txt. No third-party
+   request: the files are served from this site. font-display: swap, so text
+   shows at once in the fallback; unicode-range means English pages never
+   download them. Latin text keeps the existing system stack. */
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/noto-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Noto Kufi Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/noto-kufi-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+:root{--usam-font-ar:"Noto Sans Arabic",Tahoma,Arial,sans-serif;--usam-font-ar-heading:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+.locale-ar .research-home em,.locale-ar .journey-manifesto em{font-family:var(--usam-font-ar-heading)}
+.admin-app[dir="rtl"]{font-family:var(--usam-font-ar)}
+.admin-app[dir="rtl"] :is(h1,h2,h3){font-family:var(--usam-font-ar-heading)}
+/* Letter-spacing breaks Arabic letter joins (review-036): no tracking on Arabic text. */
+.locale-ar :is(h1,h2,h3,h1 *,h2 *,h3 *,.hero-kicker,.section-heading>span),.admin-app[dir="rtl"] :is(h1,h2,h3){letter-spacing:0!important}
