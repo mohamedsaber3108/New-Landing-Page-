@@ -325,6 +325,13 @@ describe("Privacy and Consent screens: negative per role (judges, PR #44)", () =
       for (const secret of [SECRET, "Role Private", "PRQ-ROLE01", "anon:role", "USAM-ROLE01", "granted"]) expect(text).not.toContain(secret);
       expect(Object.keys(JSON.parse(text))).toEqual(["error"]);
     });
+    it(`USAM_ADMIN_TOKEN unset and no session: ${name} fails closed with 403 and no data`, async () => {
+      seedScreens();
+      delete ENV.USAM_ADMIN_TOKEN;
+      const res = await handler(req(path));
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain(SECRET);
+    });
     it(`no session and no token is refused ${name} with 401 and no data`, async () => {
       seedScreens();
       ENV.USAM_ADMIN_TOKEN = TOKEN;
@@ -339,6 +346,15 @@ describe("Privacy and Consent screens: negative per role (judges, PR #44)", () =
         const res = await handler(req(path, { cookie }));
         expect(res.status).toBe(200);
         expect(res.headers.get("cache-control")).toBe("no-store");
+        const text = await res.text();
+        if (path.endsWith("/consent")) {
+          // Counts only, even for an allowed role.
+          for (const secret of ["anon:role", "USAM-ROLE01"]) expect(text).not.toContain(secret);
+          expect(text).toContain("marketing_consent");
+        } else {
+          expect(text).toContain("PRQ-ROLE01");
+          for (const hidden of ["u_role", "internal"]) expect(text).not.toContain(hidden);
+        }
       });
     }
   }
