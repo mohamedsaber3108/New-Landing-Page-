@@ -91,3 +91,9 @@
 .admin-lead-status select{min-block-size:44px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit}
 .admin-lead-note{flex-basis:100%}
 .admin-lead-note:empty{display:block;min-block-size:0}
+/* Audit log viewer (O19-L13). Result shown as a word in the tag; a failed or refused row also gets a side bar, never colour alone. */
+.admin-audit-list{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.admin-audit-row{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.admin-audit-row.result-failed,.admin-audit-row.result-denied{border-inline-start:4px solid var(--accent)}
+.admin-filters input[type=date]{min-block-size:44px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit}
+.admin-field-error{flex-basis:100%;margin:0;font-weight:700}
