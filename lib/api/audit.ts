@@ -37,7 +37,7 @@ export const AUTH_ACTIONS = [
   "auth:mfa-backup-codes",
 ] as const;
 /** Written by server command-line tools (actor_type "server_cli"), e.g. scripts/create-staff.mjs. */
-export const CLI_ACTIONS = ["staff:create"] as const;
+export const CLI_ACTIONS = ["staff:create", "staff:mfa-reset"] as const;
 /** The fixed action list: every admin permission, the sign-in events and the CLI events. */
 export const AUDIT_ACTIONS = [...PERMISSIONS, ...AUTH_ACTIONS, ...CLI_ACTIONS] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

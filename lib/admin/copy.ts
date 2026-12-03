@@ -191,6 +191,7 @@ const en: AdminCopy = {
       "auth:mfa-setup": "Two-step set-up started", "auth:mfa-verify": "Two-step set-up confirmed",
       "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes",
       "staff:create": "Staff account created",
+      "staff:mfa-reset": "Two-step sign-in reset (server tool)",
     },
   },
   privacy: {
@@ -412,6 +413,7 @@ const ar: AdminCopy = {
       "auth:mfa-setup": "بدء إعداد التحقق بخطوتين", "auth:mfa-verify": "تأكيد التحقق بخطوتين",
       "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة",
       "staff:create": "إنشاء حساب موظف",
+      "staff:mfa-reset": "إعادة ضبط الدخول بخطوتين (أداة الخادم)",
     },
   },
   privacy: {
