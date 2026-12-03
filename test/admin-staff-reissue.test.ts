@@ -99,17 +99,29 @@ describe("re-issue a set-up link (O19-L14e)", () => {
   it("401 without a session, 403 for Admin, step_up_required, cross-origin: nothing changes", async () => {
     await seed();
     const made = await invited();
-    const invites = JSON.stringify(store.tables.staff_invites);
-    const audits = store.tables.admin_audit.length;
+    // Compare the invite rows and the successful staff:manage rows before and after
+    // every refused call (judges PR #59: the old assertions proved nothing).
+    const invitesBefore = JSON.stringify(store.tables.staff_invites);
+    const successRows = () => store.tables.admin_audit.filter((a) => a.action === "staff:manage" && a.result === "success").length;
+    const successBefore = successRows();
+    expect(JSON.parse(invitesBefore)).toHaveLength(1);
     expect((await reissue({ id: made.id, reason: "lost" }, { cookie: null, origin: null })).status).toBe(401);
     expect((await reissue({ id: made.id, reason: "lost" }, { origin: "https://evil.example" })).status).toBe(403);
     expect((await reissue({ id: made.id, reason: "lost" }, { origin: null })).status).toBe(403);
     store.tables.staff_sessions[0].mfaVerifiedAt = null;
     expect(await err(await reissue({ id: made.id, reason: "lost" }))).toMatchObject({ status: 403, code: "step_up_required" });
+    expect(JSON.stringify(store.tables.staff_invites)).toBe(invitesBefore);
+    expect(successRows()).toBe(successBefore);
+    // Admin (no staff:manage): seed again with the same pending invite kept.
+    const keep = JSON.parse(invitesBefore) as typeof store.tables.staff_invites;
+    const keepUser = store.tables.staff_users.find((u) => u.id === made.id)!;
     await seed("admin");
+    store.tables.staff_invites = keep;
+    store.tables.staff_users.push(keepUser);
+    const adminSuccess = successRows();
     expect((await reissue({ id: made.id, reason: "lost" })).status).toBe(403);
-    expect(JSON.stringify(store.tables.staff_invites)).toBe(invites === "[]" ? "[]" : JSON.stringify([]));
-    expect(audits).toBeGreaterThan(0);
+    expect(JSON.stringify(store.tables.staff_invites)).toBe(invitesBefore);
+    expect(successRows()).toBe(adminSuccess);
   });
 
   it("a bad body is 422 and an unknown id is 404", async () => {
