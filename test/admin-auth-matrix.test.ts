@@ -24,9 +24,11 @@ vi.mock("drizzle-orm", () => ({
   gte: (col: unknown, value: unknown) => ({ kind: "gte", col, value }),
   isNull: (col: unknown) => ({ kind: "isNull", col }),
   and: (...parts: unknown[]) => ({ kind: "and", parts }),
+  or: (...parts: unknown[]) => ({ kind: "or", parts }),
+  exists: (q: unknown) => ({ kind: "exists", q }),
   asc: (c: unknown) => c,
   desc: (c: unknown) => c,
-  sql: (strings: TemplateStringsArray) => ({ _sql: strings.join("") }),
+  sql: (strings: TemplateStringsArray, ...vals: unknown[]) => ({ _sql: strings.join(""), vals, as() { return this; } }),
 }));
 const store = new FakeStore();
 vi.mock("@/db", () => ({ getDb: () => store }));

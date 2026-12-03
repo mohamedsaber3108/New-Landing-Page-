@@ -12,9 +12,11 @@ vi.mock("drizzle-orm", () => ({
   gte: (col: unknown, value: unknown) => ({ kind: "gte", col, value }),
   isNull: (col: unknown) => ({ kind: "isNull", col }),
   and: (...parts: unknown[]) => ({ kind: "and", parts }),
+  or: (...parts: unknown[]) => ({ kind: "or", parts }),
+  exists: (q: unknown) => ({ kind: "exists", q }),
   asc: (c: unknown) => c,
   desc: (c: unknown) => c,
-  sql: (strings: TemplateStringsArray) => ({ _sql: strings.join("") }),
+  sql: (strings: TemplateStringsArray, ...vals: unknown[]) => ({ _sql: strings.join(""), vals, as() { return this; } }),
 }));
 const store = new FakeStore();
 vi.mock("@/db", () => ({ getDb: () => store }));
@@ -235,6 +237,72 @@ describe("admin staff disable and restore (O19-L14b)", () => {
     userRow(4).disabledAt = null; // two active again
     expect((await patch({ id: 4, action: "disable", reason: "second one" })).status).toBe(200);
     expect(userRow(4).disabledAt).toBeTruthy();
+  });
+
+  it("the guarded write refuses the last active Super Admin and writes nothing at all", async () => {
+    await seedTeam();
+    userRow(4).disabledAt = iso(); // only user 1 is an active super admin
+    const expiresBefore = store.tables.staff_sessions.find((s) => s.userId === 1)!.expiresAt;
+    const auditBefore = store.tables.admin_audit.length;
+    const r = await patch({ id: 1, action: "disable", reason: "break glass try" }, { cookie: null, origin: null, token: "p".repeat(48) });
+    expect(r.status).toBe(409);
+    expect(await errCode(r)).toBe("conflict");
+    expect(userRow(1).disabledAt).toBeNull();
+    expect(store.tables.staff_sessions.find((s) => s.userId === 1)!.expiresAt).toBe(expiresBefore);
+    expect(manageAudit()).toHaveLength(0);
+    expect(store.tables.admin_audit).toHaveLength(auditBefore);
+  });
+
+  it("one of two active Super Admins can be disabled, then the other is refused", async () => {
+    await seedTeam();
+    expect((await patch({ id: 4, action: "disable", reason: "second one" })).status).toBe(200);
+    expect(userRow(4).disabledAt).toBeTruthy();
+    expect(manageAudit()).toHaveLength(1);
+    const r = await patch({ id: 1, action: "disable", reason: "now the last" }, { cookie: null, origin: null, token: "p".repeat(48) });
+    expect(r.status).toBe(409);
+    expect(userRow(1).disabledAt).toBeNull();
+    expect(manageAudit()).toHaveLength(1);
+  });
+
+  it("if the audit row cannot be written in the batch, the change and the sessions roll back (503)", async () => {
+    await seedTeam();
+    const real = store.insert.bind(store);
+    const spy = vi.spyOn(store, "insert").mockImplementation(((table: unknown) => {
+      const b = real(table);
+      return { ...b, select: () => ({ then: (_res: unknown, rej: (e: unknown) => void) => rej(new Error("write failed")) }) };
+    }) as never);
+    let status = 0;
+    try {
+      status = (await patch({ id: 3, action: "disable", reason: "audit down" })).status;
+    } finally {
+      spy.mockRestore();
+    }
+    expect(status).toBe(503);
+    expect(userRow(3).disabledAt).toBeNull();
+    const s = store.tables.staff_sessions.find((x) => x.userId === 3)!;
+    expect(Date.parse(String(s.expiresAt))).toBeGreaterThan(Date.now());
+    expect(manageAudit().filter((a) => a.result === "success")).toHaveLength(0);
+  });
+
+  it("restore also clears the lock and the failed count", async () => {
+    await seedTeam();
+    Object.assign(userRow(2), { failedCount: 7, lockedUntil: new Date(Date.now() + 600_000).toISOString() });
+    const r = await patch({ id: 2, action: "restore", reason: "back from leave" });
+    expect(r.status).toBe(200);
+    expect(userRow(2)).toMatchObject({ disabledAt: null, failedCount: 0, lockedUntil: null });
+    expect(manageAudit()).toHaveLength(1);
+  });
+
+  it("the step-up refusal has its own error code; other 403s stay forbidden; the screen matches the code", async () => {
+    await seedTeam("super_admin", false);
+    const r = await patch({ id: 3, action: "disable", reason: "no code" });
+    expect(r.status).toBe(403);
+    expect(await errCode(r)).toBe("step_up_required");
+    await seedTeam("admin");
+    expect(await errCode(await patch({ id: 3, action: "disable", reason: "wrong role" }))).toBe("forbidden");
+    const src = read("components/admin/admin-staff.tsx");
+    expect(src).toContain("step_up_required");
+    expect(src).not.toMatch(/fresh MFA/i);
   });
 
   it("a missing, blank or bad field is 422; an unknown id is 404; nothing changes", async () => {

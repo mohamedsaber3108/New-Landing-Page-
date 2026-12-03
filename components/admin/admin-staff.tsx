@@ -40,8 +40,8 @@ async function send(id: number, action: Change, reason: string): Promise<Sent> {
     if (res.status === 401) return "ended";
     if (res.status === 403) {
       // Only the step-up refusal asks for a fresh code; any other 403 is a plain failure.
-      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-      return /fresh MFA/i.test(body?.error?.message ?? "") ? "stepup" : "failed";
+      const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+      return body?.error?.code === "step_up_required" ? "stepup" : "failed";
     }
     if (res.status === 409) return "refused";
     return "failed";

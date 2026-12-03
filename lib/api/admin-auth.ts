@@ -42,7 +42,7 @@ export function stepUpFresh(session: ActiveSession): boolean {
 }
 
 export function stepUpNeeded(requestId: string): Response {
-  return fail({ code: "forbidden", message: "This action needs a fresh MFA code. Confirm with auth/mfa/step-up and try again.", requestId });
+  return fail({ code: "step_up_required", message: "This action needs a fresh MFA code. Confirm with auth/mfa/step-up and try again.", requestId });
 }
 
 function configuredToken(): string | undefined {

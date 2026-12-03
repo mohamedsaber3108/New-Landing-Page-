@@ -2,9 +2,11 @@
 // Only the fields the screen shows. Never selected: passwordHash, mfaSecretEnc,
 // mfaLastStep, failedCount, session ids. lastSignInAt comes from the newest
 // full session (there is no column for it).
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, exists, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { staffSessions, staffUsers } from "@/db/schema";
+import { adminAudit, staffSessions, staffUsers } from "@/db/schema";
+import { adminActor } from "./admin-auth";
+import { AuditUnavailable, appendAuditAtomic, type AuditEntry, type SealedAuditRow } from "./audit";
 import type { ApiErrorCode } from "./envelope";
 import type { Db } from "./idempotency";
 
@@ -86,49 +88,75 @@ export async function readStaffTarget(
   }
 }
 
-async function activeSuperAdmins(db: Db): Promise<number> {
-  const rows = await db
-    .select({ id: staffUsers.id })
-    .from(staffUsers)
-    .where(and(eq(staffUsers.role, "super_admin"), isNull(staffUsers.disabledAt)))
-    .limit(2);
-  return (rows as unknown[]).length;
-}
+// Same column order as the admin_audit table: insert ... select needs it.
+const AUDIT_COLUMNS = [
+  "id", "ts", "actorType", "actorId", "role", "action", "targetType", "targetId",
+  "beforeJson", "afterJson", "reason", "result", "ipHash", "requestId", "prevHash", "hash",
+] as const;
+type Qb = { select(fields: unknown): { from(table: unknown): { where(cond: unknown): never } } };
 
-export async function countActiveSuperAdmins(): Promise<{ ok: true; count: number } | Failure> {
-  try {
-    return { ok: true, count: await activeSuperAdmins(getDb() as unknown as Db) };
-  } catch {
-    return UNAVAILABLE;
-  }
+function auditSelect(row: SealedAuditRow): Record<string, unknown> {
+  const v: Record<string, unknown> = { id: null, ...row }; // id null: SQLite assigns the next one
+  return Object.fromEntries(AUDIT_COLUMNS.map((k) => [k, sql`${v[k]}`.as(k)]));
 }
 
 /**
  * Disable (set disabledAt, end every session of that user) or restore (clear
- * disabledAt). shortcut: the "last active super admin" check in the route is
- * not atomic; after a disable this recounts and undoes it if none is left.
- * Upgrade with a single guarded UPDATE when the store supports it.
+ * disabledAt, failedCount and lockedUntil) TOGETHER with its audit row, in one
+ * db.batch (one transaction on D1):
+ *   1. the user UPDATE. Disable is guarded in its own WHERE: the user is still
+ *      active and is not a super_admin, or another active super_admin exists.
+ *   2. (disable) the session UPDATE, only when step 1 took effect.
+ *   3. the audit INSERT ... SELECT, only when step 1 took effect.
+ * A refused guard changes and writes nothing. A failed audit insert rolls the
+ * rest back. Resolves changed:false when the guard refused (or the user was
+ * already in that state); the route then decides which.
+ * shortcut: "step 1 took effect" is read back as disabled_at = <this ms>; two
+ * disables of one user in the same ms could write a second audit row. Harmless.
  */
 export async function setStaffDisabled(
+  request: Request,
+  requestId: string,
   id: number,
-  role: string,
   disable: boolean,
+  entry: Omit<AuditEntry, "actor" | "result" | "requestId">,
 ): Promise<{ ok: true; changed: boolean } | Failure> {
   try {
     const db = getDb() as unknown as Db;
     const now = new Date().toISOString();
-    const rows = disable
-      ? await db.update(staffUsers).set({ disabledAt: now }).where(and(eq(staffUsers.id, id), isNull(staffUsers.disabledAt))).returning({ id: staffUsers.id })
-      : await db.update(staffUsers).set({ disabledAt: null }).where(eq(staffUsers.id, id)).returning({ id: staffUsers.id });
-    if (rows.length === 0) return { ok: true, changed: false };
-    if (disable && role === "super_admin" && (await activeSuperAdmins(db)) === 0) {
-      await db.update(staffUsers).set({ disabledAt: null }).where(eq(staffUsers.id, id));
-      return { ok: false, error: { code: "conflict", message: "The last active Super Admin cannot be disabled." } };
-    }
-    // Same as staff-session.ts: an expired row is not a session (getSession).
-    if (disable) await db.update(staffSessions).set({ expiresAt: now }).where(eq(staffSessions.userId, id));
-    return { ok: true, changed: true };
-  } catch {
-    return UNAVAILABLE;
+    const actor = adminActor(request) ?? { type: "anonymous" as const };
+    const changed = await appendAuditAtomic(request, { ...entry, actor, result: "success", requestId }, async (row) => {
+      const otherActiveSuperAdmin = db
+        .select({ id: staffUsers.id })
+        .from(staffUsers)
+        .where(and(eq(staffUsers.role, "super_admin"), isNull(staffUsers.disabledAt), ne(staffUsers.id, id)));
+      const stillActive = and(eq(staffUsers.id, id), isNull(staffUsers.disabledAt));
+      const took = disable ? and(eq(staffUsers.id, id), eq(staffUsers.disabledAt, now)) : stillActive;
+      const user = disable
+        ? db
+            .update(staffUsers)
+            .set({ disabledAt: now })
+            .where(and(stillActive, or(ne(staffUsers.role, "super_admin"), exists(otherActiveSuperAdmin))))
+            .returning({ id: staffUsers.id })
+        : db
+            .update(staffUsers)
+            .set({ disabledAt: null, failedCount: 0, lockedUntil: null })
+            .where(eq(staffUsers.id, id))
+            .returning({ id: staffUsers.id });
+      // Same as staff-session.ts: an expired row is not a session (getSession).
+      const sessions = db
+        .update(staffSessions)
+        .set({ expiresAt: now })
+        .where(and(eq(staffSessions.userId, id), exists(db.select({ id: staffUsers.id }).from(staffUsers).where(took))));
+      const audit = db
+        .insert(adminAudit)
+        .select((qb) => (qb as unknown as Qb).select(auditSelect(row)).from(staffUsers).where(took));
+      const items: unknown[] = disable ? [user, sessions, audit] : [user, audit];
+      const res = (await db.batch(items as never)) as unknown[];
+      return Array.isArray(res[0]) && res[0].length === 1;
+    });
+    return { ok: true, changed };
+  } catch (e) {
+    return e instanceof AuditUnavailable ? { ok: false, error: { code: "dependency_unavailable", message: e.message } } : UNAVAILABLE;
   }
 }

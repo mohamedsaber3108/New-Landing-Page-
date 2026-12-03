@@ -146,13 +146,16 @@ let queue: Promise<unknown> = Promise.resolve();
  * ts order always agree and a day's export is one unbroken piece of the chain,
  * even around midnight or with another writer (isolate, create-staff.mjs).
  */
-async function appendOnce(key: string, entry: Omit<ChainFields, "ts">): Promise<boolean> {
+async function seal(key: string, entry: Omit<ChainFields, "ts">): Promise<SealedAuditRow> {
   const last = await db().select({ hash: adminAudit.hash, ts: adminAudit.ts }).from(adminAudit).orderBy(desc(adminAudit.id)).limit(1);
   const prevHash = last[0]?.hash ?? GENESIS_HASH;
   const now = new Date().toISOString();
   const fields: ChainFields = { ...entry, ts: last[0] && last[0].ts > now ? last[0].ts : now };
-  const hash = await chainHash(key, prevHash, fields);
-  const inserted = await db().insert(adminAudit).values({ ...fields, prevHash, hash }).onConflictDoNothing().returning({ id: adminAudit.id });
+  return { ...fields, prevHash, hash: await chainHash(key, prevHash, fields) };
+}
+
+async function appendOnce(key: string, entry: Omit<ChainFields, "ts">): Promise<boolean> {
+  const inserted = await db().insert(adminAudit).values(await seal(key, entry)).onConflictDoNothing().returning({ id: adminAudit.id });
   return inserted.length === 1;
 }
 
@@ -166,8 +169,24 @@ export async function appendAudit(request: Request | null, entry: AuditEntry, op
     if (opts.required) throw new AuditUnavailable("key");
     return;
   }
+  const fields = await entryFields(request, entry);
+  const run = async () => {
+    for (let i = 0; i < MAX_ATTEMPTS; i++) if (await appendOnce(key, fields)) return;
+    throw new Error("audit chain busy");
+  };
+  const job = queue.then(run, run);
+  queue = job.catch(() => undefined);
+  try {
+    await job;
+  } catch {
+    if (opts.required) throw new AuditUnavailable("write");
+    console.warn(`[audit] write failed for action ${entry.action}`); // no entry data in the server log
+  }
+}
+
+async function entryFields(request: Request | null, entry: AuditEntry): Promise<Omit<ChainFields, "ts">> {
   const actor = entry.actor;
-  const fields: Omit<ChainFields, "ts"> = {
+  return {
     actorType: actor.type,
     actorId: actor.type === "staff" ? actor.id : actor.type === "anonymous" ? (actor.id ?? null) : null,
     role: actor.type === "staff" ? actor.role : null,
@@ -181,17 +200,44 @@ export async function appendAudit(request: Request | null, entry: AuditEntry, op
     ipHash: request ? await keyedIpHash(clientIp(request)) : null,
     requestId: entry.requestId ?? null,
   };
-  const run = async () => {
-    for (let i = 0; i < MAX_ATTEMPTS; i++) if (await appendOnce(key, fields)) return;
+}
+
+export type SealedAuditRow = Omit<AdminAuditRow, "id">;
+
+/**
+ * A sensitive change and its audit row in ONE db.batch (D1 runs a batch as one
+ * transaction). `run` gets the sealed row (prev_hash and hash already set),
+ * builds the batch with the change and an audit insert WITHOUT a conflict
+ * clause, and returns true when the change took effect. If another writer took
+ * that prev_hash first the insert throws UNIQUE, the batch rolls back, and this
+ * seals again on the new last row (up to MAX_ATTEMPTS). Throws AuditUnavailable
+ * when the key is missing or every attempt failed; nothing is written then.
+ */
+export async function appendAuditAtomic(
+  request: Request | null,
+  entry: AuditEntry,
+  run: (row: SealedAuditRow) => Promise<boolean>,
+): Promise<boolean> {
+  const key = auditKey();
+  if (!key) throw new AuditUnavailable("key");
+  const fields = await entryFields(request, entry);
+  const attempt = async (): Promise<boolean> => {
+    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+      const row = await seal(key, fields);
+      try {
+        return await run(row);
+      } catch {
+        // Rolled back as one unit: prev_hash was taken by another writer, or the store failed. Seal again.
+      }
+    }
     throw new Error("audit chain busy");
   };
-  const job = queue.then(run, run);
+  const job = queue.then(attempt, attempt);
   queue = job.catch(() => undefined);
   try {
-    await job;
+    return await job;
   } catch {
-    if (opts.required) throw new AuditUnavailable("write");
-    console.warn(`[audit] write failed for action ${entry.action}`); // no entry data in the server log
+    throw new AuditUnavailable("write");
   }
 }
 

@@ -18,6 +18,7 @@ export type ApiErrorCode =
   | "bad_request"
   | "unauthenticated"
   | "forbidden"
+  | "step_up_required"
   | "not_found"
   | "conflict"
   | "validation_failed"
@@ -29,6 +30,7 @@ const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
   bad_request: 400,
   unauthenticated: 401,
   forbidden: 403,
+  step_up_required: 403,
   not_found: 404,
   conflict: 409,
   validation_failed: 422,
