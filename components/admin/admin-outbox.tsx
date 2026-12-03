@@ -14,7 +14,7 @@ export type OutboxRow = {
   lastError: string | null; nextAttemptAt: string; createdAt: string; deliveredAt: string | null;
 };
 type Req = { status: string; before: string | null };
-type Res = { kind: "ok"; rows: OutboxRow[]; next: string | null } | { kind: "failed" } | { kind: "ended" };
+type Res = { kind: "ok"; rows: OutboxRow[]; next: string | null; channel: boolean } | { kind: "failed" } | { kind: "ended" };
 
 async function load(req: Req): Promise<Res> {
   const q = new URLSearchParams({ limit: "25" });
@@ -24,9 +24,9 @@ async function load(req: Req): Promise<Res> {
     const res = await fetch(`/api/v1/admin/outbox?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
     if (!res.ok) return { kind: "failed" };
-    const json = (await res.json()) as { data?: { events?: OutboxRow[] }; meta?: { nextCursor?: string } };
+    const json = (await res.json()) as { data?: { events?: OutboxRow[]; channelConfigured?: boolean }; meta?: { nextCursor?: string } };
     if (!Array.isArray(json.data?.events)) return { kind: "failed" };
-    return { kind: "ok", rows: json.data.events, next: json.meta?.nextCursor ?? null };
+    return { kind: "ok", rows: json.data.events, next: json.meta?.nextCursor ?? null, channel: json.data.channelConfigured !== false };
   } catch {
     return { kind: "failed" };
   }
@@ -49,6 +49,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [channel, setChannel] = useState(true);
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   const applied = useRef<Req>({ status: "", before: null });
@@ -59,6 +60,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
     if (r.kind === "ended") { ended.current(); return; }
     if (r.kind === "failed") { setFailed(true); return; }
     setFailed(false);
+    setChannel(r.channel);
     setRows((old) => (append ? [...old, ...r.rows] : r.rows));
     setNext(r.next);
   }, []);
@@ -91,6 +93,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
     <section className="admin-outbox" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{O.heading}</h2>
       <p>{O.intro}</p>
+      {!channel && <p className="admin-hint" role="note">{O.noChannel}</p>}
       <form className="admin-filters" onSubmit={show}>
         <label htmlFor={`${ids}-status`}>{O.status}</label>
         <select id={`${ids}-status`} value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -102,7 +105,8 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
       <p className="admin-status" role="status" aria-live="polite">{busy ? O.loading : failed ? O.failed : O.count(rows.length)}</p>
       {!busy && !failed && rows.length === 0 && <p>{O.empty}</p>}
       {rows.length > 0 && (
-        <ul className="admin-audit-list">
+        // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
+        <ul className="admin-audit-list" role="list">
           {rows.map((row) => (
             <li key={row.id} className={"admin-audit-row result-" + (row.status === "failed" || row.status === "dead_letter" ? "failed" : "success")} data-status={row.status}>
               <div className="admin-lead-head">
@@ -117,7 +121,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
                 <dd dir="ltr">{String(Number(row.attempts))}</dd>
                 {row.deliveredAt
                   ? <><dt>{O.delivered}</dt><dd><time dateTime={row.deliveredAt}>{utc(row.deliveredAt, locale)}</time></dd></>
-                  : row.status !== "dead_letter" && <><dt>{O.nextTry}</dt><dd><time dateTime={row.nextAttemptAt}>{utc(row.nextAttemptAt, locale)}</time></dd></>}
+                  : (row.status === "pending" || row.status === "failed") && <><dt>{O.nextTry}</dt><dd><time dateTime={row.nextAttemptAt}>{utc(row.nextAttemptAt, locale)}</time></dd></>}
                 {row.lastError && <><dt>{O.lastError}</dt><dd><bdi dir="ltr">{row.lastError}</bdi></dd></>}
               </dl>
             </li>

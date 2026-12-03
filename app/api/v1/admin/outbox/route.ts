@@ -5,7 +5,7 @@
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
 import { authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
-import { isOutboxStatus, listOutboxForStaff } from "@/lib/api/admin-outbox";
+import { isOutboxStatus, listOutboxForStaff, notifyChannelConfigured } from "@/lib/api/admin-outbox";
 
 export const dynamic = "force-dynamic";
 
@@ -36,5 +36,6 @@ export async function GET(request: Request) {
   const more = result.events.length > limit;
   const events = more ? result.events.slice(0, limit) : result.events;
   const nextCursor = more ? String(events[events.length - 1]?.id ?? "") : undefined;
-  return ok({ count: events.length, events }, { requestId, nextCursor, headers: { "Cache-Control": "no-store" } });
+  // channelConfigured: a yes/no only, never the channel itself (the webhook URL is a secret).
+  return ok({ count: events.length, events, channelConfigured: notifyChannelConfigured() }, { requestId, nextCursor, headers: { "Cache-Control": "no-store" } });
 }

@@ -46,3 +46,9 @@ export async function listOutboxForStaff(opts: { status?: string | null; limit: 
     return { ok: false, error: { code: "dependency_unavailable", message: "Outbox store is unavailable. Apply the latest migration to D1." } };
   }
 }
+
+/** True when a delivery channel is set; with none, events stay pending (stored, never lost). */
+export function notifyChannelConfigured(): boolean {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+  return Boolean(env.USAM_LEAD_NOTIFY_WEBHOOK?.trim() || env.USAM_LEAD_NOTIFY_EMAIL?.trim());
+}

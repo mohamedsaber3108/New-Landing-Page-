@@ -94,4 +94,19 @@ describe("admin outbox list (O19-L12)", () => {
     }
     for (const v of [...Object.values(adminCopy.ar.outbox.statuses), ...Object.values(adminCopy.ar.outbox.types), adminCopy.ar.outbox.heading]) expect(v).toMatch(/[\u0600-\u06ff]/);
   });
+
+  it("says whether a delivery channel is set, as yes/no only (never the channel)", async () => {
+    delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
+    delete ENV.USAM_LEAD_NOTIFY_EMAIL;
+    expect(((await (await get("")).json()) as { data: { channelConfigured: boolean } }).data.channelConfigured).toBe(false);
+    ENV.USAM_LEAD_NOTIFY_WEBHOOK = "https://hooks.example.test/secret-path";
+    try {
+      const text = await (await get("")).text();
+      expect(JSON.parse(text).data.channelConfigured).toBe(true);
+      expect(text).not.toContain("hooks.example.test");
+      expect(text).not.toContain("secret-path");
+    } finally {
+      delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
+    }
+  });
 });
