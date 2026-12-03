@@ -118,7 +118,7 @@ export async function consumeInvite(
     const changed = await appendAuditAtomic(
       request,
       {
-        actor: { type: "anonymous", id: invite.userId }, action: "staff:manage", result: "success", requestId,
+        actor: { type: "anonymous", id: invite.userId }, action: "auth:setup", result: "success", requestId,
         targetType: "staff_user", targetId: invite.userId, after: { setup: "passphrase_set" }, reason: "invite setup",
       },
       async (row) => {

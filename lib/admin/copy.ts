@@ -223,7 +223,7 @@ const en: AdminCopy = {
     actions: {
       "auth:login": "Sign-in", "auth:login-mfa": "Sign-in code", "auth:logout": "Sign-out",
       "auth:mfa-setup": "Two-step set-up started", "auth:mfa-verify": "Two-step set-up confirmed",
-      "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes",
+      "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes", "auth:setup": "Set up an account from an invite link",
       "staff:create": "Staff account created",
       "staff:mfa-reset": "Two-step sign-in reset (server tool)",
       "staff:manage": "Staff account disabled or restored",
@@ -564,7 +564,7 @@ const ar: AdminCopy = {
     actions: {
       "auth:login": "تسجيل الدخول", "auth:login-mfa": "رمز تسجيل الدخول", "auth:logout": "تسجيل الخروج",
       "auth:mfa-setup": "بدء إعداد التحقق بخطوتين", "auth:mfa-verify": "تأكيد التحقق بخطوتين",
-      "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة",
+      "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة", "auth:setup": "إعداد حساب من رابط دعوة",
       "staff:create": "إنشاء حساب موظف",
       "staff:mfa-reset": "إعادة ضبط الدخول بخطوتين (أداة الخادم)",
       "staff:manage": "تعطيل حساب موظف أو استعادته",

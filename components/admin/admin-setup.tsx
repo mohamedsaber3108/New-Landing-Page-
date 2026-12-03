@@ -1,19 +1,21 @@
 "use client";
 
-// Set-up page body (O19-L14d). The token is read from the URL fragment (or
-// ?token=) only when the form is sent, then the URL is cleaned. Server text is
+// Set-up page body (O19-L14d). The token is read once from the URL fragment
+// when the page opens, and the URL is cleaned at once. Server text is
 // never shown, only our own copy. After success the person signs in at /admin.
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { dirFor, writeLocaleCookie } from "@/lib/locale";
 import type { AdminLocale } from "@/lib/admin/copy";
 import { setupCopy } from "@/lib/admin/staff-invite-copy";
 import { UsamLogo } from "../usam-logo";
 
-function readToken(): string {
-  const fromHash = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("token");
-  const fromQuery = new URLSearchParams(window.location.search).get("token");
-  return (fromHash ?? fromQuery ?? "").trim();
+// The link always carries the token in the fragment (#token=), which never reaches
+// the server or its logs. It is read once and the address bar is cleaned at once.
+function takeToken(): string {
+  const token = (new URLSearchParams(window.location.hash.replace(/^#/, "")).get("token") ?? "").trim();
+  if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
+  return token;
 }
 
 export function AdminSetup({ locale: initial }: { locale: AdminLocale }) {
@@ -25,6 +27,8 @@ export function AdminSetup({ locale: initial }: { locale: AdminLocale }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const passRef = useRef<HTMLInputElement>(null);
+  const tokenRef = useRef("");
+  useEffect(() => { tokenRef.current = takeToken(); }, []);
 
   const toggleLanguage = () => {
     const next: AdminLocale = locale === "en" ? "ar" : "en";
@@ -40,7 +44,7 @@ export function AdminSetup({ locale: initial }: { locale: AdminLocale }) {
     if (busy) return;
     if ([...pass].length < 14) { setError(C.short); passRef.current?.focus(); return; }
     if (pass !== again) { setError(C.mismatch); return; }
-    const token = readToken();
+    const token = tokenRef.current;
     if (!token) { setError(C.invalid); return; }
     setBusy(true);
     setError("");

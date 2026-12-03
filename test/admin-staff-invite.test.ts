@@ -195,9 +195,11 @@ describe("staff set-up link (O19-L14d)", () => {
     const user = store.tables.staff_users.find((u) => u.id === made.id)!;
     expect(await verifyPassphrase(PASS, String(user.passwordHash))).toBe(true);
     expect(store.tables.staff_invites[0].usedAt).toBeTruthy();
-    const rows = manageAudit();
-    expect(rows).toHaveLength(2);
-    expect(rows[1]).toMatchObject({ actorType: "anonymous", actorId: made.id, targetId: String(made.id), result: "success" });
+    // The invite is staff:manage; the set-up is its own action auth:setup (review r1 point 3).
+    expect(manageAudit()).toHaveLength(1);
+    const rows = store.tables.admin_audit.filter((a) => a.action === "auth:setup");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ actorType: "anonymous", actorId: made.id, targetId: String(made.id), result: "success" });
     expect(JSON.stringify(store.tables.admin_audit)).not.toContain(made.token);
   });
 
