@@ -17,6 +17,9 @@ import { POLICY_TYPES, type Locale, type PolicyType } from "@/lib/legal/policies
 
 export const dynamic = "force-dynamic";
 
+// Staff data: never cached by a browser or proxy (same as the outbox route).
+const NO_STORE = { "Cache-Control": "no-store" };
+
 export async function GET(request: Request) {
   const requestId = newRequestId();
   const denied = await authorizeAdmin(request, requestId, ROUTE_PERMISSIONS["GET /api/v1/admin/policies"]);
@@ -36,13 +39,13 @@ export async function GET(request: Request) {
     if (preview) {
       const locale: Locale = url.searchParams.get("locale") === "ar" ? "ar" : "en";
       const doc = await resolvePolicy(type as PolicyType, locale, { preview: true });
-      return ok({ preview: true, policy: doc }, { requestId });
+      return ok({ preview: true, policy: doc }, { requestId, headers: NO_STORE });
     }
     const history = await listPolicyHistory(type as PolicyType);
-    return ok({ policyType: type, history }, { requestId });
+    return ok({ policyType: type, history }, { requestId, headers: NO_STORE });
   }
   const overview = await listPolicyOverview();
-  return ok({ policies: overview }, { requestId });
+  return ok({ policies: overview }, { requestId, headers: NO_STORE });
 }
 
 const publishSchema = z.object({
