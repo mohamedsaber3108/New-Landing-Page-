@@ -24,6 +24,7 @@ import { AdminConsent, AdminPrivacy } from "./admin-privacy";
 import { AdminOutbox } from "./admin-outbox";
 import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
+import { AdminStaff } from "./admin-staff";
 import { Modal } from "./modal";
 import { UsamLogo } from "../usam-logo";
 
@@ -137,7 +138,7 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
 export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
-  const [section, setSection] = useState<"overview" | "leads" | "privacy" | "consent" | "outbox" | "policies" | "health" | "audit">("overview");
+  const [section, setSection] = useState<"overview" | "leads" | "privacy" | "consent" | "outbox" | "policies" | "health" | "staff" | "audit">("overview");
   const t = adminCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -448,6 +449,9 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 {user.permissions.includes("health:view") && (
                   <button type="button" className="admin-tab" aria-current={section === "health" ? "true" : undefined} onClick={() => setSection("health")}>{t.health.tab}</button>
                 )}
+                {user.permissions.includes("staff:view") && (
+                  <button type="button" className="admin-tab" aria-current={section === "staff" ? "true" : undefined} onClick={() => setSection("staff")}>{t.staff.tab}</button>
+                )}
                 {user.permissions.includes("audit:view") && (
                   <button type="button" className="admin-tab" aria-current={section === "audit" ? "true" : undefined} onClick={() => setSection("audit")}>{t.audit.tab}</button>
                 )}
@@ -464,6 +468,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 ? <AdminPolicies t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "health" && user.permissions.includes("health:view")
                 ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                : section === "staff" && user.permissions.includes("staff:view")
+                ? <AdminStaff t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "leads" && user.permissions.includes("leads:view")
                 ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
