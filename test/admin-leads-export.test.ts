@@ -21,6 +21,16 @@ vi.mock("drizzle-orm", () => ({
 const store = new FakeStore();
 vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
+// O19-L09b: lets a test make the REQUIRED audit write fail (as a failed insert does).
+const auditFault = vi.hoisted(() => ({ on: false }));
+vi.mock("@/lib/api/audit", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/api/audit")>();
+  return {
+    ...real,
+    appendAudit: (...args: Parameters<typeof real.appendAudit>) =>
+      auditFault.on && args[2]?.required ? Promise.reject(new real.AuditUnavailable("write")) : real.appendAudit(...args),
+  };
+});
 
 import * as exportRoute from "@/app/api/v1/admin/leads/export/route";
 import { EXPORT_MAX_ROWS, STAFF_LIST_FIELDS } from "@/lib/api/leads";
@@ -87,6 +97,7 @@ async function seedSession(role: string, stepUp: boolean) {
 
 beforeEach(() => {
   resetRateLimits();
+  auditFault.on = false;
   ENV.USAM_ADMIN_TOKEN = TOKEN;
   ENV.USAM_AUDIT_HMAC_KEY = "k".repeat(40);
   store.tables = { ...store.tables, admin_audit: [], staff_users: [], staff_sessions: [], enquiries: [lead(3, { kind: "enterprise" }), lead(2, { status: "triaged", kind: "enterprise" }), lead(1)] };
@@ -244,5 +255,95 @@ describe("audit", () => {
     expect(JSON.parse(rows[0].afterJson as string)).toEqual({ count: 2, truncated: false, status: "received" });
     const all = JSON.stringify(rows[0]);
     for (const data of ["Name1", "e1@example.org", "hello there", "USAM-E00001"]) expect(all).not.toContain(data);
+  });
+
+  it("the required audit write fails: 503, no CSV, no lead data, no entry", async () => {
+    await seedSession("admin", true);
+    auditFault.on = true;
+    for (const o of [{ cookie: true }, { token: true }]) {
+      const r = await get("", o);
+      expect(r.status).toBe(503);
+      expect(r.headers.get("content-type")).not.toContain("text/csv");
+      expect(r.headers.get("content-disposition")).toBeNull();
+      const raw = decode(await bytes(r));
+      expect(raw.startsWith("\uFEFF")).toBe(false);
+      expect(JSON.parse(raw).error.code).toBe("dependency_unavailable");
+      for (const data of ["Name1", "e1@example.org", "hello there", "USAM-E00001"]) expect(raw).not.toContain(data);
+    }
+    expect(exportAudit()).toHaveLength(0);
+  });
+});
+
+describe("rate cap (10 an hour per staff user)", () => {
+  it("11th export is 429 with the usual body; the break-glass token has its own bucket", async () => {
+    await seedSession("admin", true);
+    for (let i = 0; i < 10; i++) expect((await get("", { cookie: true })).status).toBe(200);
+    const r = await get("", { cookie: true });
+    expect(r.status).toBe(429);
+    expect(r.headers.get("content-type")).not.toContain("text/csv");
+    expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
+    const text = await r.text();
+    const err = JSON.parse(text).error;
+    expect(err).toMatchObject({ code: "rate_limited", retryable: true });
+    expect(text).not.toContain("e1@example.org");
+    expect(exportAudit()).toHaveLength(10); // the refused try wrote no export entry
+    // The same staff user stays blocked; the token is counted on its own.
+    expect((await get("", { cookie: true })).status).toBe(429);
+    for (let i = 0; i < 10; i++) expect((await get("", { token: true })).status).toBe(200);
+    expect((await get("", { token: true })).status).toBe(429);
+  });
+
+  it("refused tries (no step-up) do not use up the cap", async () => {
+    await seedSession("admin", false);
+    for (let i = 0; i < 12; i++) expect((await get("", { cookie: true })).status).toBe(403);
+    await seedSession("admin", true);
+    expect((await get("", { cookie: true })).status).toBe(200);
+  });
+
+  it("invalid filters (422) do not use up the cap", async () => {
+    await seedSession("admin", true);
+    for (let i = 0; i < 12; i++) expect((await get("?kind=nope", { cookie: true })).status).toBe(422);
+    expect((await get("", { cookie: true })).status).toBe(200);
+  });
+});
+
+describe("formula guard: look-alike starts", () => {
+  const FW = ["\uFF1D", "\uFF0B", "\uFF0D", "\uFF20"]; // full-width = + - @
+  const MINUS = "\u2212";
+  const INVISIBLE = ["\u200B", "\u200C", "\u200D", "\uFEFF", "\u2060", "\u061C", "\u2066", "\u2069", "\u206F"];
+
+  it("full-width = + - @ get the apostrophe", () => {
+    for (const c of FW) expect(csvCell(`${c}1+1`)).toBe(`'${c}1+1`);
+  });
+
+  it("the minus sign U+2212 gets the apostrophe", () => {
+    expect(csvCell(`${MINUS}2+3`)).toBe(`'${MINUS}2+3`);
+  });
+
+  it("invisible characters before a formula character are seen through", () => {
+    for (const z of INVISIBLE) {
+      expect(csvCell(`${z}=1+1`)).toBe(`'${z}=1+1`);
+      expect(csvCell(`${z}${z} @x`)).toBe(`'${z}${z} @x`);
+      expect(csvCell(`${z}${FW[0]}1`)).toBe(`'${z}${FW[0]}1`);
+      expect(csvCell(`${z}${MINUS}1`)).toBe(`'${z}${MINUS}1`);
+    }
+  });
+
+  it("normal text stays untouched: Arabic, numbers inside text, invisible chars without a formula start", () => {
+    for (const s of ["أحمد = محمد", "مرحبا بك", "١٢٣-٤", "Order 5-3", "a=b", "x\uFF1Dy", "5\u22123", "\u200Babc", "\u200B", "\uFEFFنص", "Ｆｕｌｌ"]) {
+      expect(csvCell(s)).toBe(s);
+    }
+  });
+
+  it("the route applies it to stored values", async () => {
+    store.tables.enquiries = [
+      lead(1, { name: "\uFF1DHYPERLINK(1)", organization: "\u200B=2", message: "\u22123", email: "\uFEFF\uFF20x" }),
+    ];
+    const rows = await body(await get("", { token: true }));
+    const idx = (f: string) => STAFF_LIST_FIELDS.indexOf(f as (typeof STAFF_LIST_FIELDS)[number]);
+    expect(rows[1][idx("name")]).toBe("'\uFF1DHYPERLINK(1)");
+    expect(rows[1][idx("organization")]).toBe("'\u200B=2");
+    expect(rows[1][idx("message")]).toBe("'\u22123");
+    expect(rows[1][idx("email")]).toBe("'\uFEFF\uFF20x");
   });
 });
