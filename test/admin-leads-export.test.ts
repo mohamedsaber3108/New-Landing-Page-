@@ -299,12 +299,18 @@ describe("rate cap (10 an hour per staff user)", () => {
     await seedSession("admin", true);
     expect((await get("", { cookie: true })).status).toBe(200);
   });
+
+  it("invalid filters (422) do not use up the cap", async () => {
+    await seedSession("admin", true);
+    for (let i = 0; i < 12; i++) expect((await get("?kind=nope", { cookie: true })).status).toBe(422);
+    expect((await get("", { cookie: true })).status).toBe(200);
+  });
 });
 
 describe("formula guard: look-alike starts", () => {
   const FW = ["\uFF1D", "\uFF0B", "\uFF0D", "\uFF20"]; // full-width = + - @
   const MINUS = "\u2212";
-  const INVISIBLE = ["\u200B", "\u200C", "\u200D", "\uFEFF", "\u2060"];
+  const INVISIBLE = ["\u200B", "\u200C", "\u200D", "\uFEFF", "\u2060", "\u061C", "\u2066", "\u2069", "\u206F"];
 
   it("full-width = + - @ get the apostrophe", () => {
     for (const c of FW) expect(csvCell(`${c}1+1`)).toBe(`'${c}1+1`);

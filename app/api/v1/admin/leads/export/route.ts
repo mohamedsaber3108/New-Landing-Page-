@@ -22,12 +22,6 @@ export async function GET(request: Request) {
   const denied = await authorizeAdmin(request, requestId, ROUTE_PERMISSIONS["GET /api/v1/admin/leads/export"]);
   if (denied) return denied;
 
-  // O19-L09b: 10 exports an hour per staff user (the break-glass token is its own bucket).
-  // Counted after the auth checks, so refused tries do not use it up.
-  const actor = adminActor(request);
-  const limited = limitKey(request, "leadsExport", actor?.type === "staff" ? `u${actor.id}` : "break_glass", requestId);
-  if (limited) return limited;
-
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind");
   const status = url.searchParams.get("status");
@@ -37,6 +31,12 @@ export async function GET(request: Request) {
   if (status && !(LEAD_STATUSES as readonly string[]).includes(status)) {
     return fail({ code: "validation_failed", message: "Unknown status.", requestId });
   }
+
+  // O19-L09b: 10 exports an hour per staff user (the break-glass token is its own bucket).
+  // Counted after the auth and filter checks, so refused or invalid tries do not use it up.
+  const actor = adminActor(request);
+  const limited = limitKey(request, "leadsExport", actor?.type === "staff" ? `u${actor.id}` : "break_glass", requestId);
+  if (limited) return limited;
 
   // One extra row tells whether the cap cut the list.
   const result = await listAllLeads({ kind, status, limit: EXPORT_MAX_ROWS + 1 });
