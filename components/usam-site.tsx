@@ -3,6 +3,7 @@
 // Primary navigation uses plain <a> anchors (see components/nav-link.tsx) so
 // links always navigate even if client hydration is incomplete.
 import { HomeIntroSkip } from "./home-intro";
+import { handoffUrl } from "@/lib/handoff";
 import { ScrollReveal } from "./scroll-reveal";
 import Link from "./nav-link";
 import { ContactInfo } from "./contact-info";
@@ -16,7 +17,7 @@ import { ResearchLanding, GuideConnector } from "./research-landing";
 import { PageContent } from "./page-content";
 import { NavMenu, MobileNavSection } from "./nav-menu";
 import { CookieConsent, CookieSettingsModal, openCookieSettings } from "./cookie-consent";
-import { products, type Product, type ProductId, trustedDomain } from "@/data/products";
+import { products, type Product, type ProductId } from "@/data/products";
 
 type RouteKind = "home" | "info";
 type Locale = "en" | "ar";
@@ -25,7 +26,7 @@ type Locale = "en" | "ar";
 
 const focusByPage: Record<string, ProductId[]> = { "for-individuals": ["education", "career", "freelancing"], "for-enterprises": ["freelancing", "career", "education"], government: ["education", "career", "kids"], kids: ["kids"], "for-talent": ["career", "freelancing"], trust: ["kids", "education"], pricing: ["education", "career", "freelancing", "kids"] };
 
-function ProductLink({ product, locale, compact = false }: { product: Product; locale: Locale; compact?: boolean }) { return <a className={compact ? "product-link compact" : "product-link"} href={trustedDomain(product.domain)} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicCta : product.cta}</a>; }
+function ProductLink({ product, locale, compact = false }: { product: Product; locale: Locale; compact?: boolean }) { return <a className={compact ? "product-link compact" : "product-link"} href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicCta : product.cta}</a>; }
 
 type SectionId = "individuals" | "enterprises" | "government" | "explore" | "ecosystem";
 
@@ -77,7 +78,7 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide }: { locale: Locale; 
   const productsMenu = [{ id: "education", icon: GraduationCap }, { id: "career", icon: BriefcaseBusiness }, { id: "freelancing", icon: Blocks }, { id: "kids", icon: Baby }] as const;
   const closeMobile = () => { setOpen(false); setMobileExpanded(null); };
 
-  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open}>{open ? <X /> : <Menu />}</button></div>{open && <nav className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={trustedDomain(product.domain)} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}</span></a>; })}<button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
+  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open}>{open ? <X /> : <Menu />}</button></div>{open && <nav className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}</span></a>; })}<button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
 }
 
 function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
@@ -113,7 +114,7 @@ function FooterColumns({ locale }: { locale: Locale }) {
   const { nav, footer: f } = siteCopy[locale];
   const explore: LinkCopy[] = [{ href: "/for-individuals", label: nav.individuals }, { href: "/for-enterprises", label: nav.enterprises }, { href: "/government", label: nav.government }, { href: "/kids", label: f.kidsParents }];
   return <nav className="footer-columns" aria-label={f.navLabel}>
-    <FooterColumn id="footer-product" heading={nav.products}>{products.map((product) => <li key={product.id}><a href={trustedDomain(product.domain)} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicName : product.name}</a></li>)}</FooterColumn>
+    <FooterColumn id="footer-product" heading={nav.products}>{products.map((product) => <li key={product.id}><a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicName : product.name}</a></li>)}</FooterColumn>
     <FooterColumn id="footer-explore" heading={f.exploreHeading}><FooterLinks links={explore} /></FooterColumn>
     <FooterColumn id="footer-company" heading={f.companyHeading}><FooterLinks links={f.companyLinks} /></FooterColumn>
     <FooterColumn id="footer-resources" heading={f.resourcesHeading}><FooterLinks links={f.resourcesLinks} /></FooterColumn>

@@ -4,6 +4,7 @@
 // "operational" badge.
 import { products } from "@/data/products";
 import { siteCopy } from "@/lib/copy";
+import { handoffUrl } from "@/lib/handoff";
 import { SITE_CONTACT } from "@/lib/site-contact";
 
 type Locale = "en" | "ar";
@@ -40,7 +41,7 @@ export function StatusHelp({ locale }: { locale: Locale }) {
               <article key={p.id}>
                 <h3>{name}</h3>
                 <p>
-                  <a className="product-link" href={p.domain} target="_blank" rel="noreferrer">
+                  <a className="product-link" href={handoffUrl(p.id, { lang: locale })} target="_blank" rel="noreferrer">
                     {h.openLabel} {name}
                   </a>
                 </p>
