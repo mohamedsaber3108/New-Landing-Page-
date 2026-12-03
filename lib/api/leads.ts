@@ -414,6 +414,9 @@ export async function listOwnLeads(): Promise<
  * (judges, PR #33). Phone, role, country, structured fields and the user id
  * stay in the database; a later audited single-lead read may return them.
  */
+/** O19-L09: the CSV export stops at this many rows (newest first). */
+export const EXPORT_MAX_ROWS = 5000;
+
 export const STAFF_LIST_FIELDS = ["id", "reference", "createdAt", "kind", "status", "name", "email", "organization", "message"] as const;
 
 export async function listAllLeads(opts: {
@@ -425,8 +428,9 @@ export async function listAllLeads(opts: {
   | { ok: true; leads: Array<Record<string, unknown>> }
   | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
 > {
-  // 201: the admin route asks for one extra row to know whether an older page exists.
-  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 201);
+  // The admin list route asks for one extra row (its own limit is 200); the CSV
+  // export asks for EXPORT_MAX_ROWS + 1 to know whether the cap cut the list.
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), EXPORT_MAX_ROWS + 1);
   try {
     const db = getDb() as unknown as Db;
     const base = db

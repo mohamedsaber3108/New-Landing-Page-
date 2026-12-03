@@ -29,6 +29,7 @@ export type AdminCopy = {
     empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
     reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
     changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
+    exportCsv: string; exporting: string; exportDone: string; exportTruncated: string; exportFailed: string;
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
     kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise", string>;
   };
@@ -194,6 +195,11 @@ const en: AdminCopy = {
     saved: (ref, st) => `${ref}: status is now ${st}.`,
     conflict: "Someone changed this lead meanwhile. Show the list again, then retry.",
     saveFailed: "The status could not be saved.",
+    exportCsv: "Export CSV",
+    exporting: "Preparing the file…",
+    exportDone: "The file was downloaded. It holds the newest leads for the filters shown, up to 5,000. Cells that start with = + - or @ get a leading apostrophe so a spreadsheet does not run them.",
+    exportTruncated: "The file was downloaded, but it stops at the newest 5,000 leads. Narrow the filters to get the rest.",
+    exportFailed: "The file could not be created.",
     statuses: { received: "Received", triaged: "Triaged", assigned: "Assigned", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
     kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise" },
   },
@@ -227,6 +233,7 @@ const en: AdminCopy = {
       "staff:create": "Staff account created",
       "staff:mfa-reset": "Two-step sign-in reset (server tool)",
       "staff:manage": "Staff account disabled or restored",
+      "leads:export": "Leads exported to a CSV file",
     },
   },
   privacy: {
@@ -439,6 +446,7 @@ const en: AdminCopy = {
     "health:view": "See system health",
     "staff:view": "See staff accounts",
     "staff:manage": "Disable, restore and change the role of staff accounts",
+    "leads:export": "Export leads as a CSV file",
   },
 };
 
@@ -536,6 +544,11 @@ const ar: AdminCopy = {
     saved: (ref, st) => `${ref}: أصبحت الحالة ${st}.`,
     conflict: "غيّر شخص آخر هذا الطلب في الأثناء. اعرض القائمة من جديد ثم حاول مرة أخرى.",
     saveFailed: "تعذّر حفظ الحالة.",
+    exportCsv: "تصدير CSV",
+    exporting: "جارٍ تجهيز الملف…",
+    exportDone: "تم تنزيل الملف. يحتوي على أحدث العملاء المحتملين بحسب الفلاتر المعروضة، بحد أقصى 5000. الخلايا التي تبدأ بـ = أو + أو - أو @ تُسبق بفاصلة عليا حتى لا ينفذها برنامج الجداول.",
+    exportTruncated: "تم تنزيل الملف، لكنه يتوقف عند أحدث 5000 من العملاء المحتملين. ضيّق الفلاتر للحصول على الباقي.",
+    exportFailed: "تعذّر إنشاء الملف.",
     statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
     kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال" },
   },
@@ -569,6 +582,7 @@ const ar: AdminCopy = {
       "staff:create": "إنشاء حساب موظف",
       "staff:mfa-reset": "إعادة ضبط الدخول بخطوتين (أداة الخادم)",
       "staff:manage": "تعطيل حساب موظف أو استعادته",
+      "leads:export": "تصدير العملاء المحتملين إلى ملف CSV",
     },
   },
   privacy: {
@@ -781,6 +795,7 @@ const ar: AdminCopy = {
     "health:view": "عرض صحة النظام",
     "staff:view": "عرض حسابات الموظفين",
     "staff:manage": "تعطيل حسابات الموظفين واستعادتها وتغيير أدوارها",
+    "leads:export": "تصدير العملاء المحتملين كملف CSV",
   },
 };
 

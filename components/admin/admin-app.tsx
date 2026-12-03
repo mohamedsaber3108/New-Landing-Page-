@@ -485,7 +485,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 : section === "staff" && user.permissions.includes("staff:view")
                 ? <AdminStaff t={t} locale={locale} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "leads" && user.permissions.includes("leads:view")
-                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} canExport={user.permissions.includes("leads:export")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
               <h2>{t.home.canDo}</h2>
               <ul className="admin-perms">

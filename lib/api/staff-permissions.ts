@@ -32,6 +32,8 @@ export const PERMISSIONS = [
   "staff:view",
   // O19-L14b: disable and restore a staff account (Super Admin only; step-up).
   "staff:manage",
+  // O19-L09: export the filtered leads as CSV (Super Admin and Admin; step-up).
+  "leads:export",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -57,6 +59,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     "audit:view",
     "overview:view",
     "health:view",
+    "leads:export",
   ],
   // ADMIN.md s.2: view, assign, change status of leads. Nothing else.
   lead_inbox_agent: ["leads:view", "leads:assign", "leads:update-status", "overview:view"],
@@ -71,10 +74,10 @@ export function mfaRequired(role: string): boolean {
 
 /**
  * Sensitive actions (ADMIN.md s.5) need an MFA check in this session within
- * STEP_UP_MS, enforced in authorizeAdmin(). Today only policy publish exists;
- * add exports, role changes and key/flag changes here when their routes land.
+ * STEP_UP_MS, enforced in authorizeAdmin(). Policy publish, staff changes and
+ * the leads export are here; add key/flag changes when their routes land.
  */
-export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage"];
+export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage", "leads:export"];
 export const STEP_UP_MS = 5 * 60_000;
 
 /**
@@ -95,6 +98,7 @@ export function roleHas(role: string, permission: Permission): boolean {
 export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/leads": "leads:view",
   "PATCH /api/v1/admin/leads": "leads:update-status",
+  "GET /api/v1/admin/leads/export": "leads:export",
   "GET /api/v1/admin/privacy-requests": "privacy_requests:view",
   "PATCH /api/v1/admin/privacy-requests": "privacy_requests:answer",
   "GET /api/v1/admin/consent": "consent:view",
