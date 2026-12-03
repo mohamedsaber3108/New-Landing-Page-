@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { USAMSite } from "@/components/usam-site";
-import { products, trustedDomain } from "@/data/products";
+import { products } from "@/data/products";
+import { handoffUrl } from "@/lib/handoff";
 import { siteCopy } from "@/lib/copy";
 
 const footerOf = (locale: "en" | "ar") =>
@@ -32,8 +33,9 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
 
   it("Product lists exactly the products in data/products.ts, opening in a new tab with rel=noreferrer", () => {
     const col = html.slice(html.indexOf('id="footer-product"'), html.indexOf('id="footer-explore"'));
-    const hrefs = [...col.matchAll(/<a href="([^"]+)" target="_blank" rel="noreferrer">/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(products.map((p) => trustedDomain(p.domain)));
+    const hrefs = [...col.matchAll(/<a href="([^"]+)" target="_blank" rel="noreferrer">/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+    // LM-NF-01: each product link is its own host with from=usam and the page language only.
+    expect(hrefs).toEqual(products.map((p) => handoffUrl(p.id, { lang: locale })));
   });
 
   it("Company and Resources hold the agreed pages; the Cookie Settings button stays in Legal", () => {

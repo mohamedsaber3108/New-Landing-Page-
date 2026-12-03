@@ -4,7 +4,8 @@
 //  - internal info pages registered in data/products.ts `routes`
 //    (/for-individuals, /for-enterprises, /government, /explore, /ecosystem,
 //     /how-it-works, /for-talent, /kids, /pricing, /trust, /faq, /guide, ...)
-//  - the four external product domains from data/products.ts `products`
+//  - the four external product domains from data/products.ts `products`,
+//    rendered with ?from=usam&lang=<page language> (lib/handoff.ts, LM-NF-01)
 //  - the in-page section anchors that the landing page already renders
 //    (#ecosystem, #guidance) — present in components/research-landing.tsx.
 //
@@ -29,12 +30,14 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { products } from "@/data/products";
+import { products, type ProductId } from "@/data/products";
 
 export type MenuLink = {
   href: string;
   /** true => external product domain (opens in new tab). */
   external?: boolean;
+  /** The product an external link opens; the menu renders it with the hand-off (LM-NF-01). */
+  product?: ProductId;
   icon: LucideIcon;
   en: { title: string; desc: string };
   ar: { title: string; desc: string };
@@ -56,6 +59,7 @@ export const NAV_MENUS: MenuSection[] = [
     links: [
       {
         href: domain("education"),
+        product: "education",
         external: true,
         icon: GraduationCap,
         en: { title: "Learning", desc: "Courses, practice, and learning paths in USAM Education." },
@@ -63,6 +67,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("career"),
+        product: "career",
         external: true,
         icon: BriefcaseBusiness,
         en: { title: "Career opportunities", desc: "Jobs, CV, and interview preparation in USAM Career." },
@@ -70,6 +75,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("freelancing"),
+        product: "freelancing",
         external: true,
         icon: Blocks,
         en: { title: "Freelancing", desc: "Offer expertise or find project work in USAM Freelancing." },
@@ -89,6 +95,7 @@ export const NAV_MENUS: MenuSection[] = [
     links: [
       {
         href: domain("career"),
+        product: "career",
         external: true,
         icon: BriefcaseBusiness,
         en: { title: "Hiring & talent", desc: "Find candidates and opportunities through USAM Career." },
@@ -96,6 +103,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("education"),
+        product: "education",
         external: true,
         icon: GraduationCap,
         en: { title: "Workforce development", desc: "Build team capability with USAM Education." },
@@ -103,6 +111,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("freelancing"),
+        product: "freelancing",
         external: true,
         icon: Blocks,
         en: { title: "Project expertise", desc: "Engage specialists and teams via USAM Freelancing." },
@@ -128,6 +137,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("education"),
+        product: "education",
         external: true,
         icon: GraduationCap,
         en: { title: "Learning initiatives", desc: "Education programs for citizens and students." },
@@ -135,6 +145,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("kids"),
+        product: "kids",
         external: true,
         icon: Baby,
         en: { title: "Youth & early discovery", desc: "Age-appropriate learning for younger audiences." },
@@ -184,6 +195,7 @@ export const NAV_MENUS: MenuSection[] = [
     links: [
       {
         href: domain("education"),
+        product: "education",
         external: true,
         icon: GraduationCap,
         en: { title: "Learn — Education", desc: "Build a skill with courses, practice, and paths." },
@@ -191,6 +203,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("career"),
+        product: "career",
         external: true,
         icon: BriefcaseBusiness,
         en: { title: "Grow — Career", desc: "Prepare and discover opportunities." },
@@ -198,6 +211,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("freelancing"),
+        product: "freelancing",
         external: true,
         icon: Blocks,
         en: { title: "Earn — Freelancing", desc: "Turn expertise into real project work." },
@@ -205,6 +219,7 @@ export const NAV_MENUS: MenuSection[] = [
       },
       {
         href: domain("kids"),
+        product: "kids",
         external: true,
         icon: Baby,
         en: { title: "Discover — Kids", desc: "A separate learning journey for children." },

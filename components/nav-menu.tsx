@@ -3,9 +3,15 @@
 import { useEffect, useId, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import Link from "./nav-link";
-import { MENU_BY_ID, MENU_UI, SECTION_ICONS, type MenuSection } from "./nav-menu-data";
+import { MENU_BY_ID, MENU_UI, SECTION_ICONS, type MenuLink, type MenuSection } from "./nav-menu-data";
+import { handoffUrl } from "@/lib/handoff";
 
 type Locale = "en" | "ar";
+
+/** Product links carry ?from=usam&lang=<page language> (LM-NF-01); site links stay as they are. */
+export function menuHref(link: MenuLink, locale: Locale): string {
+  return link.external && link.product ? handoffUrl(link.product, { lang: locale }) : link.href;
+}
 
 /**
  * One desktop navbar item with a mega-menu.
@@ -109,7 +115,7 @@ export function NavMenu({
               <li key={`${link.href}-${copy.title}`} role="none">
                 <Link
                   role="menuitem"
-                  href={link.href}
+                  href={menuHref(link, locale)}
                   className="nav-menu-item"
                   {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
                   onClick={() => setOpenId(null)}
@@ -182,7 +188,7 @@ export function MobileNavSection({
           return (
             <li key={`${link.href}-${copy.title}`}>
               <Link
-                href={link.href}
+                href={menuHref(link, locale)}
                 className="mobile-nav-sublink"
                 {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
                 onClick={onNavigate}
