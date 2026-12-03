@@ -232,6 +232,15 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(page.locator(".admin-consent")).toContainText("Product news by email");
   await expect(page.locator(".admin-consent")).not.toContainText("E2E Lead Person");
   await noSerious(page, "consent records");
+
+  // O19-L12 Notification outbox: the lead and privacy request above queued events; they show, read only.
+  await page.getByRole("button", { name: "Notifications" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Notification outbox" })).toBeVisible();
+  await expect(page.locator(".admin-outbox li[data-status]").first()).toBeVisible();
+  await expect(page.locator(".admin-outbox")).toContainText("New lead");
+  await expect(page.locator(".admin-outbox")).toContainText(reference);
+  await expect(page.locator(".admin-outbox")).not.toContainText("e2e.lead@example.test");
+  await noSerious(page, "notification outbox");
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 
