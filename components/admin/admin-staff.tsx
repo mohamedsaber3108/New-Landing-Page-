@@ -4,7 +4,8 @@
 // With staff:manage each row has Disable / Restore: a reason and a confirm step,
 // then PATCH /api/v1/admin/staff. Server text is never shown, only our own copy.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { AdminCopy } from "@/lib/admin/copy";
+import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import { AdminStaffInvite } from "./admin-staff-invite";
 
 export type StaffRow = {
   id: number; displayName: string; email: string; role: string; mfaEnabled: boolean;
@@ -51,8 +52,8 @@ async function send(id: number, action: Change, reason: string, role: string): P
 }
 
 export function AdminStaff({
-  t, canManage, onStepUp, onSessionEnd,
-}: { t: AdminCopy; canManage: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void }) {
+  t, locale, canManage, onStepUp, onSessionEnd,
+}: { t: AdminCopy; locale: AdminLocale; canManage: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void }) {
   const S = t.staff;
   const ids = useId();
   const [rows, setRows] = useState<StaffRow[]>([]);
@@ -126,6 +127,9 @@ export function AdminStaff({
       <p>{S.intro}</p>
       <p className="admin-status" role="status" aria-live="polite">{busy ? S.loading : failed ? S.failed : S.count(rows.length)}</p>
       <p className="admin-status" role="status" aria-live="polite">{note}</p>
+      {canManage && (
+        <AdminStaffInvite t={t} locale={locale} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onCreated={() => void load().then(apply)} />
+      )}
       {!busy && !failed && rows.length === 0 && <p>{S.empty}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.

@@ -1,0 +1,75 @@
+// Copy for the staff invite form and the set-up page (O19-L14d), EN and AR.
+import type { AdminLocale } from "./copy";
+
+type Invite = {
+  heading: string; intro: string; email: string; displayName: string; role: string; reason: string; reasonHint: string;
+  submit: string; saving: string; linkHeading: string; linkLabel: string; linkWarning: string; copy: string; copied: string;
+  copyFailed: string; hide: string; created: (name: string) => string; valid: (until: string) => string;
+  duplicate: string; invalid: string; failed: string;
+};
+type Setup = {
+  title: string; language: string; heading: string; intro: string; passphrase: string; hint: string; again: string; submit: string;
+  busy: string; short: string; mismatch: string; invalid: string; tooMany: string; failed: string; done: string; signIn: string;
+};
+
+export const inviteCopy: Record<AdminLocale, Invite> = {
+  en: {
+    heading: "Invite a staff member",
+    intro: "No e-mail is sent. You get a one-time setup link and pass it on yourself. It works once and ends in 72 hours.",
+    email: "Email", displayName: "Display name", role: "Role", reason: "Reason",
+    reasonHint: "Why this person needs access. Do not write e-mail addresses or phone numbers.",
+    submit: "Create invite", saving: "Creating…",
+    linkHeading: "Setup link",
+    linkLabel: "One-time setup link",
+    linkWarning: "This link is shown once. Copy it now and send it to the person privately. It cannot be shown again.",
+    copy: "Copy link", copied: "Link copied.", copyFailed: "Could not copy. Select the link and copy it by hand.",
+    hide: "I copied it, hide the link",
+    created: (name) => `Invite created for ${name}.`,
+    valid: (until) => `Valid until ${until}. Works once.`,
+    duplicate: "A staff account with this email already exists.",
+    invalid: "Enter a valid email, a name and a reason.",
+    failed: "The invite could not be created. Try again.",
+  },
+  ar: {
+    heading: "دعوة عضو فريق",
+    intro: "لا يُرسل أي بريد. ستحصل على رابط إعداد لمرة واحدة وتسلّمه بنفسك. يعمل مرة واحدة وينتهي بعد 72 ساعة.",
+    email: "البريد الإلكتروني", displayName: "الاسم الظاهر", role: "الدور", reason: "السبب",
+    reasonHint: "لماذا يحتاج هذا الشخص إلى صلاحية. لا تكتب عناوين بريد أو أرقام هواتف.",
+    submit: "إنشاء الدعوة", saving: "جارٍ الإنشاء…",
+    linkHeading: "رابط الإعداد",
+    linkLabel: "رابط الإعداد لمرة واحدة",
+    linkWarning: "يظهر هذا الرابط مرة واحدة فقط. انسخه الآن وأرسله إلى الشخص بشكل خاص. لا يمكن عرضه مرة أخرى.",
+    copy: "نسخ الرابط", copied: "تم نسخ الرابط.", copyFailed: "تعذّر النسخ. حدّد الرابط وانسخه يدويًا.",
+    hide: "نسخته، أخفِ الرابط",
+    created: (name) => `تم إنشاء دعوة لـ ${name}.`,
+    valid: (until) => `صالح حتى ${until}. يعمل مرة واحدة.`,
+    duplicate: "يوجد حساب فريق بهذا البريد الإلكتروني.",
+    invalid: "أدخل بريدًا صحيحًا واسمًا وسببًا.",
+    failed: "تعذّر إنشاء الدعوة. حاول مرة أخرى.",
+  },
+};
+
+export const setupCopy: Record<AdminLocale, Setup> = {
+  en: {
+    title: "USAM staff set-up", language: "العربية",
+    heading: "Set your passphrase",
+    intro: "Choose a passphrase for your staff account. Use at least 14 characters.",
+    passphrase: "Passphrase", hint: "At least 14 characters.", again: "Repeat the passphrase", submit: "Save passphrase", busy: "Saving…",
+    short: "Use at least 14 characters.", mismatch: "The two passphrases are not the same.",
+    invalid: "This setup link is not valid or has ended. Ask a Super Admin for a new one.",
+    tooMany: "Too many tries. Wait a few minutes and try again.", failed: "Could not save. Try again.",
+    done: "Your passphrase is saved. Sign in next. Admin and Super Admin accounts then set up two-step sign-in.",
+    signIn: "Go to sign-in",
+  },
+  ar: {
+    title: "إعداد حساب فريق USAM", language: "English",
+    heading: "اختر عبارة المرور",
+    intro: "اختر عبارة مرور لحسابك. استخدم 14 حرفًا على الأقل.",
+    passphrase: "عبارة المرور", hint: "14 حرفًا على الأقل.", again: "أعد كتابة عبارة المرور", submit: "حفظ عبارة المرور", busy: "جارٍ الحفظ…",
+    short: "استخدم 14 حرفًا على الأقل.", mismatch: "عبارتا المرور غير متطابقتين.",
+    invalid: "رابط الإعداد غير صالح أو انتهى. اطلب رابطًا جديدًا من المدير العام.",
+    tooMany: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", failed: "تعذّر الحفظ. حاول مرة أخرى.",
+    done: "تم حفظ عبارة المرور. سجّل الدخول الآن. حسابات المدير والمدير العام ستُعدّ بعدها تسجيل الدخول بخطوتين.",
+    signIn: "الانتقال إلى تسجيل الدخول",
+  },
+};

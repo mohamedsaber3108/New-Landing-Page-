@@ -94,9 +94,9 @@ const AUDIT_COLUMNS = [
   "id", "ts", "actorType", "actorId", "role", "action", "targetType", "targetId",
   "beforeJson", "afterJson", "reason", "result", "ipHash", "requestId", "prevHash", "hash",
 ] as const;
-type Qb = { select(fields: unknown): { from(table: unknown): { where(cond: unknown): never } } };
+export type Qb = { select(fields: unknown): { from(table: unknown): { where(cond: unknown): never } } };
 
-function auditSelect(row: SealedAuditRow): Record<string, unknown> {
+export function auditSelect(row: SealedAuditRow): Record<string, unknown> {
   const v: Record<string, unknown> = { id: null, ...row }; // id null: SQLite assigns the next one
   return Object.fromEntries(AUDIT_COLUMNS.map((k) => [k, sql`${v[k]}`.as(k)]));
 }

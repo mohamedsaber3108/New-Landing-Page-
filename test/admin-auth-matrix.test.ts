@@ -38,6 +38,7 @@ import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
+import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -87,6 +88,7 @@ const CASES: Case[] = [
   { route: "health", method: "GET", handler: healthRoute.GET },
   { route: "staff", method: "GET", handler: staffRoute.GET },
   { route: "staff", method: "PATCH", handler: staffRoute.PATCH, body: () => ({ id: 7, action: "disable", reason: "matrix check" }) },
+  { route: "staff/invite", method: "POST", handler: staffInviteRoute.POST, body: () => ({ email: "matrix-invite@example.test", displayName: "Matrix Invite", role: "lead_inbox_agent", reason: "matrix check" }) },
   {
     route: "privacy-requests",
     method: "PATCH",
@@ -115,7 +117,7 @@ async function expectDeniedBody(res: Response) {
 }
 
 async function seed() {
-  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [],
+  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [], staff_invites: [],
     // one Admin account for the staff PATCH case (disable needs a real target)
     staff_users: [{ id: 7, email: "matrix-admin@example.test", displayName: "Matrix Admin", role: "admin", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null }] };
   const lead = await createLead({
@@ -208,6 +210,8 @@ const AUTH_ROUTES = [
   "auth/mfa/setup",
   "auth/mfa/step-up",
   "auth/mfa/verify",
+  // O19-L14d: the one-time set-up link is a way IN too (token checked by the route; tested in test/admin-staff-invite*.ts).
+  "auth/setup",
 ];
 
 describe("admin folder scan", () => {

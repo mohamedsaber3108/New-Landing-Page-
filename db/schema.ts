@@ -533,6 +533,25 @@ export const staffBackupCodes = sqliteTable(
   (table) => [index("staff_backup_codes_user_idx").on(table.userId)],
 );
 
+/** One-time staff invite links (O19-L14d). Only the SHA-256 of the token is stored. Single use, 72 h. */
+export const staffInvites = sqliteTable(
+  "staff_invites",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: text("created_at").notNull(),
+    expiresAt: text("expires_at").notNull(),
+    usedAt: text("used_at"),
+  },
+  (table) => [
+    uniqueIndex("staff_invites_token_hash_uq").on(table.tokenHash),
+    index("staff_invites_user_idx").on(table.userId),
+  ],
+);
+
+export type StaffInvite = typeof staffInvites.$inferSelect;
+
 /** Staff sessions. `id` is the SHA-256 of the cookie value; the raw value is never stored. */
 export const staffSessions = sqliteTable(
   "staff_sessions",
