@@ -4,6 +4,7 @@
 // 404 and body. The normal sign-in and MFA set-up apply afterwards.
 import { z } from "zod";
 import { consumeInvite, findOpenInvite } from "./admin-staff-invite";
+import { appendAudit } from "./audit";
 import { fail, ok } from "./envelope";
 import { rateLimit } from "./rate-limit";
 import { hashPassphrase, passphraseProblem } from "./staff-password";
@@ -28,7 +29,17 @@ export async function setupAccount(request: Request, requestId: string): Promise
   const problem = passphraseProblem(parsed.data.passphrase);
   if (problem) return fail({ code: "validation_failed", message: problem, requestId });
 
-  const bad = () => fail({ code: "not_found", message: BAD_LINK, requestId });
+  // O19-L14e: a refused try (bad, used, expired or disabled-user token) writes one best-effort
+  // audit row: auth:setup, denied, anonymous. No token, hash, e-mail or user id. Awaited the same
+  // way for every case; a failed write is swallowed, so the reply never changes.
+  const bad = async () => {
+    try {
+      await appendAudit(request, { actor: { type: "anonymous" }, action: "auth:setup", result: "denied", requestId, reason: "setup link not valid" });
+    } catch {
+      // never changes the reply
+    }
+    return fail({ code: "not_found", message: BAD_LINK, requestId });
+  };
   const tokenHash = await sha256Hex(parsed.data.token);
   const found = await findOpenInvite(tokenHash);
   if (!found.ok) return fail({ code: found.error.code, message: found.error.message, requestId });

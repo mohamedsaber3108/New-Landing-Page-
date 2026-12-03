@@ -108,4 +108,5 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/staff": "staff:view",
   "PATCH /api/v1/admin/staff": "staff:manage",
   "POST /api/v1/admin/staff/invite": "staff:manage",
+  "POST /api/v1/admin/staff/invite/reissue": "staff:manage",
 } as const satisfies Record<string, Permission>;

@@ -26,6 +26,7 @@ vi.mock("drizzle-orm", () => ({
   and: (...parts: unknown[]) => ({ kind: "and", parts }),
   or: (...parts: unknown[]) => ({ kind: "or", parts }),
   exists: (q: unknown) => ({ kind: "exists", q }),
+  not: (part: unknown) => ({ kind: "not", part }),
   asc: (c: unknown) => c,
   desc: (c: unknown) => c,
   sql: (strings: TemplateStringsArray, ...vals: unknown[]) => ({ _sql: strings.join(""), vals, as() { return this; } }),
@@ -39,6 +40,7 @@ import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
+import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -89,6 +91,7 @@ const CASES: Case[] = [
   { route: "staff", method: "GET", handler: staffRoute.GET },
   { route: "staff", method: "PATCH", handler: staffRoute.PATCH, body: () => ({ id: 7, action: "disable", reason: "matrix check" }) },
   { route: "staff/invite", method: "POST", handler: staffInviteRoute.POST, body: () => ({ email: "matrix-invite@example.test", displayName: "Matrix Invite", role: "lead_inbox_agent", reason: "matrix check" }) },
+  { route: "staff/invite/reissue", method: "POST", handler: staffReissueRoute.POST, body: () => ({ id: 8, reason: "matrix check" }) },
   {
     route: "privacy-requests",
     method: "PATCH",
@@ -117,9 +120,12 @@ async function expectDeniedBody(res: Response) {
 }
 
 async function seed() {
-  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [], staff_invites: [],
+  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [],
+    // account 8 is invited and not set up yet, for the re-issue case
+    staff_invites: [{ id: 1, userId: 8, tokenHash: "a".repeat(64), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3_600_000).toISOString(), usedAt: null }],
     // one Admin account for the staff PATCH case (disable needs a real target)
-    staff_users: [{ id: 7, email: "matrix-admin@example.test", displayName: "Matrix Admin", role: "admin", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null }] };
+    staff_users: [{ id: 7, email: "matrix-admin@example.test", displayName: "Matrix Admin", role: "admin", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null },
+      { id: 8, email: "matrix-pending@example.test", displayName: "Matrix Pending", role: "lead_inbox_agent", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null }] };
   const lead = await createLead({
     input: { name: SECRET_NAME, email: SECRET_EMAIL, kind: "general", locale: "en", message: "A private enquiry for the matrix test.", marketingOptIn: false },
   });

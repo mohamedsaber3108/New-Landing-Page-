@@ -5,7 +5,7 @@
 //  - consumeInvite: the passphrase hash, the used_at mark and the audit row are
 //    ONE db.batch, all guarded by "token unused, not expired, user not disabled".
 // The token is never stored, logged or put in the audit row.
-import { and, eq, exists, gte, isNull } from "drizzle-orm";
+import { and, eq, exists, gte, isNull, not, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { adminAudit, staffInvites, staffUsers } from "@/db/schema";
 import { adminActor } from "./admin-auth";
@@ -136,6 +136,96 @@ export async function consumeInvite(
       },
     );
     return { ok: true, changed };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+// ---- O19-L14e: re-issue a set-up link ----------------------------------------
+export type InviteState = "missing" | "disabled" | "pending" | "active";
+
+/**
+ * pending = not disabled, has invite rows, none used (same rule as the staff list).
+ * "active" covers set-up accounts and accounts made without an invite (CLI).
+ */
+export async function readInviteState(userId: number): Promise<{ ok: true; state: InviteState } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const users = (await db
+      .select({ id: staffUsers.id, disabledAt: staffUsers.disabledAt })
+      .from(staffUsers)
+      .where(eq(staffUsers.id, userId))
+      .limit(1)) as Array<{ id: number; disabledAt: string | null }>;
+    if (!users[0]) return { ok: true, state: "missing" };
+    if (users[0].disabledAt) return { ok: true, state: "disabled" };
+    const invites = (await db
+      .select({ usedAt: staffInvites.usedAt })
+      .from(staffInvites)
+      .where(eq(staffInvites.userId, userId))) as Array<{ usedAt: string | null }>;
+    return { ok: true, state: invites.length > 0 && invites.every((i) => !i.usedAt) ? "pending" : "active" };
+  } catch {
+    return UNAVAILABLE;
+  }
+}
+
+// Same column order as staff_invites: insert ... select is positional.
+function inviteSelect(userId: number, tokenHash: string, createdAt: string, expiresAt: string): Record<string, unknown> {
+  const v: Record<string, unknown> = { id: null, userId, tokenHash, createdAt, expiresAt, usedAt: null };
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sql`${x}`.as(k)]));
+}
+
+/**
+ * New set-up link for a PENDING account, in ONE db.batch (one transaction on D1):
+ *   1. audit INSERT ... SELECT (staff:manage, after { reissued: true })
+ *   2. UPDATE: every open invite of the user ends now (expires_at in the past).
+ *      They are NOT marked used: a used invite would make the list show "active".
+ *   3. INSERT ... SELECT: the new invite (hash only, 72 h)
+ * All three share the guard "user exists, not disabled, has invites, none used".
+ * None of them changes what the guard reads, so their order is safe.
+ * changed:false = the guard refused: nothing written. A failed audit insert rolls all back.
+ * shortcut: success is read back by the new token hash after the batch (the fake store has
+ * no returning on insert-select). A throw in that read would re-run the batch and fail on
+ * the unique hash, so nothing doubles. Not run on real D1.
+ */
+export async function reissueInvite(
+  request: Request,
+  requestId: string,
+  userId: number,
+  tokenHash: string,
+  reason: string,
+): Promise<{ ok: true; changed: boolean; expiresAt: string } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    const ended = new Date(nowMs - 1000).toISOString();
+    const expiresAt = new Date(nowMs + INVITE_TTL_MS).toISOString();
+    const actor = adminActor(request) ?? { type: "anonymous" as const };
+    const changed = await appendAuditAtomic(
+      request,
+      { actor, action: "staff:manage", result: "success", requestId, targetType: "staff_user", targetId: userId, after: { reissued: true }, reason },
+      async (row) => {
+        const ofUser = eq(staffInvites.userId, userId);
+        const guard = and(
+          eq(staffUsers.id, userId),
+          isNull(staffUsers.disabledAt),
+          exists(db.select({ id: staffInvites.id }).from(staffInvites).where(ofUser)),
+          not(exists(db.select({ id: staffInvites.id }).from(staffInvites).where(and(ofUser, not(isNull(staffInvites.usedAt)))))),
+        );
+        const audit = db.insert(adminAudit).select((qb) => (qb as unknown as Qb).select(auditSelect(row)).from(staffUsers).where(guard));
+        const ending = db
+          .update(staffInvites)
+          .set({ expiresAt: ended })
+          .where(and(ofUser, isNull(staffInvites.usedAt), gte(staffInvites.expiresAt, now), exists(db.select({ id: staffUsers.id }).from(staffUsers).where(guard))));
+        const fresh = db
+          .insert(staffInvites)
+          .select((qb) => (qb as unknown as Qb).select(inviteSelect(userId, tokenHash, now, expiresAt)).from(staffUsers).where(guard));
+        await db.batch([audit, ending, fresh] as never);
+        const made = (await db.select({ id: staffInvites.id }).from(staffInvites).where(eq(staffInvites.tokenHash, tokenHash)).limit(1)) as unknown[];
+        return made.length === 1;
+      },
+    );
+    return { ok: true, changed, expiresAt };
   } catch (e) {
     return fromError(e);
   }
