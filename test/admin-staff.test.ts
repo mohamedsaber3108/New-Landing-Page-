@@ -26,7 +26,7 @@ import { SESSION_COOKIE, sha256Hex } from "@/lib/api/staff-session";
 import { STAFF_LIST_FIELDS } from "@/lib/api/admin-staff";
 import { readFileSync } from "node:fs";
 import { adminCopy } from "@/lib/admin/copy";
-import { ROUTE_PERMISSIONS, roleHas } from "@/lib/api/staff-permissions";
+import { ROUTE_PERMISSIONS, STEP_UP_PERMISSIONS, roleHas } from "@/lib/api/staff-permissions";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const ENV = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process!.env!;
@@ -106,12 +106,159 @@ describe("admin staff list (O19-L14a)", () => {
   });
 });
 
+// ---- O19-L14b: disable / restore ------------------------------------------
+const COOKIE2 = "t".repeat(40);
+const iso = () => new Date().toISOString();
+const mkUser = (id: number, role: string, disabledAt: string | null = null) => ({
+  passwordHash: HASH, failedCount: 0, mfaLastStep: 0, mfaSecretEnc: MFA_SECRET, id,
+  email: `u${id}@example.test`, displayName: `U${id}`, role, createdAt: iso(), disabledAt, lockedUntil: null, mfaEnabledAt: iso(),
+});
+const mkSession = async (cookie: string, userId: number, stepUp: boolean) => ({
+  id: await sha256Hex(cookie), userId, createdAt: iso(), lastSeenAt: iso(), expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+  ipHash: null, userAgent: null, stage: "full", mfaVerifiedAt: stepUp ? iso() : null,
+});
+// 1 = signed-in actor, 2 = disabled admin, 3 = active admin (own session), 4 = active super admin.
+async function seedTeam(role = "super_admin", stepUp = true) {
+  store.tables.staff_users = [mkUser(1, role), mkUser(2, "admin", iso()), mkUser(3, "admin"), mkUser(4, "super_admin")];
+  store.tables.staff_sessions = [await mkSession(COOKIE, 1, stepUp), await mkSession(COOKIE2, 3, true)];
+}
+const userRow = (id: number) => store.tables.staff_users.find((u) => u.id === id)!;
+const manageAudit = () => store.tables.admin_audit.filter((a) => a.action === "staff:manage");
+const patch = (body: unknown, o: { cookie?: string | null; origin?: string | null; token?: string } = {}) => {
+  const headers: Record<string, string> = { "Content-Type": "application/json", "X-Real-IP": `10.98.0.${++ipn}` };
+  if (o.origin !== null) headers.origin = o.origin ?? "https://x.test";
+  if (o.cookie !== null) headers.cookie = `${SESSION_COOKIE}=${o.cookie ?? COOKIE}`;
+  if (o.token) headers["x-admin-token"] = o.token;
+  return staffRoute.PATCH(new Request("https://x.test/api/v1/admin/staff", { method: "PATCH", headers, body: JSON.stringify(body) }));
+};
+const errCode = async (r: Response) => ((await r.json()) as { error: { code: string } }).error.code;
+
+describe("admin staff disable and restore (O19-L14b)", () => {
+  beforeEach(() => {
+    resetRateLimits();
+    ENV.USAM_ADMIN_TOKEN = "p".repeat(48); // test-only value
+    ENV.USAM_AUDIT_HMAC_KEY = "k".repeat(40);
+    store.tables = { ...store.tables, admin_audit: [], staff_users: [], staff_sessions: [] };
+  });
+
+  it("staff:manage is Super Admin only and needs a step-up", () => {
+    expect(ROUTE_PERMISSIONS["PATCH /api/v1/admin/staff"]).toBe("staff:manage");
+    expect(roleHas("super_admin", "staff:manage")).toBe(true);
+    expect(roleHas("admin", "staff:manage")).toBe(false);
+    expect(roleHas("lead_inbox_agent", "staff:manage")).toBe(false);
+    expect(STEP_UP_PERMISSIONS).toContain("staff:manage");
+  });
+
+  it("no session and no token is 401; an unknown cookie is 401", async () => {
+    await seedTeam();
+    expect((await patch({ id: 3, action: "disable", reason: "x" }, { cookie: null, origin: null })).status).toBe(401);
+    expect((await patch({ id: 3, action: "disable", reason: "x" }, { cookie: "z".repeat(40) })).status).toBe(401);
+    expect(userRow(3).disabledAt).toBeNull();
+  });
+
+  it("Admin is 403 and nothing changes", async () => {
+    await seedTeam("admin");
+    expect((await patch({ id: 3, action: "disable", reason: "no right" })).status).toBe(403);
+    expect(userRow(3).disabledAt).toBeNull();
+    expect(manageAudit().some((a) => a.result === "success")).toBe(false);
+  });
+
+  it("a cross-origin or origin-less write is refused", async () => {
+    await seedTeam();
+    expect((await patch({ id: 3, action: "disable", reason: "csrf" }, { origin: "https://evil.example" })).status).toBe(403);
+    expect((await patch({ id: 3, action: "disable", reason: "csrf" }, { origin: null })).status).toBe(403);
+    expect(userRow(3).disabledAt).toBeNull();
+  });
+
+  it("without a fresh MFA step-up it is 403 and nothing changes", async () => {
+    await seedTeam("super_admin", false);
+    expect((await patch({ id: 3, action: "disable", reason: "no code" })).status).toBe(403);
+    expect(userRow(3).disabledAt).toBeNull();
+  });
+
+  it("disable works, ends that user's sessions, and is audited once", async () => {
+    await seedTeam();
+    expect((await call(COOKIE2)).status).toBe(403); // admin session is live (role refused, not 401)
+    const r = await patch({ id: 3, action: "disable", reason: "left the team" });
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { data: Record<string, unknown> }).data).toMatchObject({ id: 3, status: "disabled", changed: true });
+    expect(userRow(3).disabledAt).toBeTruthy();
+    const s = store.tables.staff_sessions.find((x) => x.userId === 3)!;
+    expect(Date.parse(s.expiresAt as string)).toBeLessThanOrEqual(Date.now());
+    expect((await call(COOKIE2)).status).toBe(401);
+    const rows = manageAudit();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ result: "success", actorId: 1, role: "super_admin", targetType: "staff_user", targetId: "3", reason: "left the team" });
+    expect(JSON.parse(rows[0].beforeJson as string)).toEqual({ status: "active" });
+    expect(JSON.parse(rows[0].afterJson as string)).toEqual({ status: "disabled" });
+  });
+
+  it("restore works and is audited", async () => {
+    await seedTeam();
+    const r = await patch({ id: 2, action: "restore", reason: "back from leave" });
+    expect(r.status).toBe(200);
+    expect(userRow(2).disabledAt).toBeNull();
+    expect(manageAudit()[0]).toMatchObject({ result: "success", targetId: "2", reason: "back from leave" });
+  });
+
+  it("the reason is scrubbed of e-mail addresses before it is stored", async () => {
+    await seedTeam();
+    await patch({ id: 3, action: "disable", reason: "ask a.b@example.org" });
+    expect(String(manageAudit()[0].reason)).toContain("[email]");
+    expect(String(manageAudit()[0].reason)).not.toContain("example.org");
+  });
+
+  it("asking for the state it already has changes nothing and writes no audit row", async () => {
+    await seedTeam();
+    const r = await patch({ id: 2, action: "disable", reason: "again" });
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { data: { changed: boolean } }).data.changed).toBe(false);
+    expect(manageAudit()).toHaveLength(0);
+  });
+
+  it("you cannot disable yourself (409, no change, no audit row)", async () => {
+    await seedTeam();
+    const r = await patch({ id: 1, action: "disable", reason: "oops" });
+    expect(r.status).toBe(409);
+    expect(await errCode(r)).toBe("conflict");
+    expect(userRow(1).disabledAt).toBeNull();
+    expect(manageAudit()).toHaveLength(0);
+  });
+
+  it("the last active Super Admin cannot be disabled; with two active one can", async () => {
+    await seedTeam();
+    userRow(4).disabledAt = iso(); // only user 1 is an active super admin
+    const r = await patch({ id: 1, action: "disable", reason: "break glass try" }, { cookie: null, origin: null, token: "p".repeat(48) });
+    expect(r.status).toBe(409);
+    expect(userRow(1).disabledAt).toBeNull();
+    expect(manageAudit()).toHaveLength(0);
+    userRow(4).disabledAt = null; // two active again
+    expect((await patch({ id: 4, action: "disable", reason: "second one" })).status).toBe(200);
+    expect(userRow(4).disabledAt).toBeTruthy();
+  });
+
+  it("a missing, blank or bad field is 422; an unknown id is 404; nothing changes", async () => {
+    await seedTeam();
+    for (const body of [
+      { id: 3, action: "disable" },
+      { id: 3, action: "disable", reason: "   " },
+      { id: 3, action: "delete", reason: "x" },
+      { id: "3", action: "disable", reason: "x" },
+    ]) expect((await patch(body)).status, JSON.stringify(body)).toBe(422);
+    expect((await patch({ id: 999, action: "disable", reason: "x" })).status).toBe(404);
+    expect(userRow(3).disabledAt).toBeNull();
+    expect(manageAudit()).toHaveLength(0);
+  });
+});
+
 describe("admin staff screen (O19-L14a)", () => {
   it("EN and AR staff copy have the same keys and Arabic text", () => {
     const keys = (o: object) => Object.keys(o).sort();
     expect(keys(adminCopy.ar.staff)).toEqual(keys(adminCopy.en.staff));
     const a = adminCopy.ar.staff;
-    for (const v of [a.tab, a.heading, a.intro, a.readOnly, a.mfaOn, a.disabled, a.never]) expect(v).toMatch(/[\u0600-\u06ff]/);
+    for (const v of [a.tab, a.heading, a.intro, a.readOnly, a.mfaOn, a.disabled, a.never, a.disable, a.restore, a.reasonLabel, a.confirm, a.refused]) expect(v).toMatch(/[\u0600-\u06ff]/);
+    expect(adminCopy.en.staff.confirmDisable("Sam")).toContain("Sam");
+    expect(adminCopy.ar.staff.doneRestored("سمير")).toContain("سمير");
     expect(adminCopy.en.staff.count(1)).toBeTruthy();
     expect(adminCopy.ar.staff.count(3)).toBeTruthy();
   });
@@ -123,10 +270,15 @@ describe("admin staff screen (O19-L14a)", () => {
     expect(src).toContain("<AdminStaff");
   });
 
-  it("the screen only reads: no write call, no inputs", () => {
+  it("the screen writes only with staff:manage, behind a reason and a confirm step", () => {
     const src = read("components/admin/admin-staff.tsx");
     expect(src).toContain("/api/v1/admin/staff");
-    expect(src).not.toMatch(/method:\s*"(POST|PUT|PATCH|DELETE)"/);
-    expect(src).not.toMatch(/type="submit"|<input|<textarea|<select/);
+    expect(src).toContain('method: "PATCH"');
+    expect(src).not.toMatch(/method:\s*"(POST|PUT|DELETE)"/);
+    expect(src).toContain("canManage &&");
+    expect(src).toContain("S.reasonLabel");
+    expect(src).toContain("S.confirm");
+    const app = read("components/admin/admin-app.tsx");
+    expect(app).toContain('canManage={user.permissions.includes("staff:manage")}');
   });
 });

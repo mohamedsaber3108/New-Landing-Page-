@@ -337,11 +337,25 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
       handleSignedInFailure(r);
     }
   };
+  // A screen that got 403 "needs a fresh code" (staff disable) leaves its retry
+  // here; after the code is accepted it runs, otherwise new backup codes are made.
+  const afterStepUp = useRef<(() => void) | null>(null);
+  const requestStepUp = (retry: () => void) => {
+    afterStepUp.current = retry;
+    setDialog((d) => d ?? "step-up");
+  };
+  const closeStepUp = () => {
+    afterStepUp.current = null;
+    setDialog(null);
+  };
   const onStepUp = async (code: string) => {
     const r = await call("/auth/mfa/step-up", "POST", { code });
     if (r.status !== 200) return failText(t, r, t.stepUp.bad);
     setDialog(null);
-    await newCodes();
+    const again = afterStepUp.current;
+    afterStepUp.current = null;
+    if (again) again();
+    else await newCodes();
     return null;
   };
 
@@ -469,7 +483,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 : section === "health" && user.permissions.includes("health:view")
                 ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "staff" && user.permissions.includes("staff:view")
-                ? <AdminStaff t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminStaff t={t} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "leads" && user.permissions.includes("leads:view")
                 ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
@@ -494,11 +508,11 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
         </main>
       </div>
 
-      <Modal open={dialog === "step-up"} onClose={() => setDialog(null)} labelId="step-up-heading" describedById="step-up-intro">
+      <Modal open={dialog === "step-up"} onClose={closeStepUp} labelId="step-up-heading" describedById="step-up-intro">
         <h2 id="step-up-heading">{t.stepUp.heading}</h2>
         <p id="step-up-intro">{t.stepUp.intro}</p>
         <CodeForm id="step-up-code" label={t.stepUp.code} hint={t.mfa.hint} submit={t.stepUp.submit} onCode={onStepUp} autoFocus />
-        <button type="button" className="admin-link-button" onClick={() => setDialog(null)}>{t.stepUp.cancel}</button>
+        <button type="button" className="admin-link-button" onClick={closeStepUp}>{t.stepUp.cancel}</button>
       </Modal>
 
       <Modal open={dialog === "idle"} onClose={stay} labelId="timeout-heading" describedById="timeout-body" role="alertdialog">

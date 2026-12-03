@@ -1,7 +1,8 @@
 "use client";
 
-// Admin Staff screen (O19-L14a), read part. Lists GET /api/v1/admin/staff
-// (permission staff:view, Super Admin only). No buttons that change anything.
+// Admin Staff screen (O19-L14). Lists GET /api/v1/admin/staff (staff:view).
+// With staff:manage each row has Disable / Restore: a reason and a confirm step,
+// then PATCH /api/v1/admin/staff. Server text is never shown, only our own copy.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy } from "@/lib/admin/copy";
 
@@ -10,6 +11,8 @@ export type StaffRow = {
   status: string; lockedUntil: string | null; createdAt: string; lastSignInAt: string | null;
 };
 type Res = { kind: "ok"; rows: StaffRow[] } | { kind: "failed" } | { kind: "ended" };
+type Change = "disable" | "restore";
+type Sent = "ok" | "ended" | "stepup" | "refused" | "failed";
 
 async function load(): Promise<Res> {
   try {
@@ -24,14 +27,43 @@ async function load(): Promise<Res> {
   }
 }
 
-export function AdminStaff({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: () => void }) {
+async function send(id: number, action: Change, reason: string): Promise<Sent> {
+  try {
+    const res = await fetch("/api/v1/admin/staff", {
+      method: "PATCH",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action, reason }),
+    });
+    if (res.ok) return "ok";
+    if (res.status === 401) return "ended";
+    if (res.status === 403) return "stepup"; // needs a fresh MFA code (same as backup codes)
+    if (res.status === 409) return "refused";
+    return "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+export function AdminStaff({
+  t, canManage, onStepUp, onSessionEnd,
+}: { t: AdminCopy; canManage: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void }) {
   const S = t.staff;
   const ids = useId();
   const [rows, setRows] = useState<StaffRow[]>([]);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState<{ id: number; action: Change } | null>(null);
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState("");
+  const reasonRef = useRef<HTMLInputElement>(null);
   const ended = useRef(onSessionEnd);
+  const stepUp = useRef(onStepUp);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
+  useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
+  useEffect(() => { if (pending) reasonRef.current?.focus(); }, [pending]);
 
   const apply = useCallback((r: Res) => {
     setBusy(false);
@@ -53,37 +85,94 @@ export function AdminStaff({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: ()
     void load().then(apply);
   };
 
+  async function run(who: { id: number; name: string }, action: Change, why: string): Promise<void> {
+    setSaving(true);
+    const r = await send(who.id, action, why);
+    setSaving(false);
+    if (r === "ended") { ended.current(); return; }
+    // A fresh code is needed: ask for it, then send the same change again.
+    if (r === "stepup") { stepUp.current(() => void run(who, action, why)); return; }
+    if (r === "refused") { setNote(S.refused); return; }
+    if (r === "failed") { setNote(S.saveFailed); return; }
+    setPending(null);
+    setReason("");
+    setNote(action === "disable" ? S.doneDisabled(who.name) : S.doneRestored(who.name));
+    void load().then(apply);
+  }
+
+  const submit = (row: StaffRow) => {
+    if (!pending || saving) return;
+    const why = reason.trim();
+    if (!why) { setNote(S.reasonRequired); reasonRef.current?.focus(); return; }
+    setNote("");
+    void run({ id: row.id, name: row.displayName }, pending.action, why);
+  };
+
   return (
     <section className="admin-staff" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{S.heading}</h2>
       <p>{S.intro}</p>
       <p className="admin-status" role="status" aria-live="polite">{busy ? S.loading : failed ? S.failed : S.count(rows.length)}</p>
+      <p className="admin-status" role="status" aria-live="polite">{note}</p>
       {!busy && !failed && rows.length === 0 && <p>{S.empty}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">
-          {rows.map((row) => (
-            <li key={row.id} className="admin-audit-row" data-staff={row.id}>
-              <div className="admin-lead-head">
-                <h3>{row.displayName}</h3>
-                <span className="admin-tag">{t.roles[row.role as keyof typeof t.roles] ?? row.role}</span>
-              </div>
-              <dl className="admin-lead-facts">
-                <dt>{S.email}</dt>
-                <dd><bdi dir="ltr">{row.email}</bdi></dd>
-                <dt>{S.mfa}</dt>
-                <dd>{row.mfaEnabled ? S.mfaOn : S.mfaOff}</dd>
-                <dt>{S.state}</dt>
-                <dd>{row.status === "disabled" ? S.disabled : S.active}</dd>
-                <dt>{S.lockedUntil}</dt>
-                <dd>{row.lockedUntil ? <bdi dir="ltr">{row.lockedUntil}</bdi> : S.notLocked}</dd>
-                <dt>{S.created}</dt>
-                <dd><bdi dir="ltr">{row.createdAt}</bdi></dd>
-                <dt>{S.lastSignIn}</dt>
-                <dd>{row.lastSignInAt ? <bdi dir="ltr">{row.lastSignInAt}</bdi> : S.never}</dd>
-              </dl>
-            </li>
-          ))}
+          {rows.map((row) => {
+            const action: Change = row.status === "disabled" ? "restore" : "disable";
+            const open = pending?.id === row.id;
+            return (
+              <li key={row.id} className="admin-audit-row" data-staff={row.id}>
+                <div className="admin-lead-head">
+                  <h3>{row.displayName}</h3>
+                  <span className="admin-tag">{t.roles[row.role as keyof typeof t.roles] ?? row.role}</span>
+                </div>
+                <dl className="admin-lead-facts">
+                  <dt>{S.email}</dt>
+                  <dd><bdi dir="ltr">{row.email}</bdi></dd>
+                  <dt>{S.mfa}</dt>
+                  <dd>{row.mfaEnabled ? S.mfaOn : S.mfaOff}</dd>
+                  <dt>{S.state}</dt>
+                  <dd>{row.status === "disabled" ? S.disabled : S.active}</dd>
+                  <dt>{S.lockedUntil}</dt>
+                  <dd>{row.lockedUntil ? <bdi dir="ltr">{row.lockedUntil}</bdi> : S.notLocked}</dd>
+                  <dt>{S.created}</dt>
+                  <dd><bdi dir="ltr">{row.createdAt}</bdi></dd>
+                  <dt>{S.lastSignIn}</dt>
+                  <dd>{row.lastSignInAt ? <bdi dir="ltr">{row.lastSignInAt}</bdi> : S.never}</dd>
+                </dl>
+                {canManage && !open && (
+                  <button
+                    type="button"
+                    className="admin-button secondary"
+                    onClick={() => { setPending({ id: row.id, action }); setReason(""); setNote(""); }}
+                    disabled={saving}
+                  >
+                    {action === "disable" ? S.disable : S.restore}
+                    <span className="sr-only">: {row.displayName}</span>
+                  </button>
+                )}
+                {canManage && open && pending && (
+                  <form className="admin-form" onSubmit={(e) => { e.preventDefault(); submit(row); }} noValidate>
+                    <p>{pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}</p>
+                    <div className="admin-field">
+                      <label htmlFor={`${ids}-why-${row.id}`}>{S.reasonLabel}</label>
+                      <p id={`${ids}-hint-${row.id}`} className="admin-hint">{S.reasonHint}</p>
+                      <input
+                        id={`${ids}-why-${row.id}`} name="reason" type="text" ref={reasonRef} value={reason} maxLength={200}
+                        aria-describedby={`${ids}-hint-${row.id}`} required
+                        onChange={(e) => { setReason(e.target.value); setNote(""); }}
+                      />
+                    </div>
+                    <div className="admin-actions">
+                      <button type="submit" className="admin-button" disabled={saving}>{saving ? S.saving : S.confirm}</button>
+                      <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPending(null); setReason(""); setNote(""); }}>{S.cancel}</button>
+                    </div>
+                  </form>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {failed && (
