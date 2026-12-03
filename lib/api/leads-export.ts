@@ -1,5 +1,6 @@
 // O19-L09: CSV for the leads export. Same fields as the staff list (STAFF_LIST_FIELDS).
-// Formula guard: a cell that starts with = + - @ tab or CR gets a leading apostrophe,
+// Formula guard: a cell that starts with = + - @ (also after leading spaces or quotes),
+// or with a tab, CR or newline, gets a leading apostrophe,
 // so a spreadsheet never runs it. Then standard CSV quoting (RFC 4180).
 // The UTF-8 BOM makes Excel read Arabic correctly.
 import { STAFF_LIST_FIELDS } from "./leads";
