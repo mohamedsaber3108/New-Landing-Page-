@@ -1,6 +1,6 @@
 // O19-L15 System health screen, read part: real counts, no links or secrets,
 // no-store, who may read it, copy for every outbox status in both languages.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
@@ -20,7 +20,7 @@ vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as healthRoute from "@/app/api/v1/admin/health/route";
-import { OUTBOX_STATUSES } from "@/db/schema";
+import { OUTBOX_STATUSES, outboxEvents } from "@/db/schema";
 import { adminCopy } from "@/lib/admin/copy";
 import { resetRateLimits } from "@/lib/api/rate-limit";
 import { roleHas } from "@/lib/api/staff-permissions";
@@ -45,6 +45,12 @@ beforeEach(() => {
   delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
   delete ENV.USAM_LEAD_NOTIFY_EMAIL;
   store.tables = { ...store.tables, admin_audit: [], outbox_events: [ev(1, "failed"), ev(2, "failed"), ev(3, "delivered"), ev(4, "pending")] };
+  // FakeStore has no run(); this test-local hook is the working ping.
+  (store as unknown as { run: () => Promise<unknown[]> }).run = async () => [];
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("admin system health (O19-L15)", () => {
@@ -59,6 +65,31 @@ describe("admin system health (O19-L15)", () => {
     expect(data.database).toBe(true);
     expect(data.outbox).toEqual({ pending: 1, delivering: 0, delivered: 1, failed: 2, dead_letter: 0 });
     expect(data.channelState).toBe("none");
+  });
+
+  it("when the database throws: 200, database false, every count null, nothing leaked", async () => {
+    (store as unknown as { run: () => Promise<unknown> }).run = async () => {
+      throw new Error("D1 down secret-detail");
+    };
+    const realSelect = store.select.bind(store);
+    vi.spyOn(store, "select").mockImplementation(((cols?: Record<string, unknown>) => {
+      const q = realSelect(cols);
+      return {
+        from(table: unknown) {
+          if (table === outboxEvents) throw new Error("D1 down secret-detail");
+          return q.from(table);
+        },
+      };
+    }) as unknown as typeof store.select);
+    const r = await get();
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    const data = JSON.parse(text).data as Data & { outbox: Record<string, number | null> };
+    expect(data.database).toBe(false);
+    expect(Object.keys(data.outbox)).toEqual([...OUTBOX_STATUSES]);
+    for (const st of OUTBOX_STATUSES) expect(data.outbox[st]).toBeNull();
+    expect(text).not.toContain("secret-detail");
+    expect(text).not.toContain("D1 down");
   });
 
   it("leaves out product links, payloads and the webhook URL", async () => {

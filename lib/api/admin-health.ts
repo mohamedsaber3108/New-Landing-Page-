@@ -2,7 +2,7 @@
 // public status endpoint reports (publicStatus), whether the database answers,
 // outbox counts per status, and the channel state (a fixed word, never the
 // URL). Product links and secrets are left out.
-import { count, eq } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { OUTBOX_STATUSES, outboxEvents } from "@/db/schema";
 import { notifyChannelState, type ChannelState } from "./admin-outbox";
@@ -29,8 +29,19 @@ async function countStatus(status: (typeof OUTBOX_STATUSES)[number]): Promise<nu
   return Number(rows[0]?.n ?? 0);
 }
 
+// Real ping: SELECT 1 through drizzle. Any throw means the database is down.
+async function pingDb(): Promise<boolean> {
+  try {
+    await (getDb() as unknown as { run: (q: unknown) => PromiseLike<unknown> }).run(sql`select 1`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function readHealth(): Promise<Health> {
   const s = publicStatus();
+  const database = await pingDb();
   const outbox: Record<string, number | null> = {};
   for (const st of OUTBOX_STATUSES) {
     try {
@@ -46,8 +57,7 @@ export async function readHealth(): Promise<Health> {
       incidents: s.incidents.length,
       components: s.components.map((c) => ({ id: c.id, name: c.name, state: c.state, checkedAt: c.checkedAt })),
     },
-    // shortcut: "database answers" = at least one outbox count was readable; add a real ping if one is needed.
-    database: Object.values(outbox).some((v) => v !== null),
+    database,
     outbox,
     channelState: notifyChannelState(),
     asOf: new Date().toISOString(),
