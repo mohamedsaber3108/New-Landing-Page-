@@ -70,6 +70,13 @@ export type AdminCopy = {
     approvals: Record<"draft" | "in_review" | "published" | "retired", string>;
     languages: Record<"en" | "ar", string>;
   };
+  health: {
+    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; readOnly: string;
+    statusTitle: string; overall: string; monitoring: string; on: string; off: string; incidents: string; database: string; dbOk: string; dbDown: string;
+    components: string; checked: string; never: string; outbox: string; unreadable: string; channel: string; asOf: string;
+    states: Record<string, string>;
+    channels: Record<"webhook" | "invalid_webhook" | "none", string>;
+  };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
@@ -302,6 +309,33 @@ const en: AdminCopy = {
     approvals: { draft: "Draft", in_review: "In review", published: "Published", retired: "Retired" },
     languages: { en: "English", ar: "Arabic" },
   },
+  health: {
+    tab: "System health",
+    heading: "System health",
+    intro: "What the server knows right now. Nothing here is guessed: a number that cannot be read says so.",
+    loading: "Loading system health…",
+    failed: "The system health could not be loaded.",
+    retry: "Try again",
+    readOnly: "This screen only reads. It is not live monitoring.",
+    statusTitle: "Public status",
+    overall: "Overall state",
+    monitoring: "Live monitoring",
+    on: "On",
+    off: "Off",
+    incidents: "Incidents listed",
+    database: "Database",
+    dbOk: "Answers",
+    dbDown: "Did not answer",
+    components: "Products",
+    checked: "Last checked",
+    never: "Never checked",
+    outbox: "Notification outbox",
+    unreadable: "Could not read",
+    channel: "Delivery channel",
+    asOf: "Read at (UTC)",
+    states: { not_monitored: "Not monitored" },
+    channels: { webhook: "Set (https webhook)", invalid_webhook: "Webhook set but not https, ignored", none: "Not set" },
+  },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
     heading: "Confirm it is you",
@@ -343,6 +377,7 @@ const en: AdminCopy = {
     "policies:publish": "Publish policies",
     "audit:view": "Read the audit log",
     "overview:view": "See the overview numbers",
+    "health:view": "See system health",
   },
 };
 
@@ -568,6 +603,33 @@ const ar: AdminCopy = {
     approvals: { draft: "مسودة", in_review: "قيد المراجعة", published: "منشورة", retired: "متقاعدة" },
     languages: { en: "الإنجليزية", ar: "العربية" },
   },
+  health: {
+    tab: "صحة النظام",
+    heading: "صحة النظام",
+    intro: "ما يعرفه الخادم الآن. لا شيء هنا مُخمَّن: الرقم الذي تتعذّر قراءته يُذكر بوضوح.",
+    loading: "جارٍ تحميل صحة النظام…",
+    failed: "تعذّر تحميل صحة النظام.",
+    retry: "حاول مرة أخرى",
+    readOnly: "هذه الشاشة للعرض فقط. وهي ليست مراقبة مباشرة.",
+    statusTitle: "الحالة العامة",
+    overall: "الحالة الإجمالية",
+    monitoring: "المراقبة المباشرة",
+    on: "مفعّلة",
+    off: "غير مفعّلة",
+    incidents: "الحوادث المسجّلة",
+    database: "قاعدة البيانات",
+    dbOk: "تستجيب",
+    dbDown: "لم تستجب",
+    components: "المنتجات",
+    checked: "آخر فحص",
+    never: "لم يُفحص قط",
+    outbox: "صندوق الإشعارات",
+    unreadable: "تعذّرت القراءة",
+    channel: "قناة الإرسال",
+    asOf: "وقت القراءة (UTC)",
+    states: { not_monitored: "غير مراقَب" },
+    channels: { webhook: "مضبوطة (ويب هوك https)", invalid_webhook: "ويب هوك مضبوط لكنه ليس https، ويتم تجاهله", none: "غير مضبوطة" },
+  },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
     heading: "أكّد أنك أنت",
@@ -609,6 +671,7 @@ const ar: AdminCopy = {
     "policies:publish": "نشر السياسات",
     "audit:view": "قراءة سجل التدقيق",
     "overview:view": "عرض أرقام النظرة العامة",
+    "health:view": "عرض صحة النظام",
   },
 };
 
