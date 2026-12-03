@@ -1,0 +1,142 @@
+// Staff invite (O19-L14d). A Super Admin invites a person; there is no e-mail
+// channel, so the invite is a one-time setup link shown once on screen.
+//  - inviteStaff: the user row, the invite row (SHA-256 of the token only) and
+//    the audit row are ONE db.batch (one transaction on D1).
+//  - consumeInvite: the passphrase hash, the used_at mark and the audit row are
+//    ONE db.batch, all guarded by "token unused, not expired, user not disabled".
+// The token is never stored, logged or put in the audit row.
+import { and, eq, exists, gte, isNull } from "drizzle-orm";
+import { getDb } from "@/db";
+import { adminAudit, staffInvites, staffUsers } from "@/db/schema";
+import { adminActor } from "./admin-auth";
+import { auditSelect, type Qb } from "./admin-staff";
+import { AuditUnavailable, appendAuditAtomic } from "./audit";
+import type { ApiErrorCode } from "./envelope";
+import type { Db } from "./idempotency";
+import { PBKDF2_ITERATIONS } from "./staff-password";
+import type { StaffRole } from "./staff-permissions";
+
+export const INVITE_TTL_MS = 72 * 3_600_000;
+
+type Failure = { ok: false; error: { code: ApiErrorCode; message: string } };
+const UNAVAILABLE: Failure = { ok: false, error: { code: "dependency_unavailable", message: "Staff store is unavailable." } };
+const fromError = (e: unknown): Failure =>
+  e instanceof AuditUnavailable ? { ok: false, error: { code: "dependency_unavailable", message: e.message } } : UNAVAILABLE;
+
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+
+/** 32 random bytes, base64url (43 characters). */
+export function newInviteToken(): string {
+  return b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** A well-formed hash nobody knows: sign-in still runs one PBKDF2 and never matches. */
+function unusablePasswordHash(): string {
+  const r = (n: number) => b64(crypto.getRandomValues(new Uint8Array(n)));
+  return `pbkdf2-sha256$${PBKDF2_ITERATIONS}$${r(16)}$${r(32)}`;
+}
+
+export async function emailTaken(email: string): Promise<{ ok: true; taken: boolean } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db.select({ id: staffUsers.id }).from(staffUsers).where(eq(staffUsers.email, email)).limit(1)) as unknown[];
+    return { ok: true, taken: rows.length > 0 };
+  } catch {
+    return UNAVAILABLE;
+  }
+}
+
+export async function inviteStaff(
+  request: Request,
+  requestId: string,
+  input: { email: string; displayName: string; role: StaffRole; reason: string },
+  tokenHash: string,
+): Promise<{ ok: true; id: number; expiresAt: string } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const now = new Date();
+    const createdAt = now.toISOString();
+    const expiresAt = new Date(now.getTime() + INVITE_TTL_MS).toISOString();
+    // shortcut: next id = max(id) + 1, so the audit row can name the new user. A parallel
+    // invite takes the same id, the batch fails and nothing is written (503). Retry is safe.
+    const ids = (await db.select({ id: staffUsers.id }).from(staffUsers)) as Array<{ id: number }>;
+    const id = Math.max(0, ...ids.map((r) => Number(r.id))) + 1;
+    const actor = adminActor(request) ?? { type: "anonymous" as const };
+    await appendAuditAtomic(
+      request,
+      { actor, action: "staff:manage", result: "success", requestId, targetType: "staff_user", targetId: id, after: { invited: true, role: input.role }, reason: input.reason },
+      async (row) => {
+        const user = db.insert(staffUsers).values({
+          id, email: input.email, displayName: input.displayName, role: input.role,
+          passwordHash: unusablePasswordHash(), createdAt, failedCount: 0, mfaLastStep: 0,
+        });
+        const invite = db.insert(staffInvites).values({ userId: id, tokenHash, createdAt, expiresAt });
+        const audit = db.insert(adminAudit).values(row); // no conflict clause: a clash rolls the batch back
+        await db.batch([user, invite, audit] as never);
+        return true;
+      },
+    );
+    return { ok: true, id, expiresAt };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+export type OpenInvite = { id: number; userId: number };
+
+/** The invite for this token hash when it is unused and not expired. */
+export async function findOpenInvite(tokenHash: string): Promise<{ ok: true; invite: OpenInvite | null } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .select({ id: staffInvites.id, userId: staffInvites.userId })
+      .from(staffInvites)
+      .where(and(eq(staffInvites.tokenHash, tokenHash), isNull(staffInvites.usedAt), gte(staffInvites.expiresAt, new Date().toISOString())))
+      .limit(1)) as OpenInvite[];
+    return { ok: true, invite: rows[0] ?? null };
+  } catch {
+    return UNAVAILABLE;
+  }
+}
+
+/**
+ * Set the passphrase hash, mark the token used and write the audit row in one
+ * batch. All three share the guard "token unused, not expired, user active", and
+ * the token UPDATE runs last so the other two still see it open.
+ * changed:false = the guard refused (used, expired or disabled): nothing written.
+ */
+export async function consumeInvite(
+  request: Request,
+  requestId: string,
+  invite: OpenInvite,
+  tokenHash: string,
+  passwordHash: string,
+): Promise<{ ok: true; changed: boolean } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const now = new Date().toISOString();
+    const changed = await appendAuditAtomic(
+      request,
+      {
+        actor: { type: "anonymous", id: invite.userId }, action: "auth:setup", result: "success", requestId,
+        targetType: "staff_user", targetId: invite.userId, after: { setup: "passphrase_set" }, reason: "invite setup",
+      },
+      async (row) => {
+        const open = and(eq(staffInvites.tokenHash, tokenHash), isNull(staffInvites.usedAt), gte(staffInvites.expiresAt, now));
+        const active = and(eq(staffUsers.id, invite.userId), isNull(staffUsers.disabledAt));
+        const guard = and(open, exists(db.select({ id: staffUsers.id }).from(staffUsers).where(active)));
+        const audit = db.insert(adminAudit).select((qb) => (qb as unknown as Qb).select(auditSelect(row)).from(staffInvites).where(guard));
+        const user = db
+          .update(staffUsers)
+          .set({ passwordHash })
+          .where(and(active, exists(db.select({ id: staffInvites.id }).from(staffInvites).where(open))));
+        const used = db.update(staffInvites).set({ usedAt: now }).where(guard).returning({ id: staffInvites.id });
+        const res = (await db.batch([audit, user, used] as never)) as unknown[];
+        return Array.isArray(res[2]) && res[2].length === 1;
+      },
+    );
+    return { ok: true, changed };
+  } catch (e) {
+    return fromError(e);
+  }
+}

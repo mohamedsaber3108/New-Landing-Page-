@@ -24,6 +24,8 @@ export const RATE_LIMITS = {
   staffMfa: { limit: 10, windowMs: 15 * 60_000 },
   // Wrong codes per pre-MFA session; the 5th ends the session (staff-mfa-flow.ts).
   staffMfaSession: { limit: 5, windowMs: 15 * 60_000 },
+  // Staff set-up link (O19-L14d), per IP. Same size as sign-in.
+  staffSetup: { limit: 10, windowMs: 15 * 60_000 },
 } satisfies Record<string, RateLimitRule>;
 
 export type LimitName = keyof typeof RATE_LIMITS;

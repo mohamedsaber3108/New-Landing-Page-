@@ -23,6 +23,7 @@ import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
+import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -283,6 +284,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "GET /api/v1/admin/health": { handler: healthRoute.GET },
   "GET /api/v1/admin/staff": { handler: staffRoute.GET },
   "PATCH /api/v1/admin/staff": { handler: staffRoute.PATCH, body: { id: 9999, action: "disable", reason: "role test" } },
+  "POST /api/v1/admin/staff/invite": { handler: staffInviteRoute.POST, body: { email: "role-test@example.test", displayName: "Role Test", role: "admin", reason: "role test" } },
 };
 
 describe("role x route (permission from lib/api/staff-permissions.ts)", () => {

@@ -4,7 +4,7 @@
 // full session (there is no column for it).
 import { and, asc, desc, eq, exists, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { adminAudit, staffSessions, staffUsers } from "@/db/schema";
+import { adminAudit, staffInvites, staffSessions, staffUsers } from "@/db/schema";
 import { adminActor } from "./admin-auth";
 import { AuditUnavailable, appendAuditAtomic, type AuditEntry, type SealedAuditRow } from "./audit";
 import type { ApiErrorCode } from "./envelope";
@@ -47,6 +47,12 @@ export async function listStaffForAdmin(): Promise<
       const seen = last.get(s.userId);
       if (!seen || s.createdAt > seen) last.set(s.userId, s.createdAt);
     }
+    // Pending = invited (O19-L14d) but the set-up link was never used.
+    const invites = (await db
+      .select({ userId: staffInvites.userId, usedAt: staffInvites.usedAt })
+      .from(staffInvites)) as Array<{ userId: number; usedAt: string | null }>;
+    const invited = new Set(invites.map((i) => i.userId));
+    const setUp = new Set(invites.filter((i) => i.usedAt).map((i) => i.userId));
     const now = Date.now();
     const staff = (users as Array<Record<string, unknown>>).map((u) => {
       const locked = typeof u.lockedUntil === "string" && Date.parse(u.lockedUntil) > now ? u.lockedUntil : null;
@@ -56,7 +62,7 @@ export async function listStaffForAdmin(): Promise<
         email: u.email,
         role: u.role,
         mfaEnabled: Boolean(u.mfaEnabledAt),
-        status: u.disabledAt ? "disabled" : "active",
+        status: u.disabledAt ? "disabled" : invited.has(u.id as number) && !setUp.has(u.id as number) ? "pending" : "active",
         lockedUntil: locked,
         createdAt: u.createdAt,
         lastSignInAt: last.get(u.id as number) ?? null,
@@ -94,9 +100,9 @@ const AUDIT_COLUMNS = [
   "id", "ts", "actorType", "actorId", "role", "action", "targetType", "targetId",
   "beforeJson", "afterJson", "reason", "result", "ipHash", "requestId", "prevHash", "hash",
 ] as const;
-type Qb = { select(fields: unknown): { from(table: unknown): { where(cond: unknown): never } } };
+export type Qb = { select(fields: unknown): { from(table: unknown): { where(cond: unknown): never } } };
 
-function auditSelect(row: SealedAuditRow): Record<string, unknown> {
+export function auditSelect(row: SealedAuditRow): Record<string, unknown> {
   const v: Record<string, unknown> = { id: null, ...row }; // id null: SQLite assigns the next one
   return Object.fromEntries(AUDIT_COLUMNS.map((k) => [k, sql`${v[k]}`.as(k)]));
 }
