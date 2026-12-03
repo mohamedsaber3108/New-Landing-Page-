@@ -65,7 +65,7 @@ export function AdminPolicies({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd:
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">
           {rows.map((row) => (
-            <li key={`${row.policyType}:${row.locale}`} className={"admin-audit-row result-" + (row.publishedVersion ? "success" : "denied")} data-policy={row.policyType} data-locale={row.locale}>
+            <li key={`${row.policyType}:${row.locale}`} className={"admin-audit-row" + (row.publishedVersion ? " result-success" : "")} data-policy={row.policyType} data-locale={row.locale}>
               <div className="admin-lead-head">
                 <h3>{P.types[row.policyType as keyof typeof P.types] ?? row.policyType}</h3>
                 <span className="admin-tag">{P.languages[row.locale as "en" | "ar"] ?? row.locale}</span>
