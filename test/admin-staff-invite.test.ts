@@ -169,7 +169,15 @@ describe("staff invite route (O19-L14d)", () => {
     const list = await staffRoute.GET(new Request("https://x.test/api/v1/admin/staff", {
       headers: { "X-Real-IP": `10.96.0.${++ipn}`, cookie: `${SESSION_COOKIE}=${COOKIE}` },
     }));
-    expect(await list.text()).not.toContain(made.token);
+    const listText = await list.text();
+    expect(listText).not.toContain(made.token);
+    // Judges PR #58: a never-used invite is labelled pending in the list.
+    const listed = (JSON.parse(listText) as { data: { staff: Array<{ id: number; status: string }> } }).data.staff;
+    expect(listed.find((x) => x.id === made.id)?.status).toBe("pending");
+    expect(listed.find((x) => x.id === 1)?.status).toBe("active");
+    expect(adminCopy.en.staff.pending).toMatch(/not set up/);
+    expect(adminCopy.ar.staff.pending).toMatch(/[\u0600-\u06ff]/);
+    expect(readFileSync("components/admin/admin-staff.tsx", "utf8")).toContain("row.status === \"pending\" ? S.pending");
   });
 
   it("two invites get different tokens", async () => {
@@ -195,6 +203,11 @@ describe("staff set-up link (O19-L14d)", () => {
     const user = store.tables.staff_users.find((u) => u.id === made.id)!;
     expect(await verifyPassphrase(PASS, String(user.passwordHash))).toBe(true);
     expect(store.tables.staff_invites[0].usedAt).toBeTruthy();
+    const after = await staffRoute.GET(new Request("https://x.test/api/v1/admin/staff", {
+      headers: { "X-Real-IP": `10.96.0.${++ipn}`, cookie: `${SESSION_COOKIE}=${COOKIE}` },
+    }));
+    const afterList = ((await after.json()) as { data: { staff: Array<{ id: number; status: string }> } }).data.staff;
+    expect(afterList.find((x) => x.id === made.id)?.status).toBe("active");
     // The invite is staff:manage; the set-up is its own action auth:setup (review r1 point 3).
     expect(manageAudit()).toHaveLength(1);
     const rows = store.tables.admin_audit.filter((a) => a.action === "auth:setup");

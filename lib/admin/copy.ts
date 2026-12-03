@@ -80,7 +80,7 @@ export type AdminCopy = {
   staff: {
     tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
     count: (n: number) => string; email: string; role: string; mfa: string; mfaOn: string; mfaOff: string;
-    state: string; active: string; disabled: string; lockedUntil: string; notLocked: string;
+    state: string; active: string; disabled: string; pending: string; lockedUntil: string; notLocked: string;
     created: string; lastSignIn: string; never: string; readOnly: string;
     disable: string; restore: string; reasonLabel: string; reasonHint: string;
     confirmDisable: (name: string) => string; confirmRestore: (name: string) => string;
@@ -367,6 +367,7 @@ const en: AdminCopy = {
     state: "Account",
     active: "Active",
     disabled: "Disabled",
+    pending: "Invited, not set up yet",
     lockedUntil: "Locked until",
     notLocked: "Not locked",
     created: "Created",
@@ -708,6 +709,7 @@ const ar: AdminCopy = {
     state: "الحساب",
     active: "نشط",
     disabled: "معطّل",
+    pending: "تمت دعوته ولم يُكمل الإعداد بعد",
     lockedUntil: "مقفل حتى",
     notLocked: "غير مقفل",
     created: "تاريخ الإنشاء",

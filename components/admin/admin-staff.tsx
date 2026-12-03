@@ -149,7 +149,7 @@ export function AdminStaff({
                   <dt>{S.mfa}</dt>
                   <dd>{row.mfaEnabled ? S.mfaOn : S.mfaOff}</dd>
                   <dt>{S.state}</dt>
-                  <dd>{row.status === "disabled" ? S.disabled : S.active}</dd>
+                  <dd>{row.status === "disabled" ? S.disabled : row.status === "pending" ? S.pending : S.active}</dd>
                   <dt>{S.lockedUntil}</dt>
                   <dd>{row.lockedUntil ? <bdi dir="ltr">{row.lockedUntil}</bdi> : S.notLocked}</dd>
                   <dt>{S.created}</dt>
