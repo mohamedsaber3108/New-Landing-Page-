@@ -63,6 +63,13 @@ export type AdminCopy = {
     statuses: Record<"granted" | "denied" | "withdrawn", string>;
     policies: Record<string, string>;
   };
+  policies: {
+    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
+    count: (n: number) => string; baseline: string; published: string; notPublished: string; effective: string; versions: string; readOnly: string;
+    types: Record<"privacy" | "terms" | "cookies" | "refunds" | "payments" | "ai-use" | "privacy-requests", string>;
+    approvals: Record<"draft" | "in_review" | "published" | "retired", string>;
+    languages: Record<"en" | "ar", string>;
+  };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
@@ -275,6 +282,25 @@ const en: AdminCopy = {
     events: { terms_acceptance: "Terms accepted", privacy_acknowledgement: "Privacy notice acknowledged", privacy_notice_presented: "Privacy notice shown", marketing_consent: "Product news by email", cookie_choice: "Cookie choice" },
     statuses: { granted: "Yes", denied: "No", withdrawn: "Withdrawn" },
     policies: { privacy: "Privacy Policy", terms: "Terms of Use", cookies: "Cookie Policy" },
+  },
+  policies: {
+    tab: "Policies",
+    heading: "Site policies",
+    intro: "Each policy in English and Arabic: the built-in text and the release that is published now. This screen only reads.",
+    loading: "Loading policies…",
+    failed: "The policies could not be loaded.",
+    retry: "Try again",
+    empty: "No policies were returned.",
+    count: (n) => (n === 1 ? "1 policy shown" : `${n} policies shown`),
+    baseline: "Built-in version",
+    published: "Published version",
+    notPublished: "Not published",
+    effective: "Effective from",
+    versions: "Versions kept",
+    readOnly: "Editing and publishing a policy come in a later step.",
+    types: { privacy: "Privacy Policy", terms: "Terms of Use", cookies: "Cookie Policy", refunds: "Refund Policy", payments: "Payment Policy", "ai-use": "AI Use Policy", "privacy-requests": "Privacy Requests" },
+    approvals: { draft: "Draft", in_review: "In review", published: "Published", retired: "Retired" },
+    languages: { en: "English", ar: "Arabic" },
   },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
@@ -522,6 +548,25 @@ const ar: AdminCopy = {
     events: { terms_acceptance: "قبول الشروط", privacy_acknowledgement: "الإقرار بإشعار الخصوصية", privacy_notice_presented: "عرض إشعار الخصوصية", marketing_consent: "أخبار المنتجات بالبريد", cookie_choice: "اختيار ملفات الارتباط" },
     statuses: { granted: "نعم", denied: "لا", withdrawn: "مسحوبة" },
     policies: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام", cookies: "سياسة ملفات الارتباط" },
+  },
+  policies: {
+    tab: "السياسات",
+    heading: "سياسات الموقع",
+    intro: "كل سياسة بالإنجليزية والعربية: النص المدمج والإصدار المنشور حاليًا. هذه الشاشة للعرض فقط.",
+    loading: "جارٍ تحميل السياسات…",
+    failed: "تعذّر تحميل السياسات.",
+    retry: "حاول مرة أخرى",
+    empty: "لم تُرجَع أي سياسات.",
+    count: (n) => `المعروض: ${n}`,
+    baseline: "الإصدار المدمج",
+    published: "الإصدار المنشور",
+    notPublished: "غير منشورة",
+    effective: "تسري من",
+    versions: "الإصدارات المحفوظة",
+    readOnly: "تعديل السياسة ونشرها يأتيان في خطوة لاحقة.",
+    types: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام", cookies: "سياسة ملفات الارتباط", refunds: "سياسة الاسترداد", payments: "سياسة الدفع", "ai-use": "سياسة استخدام الذكاء الاصطناعي", "privacy-requests": "طلبات الخصوصية" },
+    approvals: { draft: "مسودة", in_review: "قيد المراجعة", published: "منشورة", retired: "متقاعدة" },
+    languages: { en: "الإنجليزية", ar: "العربية" },
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
