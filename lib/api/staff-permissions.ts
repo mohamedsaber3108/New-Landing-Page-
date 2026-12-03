@@ -28,6 +28,8 @@ export const PERMISSIONS = [
   "overview:view",
   // O19-L15: the read-only System health tab (Super Admin and Admin).
   "health:view",
+  // O19-L14a: read-only Staff list (Super Admin only; not added to the admin list).
+  "staff:view",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -101,4 +103,5 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/audit": "audit:view",
   "GET /api/v1/admin/overview": "overview:view",
   "GET /api/v1/admin/health": "health:view",
+  "GET /api/v1/admin/staff": "staff:view",
 } as const satisfies Record<string, Permission>;

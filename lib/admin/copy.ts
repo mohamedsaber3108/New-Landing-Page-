@@ -77,6 +77,12 @@ export type AdminCopy = {
     states: Record<string, string>;
     channels: Record<"webhook" | "invalid_webhook" | "none", string>;
   };
+  staff: {
+    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
+    count: (n: number) => string; email: string; role: string; mfa: string; mfaOn: string; mfaOff: string;
+    state: string; active: string; disabled: string; lockedUntil: string; notLocked: string;
+    created: string; lastSignIn: string; never: string; readOnly: string;
+  };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
@@ -336,6 +342,30 @@ const en: AdminCopy = {
     states: { not_monitored: "Not monitored" },
     channels: { webhook: "Set (https webhook)", invalid_webhook: "Webhook set but not https, ignored", none: "Not set" },
   },
+  staff: {
+    tab: "Staff",
+    heading: "Staff accounts",
+    intro: "Everyone who can sign in to the staff area. Only the Super Admin sees this. Passwords and MFA secrets are never shown.",
+    loading: "Loading staff…",
+    failed: "The staff list could not be loaded.",
+    retry: "Try again",
+    empty: "No staff accounts were returned.",
+    count: (n) => (n === 1 ? "1 account shown" : `${n} accounts shown`),
+    email: "Email",
+    role: "Role",
+    mfa: "Two-step sign-in",
+    mfaOn: "On",
+    mfaOff: "Off",
+    state: "Account",
+    active: "Active",
+    disabled: "Disabled",
+    lockedUntil: "Locked until",
+    notLocked: "Not locked",
+    created: "Created",
+    lastSignIn: "Last sign-in",
+    never: "No sign-in recorded",
+    readOnly: "Inviting, disabling and changing roles come in later steps.",
+  },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
     heading: "Confirm it is you",
@@ -378,6 +408,7 @@ const en: AdminCopy = {
     "audit:view": "Read the audit log",
     "overview:view": "See the overview numbers",
     "health:view": "See system health",
+    "staff:view": "See staff accounts",
   },
 };
 
@@ -630,6 +661,30 @@ const ar: AdminCopy = {
     states: { not_monitored: "غير مراقَب" },
     channels: { webhook: "مضبوطة (ويب هوك https)", invalid_webhook: "ويب هوك مضبوط لكنه ليس https، ويتم تجاهله", none: "غير مضبوطة" },
   },
+  staff: {
+    tab: "الموظفون",
+    heading: "حسابات الموظفين",
+    intro: "كل من يمكنه الدخول إلى منطقة الفريق. يراها المدير العام فقط. لا تُعرض كلمات المرور ولا أسرار المصادقة أبدًا.",
+    loading: "جارٍ تحميل الموظفين…",
+    failed: "تعذّر تحميل قائمة الموظفين.",
+    retry: "حاول مرة أخرى",
+    empty: "لم يتم إرجاع أي حساب.",
+    count: (n) => (n === 1 ? "حساب واحد معروض" : `${n} حسابات معروضة`),
+    email: "البريد الإلكتروني",
+    role: "الدور",
+    mfa: "الدخول بخطوتين",
+    mfaOn: "مفعّل",
+    mfaOff: "غير مفعّل",
+    state: "الحساب",
+    active: "نشط",
+    disabled: "معطّل",
+    lockedUntil: "مقفل حتى",
+    notLocked: "غير مقفل",
+    created: "تاريخ الإنشاء",
+    lastSignIn: "آخر دخول",
+    never: "لا يوجد دخول مسجّل",
+    readOnly: "الدعوة والتعطيل وتغيير الأدوار تأتي في خطوات لاحقة.",
+  },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
     heading: "أكّد أنك أنت",
@@ -672,6 +727,7 @@ const ar: AdminCopy = {
     "audit:view": "قراءة سجل التدقيق",
     "overview:view": "عرض أرقام النظرة العامة",
     "health:view": "عرض صحة النظام",
+    "staff:view": "عرض حسابات الموظفين",
   },
 };
 

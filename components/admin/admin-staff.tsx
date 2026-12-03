@@ -1,0 +1,97 @@
+"use client";
+
+// Admin Staff screen (O19-L14a), read part. Lists GET /api/v1/admin/staff
+// (permission staff:view, Super Admin only). No buttons that change anything.
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { AdminCopy } from "@/lib/admin/copy";
+
+export type StaffRow = {
+  id: number; displayName: string; email: string; role: string; mfaEnabled: boolean;
+  status: string; lockedUntil: string | null; createdAt: string; lastSignInAt: string | null;
+};
+type Res = { kind: "ok"; rows: StaffRow[] } | { kind: "failed" } | { kind: "ended" };
+
+async function load(): Promise<Res> {
+  try {
+    const res = await fetch("/api/v1/admin/staff", { credentials: "same-origin", cache: "no-store" });
+    if (res.status === 401) return { kind: "ended" };
+    if (!res.ok) return { kind: "failed" };
+    const json = (await res.json()) as { data?: { staff?: StaffRow[] } };
+    if (!Array.isArray(json.data?.staff)) return { kind: "failed" };
+    return { kind: "ok", rows: json.data.staff };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+export function AdminStaff({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: () => void }) {
+  const S = t.staff;
+  const ids = useId();
+  const [rows, setRows] = useState<StaffRow[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const ended = useRef(onSessionEnd);
+  useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
+
+  const apply = useCallback((r: Res) => {
+    setBusy(false);
+    if (r.kind === "ended") { ended.current(); return; }
+    if (r.kind === "failed") { setFailed(true); return; }
+    setFailed(false);
+    setRows(r.rows);
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    void load().then((r) => { if (live) apply(r); });
+    return () => { live = false; };
+  }, [apply]);
+
+  const retry = () => {
+    if (busy) return;
+    setBusy(true);
+    void load().then(apply);
+  };
+
+  return (
+    <section className="admin-staff" aria-labelledby={`${ids}-h`} aria-busy={busy}>
+      <h2 id={`${ids}-h`}>{S.heading}</h2>
+      <p>{S.intro}</p>
+      <p className="admin-status" role="status" aria-live="polite">{busy ? S.loading : failed ? S.failed : S.count(rows.length)}</p>
+      {!busy && !failed && rows.length === 0 && <p>{S.empty}</p>}
+      {rows.length > 0 && (
+        // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
+        <ul className="admin-audit-list" role="list">
+          {rows.map((row) => (
+            <li key={row.id} className="admin-audit-row" data-staff={row.id}>
+              <div className="admin-lead-head">
+                <h3>{row.displayName}</h3>
+                <span className="admin-tag">{t.roles[row.role as keyof typeof t.roles] ?? row.role}</span>
+              </div>
+              <dl className="admin-lead-facts">
+                <dt>{S.email}</dt>
+                <dd><bdi dir="ltr">{row.email}</bdi></dd>
+                <dt>{S.mfa}</dt>
+                <dd>{row.mfaEnabled ? S.mfaOn : S.mfaOff}</dd>
+                <dt>{S.state}</dt>
+                <dd>{row.status === "disabled" ? S.disabled : S.active}</dd>
+                <dt>{S.lockedUntil}</dt>
+                <dd>{row.lockedUntil ? <bdi dir="ltr">{row.lockedUntil}</bdi> : S.notLocked}</dd>
+                <dt>{S.created}</dt>
+                <dd><bdi dir="ltr">{row.createdAt}</bdi></dd>
+                <dt>{S.lastSignIn}</dt>
+                <dd>{row.lastSignInAt ? <bdi dir="ltr">{row.lastSignInAt}</bdi> : S.never}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      )}
+      {failed && (
+        <p>
+          <button type="button" className="admin-button secondary" onClick={retry} aria-disabled={busy}>{S.retry}</button>
+        </p>
+      )}
+      <p className="admin-hint">{S.readOnly}</p>
+    </section>
+  );
+}
