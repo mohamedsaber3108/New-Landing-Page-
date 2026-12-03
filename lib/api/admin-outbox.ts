@@ -8,6 +8,7 @@ import { getDb } from "@/db";
 import { OUTBOX_STATUSES, outboxEvents } from "@/db/schema";
 import type { ApiErrorCode } from "./envelope";
 import type { Db } from "./idempotency";
+import { resolveChannel } from "./outbox-worker";
 
 export const STAFF_OUTBOX_LIST_FIELDS = [
   "id", "eventType", "aggregateRef", "status", "attempts", "lastError", "nextAttemptAt", "createdAt", "deliveredAt",
@@ -47,8 +48,11 @@ export async function listOutboxForStaff(opts: { status?: string | null; limit: 
   }
 }
 
-/** True when a delivery channel is set; with none, events stay pending (stored, never lost). */
+/**
+ * True only when messages are really sent: the same rule as processOutboxBatch
+ * (an https webhook). An http webhook or an e-mail address alone sends nothing
+ * today, so events stay pending (stored, never lost) and the screen says so.
+ */
 export function notifyChannelConfigured(): boolean {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-  return Boolean(env.USAM_LEAD_NOTIFY_WEBHOOK?.trim() || env.USAM_LEAD_NOTIFY_EMAIL?.trim());
+  return resolveChannel().kind === "webhook";
 }

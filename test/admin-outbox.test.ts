@@ -99,6 +99,15 @@ describe("admin outbox list (O19-L12)", () => {
     delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
     delete ENV.USAM_LEAD_NOTIFY_EMAIL;
     expect(((await (await get("")).json()) as { data: { channelConfigured: boolean } }).data.channelConfigured).toBe(false);
+    // Same rule as the worker: an http webhook or an e-mail address alone sends nothing.
+    for (const [k, v] of [["USAM_LEAD_NOTIFY_WEBHOOK", "http://hooks.example.test/x"], ["USAM_LEAD_NOTIFY_EMAIL", "ops@example.test"]] as const) {
+      ENV[k] = v;
+      try {
+        expect(((await (await get("")).json()) as { data: { channelConfigured: boolean } }).data.channelConfigured, k).toBe(false);
+      } finally {
+        delete ENV[k];
+      }
+    }
     ENV.USAM_LEAD_NOTIFY_WEBHOOK = "https://hooks.example.test/secret-path";
     try {
       const text = await (await get("")).text();
