@@ -194,7 +194,12 @@ export async function setStaffRole(
         .select({ id: staffUsers.id })
         .from(staffUsers)
         .where(and(eq(staffUsers.role, "super_admin"), isNull(staffUsers.disabledAt), ne(staffUsers.id, id)));
-      const guard = and(eq(staffUsers.id, id), ne(staffUsers.role, role), or(ne(staffUsers.role, "super_admin"), exists(otherActiveSuperAdmin)));
+      // Write only from the role the audit row records as "before", so a change in
+      // between makes the guard refuse instead of logging a wrong before-role.
+      const fromRole = (entry.before as { role?: string } | undefined)?.role;
+      const parts = [eq(staffUsers.id, id), ne(staffUsers.role, role), or(ne(staffUsers.role, "super_admin"), exists(otherActiveSuperAdmin))];
+      if (fromRole) parts.push(eq(staffUsers.role, fromRole as StaffRole));
+      const guard = and(...parts);
       const sessions = db
         .update(staffSessions)
         .set({ expiresAt: now })

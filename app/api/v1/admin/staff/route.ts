@@ -127,7 +127,10 @@ async function changeRole(request: Request, requestId: string, id: number, role:
     if (!now.ok) return fail({ code: now.error.code, message: now.error.message, requestId });
     if (!now.target) return fail({ code: "not_found", message: "No staff account with that id.", requestId });
     if (now.target.role === role) return ok({ id, role, changed: false }, { requestId, headers });
-    return fail({ code: "conflict", message: "The last active Super Admin cannot be demoted.", requestId });
+    // Either the last active Super Admin would be demoted, or the role changed in between.
+    const lastAdmin = now.target.role === "super_admin" && entry.before && (entry.before as { role?: string }).role === "super_admin";
+    const message = lastAdmin ? "The last active Super Admin cannot be demoted." : "The role changed meanwhile. Reload and try again.";
+    return fail({ code: "conflict", message, requestId });
   }
   return ok({ id, role, changed: true }, { requestId, headers });
 }

@@ -155,6 +155,23 @@ describe("staff role change as one guarded batch (real SQLite)", () => {
     expect(audits()).toHaveLength(0);
   });
 
+  it("a stale before-role is refused with nothing written", async () => {
+    const r = await setStaffRole(new Request("https://x.test/"), "req_t", 3, "lead_inbox_agent", {
+      action: "staff:manage" as const, targetType: "staff_user", targetId: 3,
+      before: { role: "super_admin" }, after: { role: "lead_inbox_agent" }, reason: "test",
+    });
+    expect(r).toEqual({ ok: true, changed: false });
+    expect(roleOf(3)).toBe("admin");
+    expect(sessionEnd(3)).toBe(FUTURE);
+    expect(audits()).toHaveLength(0);
+  });
+
+  it("promotes an Admin to Super Admin with one audit row", async () => {
+    expect(await setRole(3, "super_admin")).toEqual({ ok: true, changed: true });
+    expect(roleOf(3)).toBe("super_admin");
+    expect(audits()).toHaveLength(1);
+  });
+
   it("a failing audit insert rolls the role and session writes back", async () => {
     state.sqlite.exec("CREATE TRIGGER no_audit BEFORE INSERT ON admin_audit BEGIN SELECT RAISE(ABORT, 'audit down'); END");
     const r = await setRole(3, "lead_inbox_agent");
