@@ -179,7 +179,7 @@ export function AdminStaff({
                   <form className="admin-form" onSubmit={(e) => { e.preventDefault(); submit(row); }} noValidate>
                     <p>
                       {pending.action === "set_role"
-                        ? S.confirmRole(row.displayName, t.roles[role as keyof typeof t.roles] ?? role)
+                        ? S.confirmRole(row.displayName, t.roles[row.role as keyof typeof t.roles] ?? row.role, t.roles[role as keyof typeof t.roles] ?? role)
                         : pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}
                     </p>
                     {pending.action === "set_role" && (

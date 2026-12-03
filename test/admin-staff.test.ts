@@ -434,7 +434,14 @@ describe("admin staff role change (O19-L14c)", () => {
     expect(src).toContain("canManage &&");
     const a = adminCopy.ar.staff;
     for (const v of [a.changeRole, a.roleLabel, a.sameRole, a.refusedRole]) expect(v).toMatch(/[\u0600-\u06ff]/);
-    expect(adminCopy.en.staff.confirmRole("Sam", "Admin")).toContain("Sam");
+    // The confirm names the person, the old role and the new role (judges PR #57).
+    const en = adminCopy.en.staff.confirmRole("Sam", "Admin", "Super Admin");
+    expect(en).toContain("Sam");
+    expect(en).toMatch(/from Admin to Super Admin/);
+    const ar = adminCopy.ar.staff.confirmRole("سمير", "مدير", "مدير عام");
+    expect(ar).toContain("سمير");
+    expect(ar).toMatch(/من مدير إلى مدير عام/);
+    expect(src).toContain("S.confirmRole(row.displayName, t.roles[row.role");
     expect(adminCopy.ar.staff.doneRole("سمير", "مدير")).toContain("سمير");
   });
 });

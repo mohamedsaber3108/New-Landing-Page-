@@ -88,7 +88,7 @@ export type AdminCopy = {
     doneDisabled: (name: string) => string; doneRestored: (name: string) => string;
     refused: string; saveFailed: string;
     changeRole: string; roleLabel: string; sameRole: string; refusedRole: string;
-    confirmRole: (name: string, role: string) => string; doneRole: (name: string, role: string) => string;
+    confirmRole: (name: string, from: string, to: string) => string; doneRole: (name: string, role: string) => string;
   };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
@@ -391,7 +391,7 @@ const en: AdminCopy = {
     roleLabel: "New role",
     sameRole: "Choose a different role.",
     refusedRole: "Not done. You cannot change your own role or demote the last active Super Admin.",
-    confirmRole: (name, role) => `Change ${name} to ${role}? They are signed out now and get the new access when they sign in again.`,
+    confirmRole: (name, from, to) => `Change ${name} from ${from} to ${to}? They are signed out now and get the new access when they sign in again.`,
     doneRole: (name, role) => `${name} is now ${role}.`,
   },
   tabs: { label: "Staff sections", overview: "Overview" },
@@ -732,7 +732,7 @@ const ar: AdminCopy = {
     roleLabel: "الدور الجديد",
     sameRole: "اختر دورًا مختلفًا.",
     refusedRole: "لم يتم الإجراء. لا يمكنك تغيير دورك ولا خفض دور آخر مدير عام نشط.",
-    confirmRole: (name, role) => `تغيير دور ${name} إلى ${role}؟ سيتم إخراجه الآن وتسري الصلاحيات الجديدة عند دخوله مرة أخرى.`,
+    confirmRole: (name, from, to) => `تغيير دور ${name} من ${from} إلى ${to}؟ سيتم إنهاء جلسة هذا الحساب الآن، وتسري الصلاحيات الجديدة عند الدخول مجددًا.`,
     doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
