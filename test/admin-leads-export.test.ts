@@ -177,9 +177,9 @@ describe("the file", () => {
     expect(r.headers.get("x-export-rows")).toBe(String(EXPORT_MAX_ROWS));
     expect(r.headers.get("x-export-truncated")).toBe("true");
     const rows = parseCsv(decode(await bytes(r)));
-    expect(rows).toHaveLength(1 + EXPORT_MAX_ROWS + 1);
+    expect(rows).toHaveLength(1 + EXPORT_MAX_ROWS); // no fake note row; the header says it was cut
     expect(rows[1][0]).toBe(String(EXPORT_MAX_ROWS + 2)); // newest first
-    expect(rows.at(-1)![0]).toMatch(/^# Export stopped at the newest 5000 rows/);
+    expect(rows.every((row) => !String(row[0]).startsWith("#"))).toBe(true);
     expect(JSON.parse(exportAudit()[0].afterJson as string)).toMatchObject({ count: EXPORT_MAX_ROWS, truncated: true });
   });
 });
@@ -198,13 +198,23 @@ describe("cells", () => {
     expect(rows[2][idx("message")]).toBe("a=b");
   });
 
+  it("also neutralises formulas after leading spaces or quotes, and a leading newline", async () => {
+    store.tables.enquiries = [lead(1, { name: " =1+1", organization: "\"=2", message: "\n=3", email: "'@x" })];
+    const rows = await body(await get("", { token: true }));
+    const idx = (f: string) => STAFF_LIST_FIELDS.indexOf(f as (typeof STAFF_LIST_FIELDS)[number]);
+    expect(rows[1][idx("name")]).toBe("' =1+1");
+    expect(rows[1][idx("organization")]).toBe("'\"=2");
+    expect(rows[1][idx("message")]).toBe("'\n=3");
+    expect(rows[1][idx("email")]).toBe("''@x");
+  });
+
   it("escapes commas, quotes and newlines, and keeps Arabic intact", async () => {
     const message = "سطر أول، مع فاصلة\nقال \"مرحبا\", شكرًا";
     store.tables.enquiries = [lead(1, { name: "أحمد محمد", organization: "Acme, Inc.", message })];
     const r = await get("", { token: true });
     const raw = decode(await bytes(r));
     expect(raw).toContain('"Acme, Inc."');
-    expect(raw).toContain('"قال ""مرحبا"", شكرًا"'.slice(0, 0) + '""مرحبا""');
+    expect(raw).toContain('""مرحبا""');
     const rows = parseCsv(raw);
     expect(rows).toHaveLength(2);
     const idx = (f: string) => STAFF_LIST_FIELDS.indexOf(f as (typeof STAFF_LIST_FIELDS)[number]);

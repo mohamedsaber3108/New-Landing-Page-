@@ -34,7 +34,7 @@ async function load(status: string, kind: string, before: string | null): Promis
   }
 }
 
-type Exported = { kind: "ok"; blob: Blob; name: string } | { kind: "ended" } | { kind: "stepup" } | { kind: "failed" };
+type Exported = { kind: "ok"; blob: Blob; name: string; truncated: boolean } | { kind: "ended" } | { kind: "stepup" } | { kind: "failed" };
 
 /** GET /api/v1/admin/leads/export with the filters the list shows (permission leads:export, step-up). */
 async function fetchExport(status: string, kind: string): Promise<Exported> {
@@ -51,7 +51,7 @@ async function fetchExport(status: string, kind: string): Promise<Exported> {
     }
     if (!res.ok) return { kind: "failed" };
     const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "usam-leads.csv";
-    return { kind: "ok", blob: await res.blob(), name };
+    return { kind: "ok", blob: await res.blob(), name, truncated: res.headers.get("x-export-truncated") === "true" };
   } catch {
     return { kind: "failed" };
   }
@@ -209,7 +209,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setExportNote(L.exportDone);
+    setExportNote(r.truncated ? L.exportTruncated : L.exportDone);
   };
 
   return (

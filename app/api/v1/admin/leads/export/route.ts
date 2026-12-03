@@ -45,7 +45,7 @@ export async function GET(request: Request) {
   if (auditDenied) return auditDenied;
 
   const day = new Date().toISOString().slice(0, 10);
-  return new Response(leadsToCsv(leads, truncated), {
+  return new Response(leadsToCsv(leads), {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
