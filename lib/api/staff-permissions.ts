@@ -91,6 +91,7 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/privacy-requests": "privacy_requests:view",
   "PATCH /api/v1/admin/privacy-requests": "privacy_requests:answer",
   "GET /api/v1/admin/consent": "consent:view",
+  "GET /api/v1/admin/outbox": "outbox:view",
   "POST /api/v1/admin/outbox/process": "outbox:retry",
   "GET /api/v1/admin/policies": "policies:view",
   "POST /api/v1/admin/policies": "policies:publish",

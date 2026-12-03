@@ -35,6 +35,7 @@ import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { createLead } from "@/lib/api/leads";
@@ -66,6 +67,7 @@ const CASES: Case[] = [
   { route: "leads", method: "GET", handler: leadsRoute.GET },
   { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
+  { route: "outbox", method: "GET", handler: outboxListRoute.GET },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },
   {
     route: "policies",

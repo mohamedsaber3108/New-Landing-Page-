@@ -24,6 +24,7 @@ import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { POST as loginPOST } from "@/app/api/v1/admin/auth/login/route";
@@ -271,6 +272,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "GET /api/v1/admin/privacy-requests": { handler: privacyRoute.GET },
   "PATCH /api/v1/admin/privacy-requests": { handler: privacyRoute.PATCH, body: { reference: "PRQ-NONE00", assignedTo: "x" } },
   "GET /api/v1/admin/consent": { handler: consentRoute.GET },
+  "GET /api/v1/admin/outbox": { handler: outboxListRoute.GET },
   "POST /api/v1/admin/outbox/process": { handler: outboxRoute.POST },
   "GET /api/v1/admin/policies": { handler: policiesRoute.GET },
   "POST /api/v1/admin/policies": { handler: policiesRoute.POST, body: { policyType: "terms", locale: "en", version: "role-test" } },

@@ -49,6 +49,13 @@ export type AdminCopy = {
     types: Record<"access" | "correction" | "deletion" | "withdraw-consent" | "question", string>;
     languages: Record<"en" | "ar", string>;
   };
+  outbox: {
+    tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    empty: string; more: string; count: (n: number) => string; created: string; reference: string; attempts: string; nextTry: string;
+    delivered: string; lastError: string; readOnly: string; noChannel: string;
+    statuses: Record<"pending" | "delivering" | "delivered" | "failed" | "dead_letter", string>;
+    types: Record<string, string>;
+  };
   consent: {
     tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
     byType: string; byVersion: string; event: string; result: string; policy: string; version: string; count: string; noVersion: string;
@@ -223,6 +230,30 @@ const en: AdminCopy = {
     statuses: { received: "Received", identity_verification: "Checking identity", in_review: "In review", action_in_progress: "Action in progress", completed: "Completed", rejected: "Rejected" },
     types: { access: "See my data", correction: "Correct my data", deletion: "Delete my data", "withdraw-consent": "Withdraw consent", question: "Question" },
     languages: { en: "English", ar: "Arabic" },
+  },
+  outbox: {
+    tab: "Notifications",
+    heading: "Notification outbox",
+    intro: "Every message the site queued for the team (new lead, new privacy request), newest first. Failed ones show the reason in safe words. The lead or request itself is never lost when a message fails.",
+    status: "Status",
+    all: "All",
+    apply: "Show",
+    loading: "Loading notifications…",
+    failed: "The notifications could not be loaded.",
+    retry: "Try again",
+    empty: "No notifications match this filter.",
+    more: "Show older notifications",
+    count: (n) => (n === 1 ? "1 notification shown" : `${n} notifications shown`),
+    created: "Queued",
+    reference: "About",
+    attempts: "Tries",
+    nextTry: "Next try",
+    delivered: "Delivered",
+    lastError: "Last problem",
+    readOnly: "Retrying from this screen comes in a later step.",
+    noChannel: "No delivery channel is set on the server, so messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
+    statuses: { pending: "Waiting", delivering: "Sending", delivered: "Delivered", failed: "Failed, will retry", dead_letter: "Gave up" },
+    types: { "lead.created": "New lead", "privacy_request.created": "New privacy request" },
   },
   consent: {
     tab: "Consent records",
@@ -445,6 +476,30 @@ const ar: AdminCopy = {
     statuses: { received: "مستلم", identity_verification: "جارٍ التحقق من الهوية", in_review: "قيد المراجعة", action_in_progress: "جارٍ التنفيذ", completed: "مكتمل", rejected: "مرفوض" },
     types: { access: "الاطلاع على بياناتي", correction: "تصحيح بياناتي", deletion: "حذف بياناتي", "withdraw-consent": "سحب الموافقة", question: "سؤال" },
     languages: { en: "الإنجليزية", ar: "العربية" },
+  },
+  outbox: {
+    tab: "الإشعارات",
+    heading: "صندوق الإشعارات",
+    intro: "كل رسالة وضعها الموقع في الطابور للفريق (عميل محتمل جديد، طلب خصوصية جديد)، الأحدث أولًا. تظهر الرسائل الفاشلة مع السبب بكلمات آمنة. لا يضيع العميل أو الطلب نفسه إذا فشلت الرسالة.",
+    status: "الحالة",
+    all: "الكل",
+    apply: "عرض",
+    loading: "جارٍ تحميل الإشعارات…",
+    failed: "تعذّر تحميل الإشعارات.",
+    retry: "حاول مرة أخرى",
+    empty: "لا توجد إشعارات بهذا الفلتر.",
+    more: "عرض الأقدم",
+    count: (n) => `المعروض: ${n}`,
+    created: "وقت الإضافة",
+    reference: "بخصوص",
+    attempts: "المحاولات",
+    nextTry: "المحاولة التالية",
+    delivered: "وقت التسليم",
+    lastError: "آخر مشكلة",
+    readOnly: "إعادة المحاولة من هذه الشاشة تأتي في خطوة لاحقة.",
+    noChannel: "لم تُضبط قناة إرسال على الخادم، لذلك تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
+    statuses: { pending: "في الانتظار", delivering: "جارٍ الإرسال", delivered: "تم التسليم", failed: "فشل، ستتم إعادة المحاولة", dead_letter: "توقفت المحاولات" },
+    types: { "lead.created": "عميل محتمل جديد", "privacy_request.created": "طلب خصوصية جديد" },
   },
   consent: {
     tab: "سجلات الموافقة",

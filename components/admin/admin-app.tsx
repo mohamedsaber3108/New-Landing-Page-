@@ -21,6 +21,7 @@ import { AdminOverview } from "./admin-overview";
 import { AdminLeads } from "./admin-leads";
 import { AdminAudit } from "./admin-audit";
 import { AdminConsent, AdminPrivacy } from "./admin-privacy";
+import { AdminOutbox } from "./admin-outbox";
 import { Modal } from "./modal";
 import { UsamLogo } from "../usam-logo";
 
@@ -134,7 +135,7 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
 export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
-  const [section, setSection] = useState<"overview" | "leads" | "privacy" | "consent" | "audit">("overview");
+  const [section, setSection] = useState<"overview" | "leads" | "privacy" | "consent" | "outbox" | "audit">("overview");
   const t = adminCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -436,6 +437,9 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 {user.permissions.includes("consent:view") && (
                   <button type="button" className="admin-tab" aria-current={section === "consent" ? "true" : undefined} onClick={() => setSection("consent")}>{t.consent.tab}</button>
                 )}
+                {user.permissions.includes("outbox:view") && (
+                  <button type="button" className="admin-tab" aria-current={section === "outbox" ? "true" : undefined} onClick={() => setSection("outbox")}>{t.outbox.tab}</button>
+                )}
                 {user.permissions.includes("audit:view") && (
                   <button type="button" className="admin-tab" aria-current={section === "audit" ? "true" : undefined} onClick={() => setSection("audit")}>{t.audit.tab}</button>
                 )}
@@ -446,6 +450,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 ? <AdminPrivacy t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "consent" && user.permissions.includes("consent:view")
                 ? <AdminConsent t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                : section === "outbox" && user.permissions.includes("outbox:view")
+                ? <AdminOutbox t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "leads" && user.permissions.includes("leads:view")
                 ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}

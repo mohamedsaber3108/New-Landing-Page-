@@ -1,0 +1,58 @@
+// Staff Outbox view (O19-L12, LND-ADM-05), read part. Lists notification
+// events newest first so staff can see what failed and why. Only the fields
+// the screen shows: no payload (it may hold references a screen does not need)
+// and last_error is already safe text (lib/api/outbox-worker.ts never stores a
+// raw fetch error, which could carry the webhook URL).
+import { and, desc, eq, lt } from "drizzle-orm";
+import { getDb } from "@/db";
+import { OUTBOX_STATUSES, outboxEvents } from "@/db/schema";
+import type { ApiErrorCode } from "./envelope";
+import type { Db } from "./idempotency";
+import { resolveChannel } from "./outbox-worker";
+
+export const STAFF_OUTBOX_LIST_FIELDS = [
+  "id", "eventType", "aggregateRef", "status", "attempts", "lastError", "nextAttemptAt", "createdAt", "deliveredAt",
+] as const;
+
+export function isOutboxStatus(s: string): boolean {
+  return (OUTBOX_STATUSES as readonly string[]).includes(s);
+}
+
+export async function listOutboxForStaff(opts: { status?: string | null; limit: number; beforeId?: number | null }): Promise<
+  | { ok: true; events: Array<Record<string, unknown>> }
+  | { ok: false; error: { code: ApiErrorCode; message: string } }
+> {
+  const limit = Math.min(Math.max(opts.limit, 1), 201);
+  try {
+    const db = getDb() as unknown as Db;
+    const base = db
+      .select({
+        id: outboxEvents.id,
+        eventType: outboxEvents.eventType,
+        aggregateRef: outboxEvents.aggregateRef,
+        status: outboxEvents.status,
+        attempts: outboxEvents.attempts,
+        lastError: outboxEvents.lastError,
+        nextAttemptAt: outboxEvents.nextAttemptAt,
+        createdAt: outboxEvents.createdAt,
+        deliveredAt: outboxEvents.deliveredAt,
+      })
+      .from(outboxEvents);
+    const conditions = [];
+    if (opts.status) conditions.push(eq(outboxEvents.status, opts.status));
+    if (opts.beforeId != null) conditions.push(lt(outboxEvents.id, opts.beforeId));
+    const rows = await (conditions.length ? base.where(and(...conditions)) : base).orderBy(desc(outboxEvents.id)).limit(limit);
+    return { ok: true, events: rows };
+  } catch {
+    return { ok: false, error: { code: "dependency_unavailable", message: "Outbox store is unavailable. Apply the latest migration to D1." } };
+  }
+}
+
+/**
+ * True only when messages are really sent: the same rule as processOutboxBatch
+ * (an https webhook). An http webhook or an e-mail address alone sends nothing
+ * today, so events stay pending (stored, never lost) and the screen says so.
+ */
+export function notifyChannelConfigured(): boolean {
+  return resolveChannel().kind === "webhook";
+}
