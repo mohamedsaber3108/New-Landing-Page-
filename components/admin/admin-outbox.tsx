@@ -14,7 +14,7 @@ export type OutboxRow = {
   lastError: string | null; nextAttemptAt: string; createdAt: string; deliveredAt: string | null;
 };
 type Req = { status: string; before: string | null };
-type Res = { kind: "ok"; rows: OutboxRow[]; next: string | null; channel: boolean } | { kind: "failed" } | { kind: "ended" };
+type Res = { kind: "ok"; rows: OutboxRow[]; next: string | null; channel: boolean; channelState: string } | { kind: "failed" } | { kind: "ended" };
 
 async function load(req: Req): Promise<Res> {
   const q = new URLSearchParams({ limit: "25" });
@@ -24,9 +24,9 @@ async function load(req: Req): Promise<Res> {
     const res = await fetch(`/api/v1/admin/outbox?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
     if (!res.ok) return { kind: "failed" };
-    const json = (await res.json()) as { data?: { events?: OutboxRow[]; channelConfigured?: boolean }; meta?: { nextCursor?: string } };
+    const json = (await res.json()) as { data?: { events?: OutboxRow[]; channelConfigured?: boolean; channelState?: string }; meta?: { nextCursor?: string } };
     if (!Array.isArray(json.data?.events)) return { kind: "failed" };
-    return { kind: "ok", rows: json.data.events, next: json.meta?.nextCursor ?? null, channel: json.data.channelConfigured !== false };
+    return { kind: "ok", rows: json.data.events, next: json.meta?.nextCursor ?? null, channel: json.data.channelConfigured !== false, channelState: json.data.channelState ?? "webhook" };
   } catch {
     return { kind: "failed" };
   }
@@ -50,6 +50,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
   const [channel, setChannel] = useState(true);
+  const [channelState, setChannelState] = useState("webhook");
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   const applied = useRef<Req>({ status: "", before: null });
@@ -61,6 +62,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
     if (r.kind === "failed") { setFailed(true); return; }
     setFailed(false);
     setChannel(r.channel);
+    setChannelState(r.channelState);
     setRows((old) => (append ? [...old, ...r.rows] : r.rows));
     setNext(r.next);
   }, []);
@@ -93,7 +95,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
     <section className="admin-outbox" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{O.heading}</h2>
       <p>{O.intro}</p>
-      {!channel && <p className="admin-hint" role="note">{O.noChannel}</p>}
+      {!channel && <p className="admin-hint" role="note">{channelState === "invalid_webhook" ? O.noChannelHttp : O.noChannel}</p>}
       <form className="admin-filters" onSubmit={show}>
         <label htmlFor={`${ids}-status`}>{O.status}</label>
         <select id={`${ids}-status`} value={status} onChange={(e) => setStatus(e.target.value)}>

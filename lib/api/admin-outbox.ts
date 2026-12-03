@@ -56,3 +56,12 @@ export async function listOutboxForStaff(opts: { status?: string | null; limit: 
 export function notifyChannelConfigured(): boolean {
   return resolveChannel().kind === "webhook";
 }
+
+export type ChannelState = "webhook" | "invalid_webhook" | "none";
+
+/** Why a channel is or is not usable. A fixed word only, never the URL. */
+export function notifyChannelState(): ChannelState {
+  const c = resolveChannel();
+  if (c.kind === "webhook") return "webhook";
+  return c.kind === "none" && c.invalidWebhook ? "invalid_webhook" : "none";
+}

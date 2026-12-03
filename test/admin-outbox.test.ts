@@ -118,4 +118,37 @@ describe("admin outbox list (O19-L12)", () => {
       delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
     }
   });
+
+  it("channelState says webhook, invalid_webhook or none, and never the URL", async () => {
+    const state = async () => {
+      const text = await (await get("")).text();
+      expect(text).not.toContain("hooks.example.test");
+      expect(text).not.toContain("secret-path");
+      return (JSON.parse(text) as { data: { channelState: string; channelConfigured: boolean } }).data;
+    };
+    delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
+    delete ENV.USAM_LEAD_NOTIFY_EMAIL;
+    expect(await state()).toMatchObject({ channelState: "none", channelConfigured: false });
+    ENV.USAM_LEAD_NOTIFY_WEBHOOK = "http://hooks.example.test/secret-path";
+    try {
+      expect(await state()).toMatchObject({ channelState: "invalid_webhook", channelConfigured: false });
+      ENV.USAM_LEAD_NOTIFY_WEBHOOK = "https://hooks.example.test/secret-path";
+      expect(await state()).toMatchObject({ channelState: "webhook", channelConfigured: true });
+    } finally {
+      delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
+    }
+  });
+
+  it("the http-webhook note says http is ignored and https is needed, in both languages, with no URL", () => {
+    const en = adminCopy.en.outbox;
+    const ar = adminCopy.ar.outbox;
+    expect(en.noChannelHttp).toContain("http");
+    expect(en.noChannelHttp).toContain("https");
+    expect(en.noChannelHttp).toContain("ignored");
+    expect(en.noChannelHttp).not.toBe(en.noChannel);
+    expect(ar.noChannelHttp).toMatch(/[\u0600-\u06ff]/);
+    expect(ar.noChannelHttp).toContain("https");
+    expect(ar.noChannelHttp).not.toBe(ar.noChannel);
+    for (const v of [en.noChannelHttp, ar.noChannelHttp]) expect(v).not.toMatch(/:\/\//);
+  });
 });
