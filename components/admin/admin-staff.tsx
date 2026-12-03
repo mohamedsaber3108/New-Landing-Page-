@@ -38,7 +38,11 @@ async function send(id: number, action: Change, reason: string): Promise<Sent> {
     });
     if (res.ok) return "ok";
     if (res.status === 401) return "ended";
-    if (res.status === 403) return "stepup"; // needs a fresh MFA code (same as backup codes)
+    if (res.status === 403) {
+      // Only the step-up refusal asks for a fresh code; any other 403 is a plain failure.
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      return /fresh MFA/i.test(body?.error?.message ?? "") ? "stepup" : "failed";
+    }
     if (res.status === 409) return "refused";
     return "failed";
   } catch {
@@ -85,13 +89,15 @@ export function AdminStaff({
     void load().then(apply);
   };
 
-  async function run(who: { id: number; name: string }, action: Change, why: string): Promise<void> {
+  async function run(who: { id: number; name: string }, action: Change, why: string, retried = false): Promise<void> {
     setSaving(true);
     const r = await send(who.id, action, why);
     setSaving(false);
     if (r === "ended") { ended.current(); return; }
     // A fresh code is needed: ask for it, then send the same change again.
-    if (r === "stepup") { stepUp.current(() => void run(who, action, why)); return; }
+    // At most one retry, so a step-up that keeps failing cannot loop.
+    if (r === "stepup" && !retried) { stepUp.current(() => void run(who, action, why, true)); return; }
+    if (r === "stepup") { setNote(S.saveFailed); return; }
     if (r === "refused") { setNote(S.refused); return; }
     if (r === "failed") { setNote(S.saveFailed); return; }
     setPending(null);
