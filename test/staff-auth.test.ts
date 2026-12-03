@@ -21,6 +21,7 @@ vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
+import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -278,6 +279,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "POST /api/v1/admin/policies": { handler: policiesRoute.POST, body: { policyType: "terms", locale: "en", version: "role-test" } },
   "GET /api/v1/admin/audit": { handler: auditRoute.GET },
   "GET /api/v1/admin/overview": { handler: overviewRoute.GET },
+  "GET /api/v1/admin/health": { handler: healthRoute.GET },
 };
 
 describe("role x route (permission from lib/api/staff-permissions.ts)", () => {

@@ -26,6 +26,8 @@ export const PERMISSIONS = [
   // LND-ADM-07: the Overview counts. Every role; each card still needs the
   // view permission of its own area (lib/api/admin-overview.ts).
   "overview:view",
+  // O19-L15: the read-only System health tab (Super Admin and Admin).
+  "health:view",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -50,6 +52,7 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     "policies:edit-draft",
     "audit:view",
     "overview:view",
+    "health:view",
   ],
   // ADMIN.md s.2: view, assign, change status of leads. Nothing else.
   lead_inbox_agent: ["leads:view", "leads:assign", "leads:update-status", "overview:view"],
@@ -97,4 +100,5 @@ export const ROUTE_PERMISSIONS = {
   "POST /api/v1/admin/policies": "policies:publish",
   "GET /api/v1/admin/audit": "audit:view",
   "GET /api/v1/admin/overview": "overview:view",
+  "GET /api/v1/admin/health": "health:view",
 } as const satisfies Record<string, Permission>;
