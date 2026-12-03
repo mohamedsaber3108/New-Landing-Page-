@@ -43,6 +43,7 @@ import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
+import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
@@ -75,6 +76,7 @@ const CASES: Case[] = [
   { route: "consent", method: "GET", handler: consentRoute.GET },
   { route: "leads", method: "GET", handler: leadsRoute.GET },
   { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
+  { route: "leads/export", method: "GET", handler: leadsExportRoute.GET },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "outbox", method: "GET", handler: outboxListRoute.GET },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },

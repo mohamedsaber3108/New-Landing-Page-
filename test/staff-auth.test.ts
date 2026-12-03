@@ -27,6 +27,7 @@ import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
+import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
@@ -273,6 +274,7 @@ type Handler = (r: Request) => Promise<Response>;
 const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: unknown }> = {
   "GET /api/v1/admin/leads": { handler: leadsRoute.GET },
   "PATCH /api/v1/admin/leads": { handler: leadsRoute.PATCH, body: { reference: "USAM-NONE00", status: "triaged" } },
+  "GET /api/v1/admin/leads/export": { handler: leadsExportRoute.GET },
   "GET /api/v1/admin/privacy-requests": { handler: privacyRoute.GET },
   "PATCH /api/v1/admin/privacy-requests": { handler: privacyRoute.PATCH, body: { reference: "PRQ-NONE00", assignedTo: "x" } },
   "GET /api/v1/admin/consent": { handler: consentRoute.GET },

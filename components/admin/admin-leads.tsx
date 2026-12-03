@@ -34,6 +34,29 @@ async function load(status: string, kind: string, before: string | null): Promis
   }
 }
 
+type Exported = { kind: "ok"; blob: Blob; name: string } | { kind: "ended" } | { kind: "stepup" } | { kind: "failed" };
+
+/** GET /api/v1/admin/leads/export with the filters the list shows (permission leads:export, step-up). */
+async function fetchExport(status: string, kind: string): Promise<Exported> {
+  const q = new URLSearchParams();
+  if (status) q.set("status", status);
+  if (kind) q.set("kind", kind);
+  try {
+    const res = await fetch(`/api/v1/admin/leads/export?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
+    if (res.status === 401) return { kind: "ended" };
+    if (res.status === 403) {
+      // Only the step-up refusal asks for a fresh code; any other 403 is a plain failure.
+      const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+      return body?.error?.code === "step_up_required" ? { kind: "stepup" } : { kind: "failed" };
+    }
+    if (!res.ok) return { kind: "failed" };
+    const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "usam-leads.csv";
+    return { kind: "ok", blob: await res.blob(), name };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
 /** D1 CURRENT_TIMESTAMP is UTC without a zone (2026-11-30 18:05:00). */
 export function parseUtc(value: string): Date {
   return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : value.replace(" ", "T") + "Z");
@@ -99,7 +122,9 @@ function LeadStatusForm({ lead, L, onSaved, onSessionEnd }: {
   );
 }
 
-export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canUpdate?: boolean }) {
+export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExport = false, onStepUp }: {
+  t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canUpdate?: boolean; canExport?: boolean; onStepUp?: (retry: () => void) => void;
+}) {
   const L = t.leads;
   const ids = useId();
   const [status, setStatus] = useState("");
@@ -112,6 +137,10 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false }: { t: 
   const [now, setNow] = useState(() => Date.now());
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
+  const stepUp = useRef(onStepUp);
+  useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
+  const [exporting, setExporting] = useState(false);
+  const [exportNote, setExportNote] = useState("");
 
   const apply = useCallback((r: Result, append: boolean) => {
     setBusy(false);
@@ -158,6 +187,30 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false }: { t: 
     if (busy || !next) return;
     run({ status: applied.current.status, kind: applied.current.kind, before: next });
   };
+  // Export the list that is on screen (the applied filters). A fresh code is
+  // asked for once; after it is accepted the export is sent once more.
+  const doExport = async (retried: boolean): Promise<void> => {
+    setExporting(true);
+    setExportNote(L.exporting);
+    const r = await fetchExport(applied.current.status, applied.current.kind);
+    setExporting(false);
+    if (r.kind === "ended") { ended.current(); return; }
+    if (r.kind === "stepup" && !retried && stepUp.current) {
+      setExportNote("");
+      stepUp.current(() => void doExport(true));
+      return;
+    }
+    if (r.kind !== "ok") { setExportNote(L.exportFailed); return; }
+    const url = URL.createObjectURL(r.blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = r.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportNote(L.exportDone);
+  };
 
   return (
     <section className="admin-leads" aria-labelledby={`${ids}-h`} aria-busy={busy}>
@@ -175,6 +228,14 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false }: { t: 
         </select>
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{L.apply}</button>
       </form>
+      {canExport && (
+        <p>
+          <button type="button" className="admin-button secondary" onClick={() => { if (!exporting) void doExport(false); }} aria-disabled={exporting}>
+            {exporting ? L.exporting : L.exportCsv}
+          </button>{" "}
+          <span className="admin-lead-note" role="status" aria-live="polite">{exportNote}</span>
+        </p>
+      )}
       <p className="admin-status" role="status" aria-live="polite">{busy ? L.loading : failed ? L.failed : L.count(leads.length)}</p>
       {!busy && !failed && leads.length === 0 && <p>{L.empty}</p>}
       {leads.length > 0 && (
