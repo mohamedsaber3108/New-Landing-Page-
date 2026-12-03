@@ -39,7 +39,8 @@ const db = drizzle(
 );
 vi.mock("@/db", () => ({ getDb: () => db }));
 
-import { setStaffDisabled } from "@/lib/api/admin-staff";
+import { setStaffDisabled, setStaffRole } from "@/lib/api/admin-staff";
+import type { StaffRole } from "@/lib/api/staff-permissions";
 import * as chain from "../scripts/audit-chain.mjs";
 
 const FUTURE = new Date(Date.now() + 3_600_000).toISOString();
@@ -106,5 +107,60 @@ describe("staff disable / restore as one guarded batch (real SQLite)", () => {
     expect(user(3)).toEqual({ disabled_at: null, failed_count: 0, locked_until: null });
     expect(audits()).toHaveLength(1);
     expect(chain.verifyRows(KEY, audits())).toMatchObject({ ok: true, rows: 1 });
+  });
+});
+
+// ---- O19-L14c: change a role ------------------------------------------------
+const roleOf = (id: number) => one<{ role: string }>(`SELECT role FROM staff_users WHERE id = ${id}`)?.role;
+const setRole = (id: number, role: StaffRole) =>
+  setStaffRole(new Request("https://x.test/"), "req_t", id, role, {
+    action: "staff:manage" as const, targetType: "staff_user", targetId: id,
+    before: { role: roleOf(id) }, after: { role }, reason: "test",
+  });
+
+describe("staff role change as one guarded batch (real SQLite)", () => {
+  it("changes the role, ends only that user's sessions, and writes one audit row that verifies", async () => {
+    expect(await setRole(3, "lead_inbox_agent")).toEqual({ ok: true, changed: true });
+    expect(roleOf(3)).toBe("lead_inbox_agent");
+    expect(Date.parse(sessionEnd(3))).toBeLessThanOrEqual(Date.now());
+    expect(sessionEnd(1)).toBe(FUTURE);
+    expect(sessionEnd(2)).toBe(FUTURE);
+    expect(audits()).toHaveLength(1);
+    expect(audits()[0]).toMatchObject({ action: "staff:manage", result: "success", target_id: "3" });
+    expect(JSON.parse(String(audits()[0].before_json))).toEqual({ role: "admin" });
+    expect(JSON.parse(String(audits()[0].after_json))).toEqual({ role: "lead_inbox_agent" });
+    expect(chain.verifyRows(KEY, audits())).toMatchObject({ ok: true, rows: 1 });
+  });
+
+  it("the last active Super Admin is refused: no role, session or audit change", async () => {
+    expect(await setRole(2, "admin")).toEqual({ ok: true, changed: true });
+    expect(audits()).toHaveLength(1);
+    expect(await setRole(1, "admin")).toEqual({ ok: true, changed: false });
+    expect(roleOf(1)).toBe("super_admin");
+    expect(sessionEnd(1)).toBe(FUTURE);
+    expect(audits()).toHaveLength(1);
+  });
+
+  it("a disabled other Super Admin does not count as active", async () => {
+    state.sqlite.exec(`UPDATE staff_users SET disabled_at = '${NOW}' WHERE id = 2`);
+    expect(await setRole(1, "admin")).toEqual({ ok: true, changed: false });
+    expect(roleOf(1)).toBe("super_admin");
+    expect(audits()).toHaveLength(0);
+  });
+
+  it("the same role and an unknown user change nothing and write no audit row", async () => {
+    expect(await setRole(3, "admin")).toEqual({ ok: true, changed: false });
+    expect(await setRole(99, "admin")).toEqual({ ok: true, changed: false });
+    expect(sessionEnd(3)).toBe(FUTURE);
+    expect(audits()).toHaveLength(0);
+  });
+
+  it("a failing audit insert rolls the role and session writes back", async () => {
+    state.sqlite.exec("CREATE TRIGGER no_audit BEFORE INSERT ON admin_audit BEGIN SELECT RAISE(ABORT, 'audit down'); END");
+    const r = await setRole(3, "lead_inbox_agent");
+    expect(r).toMatchObject({ ok: false, error: { code: "dependency_unavailable" } });
+    expect(roleOf(3)).toBe("admin");
+    expect(sessionEnd(3)).toBe(FUTURE);
+    expect(audits()).toHaveLength(0);
   });
 });

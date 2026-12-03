@@ -319,6 +319,126 @@ describe("admin staff disable and restore (O19-L14b)", () => {
   });
 });
 
+// ---- O19-L14c: change a role ------------------------------------------------
+describe("admin staff role change (O19-L14c)", () => {
+  beforeEach(() => {
+    resetRateLimits();
+    ENV.USAM_ADMIN_TOKEN = "p".repeat(48); // test-only value
+    ENV.USAM_AUDIT_HMAC_KEY = "k".repeat(40);
+    store.tables = { ...store.tables, admin_audit: [], staff_users: [], staff_sessions: [] };
+  });
+  const setRole = (id: unknown, role: unknown, o: Parameters<typeof patch>[1] = {}, reason = "new duties") =>
+    patch({ id, action: "set_role", role, reason }, o);
+  const BREAK_GLASS = { cookie: null, origin: null, token: "p".repeat(48) };
+
+  it("no session is 401", async () => {
+    await seedTeam();
+    expect((await setRole(3, "lead_inbox_agent", { cookie: null, origin: null })).status).toBe(401);
+    expect(userRow(3).role).toBe("admin");
+  });
+
+  it("Admin is 403 and nothing changes", async () => {
+    await seedTeam("admin");
+    expect((await setRole(3, "super_admin")).status).toBe(403);
+    expect(userRow(3).role).toBe("admin");
+    expect(manageAudit().filter((a) => a.result === "success")).toHaveLength(0); // the refusal itself is audited as denied
+  });
+
+  it("without a fresh MFA step-up it is 403 step_up_required and nothing changes", async () => {
+    await seedTeam("super_admin", false);
+    const r = await setRole(3, "lead_inbox_agent");
+    expect(r.status).toBe(403);
+    expect(await errCode(r)).toBe("step_up_required");
+    expect(userRow(3).role).toBe("admin");
+    expect(manageAudit().filter((a) => a.result === "success")).toHaveLength(0); // the refusal itself is audited as denied
+  });
+
+  it("a cross-origin or origin-less write is refused", async () => {
+    await seedTeam();
+    expect((await setRole(3, "lead_inbox_agent", { origin: "https://evil.example" })).status).toBe(403);
+    expect((await setRole(3, "lead_inbox_agent", { origin: null })).status).toBe(403);
+    expect(userRow(3).role).toBe("admin");
+  });
+
+  it("the change works, ends only that user's sessions, and is audited once with before and after", async () => {
+    await seedTeam();
+    expect((await call(COOKIE2)).status).toBe(403); // live admin session
+    const keep = store.tables.staff_sessions.find((x) => x.userId === 1)!.expiresAt;
+    const r = await setRole(3, "lead_inbox_agent");
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { data: Record<string, unknown> }).data).toMatchObject({ id: 3, role: "lead_inbox_agent", changed: true });
+    expect(userRow(3).role).toBe("lead_inbox_agent");
+    expect(Date.parse(String(store.tables.staff_sessions.find((x) => x.userId === 3)!.expiresAt))).toBeLessThanOrEqual(Date.now());
+    expect(store.tables.staff_sessions.find((x) => x.userId === 1)!.expiresAt).toBe(keep);
+    expect((await call(COOKIE2)).status).toBe(401);
+    const rows = manageAudit();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ result: "success", actorId: 1, targetType: "staff_user", targetId: "3", reason: "new duties" });
+    expect(JSON.parse(rows[0].beforeJson as string)).toEqual({ role: "admin" });
+    expect(JSON.parse(rows[0].afterJson as string)).toEqual({ role: "lead_inbox_agent" });
+  });
+
+  it("you cannot change your own role (409, nothing written)", async () => {
+    await seedTeam();
+    const r = await setRole(1, "admin");
+    expect(r.status).toBe(409);
+    expect(await errCode(r)).toBe("conflict");
+    expect(userRow(1).role).toBe("super_admin");
+    expect(manageAudit()).toHaveLength(0);
+  });
+
+  it("the last active Super Admin cannot be demoted and nothing is written; with two, one can", async () => {
+    await seedTeam();
+    expect((await setRole(4, "admin")).status).toBe(200); // 1 and 4 active: ok
+    expect(userRow(4).role).toBe("admin");
+    expect(manageAudit()).toHaveLength(1);
+    const expiresBefore = store.tables.staff_sessions.find((s) => s.userId === 1)!.expiresAt;
+    const auditBefore = store.tables.admin_audit.length;
+    const r = await setRole(1, "admin", BREAK_GLASS); // user 1 is now the only active super admin
+    expect(r.status).toBe(409);
+    expect(await errCode(r)).toBe("conflict");
+    expect(userRow(1).role).toBe("super_admin");
+    expect(store.tables.staff_sessions.find((s) => s.userId === 1)!.expiresAt).toBe(expiresBefore);
+    expect(store.tables.admin_audit).toHaveLength(auditBefore);
+    expect(manageAudit()).toHaveLength(1);
+  });
+
+  it("the same role is 200 changed:false with no audit row and sessions kept", async () => {
+    await seedTeam();
+    const keep = store.tables.staff_sessions.find((x) => x.userId === 3)!.expiresAt;
+    const r = await setRole(3, "admin");
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { data: { changed: boolean } }).data.changed).toBe(false);
+    expect(store.tables.staff_sessions.find((x) => x.userId === 3)!.expiresAt).toBe(keep);
+    expect(manageAudit()).toHaveLength(0);
+  });
+
+  it("a missing or unknown role, or a blank reason, is 422; an unknown id is 404; nothing changes", async () => {
+    await seedTeam();
+    for (const body of [
+      { id: 3, action: "set_role", reason: "x" },
+      { id: 3, action: "set_role", role: "owner", reason: "x" },
+      { id: 3, action: "set_role", role: 5, reason: "x" },
+      { id: 3, action: "set_role", role: "super_admin", reason: "   " },
+      { id: 3, action: "set_role", role: "super_admin" },
+    ]) expect((await patch(body)).status, JSON.stringify(body)).toBe(422);
+    expect((await setRole(999, "admin")).status).toBe(404);
+    expect(userRow(3).role).toBe("admin");
+    expect(manageAudit()).toHaveLength(0);
+  });
+
+  it("the screen has a role select behind staff:manage, and EN and AR copy for it", () => {
+    const src = read("components/admin/admin-staff.tsx");
+    expect(src).toContain('"set_role"');
+    expect(src).toContain("S.roleLabel");
+    expect(src).toContain("canManage &&");
+    const a = adminCopy.ar.staff;
+    for (const v of [a.changeRole, a.roleLabel, a.sameRole, a.refusedRole]) expect(v).toMatch(/[\u0600-\u06ff]/);
+    expect(adminCopy.en.staff.confirmRole("Sam", "Admin")).toContain("Sam");
+    expect(adminCopy.ar.staff.doneRole("سمير", "مدير")).toContain("سمير");
+  });
+});
+
 describe("admin staff screen (O19-L14a)", () => {
   it("EN and AR staff copy have the same keys and Arabic text", () => {
     const keys = (o: object) => Object.keys(o).sort();
