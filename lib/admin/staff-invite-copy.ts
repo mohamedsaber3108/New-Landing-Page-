@@ -49,6 +49,31 @@ export const inviteCopy: Record<AdminLocale, Invite> = {
   },
 };
 
+type Reissue = {
+  button: string; confirm: (name: string) => string; done: (name: string) => string;
+  refused: string; failed: string; needReason: string;
+};
+
+// O19-L14e: "New set-up link" on a pending staff row.
+export const reissueCopy: Record<AdminLocale, Reissue> = {
+  en: {
+    button: "New set-up link",
+    confirm: (name) => `Make a new set-up link for ${name}? The old link stops working at once.`,
+    done: (name) => `New set-up link made for ${name}. The old link no longer works.`,
+    refused: "This account is already set up, disabled, or has changed. Reload the list.",
+    failed: "The link could not be made. Try again.",
+    needReason: "Write a reason first.",
+  },
+  ar: {
+    button: "رابط إعداد جديد",
+    confirm: (name) => `إنشاء رابط إعداد جديد لـ ${name}؟ سيتوقف الرابط القديم فورًا.`,
+    done: (name) => `تم إنشاء رابط إعداد جديد لـ ${name}. الرابط القديم لم يعد يعمل.`,
+    refused: "هذا الحساب مُعدّ بالفعل أو معطّل أو تغيّر. أعد تحميل القائمة.",
+    failed: "تعذّر إنشاء الرابط. حاول مرة أخرى.",
+    needReason: "اكتب السبب أولًا.",
+  },
+};
+
 export const setupCopy: Record<AdminLocale, Setup> = {
   en: {
     title: "USAM staff set-up", language: "العربية",

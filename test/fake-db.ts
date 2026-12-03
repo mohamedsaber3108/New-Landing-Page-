@@ -28,7 +28,8 @@ type Pred =
   | { kind: "gte"; col: ColRef; value: unknown }
   | { kind: "and"; parts: Pred[] }
   | { kind: "or"; parts: Pred[] }
-  | { kind: "exists"; q: unknown };
+  | { kind: "exists"; q: unknown }
+  | { kind: "not"; part: Pred };
 type ColRef = { _table: string; _name: string };
 
 function colName(col: unknown): { table: string; name: string } {
@@ -107,6 +108,7 @@ export class FakeStore {
   private matches(table: string, row: Row, pred: Pred): boolean {
     if (pred.kind === "and") return pred.parts.every((p) => this.matches(table, row, p));
     if (pred.kind === "or") return pred.parts.some((p) => this.matches(table, row, p));
+    if (pred.kind === "not") return !this.matches(table, row, pred.part);
     if (pred.kind === "exists") {
       // The sub-select builder is thenable and answers synchronously.
       let found: unknown[] = [];

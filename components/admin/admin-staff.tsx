@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { AdminStaffInvite } from "./admin-staff-invite";
+import { AdminStaffReissue } from "./admin-staff-reissue";
 
 export type StaffRow = {
   id: number; displayName: string; email: string; role: string; mfaEnabled: boolean;
@@ -178,6 +179,12 @@ export function AdminStaff({
                     {S.changeRole}
                     <span className="sr-only">: {row.displayName}</span>
                   </button>
+                )}
+                {canManage && row.status === "pending" && (
+                  <AdminStaffReissue
+                    t={t} locale={locale} id={row.id} name={row.displayName}
+                    onStepUp={onStepUp} onSessionEnd={onSessionEnd} onDone={() => void load().then(apply)}
+                  />
                 )}
                 {canManage && open && pending && (
                   <form className="admin-form" onSubmit={(e) => { e.preventDefault(); submit(row); }} noValidate>
