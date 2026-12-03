@@ -26,7 +26,9 @@ type Pred =
   | { kind: "lte"; col: ColRef; value: unknown }
   | { kind: "isNull"; col: ColRef }
   | { kind: "gte"; col: ColRef; value: unknown }
-  | { kind: "and"; parts: Pred[] };
+  | { kind: "and"; parts: Pred[] }
+  | { kind: "or"; parts: Pred[] }
+  | { kind: "exists"; q: unknown };
 type ColRef = { _table: string; _name: string };
 
 function colName(col: unknown): { table: string; name: string } {
@@ -101,6 +103,13 @@ export class FakeStore {
 
   private matches(table: string, row: Row, pred: Pred): boolean {
     if (pred.kind === "and") return pred.parts.every((p) => this.matches(table, row, p));
+    if (pred.kind === "or") return pred.parts.some((p) => this.matches(table, row, p));
+    if (pred.kind === "exists") {
+      // The sub-select builder is thenable and answers synchronously.
+      let found: unknown[] = [];
+      (pred.q as PromiseLike<unknown[]>).then((r) => { found = r; });
+      return found.length > 0;
+    }
     const { name } = colName(pred.col);
     if (pred.kind === "isNull") return row[name] == null;
     if (pred.kind === "ne") return row[name] !== pred.value;
@@ -147,7 +156,29 @@ export class FakeStore {
   insert(table: unknown) {
     const t = tableKey(table);
     const insertRow = (values: Row) => this.insertRow(t, values);
+    const sourceRows = (src: string, p: Pred) => (this.tables[src] ?? []).filter((r) => this.matches(src, r, p));
     return {
+      // insert(...).select(qb => qb.select(cols).from(table).where(pred)): lazy, one row per
+      // matching source row, no conflict clause (a unique clash rejects, like D1). Each col is
+      // a mocked sql`${value}` carrying vals.
+      select(build: (qb: unknown) => { cols: Record<string, { vals?: unknown[] }>; table: unknown; pred: Pred }) {
+        let done: Promise<void> | null = null;
+        const run = () =>
+          (done ??= (async () => {
+            const q = build({
+              select: (cols: Record<string, { vals?: unknown[] }>) => ({
+                from: (table: unknown) => ({ where: (pred: Pred) => ({ cols, table, pred }) }),
+              }),
+            });
+            const n = sourceRows(tableKey(q.table), q.pred).length;
+            for (let i = 0; i < n; i++) {
+              const values: Row = {};
+              for (const [k, c] of Object.entries(q.cols)) values[k] = c.vals?.[0] ?? null;
+              if (!insertRow(values)) throw new Error("UNIQUE constraint failed");
+            }
+          })());
+        return { then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => run().then(res, rej) };
+      },
       values(values: Row) {
         let conflictDoNothing = false;
         const chain = {
@@ -260,29 +291,42 @@ export class FakeStore {
       set(patch: Row) {
         return {
           where(pred: Pred) {
-            const updated: Row[] = [];
-            for (const row of rowsOf()) {
-              if (matches(row, pred)) {
-                Object.assign(row, patch);
-                updated.push(row);
+            // Lazy and run once: awaiting it, or .returning(), runs it; a statement
+            // given to batch() therefore runs inside the batch and rolls back with it.
+            let updated: Row[] | null = null;
+            const run = (): Row[] => {
+              if (!updated) {
+                updated = [];
+                for (const row of rowsOf()) {
+                  if (matches(row, pred)) {
+                    Object.assign(row, patch);
+                    updated.push(row);
+                  }
+                }
               }
-            }
-            // Support both `await update()` and `update().returning(cols)`.
+              return updated;
+            };
+            const project = (cols?: Record<string, unknown>) =>
+              run().map((r) => {
+                if (!cols) return { ...r };
+                const out: Row = {};
+                for (const [alias, col] of Object.entries(cols)) out[alias] = r[colName(col).name];
+                return out;
+              });
             const result = {
               returning(cols?: Record<string, unknown>) {
-                if (!cols) return Promise.resolve(updated.map((r) => ({ ...r })));
-                return Promise.resolve(
-                  updated.map((r) => {
-                    const out: Row = {};
-                    for (const [alias, col] of Object.entries(cols)) {
-                      const { name } = colName(col);
-                      out[alias] = r[name];
-                    }
-                    return out;
-                  }),
-                );
+                const p = () => Promise.resolve().then(() => project(cols));
+                return {
+                  then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => p().then(res, rej),
+                  catch: (rej: (e: unknown) => unknown) => p().catch(rej),
+                };
               },
-              then(resolve: (v: unknown) => void) {
+              then(resolve: (v: unknown) => void, reject?: (e: unknown) => void) {
+                try {
+                  run();
+                } catch (e) {
+                  return reject?.(e);
+                }
                 return resolve(undefined);
               },
             };

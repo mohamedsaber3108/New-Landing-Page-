@@ -282,6 +282,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "GET /api/v1/admin/overview": { handler: overviewRoute.GET },
   "GET /api/v1/admin/health": { handler: healthRoute.GET },
   "GET /api/v1/admin/staff": { handler: staffRoute.GET },
+  "PATCH /api/v1/admin/staff": { handler: staffRoute.PATCH, body: { id: 9999, action: "disable", reason: "role test" } },
 };
 
 describe("role x route (permission from lib/api/staff-permissions.ts)", () => {

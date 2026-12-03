@@ -30,6 +30,8 @@ export const PERMISSIONS = [
   "health:view",
   // O19-L14a: read-only Staff list (Super Admin only; not added to the admin list).
   "staff:view",
+  // O19-L14b: disable and restore a staff account (Super Admin only; step-up).
+  "staff:manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -72,7 +74,7 @@ export function mfaRequired(role: string): boolean {
  * STEP_UP_MS, enforced in authorizeAdmin(). Today only policy publish exists;
  * add exports, role changes and key/flag changes here when their routes land.
  */
-export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish"];
+export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage"];
 export const STEP_UP_MS = 5 * 60_000;
 
 /**
@@ -104,4 +106,5 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/overview": "overview:view",
   "GET /api/v1/admin/health": "health:view",
   "GET /api/v1/admin/staff": "staff:view",
+  "PATCH /api/v1/admin/staff": "staff:manage",
 } as const satisfies Record<string, Permission>;

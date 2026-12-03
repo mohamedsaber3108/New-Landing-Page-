@@ -82,6 +82,11 @@ export type AdminCopy = {
     count: (n: number) => string; email: string; role: string; mfa: string; mfaOn: string; mfaOff: string;
     state: string; active: string; disabled: string; lockedUntil: string; notLocked: string;
     created: string; lastSignIn: string; never: string; readOnly: string;
+    disable: string; restore: string; reasonLabel: string; reasonHint: string;
+    confirmDisable: (name: string) => string; confirmRestore: (name: string) => string;
+    confirm: string; cancel: string; saving: string; reasonRequired: string;
+    doneDisabled: (name: string) => string; doneRestored: (name: string) => string;
+    refused: string; saveFailed: string;
   };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
@@ -219,6 +224,7 @@ const en: AdminCopy = {
       "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes",
       "staff:create": "Staff account created",
       "staff:mfa-reset": "Two-step sign-in reset (server tool)",
+      "staff:manage": "Staff account disabled or restored",
     },
   },
   privacy: {
@@ -364,7 +370,21 @@ const en: AdminCopy = {
     created: "Created",
     lastSignIn: "Last sign-in",
     never: "No sign-in recorded",
-    readOnly: "Inviting, disabling and changing roles come in later steps.",
+    readOnly: "Inviting and changing roles come in later steps.",
+    disable: "Disable account",
+    restore: "Restore account",
+    reasonLabel: "Reason (required)",
+    reasonHint: "Saved in the audit log. Do not write personal details.",
+    confirmDisable: (name) => `Disable ${name}? They are signed out now and cannot sign in until restored.`,
+    confirmRestore: (name) => `Restore ${name}? They can sign in again.`,
+    confirm: "Confirm",
+    cancel: "Cancel",
+    saving: "Saving…",
+    reasonRequired: "Write a reason first.",
+    doneDisabled: (name) => `${name} is disabled.`,
+    doneRestored: (name) => `${name} is active again.`,
+    refused: "Not done. You cannot disable your own account or the last active Super Admin.",
+    saveFailed: "The change could not be saved.",
   },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
@@ -409,6 +429,7 @@ const en: AdminCopy = {
     "overview:view": "See the overview numbers",
     "health:view": "See system health",
     "staff:view": "See staff accounts",
+    "staff:manage": "Disable and restore staff accounts",
   },
 };
 
@@ -538,6 +559,7 @@ const ar: AdminCopy = {
       "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة",
       "staff:create": "إنشاء حساب موظف",
       "staff:mfa-reset": "إعادة ضبط الدخول بخطوتين (أداة الخادم)",
+      "staff:manage": "تعطيل حساب موظف أو استعادته",
     },
   },
   privacy: {
@@ -683,7 +705,21 @@ const ar: AdminCopy = {
     created: "تاريخ الإنشاء",
     lastSignIn: "آخر دخول",
     never: "لا يوجد دخول مسجّل",
-    readOnly: "الدعوة والتعطيل وتغيير الأدوار تأتي في خطوات لاحقة.",
+    readOnly: "الدعوة وتغيير الأدوار تأتيان في خطوات لاحقة.",
+    disable: "تعطيل الحساب",
+    restore: "استعادة الحساب",
+    reasonLabel: "السبب (مطلوب)",
+    reasonHint: "يُحفظ في سجل التدقيق. لا تكتب بيانات شخصية.",
+    confirmDisable: (name) => `تعطيل حساب ${name}؟ سيتم إخراجه الآن ولن يستطيع الدخول حتى تتم استعادته.`,
+    confirmRestore: (name) => `استعادة حساب ${name}؟ سيستطيع الدخول مرة أخرى.`,
+    confirm: "تأكيد",
+    cancel: "إلغاء",
+    saving: "جارٍ الحفظ…",
+    reasonRequired: "اكتب السبب أولًا.",
+    doneDisabled: (name) => `تم تعطيل حساب ${name}.`,
+    doneRestored: (name) => `تمت استعادة حساب ${name}.`,
+    refused: "لم يتم الإجراء. لا يمكنك تعطيل حسابك ولا آخر مدير عام نشط.",
+    saveFailed: "تعذّر حفظ التغيير.",
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
@@ -728,6 +764,7 @@ const ar: AdminCopy = {
     "overview:view": "عرض أرقام النظرة العامة",
     "health:view": "عرض صحة النظام",
     "staff:view": "عرض حسابات الموظفين",
+    "staff:manage": "تعطيل حسابات الموظفين واستعادتها",
   },
 };
 

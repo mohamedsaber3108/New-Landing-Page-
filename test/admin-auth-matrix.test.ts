@@ -21,10 +21,14 @@ vi.mock("drizzle-orm", () => ({
   ne: (col: unknown, value: unknown) => ({ kind: "ne", col, value }),
   lt: (col: unknown, value: unknown) => ({ kind: "lt", col, value }),
   lte: (col: unknown, value: unknown) => ({ kind: "lte", col, value }),
+  gte: (col: unknown, value: unknown) => ({ kind: "gte", col, value }),
+  isNull: (col: unknown) => ({ kind: "isNull", col }),
   and: (...parts: unknown[]) => ({ kind: "and", parts }),
+  or: (...parts: unknown[]) => ({ kind: "or", parts }),
+  exists: (q: unknown) => ({ kind: "exists", q }),
   asc: (c: unknown) => c,
   desc: (c: unknown) => c,
-  sql: (strings: TemplateStringsArray) => ({ _sql: strings.join("") }),
+  sql: (strings: TemplateStringsArray, ...vals: unknown[]) => ({ _sql: strings.join(""), vals, as() { return this; } }),
 }));
 const store = new FakeStore();
 vi.mock("@/db", () => ({ getDb: () => store }));
@@ -82,6 +86,7 @@ const CASES: Case[] = [
   { route: "overview", method: "GET", handler: overviewRoute.GET },
   { route: "health", method: "GET", handler: healthRoute.GET },
   { route: "staff", method: "GET", handler: staffRoute.GET },
+  { route: "staff", method: "PATCH", handler: staffRoute.PATCH, body: () => ({ id: 7, action: "disable", reason: "matrix check" }) },
   {
     route: "privacy-requests",
     method: "PATCH",
@@ -110,7 +115,9 @@ async function expectDeniedBody(res: Response) {
 }
 
 async function seed() {
-  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [] };
+  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [],
+    // one Admin account for the staff PATCH case (disable needs a real target)
+    staff_users: [{ id: 7, email: "matrix-admin@example.test", displayName: "Matrix Admin", role: "admin", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null }] };
   const lead = await createLead({
     input: { name: SECRET_NAME, email: SECRET_EMAIL, kind: "general", locale: "en", message: "A private enquiry for the matrix test.", marketingOptIn: false },
   });
