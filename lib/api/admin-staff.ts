@@ -9,6 +9,7 @@ import { adminActor } from "./admin-auth";
 import { AuditUnavailable, appendAuditAtomic, type AuditEntry, type SealedAuditRow } from "./audit";
 import type { ApiErrorCode } from "./envelope";
 import type { Db } from "./idempotency";
+import type { StaffRole } from "./staff-permissions";
 
 export const STAFF_LIST_FIELDS = [
   "id", "displayName", "email", "role", "mfaEnabled", "status", "lockedUntil", "createdAt", "lastSignInAt",
@@ -154,6 +155,61 @@ export async function setStaffDisabled(
       const items: unknown[] = disable ? [user, sessions, audit] : [user, audit];
       const res = (await db.batch(items as never)) as unknown[];
       return Array.isArray(res[0]) && res[0].length === 1;
+    });
+    return { ok: true, changed };
+  } catch (e) {
+    return e instanceof AuditUnavailable ? { ok: false, error: { code: "dependency_unavailable", message: e.message } } : UNAVAILABLE;
+  }
+}
+
+// ---- O19-L14c: change a role -------------------------------------------------
+/**
+ * Set a staff account's role TOGETHER with its audit row and the end of that
+ * user's sessions, in one db.batch (one transaction on D1). All three
+ * statements use the SAME guard on the row as it is BEFORE the change, so the
+ * user UPDATE runs last:
+ *   guard = the user exists, the role really differs, and the user is not a
+ *           super_admin, or another active super_admin exists.
+ *   1. sessions UPDATE (expires now) where the guard matches.
+ *   2. audit INSERT ... SELECT where the guard matches.
+ *   3. user UPDATE where the guard matches (returning the id).
+ * A refused guard changes and writes nothing. A failed audit insert rolls the
+ * rest back. Resolves changed:false when the guard refused; the route decides why.
+ * shortcut: a disabled super_admin also needs another active super_admin to be
+ * demoted (stricter than needed, never unsafe). Not run on real D1.
+ */
+export async function setStaffRole(
+  request: Request,
+  requestId: string,
+  id: number,
+  role: StaffRole,
+  entry: Omit<AuditEntry, "actor" | "result" | "requestId">,
+): Promise<{ ok: true; changed: boolean } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const now = new Date().toISOString();
+    const actor = adminActor(request) ?? { type: "anonymous" as const };
+    const changed = await appendAuditAtomic(request, { ...entry, actor, result: "success", requestId }, async (row) => {
+      const otherActiveSuperAdmin = db
+        .select({ id: staffUsers.id })
+        .from(staffUsers)
+        .where(and(eq(staffUsers.role, "super_admin"), isNull(staffUsers.disabledAt), ne(staffUsers.id, id)));
+      // Write only from the role the audit row records as "before", so a change in
+      // between makes the guard refuse instead of logging a wrong before-role.
+      const fromRole = (entry.before as { role?: string } | undefined)?.role;
+      const parts = [eq(staffUsers.id, id), ne(staffUsers.role, role), or(ne(staffUsers.role, "super_admin"), exists(otherActiveSuperAdmin))];
+      if (fromRole) parts.push(eq(staffUsers.role, fromRole as StaffRole));
+      const guard = and(...parts);
+      const sessions = db
+        .update(staffSessions)
+        .set({ expiresAt: now })
+        .where(and(eq(staffSessions.userId, id), exists(db.select({ id: staffUsers.id }).from(staffUsers).where(guard))));
+      const audit = db
+        .insert(adminAudit)
+        .select((qb) => (qb as unknown as Qb).select(auditSelect(row)).from(staffUsers).where(guard));
+      const user = db.update(staffUsers).set({ role }).where(guard).returning({ id: staffUsers.id });
+      const res = (await db.batch([sessions, audit, user] as never)) as unknown[];
+      return Array.isArray(res[2]) && res[2].length === 1;
     });
     return { ok: true, changed };
   } catch (e) {

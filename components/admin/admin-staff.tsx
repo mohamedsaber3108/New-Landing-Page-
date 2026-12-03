@@ -11,7 +11,7 @@ export type StaffRow = {
   status: string; lockedUntil: string | null; createdAt: string; lastSignInAt: string | null;
 };
 type Res = { kind: "ok"; rows: StaffRow[] } | { kind: "failed" } | { kind: "ended" };
-type Change = "disable" | "restore";
+type Change = "disable" | "restore" | "set_role";
 type Sent = "ok" | "ended" | "stepup" | "refused" | "failed";
 
 async function load(): Promise<Res> {
@@ -27,14 +27,14 @@ async function load(): Promise<Res> {
   }
 }
 
-async function send(id: number, action: Change, reason: string): Promise<Sent> {
+async function send(id: number, action: Change, reason: string, role: string): Promise<Sent> {
   try {
     const res = await fetch("/api/v1/admin/staff", {
       method: "PATCH",
       credentials: "same-origin",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, action, reason }),
+      body: JSON.stringify(action === "set_role" ? { id, action, reason, role } : { id, action, reason }),
     });
     if (res.ok) return "ok";
     if (res.status === 401) return "ended";
@@ -60,6 +60,7 @@ export function AdminStaff({
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<{ id: number; action: Change } | null>(null);
   const [reason, setReason] = useState("");
+  const [role, setRole] = useState("");
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
   const reasonRef = useRef<HTMLInputElement>(null);
@@ -89,20 +90,24 @@ export function AdminStaff({
     void load().then(apply);
   };
 
-  async function run(who: { id: number; name: string }, action: Change, why: string, retried = false): Promise<void> {
+  async function run(who: { id: number; name: string }, action: Change, why: string, newRole: string, retried = false): Promise<void> {
     setSaving(true);
-    const r = await send(who.id, action, why);
+    const r = await send(who.id, action, why, newRole);
     setSaving(false);
     if (r === "ended") { ended.current(); return; }
     // A fresh code is needed: ask for it, then send the same change again.
     // At most one retry, so a step-up that keeps failing cannot loop.
-    if (r === "stepup" && !retried) { stepUp.current(() => void run(who, action, why, true)); return; }
+    if (r === "stepup" && !retried) { stepUp.current(() => void run(who, action, why, newRole, true)); return; }
     if (r === "stepup") { setNote(S.saveFailed); return; }
-    if (r === "refused") { setNote(S.refused); return; }
+    if (r === "refused") { setNote(action === "set_role" ? S.refusedRole : S.refused); return; }
     if (r === "failed") { setNote(S.saveFailed); return; }
     setPending(null);
     setReason("");
-    setNote(action === "disable" ? S.doneDisabled(who.name) : S.doneRestored(who.name));
+    setNote(
+      action === "set_role"
+        ? S.doneRole(who.name, t.roles[newRole as keyof typeof t.roles] ?? newRole)
+        : action === "disable" ? S.doneDisabled(who.name) : S.doneRestored(who.name),
+    );
     void load().then(apply);
   }
 
@@ -110,8 +115,9 @@ export function AdminStaff({
     if (!pending || saving) return;
     const why = reason.trim();
     if (!why) { setNote(S.reasonRequired); reasonRef.current?.focus(); return; }
+    if (pending.action === "set_role" && role === row.role) { setNote(S.sameRole); return; }
     setNote("");
-    void run({ id: row.id, name: row.displayName }, pending.action, why);
+    void run({ id: row.id, name: row.displayName }, pending.action, why, role);
   };
 
   return (
@@ -158,9 +164,34 @@ export function AdminStaff({
                     <span className="sr-only">: {row.displayName}</span>
                   </button>
                 )}
+                {canManage && !open && (
+                  <button
+                    type="button"
+                    className="admin-button secondary"
+                    onClick={() => { setPending({ id: row.id, action: "set_role" }); setRole(row.role); setReason(""); setNote(""); }}
+                    disabled={saving}
+                  >
+                    {S.changeRole}
+                    <span className="sr-only">: {row.displayName}</span>
+                  </button>
+                )}
                 {canManage && open && pending && (
                   <form className="admin-form" onSubmit={(e) => { e.preventDefault(); submit(row); }} noValidate>
-                    <p>{pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}</p>
+                    <p>
+                      {pending.action === "set_role"
+                        ? S.confirmRole(row.displayName, t.roles[row.role as keyof typeof t.roles] ?? row.role, t.roles[role as keyof typeof t.roles] ?? role)
+                        : pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}
+                    </p>
+                    {pending.action === "set_role" && (
+                      <div className="admin-field">
+                        <label htmlFor={`${ids}-role-${row.id}`}>{S.roleLabel}</label>
+                        <select id={`${ids}-role-${row.id}`} name="role" value={role} onChange={(e) => { setRole(e.target.value); setNote(""); }}>
+                          {Object.keys(t.roles).map((key) => (
+                            <option key={key} value={key}>{t.roles[key as keyof typeof t.roles]}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                     <div className="admin-field">
                       <label htmlFor={`${ids}-why-${row.id}`}>{S.reasonLabel}</label>
                       <p id={`${ids}-hint-${row.id}`} className="admin-hint">{S.reasonHint}</p>

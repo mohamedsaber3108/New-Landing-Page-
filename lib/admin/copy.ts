@@ -87,6 +87,8 @@ export type AdminCopy = {
     confirm: string; cancel: string; saving: string; reasonRequired: string;
     doneDisabled: (name: string) => string; doneRestored: (name: string) => string;
     refused: string; saveFailed: string;
+    changeRole: string; roleLabel: string; sameRole: string; refusedRole: string;
+    confirmRole: (name: string, from: string, to: string) => string; doneRole: (name: string, role: string) => string;
   };
   tabs: { label: string; overview: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
@@ -370,7 +372,7 @@ const en: AdminCopy = {
     created: "Created",
     lastSignIn: "Last sign-in",
     never: "No sign-in recorded",
-    readOnly: "Inviting and changing roles come in later steps.",
+    readOnly: "Inviting new staff comes in a later step.",
     disable: "Disable account",
     restore: "Restore account",
     reasonLabel: "Reason (required)",
@@ -385,6 +387,12 @@ const en: AdminCopy = {
     doneRestored: (name) => `${name} is active again.`,
     refused: "Not done. You cannot disable your own account or the last active Super Admin.",
     saveFailed: "The change could not be saved.",
+    changeRole: "Change role",
+    roleLabel: "New role",
+    sameRole: "Choose a different role.",
+    refusedRole: "Not done. You cannot change your own role or demote the last active Super Admin.",
+    confirmRole: (name, from, to) => `Change ${name} from ${from} to ${to}? They are signed out now and get the new access when they sign in again.`,
+    doneRole: (name, role) => `${name} is now ${role}.`,
   },
   tabs: { label: "Staff sections", overview: "Overview" },
   stepUp: {
@@ -429,7 +437,7 @@ const en: AdminCopy = {
     "overview:view": "See the overview numbers",
     "health:view": "See system health",
     "staff:view": "See staff accounts",
-    "staff:manage": "Disable and restore staff accounts",
+    "staff:manage": "Disable, restore and change the role of staff accounts",
   },
 };
 
@@ -705,7 +713,7 @@ const ar: AdminCopy = {
     created: "تاريخ الإنشاء",
     lastSignIn: "آخر دخول",
     never: "لا يوجد دخول مسجّل",
-    readOnly: "الدعوة وتغيير الأدوار تأتيان في خطوات لاحقة.",
+    readOnly: "دعوة موظفين جدد تأتي في خطوة لاحقة.",
     disable: "تعطيل الحساب",
     restore: "استعادة الحساب",
     reasonLabel: "السبب (مطلوب)",
@@ -720,6 +728,12 @@ const ar: AdminCopy = {
     doneRestored: (name) => `تمت استعادة حساب ${name}.`,
     refused: "لم يتم الإجراء. لا يمكنك تعطيل حسابك ولا آخر مدير عام نشط.",
     saveFailed: "تعذّر حفظ التغيير.",
+    changeRole: "تغيير الدور",
+    roleLabel: "الدور الجديد",
+    sameRole: "اختر دورًا مختلفًا.",
+    refusedRole: "لم يتم الإجراء. لا يمكنك تغيير دورك ولا خفض دور آخر مدير عام نشط.",
+    confirmRole: (name, from, to) => `تغيير دور ${name} من ${from} إلى ${to}؟ سيتم إنهاء جلسة هذا الحساب الآن، وتسري الصلاحيات الجديدة عند الدخول مجددًا.`,
+    doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   stepUp: {
@@ -764,7 +778,7 @@ const ar: AdminCopy = {
     "overview:view": "عرض أرقام النظرة العامة",
     "health:view": "عرض صحة النظام",
     "staff:view": "عرض حسابات الموظفين",
-    "staff:manage": "تعطيل حسابات الموظفين واستعادتها",
+    "staff:manage": "تعطيل حسابات الموظفين واستعادتها وتغيير أدوارها",
   },
 };
 
