@@ -52,7 +52,7 @@ export type AdminCopy = {
   outbox: {
     tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string; retry: string;
     empty: string; more: string; count: (n: number) => string; created: string; reference: string; attempts: string; nextTry: string;
-    delivered: string; lastError: string; readOnly: string; noChannel: string;
+    delivered: string; lastError: string; readOnly: string; noChannel: string; noChannelHttp: string;
     statuses: Record<"pending" | "delivering" | "delivered" | "failed" | "dead_letter", string>;
     types: Record<string, string>;
   };
@@ -252,6 +252,7 @@ const en: AdminCopy = {
     lastError: "Last problem",
     readOnly: "Retrying from this screen comes in a later step.",
     noChannel: "No delivery channel is set on the server, so messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
+    noChannelHttp: "A webhook is set on the server, but it is not a valid https address, so it is ignored. It must start with https. Until then messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
     statuses: { pending: "Waiting", delivering: "Sending", delivered: "Delivered", failed: "Failed, will retry", dead_letter: "Gave up" },
     types: { "lead.created": "New lead", "privacy_request.created": "New privacy request" },
   },
@@ -498,6 +499,7 @@ const ar: AdminCopy = {
     lastError: "آخر مشكلة",
     readOnly: "إعادة المحاولة من هذه الشاشة تأتي في خطوة لاحقة.",
     noChannel: "لم تُضبط قناة إرسال على الخادم، لذلك تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
+    noChannelHttp: "تم ضبط رابط ويب هوك على الخادم، لكنه ليس عنوان https صالحًا، ولذلك يتم تجاهله. يجب أن يبدأ بـ https. حتى ذلك الحين تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
     statuses: { pending: "في الانتظار", delivering: "جارٍ الإرسال", delivered: "تم التسليم", failed: "فشل، ستتم إعادة المحاولة", dead_letter: "توقفت المحاولات" },
     types: { "lead.created": "عميل محتمل جديد", "privacy_request.created": "طلب خصوصية جديد" },
   },
