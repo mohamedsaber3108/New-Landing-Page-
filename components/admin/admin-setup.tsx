@@ -28,7 +28,8 @@ export function AdminSetup({ locale: initial }: { locale: AdminLocale }) {
   const [done, setDone] = useState(false);
   const passRef = useRef<HTMLInputElement>(null);
   const tokenRef = useRef("");
-  useEffect(() => { tokenRef.current = takeToken(); }, []);
+  // Dev strict mode runs this twice. The 2nd read finds the hash already cleaned, so keep the first token.
+  useEffect(() => { if (!tokenRef.current) tokenRef.current = takeToken(); }, []);
 
   const toggleLanguage = () => {
     const next: AdminLocale = locale === "en" ? "ar" : "en";

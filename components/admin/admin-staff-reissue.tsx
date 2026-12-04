@@ -5,7 +5,7 @@
 // this component's state only: shown once, gone on "hide" or unmount.
 import { useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
-import { inviteCopy, reissueCopy } from "@/lib/admin/staff-invite-copy";
+import { formatUntil, inviteCopy, reissueCopy } from "@/lib/admin/staff-invite-copy";
 
 type Sent = { kind: "ok"; setupPath: string; expiresAt: string } | { kind: "ended" | "stepup" | "refused" | "failed" };
 
@@ -98,7 +98,7 @@ export function AdminStaffReissue({
             <label htmlFor={`${ids}-link`}>{C.linkLabel}</label>
             <input id={`${ids}-link`} ref={linkRef} type="text" readOnly dir="ltr" value={link.url} onFocus={(e) => e.currentTarget.select()} />
           </div>
-          <p className="admin-hint">{C.valid(link.until)}</p>
+          <p className="admin-hint">{C.valid(formatUntil(link.until, locale))}</p>
           <div className="admin-actions">
             <button type="button" className="admin-button" onClick={copy}>{C.copy}</button>
             <button type="button" className="admin-link-button" onClick={() => { setLink(null); setNote(""); }}>{C.hide}</button>

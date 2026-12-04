@@ -138,7 +138,11 @@ export async function setStaffDisabled(
         .from(staffUsers)
         .where(and(eq(staffUsers.role, "super_admin"), isNull(staffUsers.disabledAt), ne(staffUsers.id, id)));
       const stillActive = and(eq(staffUsers.id, id), isNull(staffUsers.disabledAt));
-      const took = disable ? and(eq(staffUsers.id, id), eq(staffUsers.disabledAt, now)) : stillActive;
+      // Restore guard: the user is disabled right now. Restore runs the audit insert BEFORE the
+      // user update, so a second restore finds nothing to restore and writes nothing.
+      // ne(col, "") acts as "is not null": disabled_at holds ISO text and NULL != '' is not true.
+      const disabledNow = and(eq(staffUsers.id, id), ne(staffUsers.disabledAt, ""));
+      const took = disable ? and(eq(staffUsers.id, id), eq(staffUsers.disabledAt, now)) : disabledNow;
       const user = disable
         ? db
             .update(staffUsers)
@@ -148,7 +152,7 @@ export async function setStaffDisabled(
         : db
             .update(staffUsers)
             .set({ disabledAt: null, failedCount: 0, lockedUntil: null })
-            .where(eq(staffUsers.id, id))
+            .where(disabledNow)
             .returning({ id: staffUsers.id });
       // Same as staff-session.ts: an expired row is not a session (getSession).
       const sessions = db
@@ -158,9 +162,11 @@ export async function setStaffDisabled(
       const audit = db
         .insert(adminAudit)
         .select((qb) => (qb as unknown as Qb).select(auditSelect(row)).from(staffUsers).where(took));
-      const items: unknown[] = disable ? [user, sessions, audit] : [user, audit];
+      // Restore: audit first (its guard reads the row while it is still disabled), then the user update.
+      const items: unknown[] = disable ? [user, sessions, audit] : [audit, user];
       const res = (await db.batch(items as never)) as unknown[];
-      return Array.isArray(res[0]) && res[0].length === 1;
+      const took1 = res[disable ? 0 : 1];
+      return Array.isArray(took1) && took1.length === 1;
     });
     return { ok: true, changed };
   } catch (e) {
