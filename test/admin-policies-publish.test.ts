@@ -175,6 +175,15 @@ describe("admin policies POST (publish)", () => {
     expect(JSON.stringify(store.tables.policy_publications[0])).toContain("staff:1"); // published by
   });
 
+  it("a publishedBy in the body is ignored: the stored value is the signed-in actor", async () => {
+    await seedSession("super_admin", true);
+    const r = await post({ ...BODY, publishedBy: "someone-else" }, COOKIE);
+    expect(r.status).toBe(201);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(store.tables.policy_publications[0].publishedBy).toBe("staff:1");
+    expect(JSON.stringify(store.tables)).not.toContain("someone-else");
+  });
+
   it("preview=builtin shows the built-in text even when another release is live", async () => {
     await seedSession("super_admin", true);
     expect((await post({ ...BODY, content: { title: "LIVE TITLE ONLY" } }, COOKIE)).status).toBe(201);

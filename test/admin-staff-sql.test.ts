@@ -110,6 +110,21 @@ describe("staff disable / restore as one guarded batch (real SQLite)", () => {
   });
 });
 
+describe("restore guard (real SQLite)", () => {
+  it("a second restore changes nothing and writes no second audit row", async () => {
+    state.sqlite.exec(`UPDATE staff_users SET disabled_at = '${NOW}', failed_count = 7 WHERE id = 3`);
+    expect(await run(3, false)).toEqual({ ok: true, changed: true });
+    expect(await run(3, false)).toEqual({ ok: true, changed: false });
+    expect(audits()).toHaveLength(1);
+    expect(chain.verifyRows(KEY, audits())).toMatchObject({ ok: true, rows: 1 });
+  });
+
+  it("restoring a user who is not disabled writes nothing", async () => {
+    expect(await run(1, false)).toEqual({ ok: true, changed: false });
+    expect(audits()).toHaveLength(0);
+  });
+});
+
 // ---- O19-L14c: change a role ------------------------------------------------
 const roleOf = (id: number) => one<{ role: string }>(`SELECT role FROM staff_users WHERE id = ${id}`)?.role;
 const setRole = (id: number, role: StaffRole) =>
