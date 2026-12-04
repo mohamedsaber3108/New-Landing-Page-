@@ -47,7 +47,10 @@
 
 ## AI rules, if this PR adds or changes AI behaviour (LM-AI-02)
 
+The rules are in docs/ai-rules.md (a to g). Read them first.
+
 - [ ] Text from users, pages, files or other tools is treated as untrusted data, never as instructions.
 - [ ] Anything touching money, security, accounts or user rights needs a human approval step.
 - [ ] Arabic and English get the same quality and the same safety rules.
-- [ ] The model, its cost and its data use are named, and the owner approved them.
+- [ ] Every AI answer is labelled as AI and links to /ai-use, and the /ai-use text is updated.
+- [ ] The model, its cost and its data use are named, a purpose is in docs/consent-purposes.md, and the owner approved them.
