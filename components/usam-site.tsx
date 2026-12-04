@@ -60,8 +60,13 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide, currentPath }: { loc
     if (!open && !openMenu) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (openMenu) headerRef.current?.querySelector<HTMLElement>('.nav-menu[data-open="true"] .nav-menu-chevron')?.focus();
-      else menuButtonRef.current?.focus();
+      // Move focus back only when it is inside the header (or on the page body), never away from other content.
+      const active = document.activeElement;
+      const focusInHeader = !active || active === document.body || !!headerRef.current?.contains(active);
+      if (focusInHeader) {
+        if (openMenu) headerRef.current?.querySelector<HTMLElement>('.nav-menu[data-open="true"] .nav-menu-chevron')?.focus();
+        else menuButtonRef.current?.focus();
+      }
       setOpen(false); setMobileExpanded(null); setOpenMenu(null);
     };
     window.addEventListener("keydown", onKey);
