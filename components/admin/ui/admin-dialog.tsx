@@ -1,6 +1,10 @@
 "use client";
 
-// Accessible modal dialog for the admin screens (step-up, session timeout).
+// AdminDialog (LM-SHR-02; was Modal in components/admin/modal.tsx, same behaviour).
+// Accessible modal dialog for the admin screens (step-up, session timeout, palette).
+// Kept as our own code, not Radix Dialog: Radix portals the dialog out of .admin-app,
+// so the .admin-main inert switch, data-autofocus and the alertdialog Escape-to-stay
+// behaviour that the tests and e2e/admin.spec.mjs check would change.
 //  - role="dialog" (or "alertdialog"), aria-modal, labelled by its heading.
 //  - Focus moves into the dialog on open, Tab and Shift+Tab stay inside it,
 //    Esc closes it (calls onClose), and focus returns to what had it before.
@@ -10,7 +14,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-export function Modal({
+export function AdminDialog({
   open,
   onClose,
   labelId,

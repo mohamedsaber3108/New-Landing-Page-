@@ -28,6 +28,7 @@
 .admin-error{color:#a3261c;font-weight:700;margin:0}
 .admin-button{justify-self:start;min-height:44px;min-inline-size:44px;padding:0 18px;border:0;border-radius:10px;background:var(--dark);color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .admin-button.secondary{background:transparent;color:var(--ink);border:2px solid var(--line-strong)}
+.admin-button.danger{background:#a3261c;color:#fff}
 .admin-button:disabled{opacity:.55;cursor:not-allowed}
 .admin-link-button{min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:750;text-decoration:underline;cursor:pointer}
 .admin-app :is(button,input,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -86,6 +87,7 @@
 .admin-app{color-scheme:dark;--ink:#eef7f5;--ink-soft:#b9d5d0;--surface:#061f1d;--surface-2:#0b3632;--paper:#0d2e2b;--line:rgba(199,232,225,.15);--line-strong:rgba(199,232,225,.28);--accent:#9bd2c8;--dark:#d9b04d;--dark-2:#ecc365;--shadow:none}
 .admin-app .admin-button{color:#06221f}
 .admin-app .admin-button.secondary{color:var(--ink)}
+.admin-app .admin-button.danger{background:#ffb4a8;color:#06221f}
 .admin-app .admin-error,.admin-app .admin-field-error{color:#ffb4a8}
 .admin-app .admin-field input[aria-invalid="true"]{border-color:#ffb4a8}
 .admin-app .admin-brand{background:#fff;border-radius:8px;padding:4px}

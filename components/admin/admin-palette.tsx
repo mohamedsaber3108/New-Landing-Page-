@@ -7,7 +7,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import type { AdminSection } from "@/lib/admin/copy";
 import { filterSections } from "@/lib/admin/palette";
 import type { PaletteCopy } from "@/lib/admin/palette-copy";
-import { Modal } from "./modal";
+import { AdminDialog } from "./ui/admin-dialog";
 
 export type PaletteItem = { section: AdminSection; label: string; group: string };
 
@@ -33,7 +33,7 @@ export function AdminPalette({ copy, items, onPick, onClose }: {
     }
   };
   return (
-    <Modal open onClose={onClose} labelId={`${id}-h`} describedById={`${id}-d`}>
+    <AdminDialog open onClose={onClose} labelId={`${id}-h`} describedById={`${id}-d`}>
       <h2 id={`${id}-h`}>{copy.title}</h2>
       <p id={`${id}-d`} className="admin-hint">{copy.hint} <span dir="ltr">{copy.shortcut}</span></p>
       <input
@@ -55,6 +55,6 @@ export function AdminPalette({ copy, items, onPick, onClose }: {
         </ul>
       )}
       <p role="status" aria-live="polite" className="admin-hint">{copy.count(n)}</p>
-    </Modal>
+    </AdminDialog>
   );
 }
