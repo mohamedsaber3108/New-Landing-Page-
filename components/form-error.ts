@@ -4,11 +4,36 @@
 const AR = {
   tooMany: "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
   failed: "حدث خطأ من جهتنا. حاول مرة أخرى بعد قليل.",
+  // 409: the same key is still being saved, or was already used with other text.
+  conflict: "تم إرسال هذا الطلب من قبل أو ما زال قيد الحفظ. انتظر قليلًا ثم حاول مرة أخرى، وإذا غيّرت النص فأرسله من جديد.",
+  field: "تحقق من هذا الحقل ثم حاول مرة أخرى.",
 } as const;
 
+const EN_CONFLICT_HINT =
+  "This was already sent or is still being saved. Wait a moment, then try again; if you changed the text, send it again.";
+
 export function formErrorText(locale: "en" | "ar", status: number, serverMessage: string | undefined, fallback: string): string {
-  if (locale !== "ar") return serverMessage ?? fallback;
+  if (locale !== "ar") {
+    const base = serverMessage ?? fallback;
+    return status === 409 ? `${base} ${EN_CONFLICT_HINT}` : base;
+  }
+  if (status === 409) return AR.conflict;
   if (status === 429) return AR.tooMany;
   if (status >= 400 && status < 500) return fallback;
   return AR.failed;
+}
+
+/**
+ * Text for one field from the API's fieldErrors, or null when it has none. The API key is the
+ * field name, or "structured.<name>" for the enterprise/government block. Arabic gets a fixed
+ * Arabic sentence (the API messages are English); English keeps the server text.
+ */
+export function fieldErrorText(
+  locale: "en" | "ar",
+  fieldErrors: Record<string, string[]> | undefined,
+  name: string,
+): string | null {
+  const list = fieldErrors?.[name] ?? fieldErrors?.[`structured.${name}`];
+  if (!Array.isArray(list) || list.length === 0) return null;
+  return locale === "ar" ? AR.field : list.filter((m) => typeof m === "string").join(" ");
 }

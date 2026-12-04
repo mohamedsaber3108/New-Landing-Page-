@@ -14,9 +14,9 @@
 //     save was rolled back as one batch, and the old key stays reserved as
 //     "processing" on the server, so a retry under it would be refused.
 // shortcut: after a LOST answer the key is kept. If that request really failed with a 500,
-// lib/api/idempotency.ts keeps its reservation as processing (no expiry check), so every
-// retry gets 409 until the visitor edits the text (a changed body gets a new key).
-// Follow-up: expire stale processing rows on the server.
+// its reservation stays "processing" until lib/api/idempotency.ts treats it as stale (60 s).
+// A retry inside that minute gets 409 in_flight (the form shows a wait-and-retry hint);
+// after it, the same key is taken over and the retry succeeds.
 // shortcut: the second rule relies on the API error envelope; if the server starts
 // releasing the reservation on failure, the key can be kept in that case too.
 import { formErrorText } from "./form-error";
