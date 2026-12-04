@@ -85,7 +85,7 @@ export const NAV_MENUS: MenuSection[] = [
         href: "/kids",
         icon: Baby,
         en: { title: "Kids & Parents", desc: "A guided learning world for ages 7–15." },
-        ar: { title: "الأطفال وأولياء الأمور", desc: "عالم تعلّم موجّه للأعمار من ٧ إلى ١٥." },
+        ar: { title: "الأطفال وأولياء الأمور", desc: "عالم تعلّم موجّه للأعمار من 7 إلى 15." },
       },
     ],
   },
