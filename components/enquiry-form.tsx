@@ -10,8 +10,8 @@
 // Two variants differ in their field set and controlled vocabularies; both
 // post to the same canonical endpoint. No field is concatenated into message.
 
-import { formErrorText } from "./form-error";
-import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
+import { newKeyBox, submitEnquiry } from "./enquiry-submit";
+import { lazy, Suspense, type ComponentType, useEffect, useRef, useState } from "react";
 import {
   BUDGET_RANGES,
   ENTERPRISE_ENQUIRY_TYPES,
@@ -52,6 +52,13 @@ const common = {
     errorTitle: "We could not submit that",
     required: "Please complete the required fields.",
     offline: "Could not reach the server. Please try again.",
+    nextTitle: "What happens next",
+    nextSteps: [
+      "The USAM team receives your enquiry.",
+      "The team reviews it and passes it to the right person.",
+      "The team replies by email to the address you gave.",
+    ],
+    nextNote: "Your reference number shows on this page right after you send. We do not send you a copy by email yet, so keep the reference.",
     choose: "Select…",
     optional: "optional",
     timelines: { immediate: "As soon as possible", "1-3-months": "1–3 months", "3-6-months": "3–6 months", "6-12-months": "6–12 months", "not-decided": "Not decided yet" } as Record<string, string>,
@@ -75,6 +82,13 @@ const common = {
     errorTitle: "تعذّر إرسال الطلب",
     required: "يرجى إكمال الحقول المطلوبة.",
     offline: "تعذّر الاتصال. حاول مرة أخرى.",
+    nextTitle: "ماذا يحدث بعد ذلك",
+    nextSteps: [
+      "يستلم فريق USAM طلبك.",
+      "يراجع الفريق الطلب ويحوّله إلى المختص.",
+      "يرد عليك الفريق عبر البريد الإلكتروني على العنوان الذي كتبته.",
+    ],
+    nextNote: "يظهر رقمك المرجعي في هذه الصفحة فور الإرسال. لا نرسل لك نسخة بالبريد الإلكتروني حاليًا، فاحتفظ بالرقم.",
     choose: "اختر…",
     optional: "اختياري",
     timelines: { immediate: "في أقرب وقت", "1-3-months": "١–٣ أشهر", "3-6-months": "٣–٦ أشهر", "6-12-months": "٦–١٢ شهرًا", "not-decided": "لم يُحدَّد بعد" } as Record<string, string>,
@@ -137,7 +151,14 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
 
   const [state, setState] = useState<FormState>({ kind: "idle" });
   const requirements = useLegalRequirements();
-  const idempotencyKey = useRef<string>(crypto.randomUUID());
+  const keyBox = useRef(newKeyBox());
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  // After a failed send, move focus to the error at the top of the form, so a sighted
+  // keyboard user at the submit button sees it (the role=alert still announces it).
+  const errorMessage = state.kind === "error" ? state.message : null;
+  useEffect(() => {
+    if (errorMessage !== null) errorRef.current?.focus();
+  }, [errorMessage, state]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -182,25 +203,18 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
     };
 
     setState({ kind: "submitting" });
-    try {
-      const response = await fetch("/api/v1/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey.current, "X-USAM-Locale": locale },
-        body: JSON.stringify(payload),
-      });
-      const json = (await response.json().catch(() => null)) as
-        | { data?: { reference: string; notificationStatus: string }; error?: { message: string; fieldErrors?: Record<string, string[]> } }
-        | null;
-
-      if (response.ok && json?.data?.reference) {
-        setState({ kind: "success", reference: json.data.reference, notificationStatus: json.data.notificationStatus });
-        return;
-      }
-      // Error: keep the entered data (form is not reset) so the user can retry.
-      setState({ kind: "error", message: formErrorText(locale, response.status, json?.error?.message, C.required), fieldErrors: json?.error?.fieldErrors });
-    } catch {
-      setState({ kind: "error", message: C.offline });
-    }
+    // Success only for a 200/201 answer with a reference. Any error keeps the
+    // form mounted (it is never reset), so the entered data stays for a retry.
+    setState(
+      await submitEnquiry({
+        fetchFn: (input, init) => fetch(input, init),
+        box: keyBox.current,
+        payload,
+        locale,
+        required: C.required,
+        offline: C.offline,
+      }),
+    );
   }
 
   if (state.kind === "success") {
@@ -224,7 +238,7 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
       <h2>{V.heading}</h2>
       <p className="lead-intro">{V.intro}</p>
       {state.kind === "error" && (
-        <p className="lead-error" role="alert"><strong>{C.errorTitle}:</strong> {isolateLtr(state.message)}</p>
+        <p ref={errorRef} tabIndex={-1} className="lead-error" role="alert"><strong>{C.errorTitle}:</strong> {isolateLtr(state.message)}</p>
       )}
       <form onSubmit={handleSubmit} noValidate>
         <div className="enquiry-grid">
@@ -297,6 +311,14 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
         </label>
 
         <AcceptanceFields locale={locale} requirements={requirements} />
+
+        <div className="lead-next lead-note">
+          <h3>{C.nextTitle}</h3>
+          <ol>
+            {C.nextSteps.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+          <p>{C.nextNote}</p>
+        </div>
 
         <button className="primary-button" type="submit" disabled={submitting} aria-busy={submitting}>
           {submitting ? C.submitting : C.submit}

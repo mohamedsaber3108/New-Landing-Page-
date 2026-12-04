@@ -145,6 +145,49 @@ for (const variant of ["enterprise", "government"]) {
   });
 }
 
+test("enterprise enquiry: explains the review path first and never shows success when saving failed (LM-NF-20)", async ({ page }) => {
+  await page.goto("/for-enterprises");
+  const form = page.locator("#enquiry-form form");
+  await expect(form.locator(".lead-next")).toContainText("What happens next");
+
+  const keys = [];
+  let mode = "500";
+  await page.route("**/api/v1/leads", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    keys.push(route.request().headers()["idempotency-key"]);
+    if (mode === "500") {
+      return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: { code: "internal_error", message: "An unexpected error occurred." } }) });
+    }
+    if (mode === "abort") return route.abort();
+    return route.continue();
+  });
+
+  await form.locator('[name="name"]').fill("E2E Failure");
+  await form.locator('[name="email"]').fill(`failure.${Date.now()}@example.test`);
+  await form.locator('[name="organization"]').fill("E2E Failure Org");
+  await form.locator('[name="message"]').fill("End-to-end failed save enquiry message.");
+
+  const alert = page.locator(".lead-error[role=alert]");
+  const success = page.locator('section[role="status"][aria-live="polite"]');
+  for (const next of ["500", "abort"]) {
+    mode = next;
+    await form.locator('button[type="submit"]').click();
+    await expect(alert).toBeVisible();
+    await expect(success).toHaveCount(0);
+    await expect(form.locator('[name="name"]')).toHaveValue("E2E Failure");
+    await expect(form.locator('[name="message"]')).toHaveValue("End-to-end failed save enquiry message.");
+  }
+
+  mode = "real";
+  await form.locator('button[type="submit"]').click();
+  await expect(success).toBeVisible();
+  await expect(success.locator(".lead-reference")).toHaveText(/^USAM-[A-Z0-9]{6}$/);
+  // A server failure makes a new key; the lost answer (abort) keeps its key for the retry.
+  expect(keys).toHaveLength(3);
+  expect(keys[1]).not.toBe(keys[0]);
+  expect(keys[2]).toBe(keys[1]);
+});
+
 test("privacy request: axe on the form, submit, admin read-back", async ({ page, request }) => {
   await page.goto("/privacy-requests");
   const section = page.locator("#privacy-request-form");
