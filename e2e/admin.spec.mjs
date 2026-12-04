@@ -58,7 +58,7 @@ async function noSerious(page, label) {
 // route change); every other admin call gets 503, so tabs show fixed error text.
 const ALL_PERMS = ["leads:view", "leads:assign", "leads:update-status", "privacy_requests:view", "privacy_requests:assign", "privacy_requests:answer", "privacy_requests:close", "consent:view", "outbox:view", "outbox:retry", "policies:view", "policies:edit-draft", "policies:publish", "audit:view", "overview:view", "health:view", "staff:view", "staff:manage", "leads:export"];
 async function asRole(page, role, permissions) {
-  await page.unrouteAll();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
   await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), (route) => {
     const me = new URL(route.request().url()).pathname === "/api/v1/admin/auth/me";
     const body = me
@@ -435,5 +435,5 @@ test("admin: nav groups per role, axe in dark colour scheme (auth/me faked in th
   await expect(agent.getByRole("group", { name: "Work", exact: true })).toBeVisible();
   await expect(agent.getByRole("button")).toHaveText(["Overview", "Leads"]);
   await noSerious(page, "home lead inbox agent dark");
-  await page.unrouteAll();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
