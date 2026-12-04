@@ -66,18 +66,21 @@ type ListStatusProps = {
   loading: string; failedText: string; empty: string; count: string; onRetry: () => void;
   /** Only for a tab that keeps its old rows after a failed refresh. */
   updatedAt?: Date | string | number;
+  /** A tab's own result line (Staff). Said by the same live region, under the state. */
+  note?: string;
 };
 
 /** Loading, count, empty, stale or error for a list tab. Props in, markup out. */
-export function ListStatus({ t, locale, busy, failed, rows, loading, failedText, empty, count, onRetry, updatedAt }: ListStatusProps) {
+export function ListStatus({ t, locale, busy, failed, rows, loading, failedText, empty, count, onRetry, updatedAt, note }: ListStatusProps) {
   const stale = !busy && failed && rows > 0 && updatedAt !== undefined;
+  // Stale uses the shared stale copy: it says the rows on screen may be old.
   const live = busy ? <AdminState kind="loading" t={t} locale={locale} message={loading} />
-    : stale ? <AdminState kind="stale" t={t} locale={locale} message={failedText} onRetry={onRetry} updatedAt={updatedAt} />
+    : stale ? <AdminState kind="stale" t={t} locale={locale} onRetry={onRetry} updatedAt={updatedAt} />
     : failed ? null
     : rows === 0 ? <AdminState kind="empty" t={t} locale={locale} message={empty} />
     : <p className="admin-status">{count}</p>;
   return (
-    <AdminZone live={live}>
+    <AdminZone live={<>{live}{note ? <p className="admin-status">{note}</p> : null}</>}>
       {!busy && failed && !stale && <AdminState kind="error" t={t} locale={locale} message={failedText} onRetry={onRetry} />}
     </AdminZone>
   );

@@ -76,6 +76,8 @@ describe("ListStatus with each list tab's copy", () => {
         expect(stale).toContain("<time");
         expect(stale).toContain("<button");
         expect(stale).not.toContain('role="alert"');
+        expect(stale).toContain(t.states.stale); // says the rows may be old (PR 67 low 2)
+        expect(stale).not.toContain(c.failed);
 
         for (const out of [loading, empty, list, error, stale]) {
           expect(out).toContain(same);
@@ -119,5 +121,26 @@ describe("tab wiring and copy", () => {
       for (const s of ["leads", "audit", "privacy", "outbox", "consent", "policies", "health", "staff"]) expect(t[s], `${locale} ${s}`).not.toHaveProperty("retry");
       expect(t.overview).toHaveProperty("retry");
     }
+  });
+});
+
+describe("PR 67 lows", () => {
+  it("Staff has one status region: its result line goes through the zone", () => {
+    const t = adminCopy.en;
+    const p = { t, locale: "en", busy: false, failed: false, rows: 2, loading: "l", failedText: "f", empty: "e", count: "2 shown", onRetry: end };
+    const out = html(ListStatus, { ...p, note: "Sam is disabled." });
+    expect(n(out, 'role="status"')).toBe(1);
+    expect(out).toContain("2 shown");
+    expect(out).toContain('<p class="admin-status">Sam is disabled.</p>');
+    expect(html(ListStatus, { ...p, note: "" })).not.toContain("Sam");
+    const src = read("components/admin/admin-staff.tsx");
+    expect(src).toContain("note={note}");
+    expect(src).not.toContain('role="status"');
+  });
+
+  it("the zone has a visible focus ring from --accent, which the dark block sets too", () => {
+    const css = read("app/admin/admin.css");
+    expect(css).toContain(".admin-state-zone:focus-visible{outline:3px solid var(--accent)");
+    expect(css.slice(css.indexOf("@media (prefers-color-scheme:dark)"))).toContain("--accent:");
   });
 });

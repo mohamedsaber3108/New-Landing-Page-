@@ -435,7 +435,7 @@ const en: AdminCopy = {
     doneRole: (name, role) => `${name} is now ${role}.`,
   },
   tabs: { label: "Staff sections", overview: "Overview", groups: { work: "Work", people: "People and privacy", system: "System" } },
-  env: { product: "USAM portal admin", label: "Environment", names: { production: "Production", development: "Development", test: "Test" } },
+  env: { product: "USAM portal admin", label: "Environment", names: { production: "Production build", development: "Development build", test: "Test build" } },
   states: {
     loading: "Loading…",
     empty: "Nothing to show yet.",
@@ -814,7 +814,7 @@ const ar: AdminCopy = {
     doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة", groups: { work: "العمل", people: "الأشخاص والخصوصية", system: "النظام" } },
-  env: { product: "إدارة بوابة يوزم", label: "البيئة", names: { production: "الإنتاج", development: "التطوير", test: "الاختبار" } },
+  env: { product: "إدارة بوابة يوزم", label: "البيئة", names: { production: "نسخة الإنتاج", development: "نسخة التطوير", test: "نسخة الاختبار" } },
   states: {
     loading: "جارٍ التحميل…",
     empty: "لا يوجد شيء لعرضه بعد.",
@@ -881,15 +881,22 @@ export type AdminSection = "overview" | "leads" | "privacy" | "consent" | "outbo
 
 // Nav groups (LM-ADM-10c). Each section keeps the permission the shell already
 // checks; Overview needs none. A group with no visible section is dropped.
-const NAV_GROUPS: { id: "work" | "people" | "system"; sections: [AdminSection, Permission | null][] }[] = [
-  { id: "work", sections: [["overview", null], ["leads", "leads:view"]] },
-  { id: "people", sections: [["privacy", "privacy_requests:view"], ["consent", "consent:view"], ["staff", "staff:view"]] },
-  { id: "system", sections: [["outbox", "outbox:view"], ["health", "health:view"], ["audit", "audit:view"], ["policies", "policies:view"]] },
+/** The one section -> permission map (null = every signed-in staff). The nav uses it; test/admin-layout.test.ts checks it and every render guard in admin-app.tsx against one written-out table. */
+export const SECTION_PERMISSION: Record<AdminSection, Permission | null> = {
+  overview: null, leads: "leads:view", privacy: "privacy_requests:view", consent: "consent:view", staff: "staff:view",
+  outbox: "outbox:view", health: "health:view", audit: "audit:view", policies: "policies:view",
+};
+
+const NAV_GROUPS: { id: "work" | "people" | "system"; sections: AdminSection[] }[] = [
+  { id: "work", sections: ["overview", "leads"] },
+  { id: "people", sections: ["privacy", "consent", "staff"] },
+  { id: "system", sections: ["outbox", "health", "audit", "policies"] },
 ];
 
 export function adminNavGroups(permissions: readonly Permission[]): { id: "work" | "people" | "system"; sections: AdminSection[] }[] {
+  const allowed = (s: AdminSection) => { const p = SECTION_PERMISSION[s]; return p === null || permissions.includes(p); };
   return NAV_GROUPS
-    .map((g) => ({ id: g.id, sections: g.sections.filter(([, p]) => p === null || permissions.includes(p)).map(([s]) => s) }))
+    .map((g) => ({ id: g.id, sections: g.sections.filter(allowed) }))
     .filter((g) => g.sections.length > 0);
 }
 
