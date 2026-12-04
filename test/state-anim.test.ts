@@ -57,7 +57,8 @@ describe("wiring (LM-FE-14)", () => {
   ];
   it.each(cases)("%s loads %s lazily", (file, mod, name) => {
     const src = read(file);
-    expect(src).toContain(`const ${name} = lazy(() => import("./anim/${mod}"));`);
+    expect(src).toMatch(new RegExp(`const ${name} = lazy(<[^>]*>>)?\\(\\(\\) =>\\s*import\\("\\./anim/${mod}"\\)`));
+    expect(src, "a failed chunk renders nothing").toMatch(/\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)/);
     expect(src).not.toMatch(/^import .*anim\//m);
     expect(src).toContain("<Suspense fallback={null}>");
     expect(src).toContain('<span className="state-art" aria-hidden="true">');

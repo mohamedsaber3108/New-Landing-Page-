@@ -1,9 +1,10 @@
 "use client";
 
 import { formErrorText } from "./form-error";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useEffect, useRef, useState } from "react";
 
-const EmptyStateArt = lazy(() => import("./anim/empty-state-art"));
+// Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
+const EmptyStateArt = lazy<ComponentType<{ size?: number }>>(() => import("./anim/empty-state-art").catch(() => ({ default: () => null })));
 
 type Locale = "en" | "ar";
 

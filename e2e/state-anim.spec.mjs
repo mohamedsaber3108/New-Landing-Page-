@@ -28,9 +28,15 @@ const running = (page) =>
   );
 
 test.describe("reduced motion", () => {
-  test.use({ reducedMotion: "reduce" });
   for (const locale of LOCALES) {
-    test(`empty art is aria-hidden and has no running animation (${locale})`, async ({ page, context, baseURL }) => {
+    // An explicit context with reduced motion (as scroll-reveal.spec.mjs does), plus emulateMedia,
+    // so the setting cannot depend on how test.use options reach the context.
+    test(`empty art is aria-hidden and has no running animation (${locale})`, async ({ browser, baseURL }) => {
+      ipSeq += 1;
+      const context = await browser.newContext({ baseURL, reducedMotion: "reduce", extraHTTPHeaders: { "X-Real-IP": `10.85.1.${ipSeq}` } });
+      const page = await context.newPage();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
       await searchNothing(page, context, baseURL, locale);
       await expect(page.locator(".explore-search .state-art")).toHaveAttribute("aria-hidden", "true");
       await expect(page.locator(".explore-search .state-anim")).toHaveAttribute("aria-hidden", "true");
@@ -38,6 +44,7 @@ test.describe("reduced motion", () => {
       expect(await running(page)).toBe(0);
       const total = await page.evaluate(() => document.querySelector(".explore-search .state-anim").getAnimations({ subtree: true }).length);
       expect(total).toBe(0);
+      await context.close();
     });
   }
 });

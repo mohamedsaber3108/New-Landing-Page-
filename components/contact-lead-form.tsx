@@ -1,12 +1,13 @@
 "use client";
 
 import { formErrorText } from "./form-error";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
 import { ENQUIRY_KINDS, ENQUIRY_PRODUCTS } from "@/db/schema";
 import { isolateLtr } from "./bidi";
 import { AcceptanceFields, useLegalRequirements } from "./legal-acceptance";
 
-const SuccessMark = lazy(() => import("./anim/success-mark"));
+// Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
+const SuccessMark = lazy<ComponentType<{ size?: number }>>(() => import("./anim/success-mark").catch(() => ({ default: () => null })));
 
 type Locale = "en" | "ar";
 

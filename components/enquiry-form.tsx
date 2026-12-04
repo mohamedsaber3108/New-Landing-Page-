@@ -11,7 +11,7 @@
 // post to the same canonical endpoint. No field is concatenated into message.
 
 import { formErrorText } from "./form-error";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
 import {
   BUDGET_RANGES,
   ENTERPRISE_ENQUIRY_TYPES,
@@ -22,7 +22,8 @@ import {
 import { AcceptanceFields, useLegalRequirements } from "./legal-acceptance";
 import { isolateLtr } from "./bidi";
 
-const SuccessMark = lazy(() => import("./anim/success-mark"));
+// Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
+const SuccessMark = lazy<ComponentType<{ size?: number }>>(() => import("./anim/success-mark").catch(() => ({ default: () => null })));
 
 type Locale = "en" | "ar";
 type Variant = "enterprise" | "government";
