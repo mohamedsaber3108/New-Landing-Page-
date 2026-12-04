@@ -105,6 +105,7 @@ export function NavMenu({
         aria-controls={panelId}
         aria-label={`${label} — ${open ? ui.close : ui.more}`}
         onClick={(event) => {
+          clearTimers(); // an explicit press wins over a hover open still waiting on its delay
           // A keyboard press (Enter/Space) has detail 0: it always toggles, even after a hover open.
           if (open && hoverOpened.current && event.detail !== 0) {
             hoverOpened.current = false; // hover just opened it: keep it open
