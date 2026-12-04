@@ -6,7 +6,7 @@
 // Otherwise exits 1 when a performance score or CLS is outside the budget.
 // Budget env: LIGHTHOUSE_MIN_PERFORMANCE (default 0.85), LIGHTHOUSE_MAX_CLS (default 0.1).
 // shortcut: one run per page and preset (scores vary a few points); use the median of 3 before making it blocking.
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import lighthouse from "lighthouse";
 import * as chromeLauncher from "chrome-launcher";
 
@@ -43,8 +43,11 @@ async function chromePath() {
 const rows = [];
 let chrome;
 try {
+  const chromeBin = await chromePath();
+  // chrome-launcher reports a missing binary as an unhandled spawn error, so check first.
+  if (chromeBin && !existsSync(chromeBin)) throw new Error(`Chrome not found at ${chromeBin}`);
   chrome = await chromeLauncher.launch({
-    chromePath: await chromePath(),
+    chromePath: chromeBin,
     chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"],
   });
   for (const path of pages) {
