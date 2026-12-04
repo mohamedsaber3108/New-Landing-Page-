@@ -139,3 +139,39 @@ jobs:
         env:
           AXE_REPORT_ONLY: "1"
         run: node scripts/axe-ci.mjs
+
+  lighthouse:
+    name: lighthouse (report-only)
+    runs-on: ubuntu-24.04
+    # Report-only: an install or Chrome start failure must not turn the run red either.
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci
+      # lighthouse 12.6.1 needs Node 18.20 or newer (CI uses 22.13.0). playwright 1.52.0 is the
+      # same version the axe and e2e jobs use, here only for its chromium binary.
+      - name: Install lighthouse tooling (not saved to package.json)
+        run: npm install --no-save --no-audit --no-fund lighthouse@12.6.1 chrome-launcher@1.2.0 playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start server
+        run: |
+          npx vinext start --port 3000 > server.log 2>&1 &
+          npx --yes wait-on@8.0.3 http://127.0.0.1:3000 --timeout 60000
+      # REPORT-ONLY. The blocking layout-shift gate is e2e/perf-budget.spec.mjs in the e2e job.
+      - name: lighthouse (mobile and desktop)
+        env:
+          LIGHTHOUSE_REPORT_ONLY: "1"
+        run: node scripts/lighthouse-ci.mjs
+      - name: Upload lighthouse summary
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: lighthouse-summary
+          path: lighthouse-summary.json
+          if-no-files-found: ignore
