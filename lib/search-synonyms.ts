@@ -3,7 +3,10 @@
 // least one term that appears in the real index (data/products.ts), in both
 // languages: test/search-honest.test.ts checks this. Never add a term for a thing
 // that does not exist on this site.
-// shortcut: whole-word groups only, no stemming or typo fixing; upgrade if the index grows past ~200 entries.
+// Synonyms match whole words only (see termIn), and an Arabic leading "ال" or "لل" is ignored on both sides.
+// shortcut: no stemming or typo fixing; upgrade if the index grows past ~200 entries.
+// No group may stretch to a different thing: "python" is not here because no course teaches it, and the
+// only coding entry is the Kids product (review PR 83).
 
 export type SynonymGroup = { en: string[]; ar: string[] };
 
@@ -25,7 +28,7 @@ export function normalizeSearch(text: string): string {
 }
 
 export const SYNONYM_GROUPS: SynonymGroup[] = [
-  { en: ["python", "programming", "coding", "code", "developer"], ar: ["بايثون", "برمجة", "كود", "مبرمج"] },
+  { en: ["programming", "coding", "code"], ar: ["برمجة", "كود"] },
   { en: ["course", "courses", "lesson", "lessons", "tutorial", "learn", "learning", "study"], ar: ["دورة", "دورات", "كورس", "درس", "تعلم", "دراسة"] },
   { en: ["job", "jobs", "employment", "vacancy", "vacancies", "hiring"], ar: ["وظيفة", "وظائف", "توظيف"] },
   { en: ["cv", "resume"], ar: ["سيرة ذاتية", "السيرة الذاتية"] },
@@ -47,17 +50,43 @@ export const SYNONYM_GROUPS: SynonymGroup[] = [
 
 const NORMALIZED_GROUPS: string[][] = SYNONYM_GROUPS.map((g) => [...new Set([...g.en, ...g.ar].map(normalizeSearch))]);
 
+/** Drop a leading Arabic article ("ال", "لل") from a normalised word, when enough is left. */
+function stripArticle(word: string): string {
+  for (const a of ["لل", "ال"]) if (word.startsWith(a) && word.length - a.length >= 2) return word.slice(a.length);
+  return word;
+}
+
+/** Normalised words of a text, each also without its Arabic article. */
+export function wordsOf(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of normalizeSearch(text).split(/[^\p{L}\p{N}]+/u)) {
+    if (!w) continue;
+    out.add(w);
+    out.add(stripArticle(w));
+  }
+  return out;
+}
+
+/** True when a normalised term (one or more words) appears as whole words in the text. */
+export function termIn(term: string, words: Set<string>, text: string): boolean {
+  const parts = term.split(" ");
+  if (parts.length === 1) return words.has(term) || words.has(stripArticle(term));
+  const padded = ` ${normalizeSearch(text).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  return padded.includes(` ${term} `);
+}
+
 /**
  * Terms that mean the same as the query (normalised), without the query itself.
- * Matches the whole query or any word of 3+ letters. Empty when nothing matches.
+ * Matches the whole query or any of its words (an Arabic article is ignored), so "my cv"
+ * and "الوظائف" expand too. Empty when nothing matches or the query is under 2 characters.
  */
 export function synonymsFor(query: string): string[] {
   const q = normalizeSearch(query);
-  if (!q) return [];
-  const keys = new Set([q, ...q.split(" ").filter((w) => w.length >= 3)]);
+  if (q.length < 2) return [];
+  const keys = new Set([q, ...wordsOf(q)]);
   const out = new Set<string>();
   for (const terms of NORMALIZED_GROUPS) {
-    if (terms.some((t) => keys.has(t))) for (const t of terms) out.add(t);
+    if (terms.some((t) => keys.has(t) || keys.has(stripArticle(t)))) for (const t of terms) out.add(t);
   }
   out.delete(q);
   return [...out];

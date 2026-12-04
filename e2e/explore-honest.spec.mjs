@@ -5,7 +5,8 @@ import { test, expect } from "@playwright/test";
 test.use({ reducedMotion: "reduce" });
 
 const LOCALES = ["en", "ar"];
-// "python" is not in any course text; it finds the real Coding entry through the synonym list.
+// "programming" / "كود" are not in the entry text; they find the real Coding entry through the synonym list.
+// "python" finds nothing (no course teaches it), so it shows the empty state.
 const FOUND = { en: "Coding", ar: "البرمجة" };
 const HONEST = { en: /not a live AI conversation/, ar: /ليس محادثة ذكاء اصطناعي حية/ };
 
@@ -26,9 +27,9 @@ async function openExplore(page, context, baseURL, locale) {
 }
 
 for (const locale of LOCALES) {
-  test(`python finds a real result (${locale})`, async ({ page, context, baseURL }) => {
+  test(`a synonym finds a real result (${locale})`, async ({ page, context, baseURL }) => {
     await openExplore(page, context, baseURL, locale);
-    await page.locator(".explore-search input").fill(locale === "ar" ? "بايثون" : "python");
+    await page.locator(".explore-search input").fill(locale === "ar" ? "كود" : "programming");
     const results = page.locator(".explore-result");
     await expect(results.first()).toBeVisible();
     expect(await results.count()).toBeGreaterThanOrEqual(1);
@@ -36,14 +37,15 @@ for (const locale of LOCALES) {
     await expect(page.locator(".explore-search .explore-next")).toHaveCount(0);
   });
 
-  test(`a nonsense query shows real alternatives with working links (${locale})`, async ({ page, context, baseURL }) => {
+  test(`python (no course) shows all real platforms with working links (${locale})`, async ({ page, context, baseURL }) => {
     await openExplore(page, context, baseURL, locale);
-    await page.locator(".explore-search input").fill("zzqxwvkjh");
+    await page.locator(".explore-search input").fill(locale === "ar" ? "بايثون" : "python");
     await expect(page.locator(".explore-search .state-art svg")).toBeVisible();
     await expect(page.locator(".explore-search .explore-status[role=status]")).toBeVisible();
     const alts = page.locator(".explore-alternatives a");
-    await expect(alts).toHaveCount(3);
-    for (let i = 0; i < 3; i += 1) {
+    await expect(alts).toHaveCount(4);
+    await expect(page.locator(".explore-next-newtab")).toBeVisible();
+    for (let i = 0; i < 4; i += 1) {
       await expect(alts.nth(i)).toHaveAttribute("href", new RegExp(`^https://[a-z-]+\\.usamif\\.com/\\?from=usam&lang=${locale}$`));
     }
     // The guide button opens the drawer, which says it is not live AI.

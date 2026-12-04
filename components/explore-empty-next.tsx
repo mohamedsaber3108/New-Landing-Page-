@@ -7,14 +7,16 @@ type Locale = "en" | "ar";
 
 const t = {
   en: {
-    heading: "Try one of these instead",
+    heading: "All USAM platforms",
+    newTab: "Each platform opens in a new tab.",
     help: "Need a hand?",
     guide: "Ask the USAM guide",
     contact: "Contact us",
     note: "Search and the guide match your words. They are not live AI.",
   },
   ar: {
-    heading: "جرّب إحدى هذه الوجهات بدلًا من ذلك",
+    heading: "كل منصات يوزم",
+    newTab: "تفتح كل منصة في تبويب جديد.",
     help: "تحتاج إلى مساعدة؟",
     guide: "اسأل دليل يوزم",
     contact: "تواصل معنا",
@@ -22,9 +24,9 @@ const t = {
   },
 } as const;
 
-/** Up to 3 real products from data/products.ts, in the page language. */
+/** All real products from data/products.ts (there are few), in the page language. Not ranked by the query. */
 export function exploreAlternatives(locale: Locale) {
-  return products.slice(0, 3).map((p) => ({
+  return products.map((p) => ({
     id: p.id,
     label: locale === "ar" ? p.arabicName : p.name,
     href: handoffUrl(p.id, { lang: locale }),
@@ -47,6 +49,7 @@ export function ExploreEmptyNext({ locale, onGuide }: { locale: Locale; onGuide?
           </li>
         ))}
       </ul>
+      <p className="explore-next-newtab"><small>{L.newTab}</small></p>
       <p className="explore-next-step">
         {L.help}{" "}
         {onGuide && <button type="button" className="text-link" onClick={onGuide}>{L.guide}</button>}{" "}

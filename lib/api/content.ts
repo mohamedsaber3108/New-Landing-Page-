@@ -7,7 +7,7 @@
 // of the contract, not a limitation to hide.
 
 import { products, routes, type Product } from "@/data/products";
-import { normalizeSearch, synonymsFor } from "@/lib/search-synonyms";
+import { normalizeSearch, synonymsFor, termIn, wordsOf } from "@/lib/search-synonyms";
 
 export type Locale = "en" | "ar";
 
@@ -271,8 +271,13 @@ export function searchPublic(params: SearchParams): {
     else if (title === q) score = 3;
     else if (title.startsWith(q)) score = 2;
     else if (haystack.includes(q)) score = 1;
-    else if (synonyms.some((s) => title.includes(s))) score = 0.8;
-    else if (synonyms.some((s) => haystack.includes(s))) score = 0.5;
+    else if (synonyms.length > 0) {
+      // Whole words only, so "code" never hits "decode" and "مرتب" never hits "مرتبط".
+      const titleWords = wordsOf(title);
+      const hayWords = wordsOf(haystack);
+      if (synonyms.some((s) => termIn(s, titleWords, title))) score = 0.8;
+      else if (synonyms.some((s) => termIn(s, hayWords, haystack))) score = 0.5;
+    }
     return { doc, display, score };
   }).filter((r) => r.score >= 0);
 

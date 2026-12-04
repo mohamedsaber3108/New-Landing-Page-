@@ -11,7 +11,8 @@ vi.mock("drizzle-orm", () => ({
 }));
 
 import { searchPublic } from "@/lib/api/content";
-import { SYNONYM_GROUPS, normalizeSearch, synonymsFor } from "@/lib/search-synonyms";
+import { SYNONYM_GROUPS, normalizeSearch, synonymsFor, termIn, wordsOf } from "@/lib/search-synonyms";
+import { products } from "@/data/products";
 import { ExploreEmptyNext, exploreAlternatives } from "@/components/explore-empty-next";
 
 describe("normalizeSearch", () => {
@@ -47,28 +48,55 @@ describe("synonym groups", () => {
 });
 
 describe("synonymsFor", () => {
-  it("expands python to coding terms in both languages, without the query itself", () => {
-    const s = synonymsFor("Python");
+  it("expands coding terms in both languages, without the query itself", () => {
+    const s = synonymsFor("Programming");
     expect(s).toContain("coding");
     expect(s).toContain(normalizeSearch("برمجة"));
-    expect(s).not.toContain("python");
-    expect(synonymsFor("بايثون")).toContain("coding");
+    expect(s).not.toContain("programming");
+    expect(synonymsFor("كود")).toContain("coding");
   });
-  it("returns nothing for empty or unknown text", () => {
+  it("does not stretch python or developer to the Kids coding entry", () => {
+    expect(synonymsFor("python")).toEqual([]);
+    expect(synonymsFor("developer")).toEqual([]);
+  });
+  it("expands a 2-letter term and an Arabic word with its article", () => {
+    expect(synonymsFor("my cv")).toContain("resume");
+    expect(synonymsFor("الوظائف")).toContain("job");
+  });
+  it("returns nothing for empty, 1-character or unknown text", () => {
     expect(synonymsFor("")).toEqual([]);
+    expect(synonymsFor("ه")).toEqual([]);
     expect(synonymsFor("zzqxwvkjh")).toEqual([]);
   });
 });
 
-describe("searchPublic with synonyms", () => {
-  it("python finds the real Coding capability (no course mentions python; nearest honest match)", () => {
-    const { items } = searchPublic({ q: "python", locale: "en" });
-    expect(items.some((i) => i.title === "Coding" && i.productId === "kids")).toBe(true);
-    expect(items.every((i) => !/python/i.test(i.title + i.summary))).toBe(true);
+describe("whole-word synonym matching", () => {
+  it("never matches inside a longer word", () => {
+    const words = wordsOf("decode steam مرتبط مدرسة");
+    const text = "decode steam مرتبط مدرسة";
+    for (const t of ["code", "team", normalizeSearch("مرتب"), normalizeSearch("درس")]) expect(termIn(t, words, text), t).toBe(false);
   });
-  it("Arabic: بايثون finds البرمجة", () => {
-    const { items } = searchPublic({ q: "بايثون", locale: "ar" });
+  it("matches a whole word, an Arabic word with its article, and a multi-word term", () => {
+    const text = "Learn coding with البرمجة and the العمل الحر track";
+    const words = wordsOf(text);
+    expect(termIn("coding", words, text)).toBe(true);
+    expect(termIn(normalizeSearch("برمجة"), words, text)).toBe(true);
+    expect(termIn(normalizeSearch("العمل الحر"), words, text)).toBe(true);
+  });
+});
+
+describe("searchPublic with synonyms", () => {
+  it("programming finds the real Coding entry and says it is the Kids product", () => {
+    const { items } = searchPublic({ q: "programming", locale: "en" });
+    expect(items.some((i) => i.title === "Coding" && i.productId === "kids")).toBe(true);
+  });
+  it("Arabic: كود finds البرمجة", () => {
+    const { items } = searchPublic({ q: "كود", locale: "ar" });
     expect(items.some((i) => i.title === "البرمجة")).toBe(true);
+  });
+  it("python finds nothing, so the empty state with all platforms shows instead", () => {
+    expect(searchPublic({ q: "python", locale: "en" }).items).toHaveLength(0);
+    expect(searchPublic({ q: "بايثون", locale: "ar" }).items).toHaveLength(0);
   });
   it("a direct match still ranks above a synonym match", () => {
     const { items } = searchPublic({ q: "coding", locale: "en" });
@@ -81,15 +109,16 @@ describe("searchPublic with synonyms", () => {
 });
 
 describe("empty-state alternatives", () => {
-  it("lists 3 real products with hand-off links in the page language", () => {
+  it("lists every real product with hand-off links in the page language", () => {
     const en = exploreAlternatives("en");
-    expect(en).toHaveLength(3);
+    expect(en).toHaveLength(products.length);
     for (const a of en) expect(a.href).toMatch(/^https:\/\/[a-z-]+\.usamif\.com\/\?from=usam&lang=en$/);
     expect(exploreAlternatives("ar")[0].label).toBe("يوزم للتعليم");
   });
   it("renders the links, the contact link and the guide button (EN)", () => {
     const html = renderToStaticMarkup(createElement(ExploreEmptyNext, { locale: "en", onGuide: () => {} }));
-    expect(html.match(/class="product-link compact"/g)).toHaveLength(3);
+    expect(html.match(/class="product-link compact"/g)).toHaveLength(products.length);
+    expect(html).toContain("opens in a new tab");
     expect(html).toContain('href="/contact"');
     expect(html).toContain("Ask the USAM guide");
     expect(html).toContain("not live AI");
