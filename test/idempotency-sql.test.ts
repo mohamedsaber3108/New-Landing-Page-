@@ -105,4 +105,21 @@ describe("idempotency: stale reservations", () => {
     const results = await Promise.all(Array.from({ length: 5 }, () => reserve()));
     expect(results.filter((r) => r.outcome === "proceed")).toHaveLength(1);
   });
+
+  it("a slow original that finishes after a takeover cannot overwrite the taker's row", async () => {
+    const original = await reserve("h1");
+    makeStuck();
+    const taker = await reserve("h2");
+    expect(taker.outcome).toBe("proceed");
+    if (original.outcome === "proceed") await original.complete(201, '{"data":{"reference":"USAM-OLD111"}}');
+    // The taker is still in flight: nothing replays the original's answer.
+    expect(await reserve("h2")).toEqual({ outcome: "conflict", reason: "in_flight" });
+    if (taker.outcome === "proceed") await taker.complete(201, '{"data":{"reference":"USAM-NEW222"}}');
+    const replay = await reserve("h2");
+    expect(replay.outcome).toBe("replay");
+    if (replay.outcome === "replay") expect(replay.responseBody).toContain("USAM-NEW222");
+  });
 });
+
+// Note: the sqlite-proxy driver here runs each statement synchronously, so the "at once"
+// tests prove the SQL guard (compare-and-swap on status + expiresAt), not real D1 timing.

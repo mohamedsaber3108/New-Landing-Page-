@@ -28,11 +28,14 @@ import * as schema from "@/db/schema";
 
 export type Db = DrizzleD1Database<typeof schema>;
 
-const KEY_TTL_MS = 24 * 60 * 60 * 1000; // 24h
+// 24h. The reserve time of a row is read back as expiresAt - KEY_TTL_MS (no reserved-at column),
+// so changing this value misjudges the age of rows written under the old value for one TTL.
+const KEY_TTL_MS = 24 * 60 * 60 * 1000;
 // A lead write is one D1 batch (well under a second). 60 s is far above the slowest real
 // write, and short enough that a visitor whose first try died can retry with the same key.
-// shortcut: if the original request is still running after 60 s, a takeover can write a
-// second lead. Raise the window if lead writes ever get that slow.
+// shortcut: if the original request is still running after 60 s, or saved its lead but could
+// not record complete() even after one retry, a takeover can write a second lead. Raise the
+// window if lead writes ever get that slow. (Waitlist rows are safe: unique index 0009.)
 export const STALE_PROCESSING_MS = 60 * 1000;
 
 /** SHA-256 hex of a string, using the Workers-available WebCrypto. */
@@ -102,19 +105,34 @@ export async function reserveIdempotencyKey(
   const { key, scope, actor, requestHash } = params;
   const nowMs = Date.now();
 
+  // The reservation this request owns is identified by the expiresAt it wrote. complete()
+  // only finishes THAT reservation: if a slow request finishes after a takeover, its write
+  // matches zero rows and cannot overwrite the taker's row (PR 88 review, finding 1).
+  const myExpiresAt = expiry(nowMs);
   const completer = (): ReservationProceed => ({
     outcome: "proceed",
     complete: async (responseStatus: number, responseBody: string) => {
-      await db
-        .update(idempotencyKeys)
-        .set({ status: "completed", responseStatus, responseBody })
-        .where(
-          and(
-            eq(idempotencyKeys.scope, scope),
-            eq(idempotencyKeys.actor, actor),
-            eq(idempotencyKeys.key, key),
-          ),
-        );
+      const write = () =>
+        db
+          .update(idempotencyKeys)
+          .set({ status: "completed", responseStatus, responseBody })
+          .where(
+            and(
+              eq(idempotencyKeys.scope, scope),
+              eq(idempotencyKeys.actor, actor),
+              eq(idempotencyKeys.key, key),
+              eq(idempotencyKeys.status, "processing"),
+              eq(idempotencyKeys.requestHash, requestHash),
+              eq(idempotencyKeys.expiresAt, myExpiresAt),
+            ),
+          );
+      // One retry: a reservation left as "processing" after a saved write could be taken over
+      // after STALE_PROCESSING_MS and write a second time (PR 88 review, finding 2).
+      try {
+        await write();
+      } catch {
+        await write();
+      }
     },
   });
 
@@ -159,7 +177,7 @@ export async function reserveIdempotencyKey(
       actor,
       requestHash,
       status: "processing",
-      expiresAt: expiry(nowMs),
+      expiresAt: myExpiresAt,
     })
     .onConflictDoNothing()
     .returning({ key: idempotencyKeys.key });
@@ -179,7 +197,7 @@ export async function reserveIdempotencyKey(
         status: "processing",
         responseStatus: null,
         responseBody: null,
-        expiresAt: expiry(nowMs),
+        expiresAt: myExpiresAt,
       })
       .where(
         and(
