@@ -203,6 +203,14 @@ describe("admin staff disable and restore (O19-L14b)", () => {
     expect(manageAudit()[0]).toMatchObject({ result: "success", targetId: "2", reason: "back from leave" });
   });
 
+  it("the reason is trimmed; 5 and 200 characters are accepted and stored", async () => {
+    await seedTeam();
+    expect((await patch({ id: 3, action: "disable", reason: "  abcde  " })).status).toBe(200);
+    expect(manageAudit()[0].reason).toBe("abcde");
+    expect((await patch({ id: 3, action: "restore", reason: "r".repeat(200) })).status).toBe(200);
+    expect(String(manageAudit()[1].reason)).toHaveLength(200);
+  });
+
   it("the reason is scrubbed of e-mail addresses before it is stored", async () => {
     await seedTeam();
     await patch({ id: 3, action: "disable", reason: "ask a.b@example.org" });
@@ -220,7 +228,7 @@ describe("admin staff disable and restore (O19-L14b)", () => {
 
   it("you cannot disable yourself (409, no change, no audit row)", async () => {
     await seedTeam();
-    const r = await patch({ id: 1, action: "disable", reason: "oops" });
+    const r = await patch({ id: 1, action: "disable", reason: "oops, wrong person" });
     expect(r.status).toBe(409);
     expect(await errCode(r)).toBe("conflict");
     expect(userRow(1).disabledAt).toBeNull();
@@ -310,10 +318,14 @@ describe("admin staff disable and restore (O19-L14b)", () => {
     for (const body of [
       { id: 3, action: "disable" },
       { id: 3, action: "disable", reason: "   " },
+      { id: 3, action: "disable", reason: "abcd" },
+      { id: 3, action: "disable", reason: "  abcd  " },
+      { id: 3, action: "disable", reason: "a".repeat(201) },
+      { id: 3, action: "restore", reason: "abcd" },
       { id: 3, action: "delete", reason: "x" },
       { id: "3", action: "disable", reason: "x" },
     ]) expect((await patch(body)).status, JSON.stringify(body)).toBe(422);
-    expect((await patch({ id: 999, action: "disable", reason: "x" })).status).toBe(404);
+    expect((await patch({ id: 999, action: "disable", reason: "no such id" })).status).toBe(404);
     expect(userRow(3).disabledAt).toBeNull();
     expect(manageAudit()).toHaveLength(0);
   });
@@ -420,6 +432,7 @@ describe("admin staff role change (O19-L14c)", () => {
       { id: 3, action: "set_role", role: "owner", reason: "x" },
       { id: 3, action: "set_role", role: 5, reason: "x" },
       { id: 3, action: "set_role", role: "super_admin", reason: "   " },
+      { id: 3, action: "set_role", role: "super_admin", reason: "abcd" },
       { id: 3, action: "set_role", role: "super_admin" },
     ]) expect((await patch(body)).status, JSON.stringify(body)).toBe(422);
     expect((await setRole(999, "admin")).status).toBe(404);
@@ -471,7 +484,7 @@ describe("admin staff screen (O19-L14a)", () => {
     expect(src).toContain('method: "PATCH"');
     expect(src).not.toMatch(/method:\s*"(POST|PUT|DELETE)"/);
     expect(src).toContain("canManage &&");
-    expect(src).toContain("S.reasonLabel");
+    expect(src).toContain("<ReasonConfirm"); // LM-ADM-13: shared preview + reason step
     expect(src).toContain("S.confirm");
     const app = read("components/admin/admin-app.tsx");
     expect(app).toContain('canManage={user.permissions.includes("staff:manage")}');

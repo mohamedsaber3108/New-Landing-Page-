@@ -49,10 +49,10 @@ describe("policies publish screen wiring", () => {
     expect(list).not.toMatch(/method:\s*"POST"/);
   });
 
-  it("publishes only the built-in version, with no reason and no content", () => {
+  it("publishes only the built-in version, with a reason and no content", () => {
     expect(comp).toContain('method: "POST"');
-    expect(comp).toContain("publish(row.policyType, row.locale, row.baselineVersion)");
-    expect(comp).toContain("JSON.stringify({ policyType, locale, version })");
+    expect(comp).toContain("publish(row.policyType, row.locale, row.baselineVersion, why)");
+    expect(comp).toContain("JSON.stringify({ policyType, locale, version, reason })");
     expect(comp).not.toContain("content:");
   });
 
@@ -81,14 +81,17 @@ describe("policies publish screen wiring", () => {
     expect(adminCopy.en.policies.publish.previewBuiltIn("B2")).toMatch(/built-in text, version B2/);
   });
 
-  it("focus moves into the confirm and Escape cancels it", () => {
-    expect(comp).toContain("if (panel === \"publish\") confirmBtn.current?.focus();");
-    expect(comp).toContain("e.key === \"Escape\"");
+  it("the confirm is the shared reason + preview step; focus moves in and Escape cancels", () => {
+    expect(comp).toContain("<ReasonConfirm");
+    expect(comp).toContain("onCancel={() => { setPanel(null); setNote(\"\"); publishBtn.current?.focus(); }}");
+    const shared = read("components/admin/admin-reason-confirm.tsx");
+    expect(shared).toContain("box.current?.focus()");
+    expect(shared).toContain("e.key === \"Escape\"");
   });
 
   it("step-up: asks for a code and retries once; 401 ends the session", () => {
     expect(comp).toContain('body?.error?.code === "step_up_required"');
-    expect(comp).toContain('if (r === "stepup" && !retried) { stepUp.current(() => void run(true)); return; }');
+    expect(comp).toContain('if (r === "stepup" && !retried) { stepUp.current(() => void run(why, true)); return; }');
     expect(comp).toContain('if (r === "stepup" || r === "failed") { setNote(X.failed); return; }');
     expect(comp).toContain('if (r === "ended") { ended.current(); return; }');
     expect(comp).toContain("res.status === 400 || res.status === 409 || res.status === 422");
@@ -136,7 +139,7 @@ async function seedSession(role: string, stepUpFresh: boolean) {
   }];
 }
 
-const BODY = { policyType: "terms", locale: "ar", version: "v-test-1" };
+const BODY = { policyType: "terms", locale: "ar", version: "v-test-1", reason: "yearly review" };
 
 describe("admin policies POST (publish)", () => {
   beforeEach(() => {
@@ -198,6 +201,23 @@ describe("admin policies POST (publish)", () => {
     const builtin = await getP("&preview=builtin");
     expect(builtin).not.toContain("LIVE TITLE ONLY");
     expect(builtin).not.toContain("v-test-1");
+  });
+
+  it("a missing, short or long reason is 422 and nothing is written", async () => {
+    await seedSession("super_admin", true);
+    for (const reason of [undefined, "", "    ", "abcd", "a".repeat(201), 12345]) {
+      const r = await post({ policyType: "terms", locale: "ar", version: "v-test-1", reason }, COOKIE);
+      expect(r.status, String(reason)).toBe(422);
+    }
+    expect(store.tables.policy_publications).toHaveLength(0);
+    expect(store.tables.admin_audit).toHaveLength(0);
+  });
+
+  it("the reason is stored trimmed in the audit row", async () => {
+    await seedSession("super_admin", true);
+    expect((await post({ ...BODY, reason: "  new wording  " }, COOKIE)).status).toBe(201);
+    const row = store.tables.admin_audit.find((a) => a.action === "policies:publish")!;
+    expect(row.reason).toBe("new wording");
   });
 
   it("a bad body is refused before anything is written", async () => {

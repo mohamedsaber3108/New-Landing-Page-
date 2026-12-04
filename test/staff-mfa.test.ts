@@ -82,7 +82,7 @@ const code = (cookie: string, path: string, value: string, ip?: string) =>
     req(`/api/v1/admin/auth${path}`, { cookie, body: { code: value }, ip }),
   );
 const publish = (init: { cookie?: string; token?: string }) =>
-  policiesRoute.POST(req("/api/v1/admin/policies", { ...init, body: { policyType: "terms", locale: "en", version: `v-${++ipN}` } }));
+  policiesRoute.POST(req("/api/v1/admin/policies", { ...init, body: { policyType: "terms", locale: "en", version: `v-${++ipN}`, reason: "Yearly terms review" } }));
 
 /** Owner: passphrase + TOTP; returns the full session cookie. */
 async function ownerSession(): Promise<string> {

@@ -68,6 +68,7 @@ type Case = {
   handler: Handler;
   url?: string;
   body?: () => unknown; // built at request time (PATCH needs the seeded reference)
+  headers?: Record<string, string>;
 };
 
 let prqRef = "";
@@ -76,7 +77,7 @@ const CASES: Case[] = [
   { route: "consent", method: "GET", handler: consentRoute.GET },
   { route: "leads", method: "GET", handler: leadsRoute.GET },
   { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
-  { route: "leads/export", method: "GET", handler: leadsExportRoute.GET },
+  { route: "leads/export", method: "GET", handler: leadsExportRoute.GET, headers: { "x-export-reason": "matrix%20check" } },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "outbox", method: "GET", handler: outboxListRoute.GET },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },
@@ -84,7 +85,7 @@ const CASES: Case[] = [
     route: "policies",
     method: "POST",
     handler: policiesRoute.POST,
-    body: () => ({ policyType: "terms", locale: "en", version: `matrix-${ip}` }),
+    body: () => ({ policyType: "terms", locale: "en", version: `matrix-${ip}`, reason: "matrix check" }),
   },
   { route: "privacy-requests", method: "GET", handler: privacyRoute.GET },
   { route: "audit", method: "GET", handler: auditRoute.GET },
@@ -105,6 +106,7 @@ const CASES: Case[] = [
 function req(c: Case, token?: string): Request {
   const headers: Record<string, string> = { "Content-Type": "application/json", "X-Real-IP": nextIp() };
   if (token !== undefined) headers["x-admin-token"] = token;
+  Object.assign(headers, c.headers);
   return new Request(`https://x.test${c.url ?? `/api/v1/admin/${c.route}`}`, {
     method: c.method,
     headers,

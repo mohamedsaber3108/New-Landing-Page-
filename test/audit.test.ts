@@ -59,7 +59,7 @@ const rows = () => store.tables.admin_audit as Row[];
 const snake = (r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), v]));
 const verify = (list = rows()) => chain.verifyRows(KEY, list.map(snake));
 const publish = (version: string, token = TOKEN) =>
-  policiesRoute.POST(req("/api/v1/admin/policies", { method: "POST", token, body: { policyType: "terms", locale: "en", version } }));
+  policiesRoute.POST(req("/api/v1/admin/policies", { method: "POST", token, body: { policyType: "terms", locale: "en", version, reason: "Yearly terms review" } }));
 
 beforeEach(async () => {
   store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_users: [], staff_sessions: [], staff_backup_codes: [], admin_audit: [] };
