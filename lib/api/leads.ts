@@ -7,6 +7,7 @@ import { and, desc, eq, lt } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   BUDGET_RANGES,
+  CONTACT_ENQUIRY_KINDS,
   ENQUIRY_KINDS,
   ENQUIRY_PRODUCTS,
   ENTERPRISE_ENQUIRY_TYPES,
@@ -74,7 +75,9 @@ export const structuredEnquirySchema = z
 export const createLeadSchema = z.object({
   name: z.string().trim().min(2, "name must be at least 2 characters").max(120),
   email: z.string().trim().toLowerCase().email("a valid email is required").max(254),
-  kind: z.enum(ENQUIRY_KINDS).default("general").catch("general"),
+  // "waitlist" is not accepted here (it would let a caller store a name and message on a
+  // waitlist row): only parseLeadInput makes one. An unknown or waitlist kind becomes "general".
+  kind: z.enum(CONTACT_ENQUIRY_KINDS).default("general").catch("general"),
   product: z.enum(ENQUIRY_PRODUCTS).nullish(),
   organization: z.string().trim().max(200).nullish(),
   locale: localeSchema,
@@ -87,7 +90,48 @@ export const createLeadSchema = z.object({
   structured: structuredEnquirySchema.optional(),
 });
 
-export type CreateLeadInput = z.infer<typeof createLeadSchema>;
+export type CreateLeadInput = Omit<z.infer<typeof createLeadSchema>, "kind"> & { kind: (typeof ENQUIRY_KINDS)[number] };
+
+/**
+ * Waitlist signup (LM-NF-10): email, product, locale and the same acceptance
+ * block as the other forms. No name or message is asked for. The row keeps an
+ * empty name and "Waitlist: <product>" as its message, so the staff list and
+ * the CSV show what the row is for with no new personal field.
+ */
+export const waitlistLeadSchema = z.object({
+  kind: z.literal("waitlist"),
+  email: createLeadSchema.shape.email,
+  product: z.enum(ENQUIRY_PRODUCTS),
+  locale: localeSchema,
+  marketingOptIn: z.boolean().default(false).catch(false),
+  structured: structuredEnquirySchema.optional(),
+});
+
+/** Parse a POST /api/v1/leads body: the waitlist shape for kind "waitlist", else the canonical one. */
+export function parseLeadInput(
+  raw: unknown,
+): { success: true; data: CreateLeadInput } | { success: false; error: z.ZodError } {
+  if (typeof raw === "object" && raw !== null && (raw as { kind?: unknown }).kind === "waitlist") {
+    const r = waitlistLeadSchema.safeParse(raw);
+    if (!r.success) return { success: false, error: r.error };
+    const { email, product, locale, marketingOptIn, structured } = r.data;
+    return {
+      success: true,
+      data: {
+        name: "",
+        email,
+        kind: "waitlist",
+        product,
+        organization: undefined,
+        locale,
+        message: `Waitlist: ${product}`,
+        marketingOptIn,
+        structured,
+      },
+    };
+  }
+  return createLeadSchema.safeParse(raw);
+}
 
 export type LeadResult =
   | {
@@ -172,6 +216,24 @@ export async function createLead(args: {
     db = getDb() as unknown as Db;
   } catch (error) {
     return dependencyError(error);
+  }
+
+  // Waitlist: one row per normalised email + product, enforced by the partial unique
+  // index enquiries_waitlist_email_product_uq (migration 0009), so parallel sign-ups
+  // cannot make duplicates. There is no lookup first: a repeat runs the same write as a
+  // new sign-up, the index rejects it, the batch rolls back whole (no new row, outbox
+  // event or consent record), and it gets the same 201 "received" answer with the
+  // stored reference. Same work on both paths keeps their timing close.
+  if (input.kind === "waitlist" && !input.product) {
+    return {
+      ok: false,
+      status: 422,
+      error: {
+        code: "validation_failed",
+        message: "One or more fields are invalid.",
+        fieldErrors: { product: ["product is required for the waitlist."] },
+      },
+    };
   }
 
   const requestHash = await hashBody(input);
@@ -345,6 +407,14 @@ export async function createLead(args: {
       ...consentInsertStatements(db, consentInputs),
     ]);
   } catch (error) {
+    // A waitlist repeat (or a parallel twin) lost on the unique index: answer with the stored row.
+    if (input.kind === "waitlist" && input.product && isUniqueViolation(error)) {
+      const existing = await findWaitlist(db, input.email, input.product).catch(() => null);
+      if (existing) {
+        if (complete) await complete(201, JSON.stringify(existing.body)).catch(() => {});
+        return existing;
+      }
+    }
     return dependencyError(error);
   }
 
@@ -359,6 +429,34 @@ export async function createLead(args: {
   }
 
   return { ok: true, status: 201, body: { ...body } };
+}
+
+/** D1 and SQLite report a unique-index clash as "UNIQUE constraint failed". */
+function isUniqueViolation(error: unknown): boolean {
+  const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}` : String(error);
+  return /UNIQUE constraint failed/i.test(text);
+}
+
+/**
+ * The stored waitlist row for this email + product, answered exactly like a new signup:
+ * 201, status "received", and the row's own random reference (never derived from the email).
+ */
+async function findWaitlist(db: Db, email: string, product: string): Promise<Extract<LeadResult, { ok: true }> | null> {
+  const rows = (await db
+    .select({ reference: enquiries.reference })
+    .from(enquiries)
+    .where(and(eq(enquiries.kind, "waitlist"), eq(enquiries.email, email.trim().toLowerCase()), eq(enquiries.product, product)))
+    .limit(1)) as { reference: string }[];
+  if (!rows[0]) return null;
+  return {
+    ok: true,
+    status: 201,
+    body: {
+      reference: rows[0].reference,
+      status: "received",
+      notificationStatus: notificationChannelConfigured() ? "pending" : "not_configured",
+    },
+  };
 }
 
 /** List the signed-in owner's own leads (handoff: enquiry contents are private). */

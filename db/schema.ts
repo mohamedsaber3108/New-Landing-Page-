@@ -27,7 +27,15 @@ export const ENQUIRY_KINDS = [
   "partnership",
   "government",
   "enterprise",
+  // Waitlist signup for a product that is not open yet (LM-NF-10): email +
+  // product only. Stored as text, so no migration.
+  "waitlist",
 ] as const;
+
+/** Kinds a visitor can pick on the Contact form (the waitlist has its own form). */
+export const CONTACT_ENQUIRY_KINDS = ENQUIRY_KINDS.filter(
+  (k): k is Exclude<(typeof ENQUIRY_KINDS)[number], "waitlist"> => k !== "waitlist",
+);
 
 /** Products a visitor can be interested in, plus the ecosystem itself. */
 export const ENQUIRY_PRODUCTS = [
@@ -148,6 +156,11 @@ export const enquiries = sqliteTable(
     index("enquiries_created_at_idx").on(table.createdAt),
     index("enquiries_user_id_idx").on(table.userId),
     index("enquiries_status_idx").on(table.status),
+    // LM-NF-10: one waitlist row per normalised email + product, even for parallel
+    // sign-ups (migration 0009). Only waitlist rows; other kinds may repeat.
+    uniqueIndex("enquiries_waitlist_email_product_uq")
+      .on(sql`lower(trim(${table.email}))`, table.product)
+      .where(sql`${table.kind} = 'waitlist'`),
   ],
 );
 

@@ -9,6 +9,7 @@ Source of truth: lib/legal/consent-purposes.ts. A test (test/consent-purposes.te
 | partnership_enquiry | same | /privacy | Discuss a partnership proposal |
 | government_enquiry | same | /privacy | Discuss a government partnership |
 | enterprise_enquiry | same | /privacy | Discuss an enterprise request |
+| waitlist_enquiry | same | /privacy | Tell you when a product opens |
 | marketing_updates | marketing_consent (granted or denied) | /privacy | Product news by email, only on opt-in |
 | site_cookies | cookie_choice | /cookies | Remember the visitor's cookie choice |
 
@@ -27,6 +28,7 @@ Every value comes from the repo. "not in repo" means no file in the repo states 
 | `partnership_enquiry` | Discuss a partnership proposal | مناقشة مقترح شراكة | same as above | not in repo | same, for partnerships | consent_events | same | communications |
 | `government_enquiry` | Discuss a government partnership | مناقشة شراكة مع جهة حكومية | same as above | not in repo | same, for government | consent_events | same | communications |
 | `enterprise_enquiry` | Discuss an enterprise request | مناقشة طلب مؤسسة | same as above | not in repo | same, for enterprise | consent_events | same | communications |
+| `waitlist_enquiry` | Tell you when a product opens | إبلاغك عند افتتاح منتج | same as above | not in repo | same, for the waitlist. A repeat sign-up (same email + product) records nothing new: no row, no consent event, no opt-in change; the first sign-up's records stand | consent_events | No period set. Today nothing is deleted (docs/data-retention.md). The owner sets a period before the form is placed on a page; the form then states it | communications |
 | `marketing_updates` | Send product news by email (only when you opt in) | إرسال أخبار المنتجات بالبريد (فقط إذا وافقت) | Consent. Policy: separate choice, "off until you opt in", can be withdrawn any time | off | Whether product news email may be sent | consent_events (marketing_consent) and the marketing opt-in field on enquiries | Same policy sentence. No number. Today nothing is deleted | marketing |
 | `site_cookies` | Remember your cookie choice | تذكّر اختيارك لملفات الارتباط | Optional cookie: consent. Necessary and functional storage: "necessary" (no named basis) | Optional categories: off. None exist today (OPTIONAL_TECHS is empty) | Records the visitor's cookie choice. Gates optional scripts, and there are none | Browser local storage key usam-consent, plus consent_events (cookie_choice) | Browser key: until reset or cleared. Server rows: no number. Proposal only: 13 months for anonymous rows | necessary |
 

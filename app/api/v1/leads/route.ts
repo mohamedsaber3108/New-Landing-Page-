@@ -9,9 +9,9 @@ import { fail, newRequestId, ok } from "@/lib/api/envelope";
 import { rateLimit } from "@/lib/api/rate-limit";
 import {
   createLead,
-  createLeadSchema,
   flattenFieldErrors,
   listOwnLeads,
+  parseLeadInput,
 } from "@/lib/api/leads";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const parsed = createLeadSchema.safeParse(raw);
+  const parsed = parseLeadInput(raw);
   if (!parsed.success) {
     return fail({
       code: "validation_failed",
