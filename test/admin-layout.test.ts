@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AdminApp } from "@/components/admin/admin-app";
-import { adminCopy, adminEnvName, adminNavGroups } from "@/lib/admin/copy";
+import { SECTION_PERMISSION, adminCopy, adminEnvName, adminNavGroups } from "@/lib/admin/copy";
 import { PERMISSIONS, ROLE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import type { Permission } from "@/lib/api/staff-permissions";
 
@@ -74,19 +74,34 @@ describe("admin.css", () => {
     const start = css.indexOf("/* Nav groups and environment bar");
     const end = css.indexOf(".admin-filters{display:flex;");
     const part = css.slice(start, end);
-    expect(part).toContain("border-inline-end");
+    expect(part).toContain("margin-inline-end");
+    expect(part).not.toContain("border-inline-end"); // no divider at a wrapped line end (PR 68 low 5)
     expect(part).not.toMatch(/(margin|padding|border)-(left|right)|[\s{;](left|right)\s*:|text-align\s*:\s*(left|right)/);
   });
 });
 
-// Same permission per tab as the render guards in components/admin/admin-app.tsx.
-const TAB_PERMISSION = {
-  "leads:view": "leads", "privacy_requests:view": "privacy", "consent:view": "consent", "staff:view": "staff",
-  "outbox:view": "outbox", "health:view": "health", "audit:view": "audit", "policies:view": "policies",
+// The tab map written out on purpose (PR 68 low 4): a change in lib/admin/copy.ts
+// alone, or in one render guard in components/admin/admin-app.tsx alone, fails here.
+const EXPECTED = {
+  overview: null, leads: "leads:view", privacy: "privacy_requests:view", consent: "consent:view", staff: "staff:view",
+  outbox: "outbox:view", health: "health:view", audit: "audit:view", policies: "policies:view",
 } as const;
+const TAB_PERMISSION: Record<string, string> = Object.fromEntries(
+  Object.entries(EXPECTED).filter(([, p]) => p !== null).map(([s, p]) => [p, s]),
+);
 const shown = (p: readonly Permission[]) => adminNavGroups(p).flatMap((g) => g.sections);
 
 describe("each tab keeps its own permission", () => {
+  it("the exported map is exactly this table", () => {
+    expect(SECTION_PERMISSION).toEqual(EXPECTED);
+  });
+
+  it("every render guard in admin-app uses the same permission", () => {
+    const src = readFileSync("components/admin/admin-app.tsx", "utf8");
+    const guards = Object.fromEntries([...src.matchAll(/section === "(\w+)" && user\.permissions\.includes\("([^"]+)"\)/g)].map((m) => [m[1], m[2]]));
+    expect(guards).toEqual(Object.fromEntries(Object.entries(EXPECTED).filter(([, p]) => p !== null)));
+  });
+
   it("one permission shows Overview plus exactly that tab", () => {
     for (const [p, s] of Object.entries(TAB_PERMISSION)) expect(shown([p as Permission])).toEqual(["overview", s]);
   });

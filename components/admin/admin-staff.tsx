@@ -129,8 +129,7 @@ export function AdminStaff({
     <section className="admin-staff" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{S.heading}</h2>
       <p>{S.intro}</p>
-      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={S.loading} failedText={S.failed} empty={S.empty} count={S.count(rows.length)} onRetry={retry} updatedAt={updated} />
-      <p className="admin-status" role="status" aria-live="polite">{note}</p>
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={S.loading} failedText={S.failed} empty={S.empty} count={S.count(rows.length)} onRetry={retry} updatedAt={updated} note={note} />
       {canManage && (
         <AdminStaffInvite t={t} locale={locale} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onCreated={() => void load().then(apply)} />
       )}

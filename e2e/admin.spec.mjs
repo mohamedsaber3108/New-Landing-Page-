@@ -54,6 +54,23 @@ async function noSerious(page, label) {
   expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help}`), `axe critical/serious on ${label}`).toEqual([]);
 }
 
+// PR 68 lows 3-4: auth/me answered in the browser only (no account, server or
+// route change); every other admin call gets 503, so tabs show fixed error text.
+const ALL_PERMS = ["leads:view", "leads:assign", "leads:update-status", "privacy_requests:view", "privacy_requests:assign", "privacy_requests:answer", "privacy_requests:close", "consent:view", "outbox:view", "outbox:retry", "policies:view", "policies:edit-draft", "policies:publish", "audit:view", "overview:view", "health:view", "staff:view", "staff:manage", "leads:export"];
+async function asRole(page, role, permissions) {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), (route) => {
+    const me = new URL(route.request().url()).pathname === "/api/v1/admin/auth/me";
+    const body = me
+      ? { data: { user: { email: `e2e.${role}@example.test`, displayName: "E2E", role, permissions }, mfa: { enabled: true, required: true, setupRequired: false } } }
+      : { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } };
+    return route.fulfill({ status: me ? 200 : 503, contentType: "application/json", body: JSON.stringify(body) });
+  });
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  return page.getByRole("navigation", { name: "Staff sections" });
+}
+
 async function focusedInside(locator) {
   return locator.evaluate((el) => el.contains(document.activeElement));
 }
@@ -190,6 +207,42 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   const rows = audit.body.data.entries;
   expect(rows.some((r) => r.targetId === reference && r.result === "success" && r.afterJson.includes("triaged"))).toBe(true);
   await noSerious(page, "lead status");
+
+  // PR 67 lows 2-3, PR 66 low 4: a failed "older leads" keeps rows as stale; a
+  // keyboard Retry keeps focus in the zone and asks for the SAME next page.
+  const fakeLead = { id: 990001, reference: "LD-E2E-FAKE", createdAt: "2026-12-01 10:00:00", kind: "general", status: "received", name: "Fake Row", email: "fake.row@example.test", organization: null, message: "Fake." };
+  const answers = [
+    { status: 200, body: { data: { leads: [fakeLead] }, meta: { nextCursor: "990001" } } },
+    { status: 500, body: { error: { code: "internal", message: "e2e", retryable: true, requestId: "e2e" } } },
+    { status: 200, body: { data: { leads: [] }, meta: {} } },
+  ];
+  const asked = [];
+  const leadsApi = (url) => url.pathname === "/api/v1/admin/leads";
+  await page.route(leadsApi, (route) => {
+    const a = route.request().method() === "GET" ? answers.shift() : undefined;
+    if (!a) return route.continue();
+    asked.push(new URL(route.request().url()).searchParams.get("beforeId"));
+    return route.fulfill({ status: a.status, contentType: "application/json", body: JSON.stringify(a.body) });
+  });
+  const leadsTab = page.locator(".admin-leads");
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  const fakeCard = page.locator(".admin-lead", { hasText: "LD-E2E-FAKE" });
+  await expect(fakeCard).toBeVisible();
+  await page.getByRole("button", { name: "Show older leads" }).click();
+  const stale = leadsTab.locator('[data-state="stale"]');
+  await expect(stale).toContainText("may be out of date");
+  await expect(stale.locator("time")).toBeVisible();
+  await expect(fakeCard).toBeVisible();
+  await expect(leadsTab.locator('[role="alert"]')).toHaveCount(0);
+  await noSerious(page, "leads stale");
+  await stale.getByRole("button", { name: "Try again" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(leadsTab.locator(".admin-state-zone")).toBeFocused();
+  await expect.poll(() => asked).toEqual([null, "990001", "990001"]);
+  await expect(stale).toHaveCount(0);
+  await expect(fakeCard).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show older leads" })).toHaveCount(0);
+  await page.unroute(leadsApi);
 
   // O19-L13 audit log viewer: the status change shows as one row with its change.
   await page.getByRole("button", { name: "Audit log" }).click();
@@ -363,4 +416,24 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
+});
+
+test("admin: nav groups per role, axe in dark colour scheme (auth/me faked in the browser)", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
+  await noSerious(page, "sign-in dark");
+
+  const nav = await asRole(page, "super_admin", ALL_PERMS);
+  await expect(nav.getByRole("group")).toHaveCount(3);
+  for (const name of ["Work", "People and privacy", "System"]) await expect(nav.getByRole("group", { name, exact: true })).toBeVisible();
+  await expect(nav.getByRole("group", { name: "People and privacy" }).getByRole("button", { name: "Staff", exact: true })).toBeVisible();
+  await noSerious(page, "home super admin dark");
+
+  const agent = await asRole(page, "lead_inbox_agent", ["leads:view", "leads:assign", "leads:update-status", "overview:view"]);
+  await expect(agent.getByRole("group")).toHaveCount(1);
+  await expect(agent.getByRole("group", { name: "Work", exact: true })).toBeVisible();
+  await expect(agent.getByRole("button")).toHaveText(["Overview", "Leads"]);
+  await noSerious(page, "home lead inbox agent dark");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
