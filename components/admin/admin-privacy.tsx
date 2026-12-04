@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc, waited } from "./admin-leads";
+import { AdminState } from "./admin-state";
 
 export type PrivacyRow = {
   id: number; reference: string; createdAt: string; requestType: string; status: string; identityVerified: boolean | number;
@@ -106,8 +107,10 @@ export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale
         </select>
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{P.apply}</button>
       </form>
-      <p className="admin-status" role="status" aria-live="polite">{busy ? P.loading : failed ? P.failed : P.count(rows.length)}</p>
-      {!busy && !failed && rows.length === 0 && <p>{P.empty}</p>}
+      {busy ? <AdminState kind="loading" t={t} message={P.loading} />
+        : failed ? <AdminState kind="error" t={t} message={P.failed} onRetry={retry} />
+        : <p className="admin-status" role="status" aria-live="polite">{P.count(rows.length)}</p>}
+      {!busy && !failed && rows.length === 0 && <AdminState kind="empty" t={t} message={P.empty} />}
       {rows.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {rows.map((row) => {
@@ -147,11 +150,9 @@ export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale
           })}
         </ul>
       )}
-      {(next || failed) && (
+      {next && !failed && (
         <p>
-          <button type="button" className="admin-button secondary" onClick={failed ? retry : more} aria-disabled={busy}>
-            {failed ? P.retry : P.more}
-          </button>
+          <button type="button" className="admin-button secondary" onClick={more} aria-disabled={busy}>{P.more}</button>
         </p>
       )}
       <p className="admin-hint">{P.readOnly}</p>
@@ -199,9 +200,9 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
     <section className="admin-consent" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{C.heading}</h2>
       <p>{C.intro}</p>
-      <p className="admin-status" role="status" aria-live="polite">{busy ? C.loading : data.kind === "failed" ? C.failed : ""}</p>
-      {data?.kind === "failed" && <p><button type="button" className="admin-button secondary" onClick={retry}>{C.retry}</button></p>}
-      {data?.kind === "ok" && data.byType.length === 0 && <p>{C.empty}</p>}
+      {busy && <AdminState kind="loading" t={t} message={C.loading} />}
+      {data?.kind === "failed" && <AdminState kind="error" t={t} message={C.failed} onRetry={retry} />}
+      {data?.kind === "ok" && data.byType.length === 0 && <AdminState kind="empty" t={t} message={C.empty} />}
       {data?.kind === "ok" && data.byType.length > 0 && (
         <>
           <h3 id={`${ids}-t1`}>{C.byType}</h3>

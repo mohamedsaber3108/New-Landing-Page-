@@ -103,6 +103,7 @@ export type AdminCopy = {
     confirmRole: (name: string, from: string, to: string) => string; doneRole: (name: string, role: string) => string;
   };
   tabs: { label: string; overview: string };
+  states: { loading: string; empty: string; error: string; forbidden: string; stale: string; retry: string; lastUpdated: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
   errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
@@ -441,6 +442,15 @@ const en: AdminCopy = {
     doneRole: (name, role) => `${name} is now ${role}.`,
   },
   tabs: { label: "Staff sections", overview: "Overview" },
+  states: {
+    loading: "Loading…",
+    empty: "Nothing to show yet.",
+    error: "This could not be loaded.",
+    forbidden: "Your role does not have permission to see this.",
+    stale: "This information may be out of date. The last refresh did not work.",
+    retry: "Try again",
+    lastUpdated: "Last updated",
+  },
   stepUp: {
     heading: "Confirm it is you",
     intro: "This action needs a fresh code from your authenticator app or a backup code.",
@@ -818,6 +828,15 @@ const ar: AdminCopy = {
     doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
+  states: {
+    loading: "جارٍ التحميل…",
+    empty: "لا يوجد شيء لعرضه بعد.",
+    error: "تعذّر التحميل.",
+    forbidden: "دورك لا يملك صلاحية عرض هذا.",
+    stale: "قد تكون هذه المعلومات قديمة. لم ينجح آخر تحديث.",
+    retry: "حاول مرة أخرى",
+    lastUpdated: "آخر تحديث",
+  },
   stepUp: {
     heading: "أكّد أنك أنت",
     intro: "هذا الإجراء يحتاج رمزًا جديدًا من تطبيق المصادقة أو رمزًا احتياطيًا.",

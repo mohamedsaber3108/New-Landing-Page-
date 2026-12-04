@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
+import { AdminState } from "./admin-state";
 
 export type AuditRow = {
   id: number; ts: string; actorType: string; actorId: number | null; role: string | null; action: string;
@@ -136,8 +137,10 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{A.apply}</button>
         {dateError && <p id={`${ids}-de`} className="admin-field-error" role="alert">{A.badDates}</p>}
       </form>
-      <p className="admin-status" role="status" aria-live="polite">{busy ? A.loading : failed ? A.failed : A.count(rows.length)}</p>
-      {!busy && !failed && rows.length === 0 && <p>{A.empty}</p>}
+      {busy ? <AdminState kind="loading" t={t} message={A.loading} />
+        : failed ? <AdminState kind="error" t={t} message={A.failed} onRetry={retry} />
+        : <p className="admin-status" role="status" aria-live="polite">{A.count(rows.length)}</p>}
+      {!busy && !failed && rows.length === 0 && <AdminState kind="empty" t={t} message={A.empty} />}
       {rows.length > 0 && (
         <ul className="admin-audit-list" role="list">
           {rows.map((row) => {
@@ -161,11 +164,9 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
           })}
         </ul>
       )}
-      {(next || failed) && (
+      {next && !failed && (
         <p>
-          <button type="button" className="admin-button secondary" onClick={failed ? retry : more} aria-disabled={busy}>
-            {failed ? A.retry : A.more}
-          </button>
+          <button type="button" className="admin-button secondary" onClick={more} aria-disabled={busy}>{A.more}</button>
         </p>
       )}
     </section>
