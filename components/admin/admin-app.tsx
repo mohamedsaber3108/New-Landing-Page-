@@ -410,7 +410,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   // it is a plain button that only changes the words.
   return (
     <div className="admin-app" dir={dirFor(locale)} lang={locale}>
-      <AdminToastProvider locale={locale}>
+      <AdminToastProvider locale={locale} active={user !== null}>
       <div className="admin-envbar">
         <span>{t.env.product}</span>
         <span>{t.env.label}: {t.env.names[adminEnvName(process.env.NODE_ENV)]}</span>
