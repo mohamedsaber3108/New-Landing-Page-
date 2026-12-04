@@ -371,7 +371,10 @@
 .mobile-nav-sublink:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .usam-app input[type=checkbox],.usam-app input[type=radio]{inline-size:24px;block-size:24px}
 .nav-menu-chevron{min-inline-size:28px}
-.legal-toc a,.legal-related a,.legal-back a,.human-sitemap-grid a,.site-directory a,.platform-directory-links a,.cookie-links a,.contact-info-row a,.platform-directory-open,.parents-entry,.status-support a{display:inline-flex;align-items:center;min-block-size:24px}
+/* Every selector here is a standalone link (list row, card or a p that holds only the link), never a link inside a sentence.
+   Sentence links (legal paragraphs, guide footnote) keep display:inline and use the 2.5.8 spacing exception.
+   max-inline-size keeps a long email or Arabic label inside its line box at 320 px. */
+.legal-toc a,.legal-related a,.legal-back a,.human-sitemap-grid a,.site-directory a,.platform-directory-links a,.cookie-links a,.contact-info-row a,.platform-directory-open,.parents-entry,.status-support a{display:inline-flex;align-items:center;min-block-size:24px;max-inline-size:100%}
 .usam-app summary{min-block-size:24px}
 /* 320 px reflow: long headings wrap instead of being cut off by .usam-app overflow. */
 @media(max-width:600px){.usam-app :is(h1,h2,h3){overflow-wrap:anywhere}}
