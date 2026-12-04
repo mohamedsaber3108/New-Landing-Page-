@@ -5,6 +5,7 @@ import { fail, newRequestId, ok } from "@/lib/api/envelope";
 import { z } from "zod";
 import { adminActor, auditFailed, authorizeAdmin } from "@/lib/api/admin-auth";
 import { scrubText } from "@/lib/api/audit";
+import { REASON_MESSAGE, reasonSchema } from "@/lib/api/reason";
 import { ROUTE_PERMISSIONS, type StaffRole } from "@/lib/api/staff-permissions";
 import { STAFF_ROLES } from "@/db/schema";
 import { listStaffForAdmin, readStaffTarget, setStaffDisabled, setStaffRole } from "@/lib/api/admin-staff";
@@ -35,7 +36,7 @@ const changeSchema = z.object({
   id: z.number().int().positive(),
   action: z.enum(["disable", "restore", "set_role"]),
   role: z.enum(STAFF_ROLES).optional(),
-  reason: z.string().trim().min(1).max(500),
+  reason: reasonSchema, // LM-ADM-13: 5 to 200 characters, trimmed
 });
 
 export async function PATCH(request: Request) {
@@ -51,7 +52,7 @@ export async function PATCH(request: Request) {
   }
   const parsed = changeSchema.safeParse(raw);
   const reason = parsed.success ? scrubText(parsed.data.reason).trim() : "";
-  if (!parsed.success || !reason) return fail({ code: "validation_failed", message: "Invalid staff change: id, action and a reason are required.", requestId });
+  if (!parsed.success || !reason) return fail({ code: "validation_failed", message: `Invalid staff change: id and action are required. ${REASON_MESSAGE}`, requestId });
   const { id, action } = parsed.data;
   if (action === "set_role") {
     if (!parsed.data.role) return fail({ code: "validation_failed", message: "Invalid staff change: a role is required.", requestId });

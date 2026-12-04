@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
+import { ReasonConfirm } from "./admin-reason-confirm";
+import { guardCopy } from "@/lib/admin/guard-copy";
 
 type Lead = {
   id: number; reference: string; createdAt: string; kind: string; status: string;
@@ -44,12 +46,15 @@ export function retryMinutes(header: string | null): number | undefined {
 }
 
 /** GET /api/v1/admin/leads/export with the filters the list shows (permission leads:export, step-up). */
-async function fetchExport(status: string, kind: string): Promise<Exported> {
+async function fetchExport(status: string, kind: string, reason: string): Promise<Exported> {
   const q = new URLSearchParams();
   if (status) q.set("status", status);
   if (kind) q.set("kind", kind);
   try {
-    const res = await fetch(`/api/v1/admin/leads/export?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
+    // LM-ADM-13: the reason goes in a header (percent-encoded), never in the URL.
+    const res = await fetch(`/api/v1/admin/leads/export?${q.toString()}`, {
+      credentials: "same-origin", cache: "no-store", headers: { "x-export-reason": encodeURIComponent(reason) },
+    });
     if (res.status === 401) return { kind: "ended" };
     if (res.status === 429) return { kind: "limited", minutes: retryMinutes(res.headers.get("retry-after")) };
     if (res.status === 403) {
@@ -150,6 +155,9 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState("");
+  const [askExport, setAskExport] = useState<{ status: string; kind: string } | null>(null);
+  const exportBtn = useRef<HTMLButtonElement>(null);
+  const G = guardCopy[locale];
 
   const apply = useCallback((r: Result, append: boolean) => {
     setBusy(false);
@@ -199,15 +207,15 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   };
   // Export the list that is on screen (the applied filters). A fresh code is
   // asked for once; after it is accepted the export is sent once more.
-  const doExport = async (retried: boolean): Promise<void> => {
+  const doExport = async (why: string, retried: boolean): Promise<void> => {
     setExporting(true);
     setExportNote(L.exporting);
-    const r = await fetchExport(applied.current.status, applied.current.kind);
+    const r = await fetchExport(applied.current.status, applied.current.kind, why);
     setExporting(false);
     if (r.kind === "ended") { ended.current(); return; }
     if (r.kind === "stepup" && !retried && stepUp.current) {
       setExportNote("");
-      stepUp.current(() => void doExport(true));
+      stepUp.current(() => void doExport(why, true));
       return;
     }
     if (r.kind === "limited") { setExportNote(r.minutes ? L.exportLimitedIn(r.minutes) : L.exportLimited); return; }
@@ -241,11 +249,24 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
       </form>
       {canExport && (
         <p>
-          <button type="button" className="admin-button secondary" onClick={() => { if (!exporting) void doExport(false); }} aria-disabled={exporting}>
+          <button ref={exportBtn} type="button" className="admin-button secondary" onClick={() => { if (!exporting) setAskExport({ ...applied.current }); }} aria-disabled={exporting}>
             {exporting ? L.exporting : L.exportCsv}
           </button>{" "}
           <span className="admin-lead-note" role="status" aria-live="polite">{exportNote}</span>
         </p>
+      )}
+      {canExport && askExport && (
+        <ReasonConfirm
+          locale={locale} saving={false} confirmLabel={L.exportCsv} savingLabel={L.exporting} cancelLabel={G.cancel}
+          title={L.exportCsv}
+          preview={[
+            [G.file, G.exportWhat],
+            [G.filters, `${L.status}: ${askExport.status ? L.statuses[askExport.status as keyof typeof L.statuses] : G.all}; ${L.kind}: ${askExport.kind ? L.kinds[askExport.kind as keyof typeof L.kinds] : G.all}`],
+            [G.rows, G.exportRows],
+          ]}
+          onConfirm={(why) => { setAskExport(null); exportBtn.current?.focus(); void doExport(why, false); }}
+          onCancel={() => { setAskExport(null); exportBtn.current?.focus(); }}
+        />
       )}
       <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={leads.length} loading={L.loading} failedText={L.failed} empty={L.empty} count={L.count(leads.length)} onRetry={retry} updatedAt={updated} />
       {leads.length > 0 && (

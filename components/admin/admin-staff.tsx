@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
+import { ReasonConfirm } from "./admin-reason-confirm";
+import { guardCopy } from "@/lib/admin/guard-copy";
 import { AdminStaffInvite } from "./admin-staff-invite";
 import { AdminStaffReissue } from "./admin-staff-reissue";
 
@@ -63,17 +65,13 @@ export function AdminStaff({
   const [failed, setFailed] = useState(false);
   const [updated, setUpdated] = useState<number | undefined>();
   const [pending, setPending] = useState<{ id: number; action: Change } | null>(null);
-  const [reason, setReason] = useState("");
   const [role, setRole] = useState("");
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
-  const reasonRef = useRef<HTMLInputElement>(null);
   const ended = useRef(onSessionEnd);
   const stepUp = useRef(onStepUp);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
-  useEffect(() => { if (pending) reasonRef.current?.focus(); }, [pending]);
-
   const apply = useCallback((r: Res) => {
     setBusy(false);
     if (r.kind === "ended") { ended.current(); return; }
@@ -107,7 +105,6 @@ export function AdminStaff({
     if (r === "refused") { setNote(action === "set_role" ? S.refusedRole : S.refused); return; }
     if (r === "failed") { setNote(S.saveFailed); return; }
     setPending(null);
-    setReason("");
     setNote(
       action === "set_role"
         ? S.doneRole(who.name, t.roles[newRole as keyof typeof t.roles] ?? newRole)
@@ -116,10 +113,18 @@ export function AdminStaff({
     void load().then(apply);
   }
 
-  const submit = (row: StaffRow) => {
+  const G = guardCopy[locale];
+  const roleName = (key: string) => t.roles[key as keyof typeof t.roles] ?? key;
+  // LM-ADM-13: what the confirm step shows before the reason is typed.
+  const previewOf = (row: StaffRow, action: Change): Array<[string, string]> => [
+    [G.person, row.displayName],
+    action === "set_role"
+      ? [G.role, G.change(roleName(row.role), roleName(role))]
+      : [G.status, action === "disable" ? G.change(S.active, S.disabled) : G.change(S.disabled, S.active)],
+  ];
+
+  const submit = (row: StaffRow, why: string) => {
     if (!pending || saving) return;
-    const why = reason.trim();
-    if (!why) { setNote(S.reasonRequired); reasonRef.current?.focus(); return; }
     if (pending.action === "set_role" && role === row.role) { setNote(S.sameRole); return; }
     setNote("");
     void run({ id: row.id, name: row.displayName }, pending.action, why, role);
@@ -163,7 +168,7 @@ export function AdminStaff({
                   <button
                     type="button"
                     className="admin-button secondary"
-                    onClick={() => { setPending({ id: row.id, action }); setReason(""); setNote(""); }}
+                    onClick={() => { setPending({ id: row.id, action }); setNote(""); }}
                     disabled={saving}
                   >
                     {action === "disable" ? S.disable : S.restore}
@@ -174,7 +179,7 @@ export function AdminStaff({
                   <button
                     type="button"
                     className="admin-button secondary"
-                    onClick={() => { setPending({ id: row.id, action: "set_role" }); setRole(row.role); setReason(""); setNote(""); }}
+                    onClick={() => { setPending({ id: row.id, action: "set_role" }); setRole(row.role); setNote(""); }}
                     disabled={saving}
                   >
                     {S.changeRole}
@@ -188,12 +193,15 @@ export function AdminStaff({
                   />
                 )}
                 {canManage && open && pending && (
-                  <form className="admin-form" onSubmit={(e) => { e.preventDefault(); submit(row); }} noValidate>
-                    <p>
-                      {pending.action === "set_role"
-                        ? S.confirmRole(row.displayName, t.roles[row.role as keyof typeof t.roles] ?? row.role, t.roles[role as keyof typeof t.roles] ?? role)
-                        : pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}
-                    </p>
+                  <ReasonConfirm
+                    locale={locale} saving={saving} confirmLabel={S.confirm} savingLabel={S.saving} cancelLabel={S.cancel}
+                    preview={previewOf(row, pending.action)}
+                    title={pending.action === "set_role"
+                      ? S.confirmRole(row.displayName, t.roles[row.role as keyof typeof t.roles] ?? row.role, t.roles[role as keyof typeof t.roles] ?? role)
+                      : pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}
+                    onConfirm={(why) => submit(row, why)}
+                    onCancel={() => { setPending(null); setNote(""); }}
+                  >
                     {pending.action === "set_role" && (
                       <div className="admin-field">
                         <label htmlFor={`${ids}-role-${row.id}`}>{S.roleLabel}</label>
@@ -204,20 +212,7 @@ export function AdminStaff({
                         </select>
                       </div>
                     )}
-                    <div className="admin-field">
-                      <label htmlFor={`${ids}-why-${row.id}`}>{S.reasonLabel}</label>
-                      <p id={`${ids}-hint-${row.id}`} className="admin-hint">{S.reasonHint}</p>
-                      <input
-                        id={`${ids}-why-${row.id}`} name="reason" type="text" ref={reasonRef} value={reason} maxLength={200}
-                        aria-describedby={`${ids}-hint-${row.id}`} required
-                        onChange={(e) => { setReason(e.target.value); setNote(""); }}
-                      />
-                    </div>
-                    <div className="admin-actions">
-                      <button type="submit" className="admin-button" disabled={saving}>{saving ? S.saving : S.confirm}</button>
-                      <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPending(null); setReason(""); setNote(""); }}>{S.cancel}</button>
-                    </div>
-                  </form>
+                  </ReasonConfirm>
                 )}
               </li>
             );

@@ -10,6 +10,7 @@ import { fail, newRequestId } from "@/lib/api/envelope";
 import { adminActor, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { limitKey, releaseHit } from "@/lib/api/rate-limit";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
+import { REASON_MESSAGE, exportReason } from "@/lib/api/reason";
 import { EXPORT_MAX_ROWS, listAllLeads } from "@/lib/api/leads";
 import { leadsToCsv } from "@/lib/api/leads-export";
 import { ENQUIRY_KINDS, LEAD_STATUSES } from "@/db/schema";
@@ -31,6 +32,10 @@ export async function GET(request: Request) {
   if (status && !(LEAD_STATUSES as readonly string[]).includes(status)) {
     return fail({ code: "validation_failed", message: "Unknown status.", requestId });
   }
+  // LM-ADM-13: every export carries a reason (header x-export-reason, 5 to 200
+  // characters). Checked before the cap slot is taken, after auth and step-up.
+  const reason = exportReason(request);
+  if (!reason) return fail({ code: "validation_failed", message: REASON_MESSAGE, requestId });
 
   // O19-L09b: 10 exports an hour per staff user (the break-glass token is its own bucket).
   // The slot is reserved here (a synchronous count, so parallel requests cannot pass the
@@ -53,6 +58,7 @@ export async function GET(request: Request) {
   const auditDenied = await auditSensitive(request, requestId, {
     action: "leads:export",
     targetType: "leads",
+    reason,
     after: { count: leads.length, truncated, ...(kind ? { kind } : {}), ...(status ? { status } : {}) },
   });
   if (auditDenied) {

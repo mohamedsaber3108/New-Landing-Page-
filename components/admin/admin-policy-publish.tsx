@@ -3,11 +3,13 @@
 // O19-L11b: per policy and language, History, Preview and Publish.
 // Uses only the existing API: GET ?type=&locale= (history, filtered here by
 // language), GET ?type=&locale=&preview=builtin (the built-in text Publish makes live), and POST { policyType, locale,
-// version } for the built-in version. The POST takes no reason. No new text.
+// version, reason } for the built-in version (LM-ADM-13: preview + reason confirm).
 import { useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { PolicyRow } from "./admin-policies";
 import { AdminState, AdminZone } from "./admin-state";
+import { ReasonConfirm } from "./admin-reason-confirm";
+import { guardCopy } from "@/lib/admin/guard-copy";
 
 type Hist = { id: number; locale: string; version: string; status: string; effectiveAt: string | null; publishedBy: string | null; createdAt: string };
 type Doc = { version?: string; approval?: string; title?: string; scope?: string; sections?: { id?: string; heading?: string; body?: string[] }[] };
@@ -30,14 +32,14 @@ async function read<T>(url: string, pick: (d: Record<string, unknown>) => T | nu
   }
 }
 
-async function publish(policyType: string, locale: string, version: string): Promise<Sent> {
+async function publish(policyType: string, locale: string, version: string, reason: string): Promise<Sent> {
   try {
     const res = await fetch(BASE, {
       method: "POST",
       credentials: "same-origin",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ policyType, locale, version }),
+      body: JSON.stringify({ policyType, locale, version, reason }),
     });
     if (res.ok) return "ok";
     if (res.status === 401) return "ended";
@@ -69,9 +71,7 @@ export function AdminPolicyPublish({
   // Focus goes back to a button that stays on the page (review r1 point 1).
   const historyBtn = useRef<HTMLButtonElement>(null);
   const publishBtn = useRef<HTMLButtonElement>(null);
-  const confirmBtn = useRef<HTMLButtonElement>(null);
-  // Focus moves into the confirm when it opens (judges PR #63 low).
-  useEffect(() => { if (panel === "publish") confirmBtn.current?.focus(); }, [panel]);
+  // Focus moves into the confirm when it opens: ReasonConfirm focuses its reason box (judges PR #63 low).
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
 
@@ -99,12 +99,12 @@ export function AdminPolicyPublish({
   };
 
   // At most one retry after a step-up code, so a failing step-up cannot loop.
-  async function run(retried = false): Promise<void> {
+  async function run(why: string, retried = false): Promise<void> {
     setSaving(true);
-    const r = await publish(row.policyType, row.locale, row.baselineVersion);
+    const r = await publish(row.policyType, row.locale, row.baselineVersion, why);
     setSaving(false);
     if (r === "ended") { ended.current(); return; }
-    if (r === "stepup" && !retried) { stepUp.current(() => void run(true)); return; }
+    if (r === "stepup" && !retried) { stepUp.current(() => void run(why, true)); return; }
     if (r === "stepup" || r === "failed") { setNote(X.failed); return; }
     if (r === "refused") { setNote(X.refused); return; }
     setPanel(null);
@@ -169,15 +169,19 @@ export function AdminPolicyPublish({
           </div>
         )}
         {panel === "publish" && !live && (
-          <form className="admin-form" onSubmit={(e) => { e.preventDefault(); if (!saving) { setNote(""); void run(); } }} onKeyDown={(e) => { if (e.key === "Escape" && !saving) { e.preventDefault(); setPanel(null); setNote(""); publishBtn.current?.focus(); } }} noValidate>
-            <p>{X.confirm(policy, lang, row.baselineVersion)}</p>
+          <ReasonConfirm
+            locale={locale} saving={saving} confirmLabel={X.confirmButton} savingLabel={X.saving} cancelLabel={X.cancel}
+            title={X.confirm(policy, lang, row.baselineVersion)}
+            preview={[
+              [guardCopy[locale].policy, `${policy} (${lang})`],
+              [guardCopy[locale].version, guardCopy[locale].change(row.publishedVersion ?? guardCopy[locale].none, row.baselineVersion)],
+            ]}
+            onConfirm={(why) => { setNote(""); void run(why); }}
+            onCancel={() => { setPanel(null); setNote(""); publishBtn.current?.focus(); }}
+          >
             {row.publishedVersion && row.publishedVersion !== row.baselineVersion && <p className="admin-error" role="note">{X.confirmReplaces(row.publishedVersion)}</p>}
             <p className="admin-hint">{X.confirmHint}</p>
-            <div className="admin-actions">
-              <button ref={confirmBtn} type="submit" className="admin-button" disabled={saving}>{saving ? X.saving : X.confirmButton}</button>
-              <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPanel(null); setNote(""); publishBtn.current?.focus(); }}>{X.cancel}</button>
-            </div>
-          </form>
+          </ReasonConfirm>
         )}
       </div>
     </div>

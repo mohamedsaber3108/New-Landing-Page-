@@ -48,8 +48,9 @@ const HASH = "pbkdf2-sha256$1$SECRETSALT$SECRETHASHVALUE";
 const iso = () => new Date().toISOString();
 let ip = 0;
 
-const get = (q = "", o: { cookie?: boolean; token?: boolean } = {}) => {
+const get = (q = "", o: { cookie?: boolean; token?: boolean; reason?: string | null } = {}) => {
   const headers: Record<string, string> = { "X-Real-IP": `10.94.${Math.floor(++ip / 250)}.${(ip % 250) + 1}` };
+  if (o.reason !== null) headers["x-export-reason"] = encodeURIComponent(o.reason ?? "weekly report"); // LM-ADM-13
   if (o.cookie) headers.cookie = `${SESSION_COOKIE}=${COOKIE}`;
   if (o.token) headers["x-admin-token"] = TOKEN;
   return exportRoute.GET(new Request(`https://x.test/api/v1/admin/leads/export${q}`, { headers }));
@@ -257,6 +258,25 @@ describe("audit", () => {
     expect(JSON.parse(rows[0].afterJson as string)).toEqual({ count: 2, truncated: false, status: "received" });
     const all = JSON.stringify(rows[0]);
     for (const data of ["Name1", "e1@example.org", "hello there", "USAM-E00001"]) expect(all).not.toContain(data);
+  });
+
+  it("a missing, short or long reason is 422: no file, no entry, no rate slot used", async () => {
+    await seedSession("admin", true);
+    for (const reason of [null, "", "abcd", "   abc   ", "a".repeat(201)]) {
+      const r = await get("", { cookie: true, reason });
+      expect(r.status, String(reason)).toBe(422);
+      expect(r.headers.get("content-type")).not.toContain("text/csv");
+    }
+    expect(exportAudit()).toHaveLength(0);
+    for (let i = 0; i < 10; i++) expect((await get("", { cookie: true })).status).toBe(200);
+  });
+
+  it("the reason is stored decoded and trimmed in the audit row, not in afterJson", async () => {
+    await seedSession("admin", true);
+    expect((await get("", { cookie: true, reason: "  سبب التقرير  " })).status).toBe(200);
+    const row = store.tables.admin_audit.find((a) => a.action === "leads:export" && a.result === "success") as unknown as { reason: string; afterJson: string };
+    expect(row.reason).toBe("سبب التقرير");
+    expect(row.afterJson).not.toContain("سبب");
   });
 
   it("the required audit write fails: 503, no CSV, no lead data, no entry", async () => {

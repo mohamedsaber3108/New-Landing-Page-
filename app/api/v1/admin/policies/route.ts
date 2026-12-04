@@ -11,6 +11,7 @@
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
 import { adminActor, auditFailed, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
+import { REASON_MESSAGE, reasonSchema } from "@/lib/api/reason";
 import { z } from "zod";
 import { listPolicyHistory, listPolicyOverview, publishPolicy, resolvePolicy } from "@/lib/legal/store";
 import { POLICY_TYPES, getPolicy, localizedPolicy, type Locale, type PolicyType } from "@/lib/legal/policies";
@@ -58,6 +59,7 @@ const publishSchema = z.object({
   policyType: z.enum(POLICY_TYPES as [string, ...string[]]),
   locale: z.enum(["en", "ar"]),
   version: z.string().trim().min(1).max(60),
+  reason: reasonSchema, // LM-ADM-13: required, 5 to 200 characters, trimmed
   effectiveAt: z.string().trim().max(40).nullish(),
   materialChange: z.boolean().optional(),
   content: z.record(z.string(), z.unknown()).optional(),
@@ -77,13 +79,14 @@ export async function POST(request: Request) {
   }
   const parsed = publishSchema.safeParse(raw);
   if (!parsed.success) {
-    return fail({ code: "validation_failed", message: "Invalid publish request.", requestId });
+    const badReason = parsed.error.issues.some((i) => i.path[0] === "reason");
+    return fail({ code: "validation_failed", message: badReason ? REASON_MESSAGE : "Invalid publish request.", requestId });
   }
 
   // Sensitive action (L-A2): the audit entry is written first; no entry, no publish.
   const target = { action: "policies:publish" as const, targetType: "policy", targetId: `${parsed.data.policyType}:${parsed.data.locale}` };
   const after = { version: parsed.data.version, materialChange: parsed.data.materialChange ?? false, effectiveAt: parsed.data.effectiveAt ?? null };
-  const auditDenied = await auditSensitive(request, requestId, { ...target, after });
+  const auditDenied = await auditSensitive(request, requestId, { ...target, after, reason: parsed.data.reason });
   if (auditDenied) return auditDenied;
 
   const result = await publishPolicy({
@@ -97,7 +100,7 @@ export async function POST(request: Request) {
     publishedBy: publisherOf(request),
   });
   if (!result.ok) {
-    await auditFailed(request, requestId, { ...target, after });
+    await auditFailed(request, requestId, { ...target, after, reason: parsed.data.reason });
     return fail({ code: "internal_error", message: result.message, requestId });
   }
   return ok({ published: true, version: result.version }, { status: 201, requestId, headers: NO_STORE });
