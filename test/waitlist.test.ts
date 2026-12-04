@@ -17,6 +17,7 @@ vi.mock("@/db", () => ({ getDb: () => store }));
 vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import { POST } from "@/app/api/v1/leads/route";
+import { POST as POST_ALIAS } from "@/app/api/enquiries/route";
 import { STAFF_LIST_FIELDS, listAllLeads } from "@/lib/api/leads";
 import { leadsToCsv } from "@/lib/api/leads-export";
 import { resetRateLimits } from "@/lib/api/rate-limit";
@@ -70,7 +71,7 @@ describe("waitlist kind (LM-NF-10)", () => {
     const res = await post({ ...valid, name: "Ignored Name", message: "Ignored message text here" });
     expect(res.status).toBe(201);
     const json = (await res.json()) as Json;
-    expect(json.data?.reference).toMatch(/^USAM-WL[A-Z2-9]{10}$/);
+    expect(json.data?.reference).toMatch(/^USAM-[A-Z0-9]{6}$/); // random, never derived from the email
     expect(store.tables.enquiries).toHaveLength(1);
     const row = store.tables.enquiries[0];
     expect(row.kind).toBe("waitlist");
@@ -167,5 +168,55 @@ describe("waitlist in the admin list and CSV (LM-NF-10)", () => {
     const csv = leadsToCsv(res.leads);
     expect(csv.split("\r\n")[0]).toBe("\uFEFF" + STAFF_LIST_FIELDS.join(","));
     expect(csv).toContain(",waitlist,");
+  });
+});
+
+describe("waitlist privacy (PR 84 review)", () => {
+  it("a repeat answers status received even after staff moved the row", async () => {
+    const first = (await (await post(valid)).json()) as Json;
+    store.tables.enquiries[0].status = "triaged";
+    const again = await post(valid);
+    expect(again.status).toBe(201);
+    const json = (await again.json()) as Json;
+    expect(json.data?.status).toBe("received");
+    expect(json.data?.reference).toBe(first.data?.reference);
+  });
+
+  it("two emails never share a reference, and a reference does not encode the email", async () => {
+    const a = (await (await post(valid)).json()) as Json;
+    resetRateLimits();
+    store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [] };
+    const b = (await (await post(valid)).json()) as Json;
+    // Same email + product on an empty store gets a fresh random reference.
+    expect(b.data?.reference).not.toBe(a.data?.reference);
+  });
+
+  it("the old /api/enquiries alias cannot create a waitlist row", async () => {
+    const res = await POST_ALIAS(
+      new Request("https://x.test/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-real-ip": "2.2.2.2" },
+        body: JSON.stringify({ kind: "waitlist", name: "Someone", email: "x@example.org", product: "kids", message: "A message long enough to pass." }),
+      }),
+    );
+    expect(res.status).toBeLessThan(500);
+    expect(store.tables.enquiries.filter((r) => r.kind === "waitlist")).toHaveLength(0);
+  });
+
+  it("works with an Idempotency-Key: a retry replays the same answer and keeps one row", async () => {
+    const send = () =>
+      POST(
+        new Request("https://x.test/api/v1/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-real-ip": "3.3.3.3", "Idempotency-Key": "wl-key-000000000001" },
+          body: JSON.stringify(valid),
+        }),
+      );
+    const a = await send();
+    const b = await send();
+    expect(a.status).toBe(201);
+    expect(b.status).toBe(201);
+    expect(((await b.json()) as Json).data?.reference).toBe(((await a.json()) as Json).data?.reference);
+    expect(store.tables.enquiries).toHaveLength(1);
   });
 });

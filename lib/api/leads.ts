@@ -7,6 +7,7 @@ import { and, desc, eq, lt } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   BUDGET_RANGES,
+  CONTACT_ENQUIRY_KINDS,
   ENQUIRY_KINDS,
   ENQUIRY_PRODUCTS,
   ENTERPRISE_ENQUIRY_TYPES,
@@ -74,7 +75,9 @@ export const structuredEnquirySchema = z
 export const createLeadSchema = z.object({
   name: z.string().trim().min(2, "name must be at least 2 characters").max(120),
   email: z.string().trim().toLowerCase().email("a valid email is required").max(254),
-  kind: z.enum(ENQUIRY_KINDS).default("general").catch("general"),
+  // "waitlist" is not accepted here (it would let a caller store a name and message on a
+  // waitlist row): only parseLeadInput makes one. An unknown or waitlist kind becomes "general".
+  kind: z.enum(CONTACT_ENQUIRY_KINDS).default("general").catch("general"),
   product: z.enum(ENQUIRY_PRODUCTS).nullish(),
   organization: z.string().trim().max(200).nullish(),
   locale: localeSchema,
@@ -87,7 +90,7 @@ export const createLeadSchema = z.object({
   structured: structuredEnquirySchema.optional(),
 });
 
-export type CreateLeadInput = z.infer<typeof createLeadSchema>;
+export type CreateLeadInput = Omit<z.infer<typeof createLeadSchema>, "kind"> & { kind: (typeof ENQUIRY_KINDS)[number] };
 
 /**
  * Waitlist signup (LM-NF-10): email, product, locale and the same acceptance
@@ -215,10 +218,11 @@ export async function createLead(args: {
     return dependencyError(error);
   }
 
-  // Waitlist: one row per email + product. The reference is derived from both,
-  // so a repeat finds the same row (lookup first, same 201 answer) and a parallel duplicate
-  // loses on the unique reference index (handled at the insert below).
-  let waitlistRef: string | null = null;
+  // Waitlist: one row per email + product. A repeat finds the stored row and gets the
+  // same 201 answer a new signup gets (status "received", its random reference), so the
+  // answer never tells a caller whether an email is already on a waitlist.
+  // shortcut: two exactly parallel first signups can both insert; staff see two rows.
+  // A repeat answers faster than a new signup (no write); the per-IP rate limit bounds that.
   if (input.kind === "waitlist") {
     if (!input.product) {
       return {
@@ -231,9 +235,8 @@ export async function createLead(args: {
         },
       };
     }
-    waitlistRef = await waitlistReference(input.email, input.product);
     try {
-      const existing = await findWaitlist(db, waitlistRef);
+      const existing = await findWaitlist(db, input.email, input.product);
       if (existing) return existing;
     } catch (error) {
       return dependencyError(error);
@@ -280,7 +283,7 @@ export async function createLead(args: {
   }
 
   // --- Durable write: lead + outbox event in one transaction ---------------
-  const reference = waitlistRef ?? newReference();
+  const reference = newReference();
   const eventId = `evt_${cryptoRandomId(20)}`;
   const s = input.structured;
   // Record a privacy ACKNOWLEDGEMENT timestamp only when the privacy policy is
@@ -411,15 +414,6 @@ export async function createLead(args: {
       ...consentInsertStatements(db, consentInputs),
     ]);
   } catch (error) {
-    // A parallel duplicate waitlist signup lost on the unique reference. The
-    // batch rolled back whole, so answer with the row that won.
-    if (waitlistRef) {
-      const existing = await findWaitlist(db, waitlistRef).catch(() => null);
-      if (existing) {
-        if (complete) await complete(201, JSON.stringify(existing.body)).catch(() => {});
-        return existing;
-      }
-    }
     return dependencyError(error);
   }
 
@@ -436,37 +430,23 @@ export async function createLead(args: {
   return { ok: true, status: 201, body: { ...body } };
 }
 
-const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-/** Same email + product always gives the same reference: "USAM-WL" + 10 characters from SHA-256 (50 bits). */
-export async function waitlistReference(email: string, product: string): Promise<string> {
-  const bytes = new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`waitlist\n${email}\n${product}`)),
-  );
-  let out = "";
-  for (let i = 0; i < 10; i++) out += REFERENCE_ALPHABET[bytes[i] % REFERENCE_ALPHABET.length];
-  return `USAM-WL${out}`;
-}
-
 /**
- * The stored waitlist row for this reference, answered exactly like a new signup (201),
- * so the status code never tells a caller whether an email is already on a waitlist.
- * The reference is derived from email + product; no public route looks a lead up by
- * reference (status reads are staff-only), so knowing it opens nothing.
+ * The stored waitlist row for this email + product, answered exactly like a new signup:
+ * 201, status "received", and the row's own random reference (never derived from the email).
  */
-async function findWaitlist(db: Db, reference: string): Promise<Extract<LeadResult, { ok: true }> | null> {
+async function findWaitlist(db: Db, email: string, product: string): Promise<Extract<LeadResult, { ok: true }> | null> {
   const rows = (await db
-    .select({ status: enquiries.status })
+    .select({ reference: enquiries.reference })
     .from(enquiries)
-    .where(eq(enquiries.reference, reference))
-    .limit(1)) as { status: string }[];
+    .where(and(eq(enquiries.kind, "waitlist"), eq(enquiries.email, email), eq(enquiries.product, product)))
+    .limit(1)) as { reference: string }[];
   if (!rows[0]) return null;
   return {
     ok: true,
     status: 201,
     body: {
-      reference,
-      status: rows[0].status,
+      reference: rows[0].reference,
+      status: "received",
       notificationStatus: notificationChannelConfigured() ? "pending" : "not_configured",
     },
   };
