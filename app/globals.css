@@ -365,3 +365,33 @@
 .legal-contact h2{font-size:1.15rem;margin:0 0 12px;color:var(--ink)}
 .legal-contact .contact-info-page{margin:0}
 @media print{.legal-contact{break-inside:avoid}}
+
+/* LM-FE-07 targets and focus (WCAG 2.5.8, 2.4.7). Later rules, same or higher specificity, so they win. */
+:where(select):focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.mobile-nav-sublink:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.usam-app input[type=checkbox],.usam-app input[type=radio]{inline-size:24px;block-size:24px}
+.nav-menu-chevron{min-inline-size:28px}
+.legal-toc a,.legal-related a,.legal-back a,.human-sitemap-grid a,.site-directory a,.platform-directory-links a,.cookie-links a,.contact-info-row a{display:inline-flex;align-items:center;min-block-size:24px}
+/* 320 px reflow: long headings wrap instead of being cut off by .usam-app overflow. */
+@media(max-width:600px){.usam-app :is(h1,h2,h3){overflow-wrap:anywhere}}
+
+/* LM-FE-07 print */
+@media print {
+  /* Header nav, intro, cookie banner and dialogs, floating buttons. */
+  .site-header, .desktop-nav, .mobile-nav, .nav-actions, .menu-button, .nav-menu-panel,
+  .discovery-strip, .intro-skip, .cookie-banner, .cookie-modal-backdrop, .cookie-modal,
+  .ai-connector, .connector-backdrop, .connector-panel, .guide-dialog, .skip-link {
+    display: none !important;
+  }
+  /* Decorative backgrounds (section washes, patterns, hero frame). */
+  .hero-reframe, .platform-chapter, .packages-section, .finish-section, .site-footer { background-image: none !important; }
+  .hero-reframe::before, .hero-reframe::after, .platform-chapter::after, .packages-section::after,
+  .finish-section::after, .site-footer::after { display: none !important; }
+  /* External links stay readable on paper. */
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 85%; overflow-wrap: anywhere; word-break: break-all; }
+  /* No page break inside a card. */
+  .legal-card, .platform-directory-card, .audience-grid a, .page-product-grid article, .explore-result,
+  .product-card, .package-card, .demo, .cookie-category, .page-assurance, .page-help, .journey-example,
+  .editorial-sections article, .faq-list details, .goal-ticket, .contact-info-page { break-inside: avoid; page-break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+}

@@ -123,6 +123,6 @@
   }
 }
 @media print {
-  .hero-reframe, .platform-chapter, .packages-section, .finish-section, .site-footer { animation: none; }
+  .hero-reframe, .platform-chapter, .packages-section, .finish-section, .site-footer { animation: none; background-image: none; }
   .hero-reframe::after, .platform-chapter::after, .packages-section::after, .finish-section::after, .site-footer::after { display: none; }
 }
