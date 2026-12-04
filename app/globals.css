@@ -413,3 +413,6 @@
 .explore-next { display: grid; gap: 8px; margin-top: 12px; }
 .explore-next p { margin: 0; }
 .explore-alternatives { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* PRS 88: a field error under its field (components/field-error.tsx). */
+.lead-field-error { display: block; font-size: .76rem; font-weight: 600; color: var(--ink); margin-top: 4px; }

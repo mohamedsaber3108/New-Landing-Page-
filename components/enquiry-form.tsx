@@ -11,6 +11,7 @@
 // post to the same canonical endpoint. No field is concatenated into message.
 
 import { newKeyBox, submitEnquiry } from "./enquiry-submit";
+import { FieldError, fieldA11y } from "./field-error";
 import { lazy, Suspense, type ComponentType, useEffect, useRef, useState } from "react";
 import {
   BUDGET_RANGES,
@@ -47,7 +48,7 @@ const common = {
     submitting: "Submitting…",
     successTitle: "Enquiry received",
     successBody: "Keep this reference for follow-up:",
-    notifyPending: "We will route it to the team shortly.",
+    notifyPending: "Your enquiry is saved. The notice to the team is queued.",
     notifyUnconfigured: "Notifications are not configured yet, so your enquiry is saved and queued for the team.",
     errorTitle: "We could not submit that",
     required: "Please complete the required fields.",
@@ -77,7 +78,7 @@ const common = {
     submitting: "جارٍ الإرسال…",
     successTitle: "تم استلام الطلب",
     successBody: "احتفظ بهذا الرقم المرجعي للمتابعة:",
-    notifyPending: "سنوجّهه إلى الفريق قريبًا.",
+    notifyPending: "تم حفظ طلبك. إشعار الفريق في قائمة الانتظار.",
     notifyUnconfigured: "لم تُفعّل الإشعارات بعد، لذا حُفظ طلبك وأُدرج في قائمة انتظار الفريق.",
     errorTitle: "تعذّر إرسال الطلب",
     required: "يرجى إكمال الحقول المطلوبة.",
@@ -159,6 +160,11 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
   useEffect(() => {
     if (errorMessage !== null) errorRef.current?.focus();
   }, [errorMessage, state]);
+
+  // Per-field errors from the API: aria-invalid + aria-describedby on the field, message under it.
+  const fe = state.kind === "error" ? state.fieldErrors : undefined;
+  const fp = (name: string) => fieldA11y(fe, locale, name, variant);
+  const fx = (name: string) => <FieldError fieldErrors={fe} locale={locale} name={name} idPrefix={variant} />;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -244,56 +250,66 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
         <div className="enquiry-grid">
           <label>
             {C.name}
-            <input name="name" type="text" required minLength={2} maxLength={120} autoComplete="name" />
+            <input name="name" type="text" required minLength={2} maxLength={120} autoComplete="name" {...fp("name")} />
+            {fx("name")}
           </label>
           <label>
             {C.email}
-            <input name="email" type="email" required maxLength={254} autoComplete="email" dir="ltr" />
+            <input name="email" type="email" required maxLength={254} autoComplete="email" dir="ltr" {...fp("email")} />
+            {fx("email")}
           </label>
           <label>
             {V.org}
-            <input name="organization" type="text" required maxLength={200} autoComplete="organization" />
+            <input name="organization" type="text" required maxLength={200} autoComplete="organization" {...fp("organization")} />
+            {fx("organization")}
           </label>
           <label>
             {C.role}
-            <input name="role" type="text" maxLength={120} autoComplete="organization-title" />
+            <input name="role" type="text" maxLength={120} autoComplete="organization-title" {...fp("role")} />
+            {fx("role")}
           </label>
           <label>
             {C.phone}
-            <input name="phone" type="tel" maxLength={40} autoComplete="tel" dir="ltr" placeholder="+20 1XX XXX XXXX" />
+            <input name="phone" type="tel" maxLength={40} autoComplete="tel" dir="ltr" placeholder="+20 1XX XXX XXXX" {...fp("phone")} />
+            {fx("phone")}
           </label>
           <label>
             {C.country}
-            <input name="country" type="text" maxLength={80} autoComplete="country-name" />
+            <input name="country" type="text" maxLength={80} autoComplete="country-name" {...fp("country")} />
+            {fx("country")}
           </label>
           <label>
             {V.type}
-            <select name="enquiryType" defaultValue="">
+            <select name="enquiryType" defaultValue="" {...fp("enquiryType")}>
               <option value="" disabled>{C.choose}</option>
               {typeOptions.map((o) => <option key={o} value={o}>{typeLabels[o] ?? o}</option>)}
             </select>
+            {fx("enquiryType")}
           </label>
           <label>
             {V.size} <span className="field-optional">({C.optional})</span>
-            <select name="participantRange" defaultValue="">
+            <select name="participantRange" defaultValue="" {...fp("participantRange")}>
               <option value="">{C.choose}</option>
               {PARTICIPANT_RANGES.map((r) => <option key={r} value={r}>{C.ranges[r] ?? r}</option>)}
             </select>
+            {fx("participantRange")}
           </label>
           <label>
             {C.timeline}
-            <select name="timeline" defaultValue="">
+            <select name="timeline" defaultValue="" {...fp("timeline")}>
               <option value="">{C.choose}</option>
               {TIMELINE_OPTIONS.map((tm) => <option key={tm} value={tm}>{C.timelines[tm] ?? tm}</option>)}
             </select>
+            {fx("timeline")}
           </label>
           {variant === "enterprise" && (
             <label>
               {variantCopy.enterprise[locale].budget} <span className="field-optional">({C.optional})</span>
-              <select name="budgetRange" defaultValue="">
+              <select name="budgetRange" defaultValue="" {...fp("budgetRange")}>
                 <option value="">{C.choose}</option>
                 {BUDGET_RANGES.map((b) => <option key={b} value={b}>{C.budgets[b] ?? b}</option>)}
               </select>
+              {fx("budgetRange")}
             </label>
           )}
         </div>
@@ -301,13 +317,15 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
         {variant === "government" && (
           <label>
             {variantCopy.government[locale].beneficiaries}
-            <textarea name="beneficiaries" maxLength={600} rows={2} />
+            <textarea name="beneficiaries" maxLength={600} rows={2} {...fp("beneficiaries")} />
+            {fx("beneficiaries")}
           </label>
         )}
 
         <label>
           {C.message}
-          <textarea name="message" required minLength={10} maxLength={4000} rows={5} />
+          <textarea name="message" required minLength={10} maxLength={4000} rows={5} {...fp("message")} />
+          {fx("message")}
         </label>
 
         <AcceptanceFields locale={locale} requirements={requirements} />

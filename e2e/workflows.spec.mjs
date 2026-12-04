@@ -93,11 +93,7 @@ test.describe("contact form", () => {
     expect(lead.kind).toBe("general");
   });
 
-  test("KNOWN GAP: field errors are linked to the field (aria-invalid + aria-describedby)", async ({ page }) => {
-    // Expected to fail today: the forms show one top-level alert only. When
-    // per-field errors are added this test starts passing and Playwright
-    // reports it, so remove test.fail() then.
-    test.fail();
+  test("field errors are linked to the field (aria-invalid + aria-describedby)", async ({ page }) => {
     await page.goto("/contact");
     const form = page.locator("section.lead-form form").first();
     await form.locator('[name="name"]').fill("E2E Gap");
