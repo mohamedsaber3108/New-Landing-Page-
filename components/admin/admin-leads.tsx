@@ -34,7 +34,13 @@ async function load(status: string, kind: string, before: string | null): Promis
   }
 }
 
-type Exported = { kind: "ok"; blob: Blob; name: string; truncated: boolean } | { kind: "ended" } | { kind: "stepup" } | { kind: "limited" } | { kind: "failed" };
+type Exported = { kind: "ok"; blob: Blob; name: string; truncated: boolean } | { kind: "ended" } | { kind: "stepup" } | { kind: "limited"; minutes?: number } | { kind: "failed" };
+
+/** Retry-After (seconds) as whole minutes, rounded up; undefined when missing or not a positive number. */
+export function retryMinutes(header: string | null): number | undefined {
+  const s = header === null || header.trim() === "" ? NaN : Number(header);
+  return Number.isFinite(s) && s > 0 ? Math.ceil(s / 60) : undefined;
+}
 
 /** GET /api/v1/admin/leads/export with the filters the list shows (permission leads:export, step-up). */
 async function fetchExport(status: string, kind: string): Promise<Exported> {
@@ -44,7 +50,7 @@ async function fetchExport(status: string, kind: string): Promise<Exported> {
   try {
     const res = await fetch(`/api/v1/admin/leads/export?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
-    if (res.status === 429) return { kind: "limited" };
+    if (res.status === 429) return { kind: "limited", minutes: retryMinutes(res.headers.get("retry-after")) };
     if (res.status === 403) {
       // Only the step-up refusal asks for a fresh code; any other 403 is a plain failure.
       const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
@@ -201,7 +207,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
       stepUp.current(() => void doExport(true));
       return;
     }
-    if (r.kind === "limited") { setExportNote(L.exportLimited); return; }
+    if (r.kind === "limited") { setExportNote(r.minutes ? L.exportLimitedIn(r.minutes) : L.exportLimited); return; }
     if (r.kind !== "ok") { setExportNote(L.exportFailed); return; }
     const url = URL.createObjectURL(r.blob);
     const a = document.createElement("a");

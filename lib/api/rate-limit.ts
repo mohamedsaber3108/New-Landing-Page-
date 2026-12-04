@@ -159,6 +159,18 @@ export function limitKey(
 }
 
 /**
+ * Give back one slot that limitKey reserved, when the work did not finish (e.g. a
+ * failed export). limitKey reserves at check time with a synchronous counter, which
+ * is atomic in one process, so parallel requests cannot pass the cap; releasing
+ * afterwards means only finished work keeps its slot. Only an existing, unexpired
+ * bucket is touched, so a release never creates a slot in a new window.
+ */
+export function releaseHit(name: LimitName, key: string): void {
+  const bucket = buckets.get(`${name}:${key}`);
+  if (bucket && bucket.resetAt > Date.now() && bucket.count > 0) bucket.count -= 1;
+}
+
+/**
  * Public routes: count this request for the caller's IP. Returns null when
  * allowed, or a ready 429 Response (with Retry-After). With no usable IP the
  * request is NOT limited (fail open): a missing proxy header must never turn
