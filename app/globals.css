@@ -408,3 +408,8 @@
   .site-header .nav-actions :is(.guide-trigger, .locale-button) { padding-inline: 9px; }
   .site-header .nav-actions { gap: 5px; }
 }
+
+/* LM-NF-02: next steps under an empty /explore search (no inline styles). */
+.explore-next { display: grid; gap: 8px; margin-top: 12px; }
+.explore-next p { margin: 0; }
+.explore-alternatives { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }

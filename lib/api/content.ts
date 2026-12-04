@@ -7,6 +7,7 @@
 // of the contract, not a limitation to hide.
 
 import { products, routes, type Product } from "@/data/products";
+import { normalizeSearch, synonymsFor, termIn, wordsOf } from "@/lib/search-synonyms";
 
 export type Locale = "en" | "ar";
 
@@ -225,14 +226,8 @@ function buildSearchIndex(): SearchDoc[] {
 
 const SEARCH_INDEX = buildSearchIndex();
 
-/** Normalize Arabic/か diacritics and case for forgiving matching. */
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFKC")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/[\u064B-\u065F]/g, "");
-}
+/** Forgiving matching (case, Arabic letter forms, diacritics, digits): see lib/search-synonyms.ts. */
+const normalize = normalizeSearch;
 
 export type SearchParams = {
   q: string;
@@ -263,6 +258,9 @@ export function searchPublic(params: SearchParams): {
 } {
   const limit = Math.min(Math.max(params.limit ?? 20, 1), 100);
   const q = normalize(params.q.trim());
+  // LM-NF-02: equal terms from the local synonym list (EN and AR). They only rank
+  // below a direct match and can only find entries that already exist in the index.
+  const synonyms = synonymsFor(q);
 
   let scored = SEARCH_INDEX.map((doc) => {
     const display = params.locale === "ar" ? doc.ar : doc.en;
@@ -273,6 +271,13 @@ export function searchPublic(params: SearchParams): {
     else if (title === q) score = 3;
     else if (title.startsWith(q)) score = 2;
     else if (haystack.includes(q)) score = 1;
+    else if (synonyms.length > 0) {
+      // Whole words only, so "code" never hits "decode" and "مرتب" never hits "مرتبط".
+      const titleWords = wordsOf(title);
+      const hayWords = wordsOf(haystack);
+      if (synonyms.some((s) => termIn(s, titleWords, title))) score = 0.8;
+      else if (synonyms.some((s) => termIn(s, hayWords, haystack))) score = 0.5;
+    }
     return { doc, display, score };
   }).filter((r) => r.score >= 0);
 
