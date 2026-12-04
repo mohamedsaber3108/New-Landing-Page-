@@ -6,7 +6,7 @@ import { ProductFacts, formatReviewed } from "@/components/product-facts";
 import { products, trustedDomain, type Product } from "@/data/products";
 import { leftoverLatin } from "../e2e/arabic-rule.mjs";
 
-const PRICE_LIKE = /[$€£]|\b(?:EGP|USD|EUR)\b|ج\.م|جنيه|دولار|يورو|per month|شهري/i;
+const PRICE_LIKE = /[$€£]|\b(?:EGP|USD|EUR|SAR|AED)\b|\b(?:free|pound|pounds)\b|\d+\s*(?:\/\s*mo|a month|per year)|ج\.م|جنيه|دولار|يورو|ريال|درهم|مجان|per month|شهري/i;
 const render = (product: Product, locale: "en" | "ar") => renderToStaticMarkup(createElement(ProductFacts, { product, locale }));
 const texts = (html: string) => [...html.matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter(Boolean);
 
@@ -36,7 +36,7 @@ describe("product facts card", () => {
   it("unknown account and no pricing page say check inside the product (EN)", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "en");
     expect(html.match(/check inside the product/g)).toHaveLength(2);
-    expect(html).toContain("Last reviewed");
+    expect(html).toContain("Checked against USAM records");
     expect(html).toContain("<time dateTime=\"2026-12-04\">4 December 2026</time>");
   });
 
@@ -81,5 +81,15 @@ describe("product facts card", () => {
     expect(formatReviewed("2026-01-31", "ar")).toBe("31 يناير 2026");
     expect(formatReviewed("soon", "en")).toBe("soon");
     expect(formatReviewed("2026-13-01", "en")).toBe("2026-13-01");
+  });
+});
+
+describe("pricing link guard", () => {
+  it("links only https URLs", async () => {
+    const { isHttps } = await import("@/components/product-facts");
+    expect(isHttps("https://education.usamif.com/pricing")).toBe(true);
+    expect(isHttps("http://education.usamif.com/pricing")).toBe(false);
+    expect(isHttps("javascript:alert(1)")).toBe(false);
+    expect(isHttps("not a url")).toBe(false);
   });
 });

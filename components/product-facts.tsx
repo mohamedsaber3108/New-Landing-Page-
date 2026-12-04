@@ -18,6 +18,15 @@ export function formatReviewed(iso: string, locale: Locale): string {
   return `${+m[3]} ${MONTHS[locale][+m[2] - 1]} ${m[1]}`;
 }
 
+/** Only an https URL is ever linked. */
+export function isHttps(url: string): boolean {
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function ProductFacts({ product, locale }: { product: Product; locale: Locale }) {
   const ar = locale === "ar";
   const unsure = ar ? "تحقق من داخل المنتج" : "check inside the product";
@@ -27,7 +36,7 @@ export function ProductFacts({ product, locale }: { product: Product; locale: Lo
     unknown: unsure,
   }[product.account];
   // Only a page on a trusted product host is linked; anything else falls back to "check inside the product".
-  const pricing = product.pricingUrl && trustedDomain(product.pricingUrl) !== "/" ? product.pricingUrl : null;
+  const pricing = product.pricingUrl && isHttps(product.pricingUrl) && trustedDomain(product.pricingUrl) !== "/" ? product.pricingUrl : null;
   return (
     <dl className="product-facts">
       <div><dt>{ar ? "المهمة" : "Task"}</dt><dd>{ar ? product.arabicTask : product.task}</dd></div>
@@ -45,7 +54,7 @@ export function ProductFacts({ product, locale }: { product: Product; locale: Lo
         </dd>
       </div>
       <div>
-        <dt>{ar ? "آخر مراجعة" : "Last reviewed"}</dt>
+        <dt>{ar ? "آخر تحقق من سجلات يوزم" : "Checked against USAM records"}</dt>
         <dd><time dateTime={product.reviewedAt}>{formatReviewed(product.reviewedAt, locale)}</time></dd>
       </div>
     </dl>

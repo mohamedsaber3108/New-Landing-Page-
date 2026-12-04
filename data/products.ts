@@ -24,7 +24,8 @@ export type Product = {
   account: AccountNeed;
   /** A real page on this product's own host, or null. Null shows "check inside the product". Never a price. */
   pricingUrl: string | null;
-  /** ISO date (YYYY-MM-DD) the fields above were last checked against the repo. */
+  /** ISO date (YYYY-MM-DD) the fields above were last checked against USAM records in this repo
+   * (not a product review). Update it whenever the facts are checked again. */
   reviewedAt: string;
 };
 
@@ -117,8 +118,8 @@ export const products: Product[] = [
     arabicCta: "استكشف الأطفال",
     arabicFeatures: ["المهام", "البرمجة", "الإنجليزية", "المشروعات", "الشخصيات"],
     // LM-NF-19 source: task and ages from description above. account and pricingUrl unknown (see education).
-    task: "Missions, stories, coding and English for ages 7–15.",
-    arabicTask: "مهام وقصص وبرمجة وإنجليزية للأعمار من 7 إلى 15 سنة.",
+    task: "Explore missions, stories, coding and English at ages 7–15.",
+    arabicTask: "استكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة.",
     account: "unknown",
     pricingUrl: null,
     reviewedAt: "2026-12-04",
