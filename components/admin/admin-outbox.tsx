@@ -107,8 +107,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
       </form>
       {busy ? <AdminState kind="loading" t={t} message={O.loading} />
         : failed ? <AdminState kind="error" t={t} message={O.failed} onRetry={retry} />
-        : <p className="admin-status" role="status" aria-live="polite">{O.count(rows.length)}</p>}
-      {!busy && !failed && rows.length === 0 && <AdminState kind="empty" t={t} message={O.empty} />}
+        : rows.length === 0 ? <AdminState kind="empty" t={t} message={O.empty} /> : <p className="admin-status" role="status" aria-live="polite">{O.count(rows.length)}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">

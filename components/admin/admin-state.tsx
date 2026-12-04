@@ -12,7 +12,7 @@ export type AdminStateKind = "loading" | "empty" | "error" | "forbidden" | "stal
 export function stateTime(value: Date | string | number, locale: AdminLocale): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(d);
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(d);
 }
 
 export function AdminState({ kind, t, locale = "en", message, onRetry, updatedAt }: {

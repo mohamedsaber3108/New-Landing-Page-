@@ -109,8 +109,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale
       </form>
       {busy ? <AdminState kind="loading" t={t} message={P.loading} />
         : failed ? <AdminState kind="error" t={t} message={P.failed} onRetry={retry} />
-        : <p className="admin-status" role="status" aria-live="polite">{P.count(rows.length)}</p>}
-      {!busy && !failed && rows.length === 0 && <AdminState kind="empty" t={t} message={P.empty} />}
+        : rows.length === 0 ? <AdminState kind="empty" t={t} message={P.empty} /> : <p className="admin-status" role="status" aria-live="polite">{P.count(rows.length)}</p>}
       {rows.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {rows.map((row) => {

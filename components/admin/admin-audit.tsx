@@ -139,8 +139,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
       </form>
       {busy ? <AdminState kind="loading" t={t} message={A.loading} />
         : failed ? <AdminState kind="error" t={t} message={A.failed} onRetry={retry} />
-        : <p className="admin-status" role="status" aria-live="polite">{A.count(rows.length)}</p>}
-      {!busy && !failed && rows.length === 0 && <AdminState kind="empty" t={t} message={A.empty} />}
+        : rows.length === 0 ? <AdminState kind="empty" t={t} message={A.empty} /> : <p className="admin-status" role="status" aria-live="polite">{A.count(rows.length)}</p>}
       {rows.length > 0 && (
         <ul className="admin-audit-list" role="list">
           {rows.map((row) => {
