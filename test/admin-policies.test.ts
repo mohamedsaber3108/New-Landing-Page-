@@ -65,7 +65,7 @@ describe("admin policies screen (O19-L11)", () => {
 
   it("the Policies tab and screen are shown only with policies:view", () => {
     const src = read("components/admin/admin-app.tsx");
-    expect(src).toContain('user.permissions.includes("policies:view") && (');
+    expect(src).toContain("adminNavGroups(user.permissions)"); // tab list gated per permission in lib/admin/copy.ts (test/admin-layout.test.ts)
     expect(src).toContain('section === "policies" && user.permissions.includes("policies:view")');
     expect(src).toContain("<AdminPolicies");
     expect(src).toContain("t.policies.tab");

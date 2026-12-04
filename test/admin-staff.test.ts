@@ -460,7 +460,7 @@ describe("admin staff screen (O19-L14a)", () => {
 
   it("the Staff tab and screen are shown only with staff:view", () => {
     const src = read("components/admin/admin-app.tsx");
-    expect(src).toContain('user.permissions.includes("staff:view") && (');
+    expect(src).toContain("adminNavGroups(user.permissions)"); // tab list gated per permission in lib/admin/copy.ts (test/admin-layout.test.ts)
     expect(src).toContain('section === "staff" && user.permissions.includes("staff:view")');
     expect(src).toContain("<AdminStaff");
   });

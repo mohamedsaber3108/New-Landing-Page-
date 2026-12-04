@@ -102,7 +102,8 @@ export type AdminCopy = {
     changeRole: string; roleLabel: string; sameRole: string; refusedRole: string;
     confirmRole: (name: string, from: string, to: string) => string; doneRole: (name: string, role: string) => string;
   };
-  tabs: { label: string; overview: string };
+  tabs: { label: string; overview: string; groups: Record<"work" | "people" | "system", string> };
+  env: { product: string; label: string; names: Record<"production" | "development" | "test", string> };
   states: { loading: string; empty: string; error: string; forbidden: string; stale: string; retry: string; lastUpdated: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
@@ -433,7 +434,8 @@ const en: AdminCopy = {
     confirmRole: (name, from, to) => `Change ${name} from ${from} to ${to}? They are signed out now and get the new access when they sign in again.`,
     doneRole: (name, role) => `${name} is now ${role}.`,
   },
-  tabs: { label: "Staff sections", overview: "Overview" },
+  tabs: { label: "Staff sections", overview: "Overview", groups: { work: "Work", people: "People and privacy", system: "System" } },
+  env: { product: "USAM portal admin", label: "Environment", names: { production: "Production", development: "Development", test: "Test" } },
   states: {
     loading: "Loading…",
     empty: "Nothing to show yet.",
@@ -811,7 +813,8 @@ const ar: AdminCopy = {
     confirmRole: (name, from, to) => `تغيير دور ${name} من ${from} إلى ${to}؟ سيتم إنهاء جلسة هذا الحساب الآن، وتسري الصلاحيات الجديدة عند الدخول مجددًا.`,
     doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
-  tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
+  tabs: { label: "أقسام الموظفين", overview: "نظرة عامة", groups: { work: "العمل", people: "الأشخاص والخصوصية", system: "النظام" } },
+  env: { product: "إدارة بوابة يوزم", label: "البيئة", names: { production: "الإنتاج", development: "التطوير", test: "الاختبار" } },
   states: {
     loading: "جارٍ التحميل…",
     empty: "لا يوجد شيء لعرضه بعد.",
@@ -873,6 +876,27 @@ export const adminCopy: Record<AdminLocale, AdminCopy> = { en, ar };
 /** Same as lib/api/staff-session.ts SESSION_IDLE_MS (test checks it). Kept here so the browser bundle needs no server code. */
 export const ADMIN_IDLE_MS = 30 * 60_000;
 export const ADMIN_WARN_BEFORE_MS = 2 * 60_000;
+
+export type AdminSection = "overview" | "leads" | "privacy" | "consent" | "outbox" | "policies" | "health" | "staff" | "audit";
+
+// Nav groups (LM-ADM-10c). Each section keeps the permission the shell already
+// checks; Overview needs none. A group with no visible section is dropped.
+const NAV_GROUPS: { id: "work" | "people" | "system"; sections: [AdminSection, Permission | null][] }[] = [
+  { id: "work", sections: [["overview", null], ["leads", "leads:view"]] },
+  { id: "people", sections: [["privacy", "privacy_requests:view"], ["consent", "consent:view"], ["staff", "staff:view"]] },
+  { id: "system", sections: [["outbox", "outbox:view"], ["health", "health:view"], ["audit", "audit:view"], ["policies", "policies:view"]] },
+];
+
+export function adminNavGroups(permissions: readonly Permission[]): { id: "work" | "people" | "system"; sections: AdminSection[] }[] {
+  return NAV_GROUPS
+    .map((g) => ({ id: g.id, sections: g.sections.filter(([, p]) => p === null || permissions.includes(p)).map(([s]) => s) }))
+    .filter((g) => g.sections.length > 0);
+}
+
+/** Environment word for the top bar. shortcut: only NODE_ENV is known to the browser bundle, so a staging copy built for production says Production; add a build-time name if that matters. */
+export function adminEnvName(mode: string | undefined): "production" | "development" | "test" {
+  return mode === "production" ? "production" : mode === "test" ? "test" : "development";
+}
 
 /** Arabic-Indic and Eastern Arabic-Indic digits to 0-9 (the server does the same). */
 export function westernDigits(text: string): string {
