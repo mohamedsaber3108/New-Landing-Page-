@@ -8,7 +8,7 @@
 
 import { fail, newRequestId } from "@/lib/api/envelope";
 import { adminActor, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
-import { limitKey, recordHit } from "@/lib/api/rate-limit";
+import { limitKey, releaseHit } from "@/lib/api/rate-limit";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import { EXPORT_MAX_ROWS, listAllLeads } from "@/lib/api/leads";
 import { leadsToCsv } from "@/lib/api/leads-export";
@@ -33,17 +33,20 @@ export async function GET(request: Request) {
   }
 
   // O19-L09b: 10 exports an hour per staff user (the break-glass token is its own bucket).
-  // Checked here without counting (peek). A try is counted only once the audit row is
-  // written, right before the file goes out, so refused, invalid and failed (503) tries
-  // do not use it up. Parallel requests may all pass the peek (see recordHit).
+  // The slot is reserved here (a synchronous count, so parallel requests cannot pass the
+  // cap) after the auth and filter checks, so refused and invalid tries never take one.
+  // A failed read or audit gives it back, so only delivered files keep a slot.
   const actor = adminActor(request);
   const capKey = actor?.type === "staff" ? `u${actor.id}` : "break_glass";
-  const limited = limitKey(request, "leadsExport", capKey, requestId, { count: false });
+  const limited = limitKey(request, "leadsExport", capKey, requestId);
   if (limited) return limited;
 
   // One extra row tells whether the cap cut the list.
   const result = await listAllLeads({ kind, status, limit: EXPORT_MAX_ROWS + 1 });
-  if (!result.ok) return fail({ code: result.error.code, message: result.error.message, requestId });
+  if (!result.ok) {
+    releaseHit("leadsExport", capKey);
+    return fail({ code: result.error.code, message: result.error.message, requestId });
+  }
   const truncated = result.leads.length > EXPORT_MAX_ROWS;
   const leads = truncated ? result.leads.slice(0, EXPORT_MAX_ROWS) : result.leads;
 
@@ -52,8 +55,10 @@ export async function GET(request: Request) {
     targetType: "leads",
     after: { count: leads.length, truncated, ...(kind ? { kind } : {}), ...(status ? { status } : {}) },
   });
-  if (auditDenied) return auditDenied;
-  recordHit("leadsExport", capKey); // delivered: now it counts
+  if (auditDenied) {
+    releaseHit("leadsExport", capKey);
+    return auditDenied;
+  }
 
   const day = new Date().toISOString().slice(0, 10);
   return new Response(leadsToCsv(leads), {

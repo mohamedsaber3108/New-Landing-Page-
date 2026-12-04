@@ -159,14 +159,15 @@ export function limitKey(
 }
 
 /**
- * Count one hit for `key` without checking. Pair it with `limitKey(..., { count: false })`
- * (the peek) to count only work that finished, e.g. a delivered export.
- * shortcut: peek and record are two steps, so parallel requests can all pass the
- * peek before any records (a few extra files past the cap). Fine for one process
- * with in-memory counters; use an atomic shared counter if the site runs on many.
+ * Give back one slot that limitKey reserved, when the work did not finish (e.g. a
+ * failed export). limitKey reserves at check time with a synchronous counter, which
+ * is atomic in one process, so parallel requests cannot pass the cap; releasing
+ * afterwards means only finished work keeps its slot. Only an existing, unexpired
+ * bucket is touched, so a release never creates a slot in a new window.
  */
-export function recordHit(name: LimitName, key: string): void {
-  liveBucket(`${name}:${key}`, RATE_LIMITS[name], Date.now()).count += 1;
+export function releaseHit(name: LimitName, key: string): void {
+  const bucket = buckets.get(`${name}:${key}`);
+  if (bucket && bucket.resetAt > Date.now() && bucket.count > 0) bucket.count -= 1;
 }
 
 /**

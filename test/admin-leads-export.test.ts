@@ -311,6 +311,23 @@ describe("rate cap (10 an hour per staff user)", () => {
     expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
   });
 
+  it("parallel requests at cap minus 1: one 200 and one 429 (the slot is reserved at check time)", async () => {
+    await seedSession("admin", true);
+    for (let i = 0; i < 9; i++) expect((await get("", { cookie: true })).status).toBe(200);
+    const statuses = (await Promise.all([get("", { cookie: true }), get("", { cookie: true })])).map((r) => r.status).sort();
+    expect(statuses).toEqual([200, 429]);
+  });
+
+  it("at cap minus 1, a failed audit gives the slot back", async () => {
+    await seedSession("admin", true);
+    for (let i = 0; i < 9; i++) expect((await get("", { cookie: true })).status).toBe(200);
+    auditFault.on = true;
+    expect((await get("", { cookie: true })).status).toBe(503);
+    auditFault.on = false;
+    expect((await get("", { cookie: true })).status).toBe(200); // the 10th slot came back
+    expect((await get("", { cookie: true })).status).toBe(429);
+  });
+
   it("retryMinutes rounds Retry-After seconds up and ignores a missing or bad value", () => {
     expect(retryMinutes("1")).toBe(1);
     expect(retryMinutes("60")).toBe(1);
