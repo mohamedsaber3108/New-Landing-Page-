@@ -1,0 +1,7 @@
+/* LM-NF-19: facts on a product destination card (components/product-facts.tsx). */
+.product-facts { margin: 1rem 0 0; display: grid; gap: 0.5rem; font-size: 0.9rem; }
+.product-facts > div { display: grid; gap: 0.1rem; }
+.product-facts dt { font-weight: 600; color: var(--ink-soft); }
+.product-facts dd { margin: 0; }
+.product-facts a { display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: underline; }
+.product-facts .new-tab-note { margin-inline-start: 0.25rem; color: var(--ink-soft); }
