@@ -46,6 +46,15 @@ is hidden, hover lift is off, and dialogs and drawers do not animate.
 | Legal | Hover on cards, header blur, cookie dialog; print shows everything |
 | Admin | Short fades (150ms), card rise, toasts, modal, hover on buttons and tabs; no glow |
 
+## Hero background (LM-FE-05)
+
+The hero has two soft colour washes that drift sideways very slowly. One cycle is
+32 seconds, back and forth, three passes and then it stops (`usam-hero-wash` in `app/backgrounds.css`). Only
+`background-position` moves, only on the hero box, and only inside
+`@media (prefers-reduced-motion: no-preference)`. With reduced motion the washes
+stand still in the middle and no animation runs. The other sections have still
+backgrounds. Colours and contrast are in `docs/backgrounds.md`.
+
 ## Known limits
 
 Closing the mega-menu is instant. Add an exit animation if the panel stays mounted.

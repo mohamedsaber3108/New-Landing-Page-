@@ -1,0 +1,128 @@
+/* LM-FE-05: section backgrounds. CSS only, no image file, no raster, no script.
+   Colours: only the variables globals.css already defines (--accent, --accent-2,
+   --surface and the dark-theme values), so light and dark follow the theme.
+   Default taken, owner may change: the brand colour set is an open owner decision.
+   Each section gets (1) a soft gradient on its own box and (2) an inline SVG
+   pattern on ::after (position absolute, inset 0, z-index -1, pointer-events none).
+   The SVG is used as a mask, so its colour comes from a variable, not from the file.
+   Nothing here sets a size, margin, padding or display: no layout shift.
+   Contrast budget: at most 8% accent plus 4% accent-2 on the same pixel.
+   Worst text pair (light): --accent on that mix, 4.66:1. See docs/backgrounds.md. */
+
+.hero-reframe,
+.platform-chapter,
+.packages-section,
+.finish-section,
+.site-footer {
+  position: relative;
+  isolation: isolate;
+  --bg-wash: var(--accent);
+  --bg-wash-2: var(--accent-2);
+  --bg-pat: var(--accent);
+  --bg-fade: radial-gradient(ellipse 50% 80% at 50% 30%, black, transparent);
+}
+.platform-chapter:is(.career, .kids) {
+  --bg-wash: var(--accent-2);
+  --bg-wash-2: var(--accent);
+  --bg-pat: var(--accent-2);
+}
+
+/* Hero: two soft washes on the section box. Image is 130% wide so a slow
+   horizontal drift is possible; both washes end inside the box (no hard edge). */
+.hero-reframe {
+  --bg-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.2'/%3E%3C/svg%3E");
+  --bg-tile: 24px;
+  background-image:
+    radial-gradient(ellipse 20% 38% at 50% 45%, color-mix(in srgb, var(--bg-wash) 4%, transparent), transparent),
+    radial-gradient(ellipse 14% 28% at 60% 68%, color-mix(in srgb, var(--bg-wash-2) 4%, transparent), transparent);
+  background-repeat: no-repeat;
+  background-size: 130% 100%;
+  background-position: 50% 0;
+}
+[dir="rtl"] .hero-reframe {
+  background-image:
+    radial-gradient(ellipse 20% 38% at 50% 45%, color-mix(in srgb, var(--bg-wash) 4%, transparent), transparent),
+    radial-gradient(ellipse 14% 28% at 40% 68%, color-mix(in srgb, var(--bg-wash-2) 4%, transparent), transparent);
+}
+
+/* Products: accent wash, diamond lattice (symmetric, so RTL needs no mirror).
+   Career and Kids chapters swap to the gold accent. */
+.platform-chapter {
+  --bg-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 1 27 14 14 27 1 14Z' fill='none' stroke='black'/%3E%3C/svg%3E");
+  --bg-tile: 28px;
+  background-image: radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--bg-wash) 4%, transparent), transparent);
+}
+
+/* Packages: gold wash, plus signs (symmetric). */
+.packages-section {
+  --bg-wash: var(--accent-2);
+  --bg-pat: var(--accent-2);
+  --bg-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 11v10M11 16h10' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E");
+  --bg-tile: 32px;
+  background-image: radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--bg-wash) 4%, transparent), transparent);
+}
+
+/* Contact and next step (the closing "Your next step" band with the contact route):
+   accent wash, gold rings (symmetric). */
+.finish-section {
+  --bg-pat: var(--accent-2);
+  --bg-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='black'%3E%3Ccircle cx='20' cy='20' r='14'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  --bg-tile: 40px;
+  background-image: radial-gradient(ellipse 50% 70% at 50% 100%, color-mix(in srgb, var(--bg-wash) 4%, transparent), transparent);
+}
+
+/* Footer band: lighter, 3% each. Fine grid (symmetric). */
+.site-footer {
+  --bg-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M0 .5H32M.5 0V32' fill='none' stroke='black'/%3E%3C/svg%3E");
+  --bg-tile: 32px;
+  background-image: radial-gradient(ellipse 50% 90% at 50% 100%, color-mix(in srgb, var(--bg-wash) 3%, transparent), transparent);
+}
+
+/* Pattern layer. Needs mask-composite; without it the pattern is skipped and
+   only the gradients show. The fade keeps the pattern off the box edges. */
+@supports ((mask-composite: intersect) or (-webkit-mask-composite: source-in)) {
+  .hero-reframe::after,
+  .platform-chapter::after,
+  .packages-section::after,
+  .finish-section::after,
+  .site-footer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--bg-pat) 4%, transparent);
+    -webkit-mask-image: var(--bg-svg), var(--bg-fade);
+    mask-image: var(--bg-svg), var(--bg-fade);
+    -webkit-mask-size: var(--bg-tile) var(--bg-tile), 100% 100%;
+    mask-size: var(--bg-tile) var(--bg-tile), 100% 100%;
+    -webkit-mask-repeat: repeat, no-repeat;
+    mask-repeat: repeat, no-repeat;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .site-footer::after {
+    background-color: color-mix(in srgb, var(--bg-pat) 3%, transparent);
+  }
+}
+
+/* Slow hero drift: 32 s, three passes then it stops (decorative, 4% opacity), only when the visitor has not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-reframe {
+    animation: usam-hero-wash 32s ease-in-out 3 alternate forwards;
+  }
+}
+@keyframes usam-hero-wash {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-reframe {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
+@media print {
+  .hero-reframe, .platform-chapter, .packages-section, .finish-section, .site-footer { animation: none; }
+  .hero-reframe::after, .platform-chapter::after, .packages-section::after, .finish-section::after, .site-footer::after { display: none; }
+}
