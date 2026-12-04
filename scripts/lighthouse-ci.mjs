@@ -40,13 +40,13 @@ async function chromePath() {
   }
 }
 
-const chrome = await chromeLauncher.launch({
-  chromePath: await chromePath(),
-  chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"],
-});
-
 const rows = [];
+let chrome;
 try {
+  chrome = await chromeLauncher.launch({
+    chromePath: await chromePath(),
+    chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"],
+  });
   for (const path of pages) {
     for (const preset of PRESETS) {
       const row = { path, preset: preset.name };
@@ -63,8 +63,11 @@ try {
       rows.push(row);
     }
   }
+} catch (error) {
+  // Chrome could not start: record it as one row so report-only mode still exits 0.
+  rows.push({ path: "*", preset: "*", error: error instanceof Error ? error.message : String(error) });
 } finally {
-  await chrome.kill();
+  if (chrome) await chrome.kill();
 }
 
 const fmt = (v, d) => (typeof v === "number" ? v.toFixed(d) : "n/a");

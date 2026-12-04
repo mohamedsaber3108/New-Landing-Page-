@@ -143,6 +143,8 @@ jobs:
   lighthouse:
     name: lighthouse (report-only)
     runs-on: ubuntu-24.04
+    # Report-only: an install or Chrome start failure must not turn the run red either.
+    continue-on-error: true
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4.2.2

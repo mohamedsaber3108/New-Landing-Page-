@@ -1,6 +1,6 @@
 // @vitest-environment node
 // LM-FE-13 / LM-TST-07: the performance gate stays wired in CI.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -27,6 +27,9 @@ describe("performance gate wiring", () => {
     expect(block).toMatch(/actions\/upload-artifact@v\d+\.\d+\.\d+/);
     expect(block).toContain("if: always()");
     expect(block).toContain("lighthouse-summary.json");
+    expect(block).toContain("continue-on-error: true");
+    expect(block).toContain("node scripts/lighthouse-ci.mjs");
+    expect(existsSync(join(root, "scripts/lighthouse-ci.mjs")), "lighthouse script exists").toBe(true);
   });
 
   it("does not add lighthouse to package.json", () => {
@@ -41,7 +44,8 @@ describe("performance gate wiring", () => {
     for (const p of ["/for-individuals", "/for-enterprises", "/government", "/explore", "/how-it-works", "/faq", "/trust"]) {
       expect(spec).toContain(`"${p}"`);
     }
-    expect(spec).toContain('"en", "ar"');
+    expect(spec).toMatch(/LOCALES = \[\s*"en",\s*"ar"\s*\]/);
+    expect(spec).toContain("browser.newContext");
     expect(spec).toContain("hadRecentInput");
     expect(job("e2e")).toContain("playwright test --config e2e/playwright.config.mjs");
   });
