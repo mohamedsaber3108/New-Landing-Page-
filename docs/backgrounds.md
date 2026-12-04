@@ -26,7 +26,7 @@ background. The Contact page form is not changed.
 
 ## Motion
 
-Hero only: 32 s, `background-position`, off under `prefers-reduced-motion`.
+Hero only: 32 s, three passes then it stops, `background-position`, off under `prefers-reduced-motion`.
 See `docs/motion.md`.
 
 ## Right to left
@@ -47,8 +47,8 @@ Worst case on any pixel: 8% `--accent` plus 4% `--accent-2` over `--surface`.
 their own solid background, so the layer is behind them. `test/backgrounds.test.ts`
 recomputes this from `app/globals.css`.
 
-Existing, not changed here: `.site-footer small` uses #6e8580 (about 3.7:1 on
-`--surface` before this change).
+Existing, not changed here: `.site-footer small` already uses `var(--ink-soft)`
+(a later rule in app/globals.css overrides the old #6e8580), so it keeps 4.5:1 on the 3% footer tint.
 
 ## Limits
 

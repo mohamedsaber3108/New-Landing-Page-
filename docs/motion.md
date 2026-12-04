@@ -49,7 +49,7 @@ is hidden, hover lift is off, and dialogs and drawers do not animate.
 ## Hero background (LM-FE-05)
 
 The hero has two soft colour washes that drift sideways very slowly. One cycle is
-32 seconds, back and forth (`usam-hero-wash` in `app/backgrounds.css`). Only
+32 seconds, back and forth, three passes and then it stops (`usam-hero-wash` in `app/backgrounds.css`). Only
 `background-position` moves, only on the hero box, and only inside
 `@media (prefers-reduced-motion: no-preference)`. With reduced motion the washes
 stand still in the middle and no animation runs. The other sections have still

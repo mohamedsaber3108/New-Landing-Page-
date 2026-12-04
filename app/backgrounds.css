@@ -106,10 +106,10 @@
   }
 }
 
-/* Slow hero drift: 32 s, only when the visitor has not asked for less motion. */
+/* Slow hero drift: 32 s, three passes then it stops (decorative, 4% opacity), only when the visitor has not asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-reframe {
-    animation: usam-hero-wash 32s ease-in-out infinite alternate;
+    animation: usam-hero-wash 32s ease-in-out 3 alternate forwards;
   }
 }
 @keyframes usam-hero-wash {
