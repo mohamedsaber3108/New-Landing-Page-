@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { AdminApp } from "@/components/admin/admin-app";
 import { adminCopy, adminEnvName, adminNavGroups } from "@/lib/admin/copy";
 import { PERMISSIONS, ROLE_PERMISSIONS } from "@/lib/api/staff-permissions";
+import type { Permission } from "@/lib/api/staff-permissions";
 
 const css = readFileSync("app/admin/admin.css", "utf8");
 
@@ -75,5 +76,25 @@ describe("admin.css", () => {
     const part = css.slice(start, end);
     expect(part).toContain("border-inline-end");
     expect(part).not.toMatch(/(margin|padding|border)-(left|right)|[\s{;](left|right)\s*:|text-align\s*:\s*(left|right)/);
+  });
+});
+
+// Same permission per tab as the render guards in components/admin/admin-app.tsx.
+const TAB_PERMISSION = {
+  "leads:view": "leads", "privacy_requests:view": "privacy", "consent:view": "consent", "staff:view": "staff",
+  "outbox:view": "outbox", "health:view": "health", "audit:view": "audit", "policies:view": "policies",
+} as const;
+const shown = (p: readonly Permission[]) => adminNavGroups(p).flatMap((g) => g.sections);
+
+describe("each tab keeps its own permission", () => {
+  it("one permission shows Overview plus exactly that tab", () => {
+    for (const [p, s] of Object.entries(TAB_PERMISSION)) expect(shown([p as Permission])).toEqual(["overview", s]);
+  });
+
+  it("every role sees exactly the tabs its permissions allow", () => {
+    for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
+      const want = ["overview", ...Object.entries(TAB_PERMISSION).filter(([p]) => perms.includes(p as Permission)).map(([, s]) => s)];
+      expect([...shown(perms)].sort(), role).toEqual(want.sort());
+    }
   });
 });

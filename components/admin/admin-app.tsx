@@ -461,9 +461,6 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                   </div>
                 ))}
               </nav>
-
-
-
               {section === "audit" && user.permissions.includes("audit:view")
                 ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "privacy" && user.permissions.includes("privacy_requests:view")
