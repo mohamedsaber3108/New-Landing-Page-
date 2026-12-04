@@ -11,7 +11,7 @@
 // post to the same canonical endpoint. No field is concatenated into message.
 
 import { newKeyBox, submitEnquiry } from "./enquiry-submit";
-import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useEffect, useRef, useState } from "react";
 import {
   BUDGET_RANGES,
   ENTERPRISE_ENQUIRY_TYPES,
@@ -152,6 +152,13 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
   const [state, setState] = useState<FormState>({ kind: "idle" });
   const requirements = useLegalRequirements();
   const keyBox = useRef(newKeyBox());
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  // After a failed send, move focus to the error at the top of the form, so a sighted
+  // keyboard user at the submit button sees it (the role=alert still announces it).
+  const errorMessage = state.kind === "error" ? state.message : null;
+  useEffect(() => {
+    if (errorMessage !== null) errorRef.current?.focus();
+  }, [errorMessage, state]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -231,7 +238,7 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
       <h2>{V.heading}</h2>
       <p className="lead-intro">{V.intro}</p>
       {state.kind === "error" && (
-        <p className="lead-error" role="alert"><strong>{C.errorTitle}:</strong> {isolateLtr(state.message)}</p>
+        <p ref={errorRef} tabIndex={-1} className="lead-error" role="alert"><strong>{C.errorTitle}:</strong> {isolateLtr(state.message)}</p>
       )}
       <form onSubmit={handleSubmit} noValidate>
         <div className="enquiry-grid">
