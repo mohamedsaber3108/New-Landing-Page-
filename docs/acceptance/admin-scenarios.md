@@ -2,7 +2,7 @@
 
 The original S-01..S-14 list from the input pack (B4-061) was not found in this repo,
 in `docs/`, in `.usam-ops/plan/` or in the status outputs. The numbering below is this
-repo's own subset. Rename the IDs if the owner supplies the source list.
+repo's own subset, local numbering (LM-TST-04-S01 to S14); these are NOT the source IDs. Rename them if the owner supplies the source list.
 
 Run: `npx vitest run test/admin-acceptance.test.ts test/admin-acceptance-sql.test.ts`.
 Browser part (CI e2e job): `e2e/admin-acceptance.spec.mjs`.
@@ -11,7 +11,7 @@ Browser part (CI e2e job): `e2e/admin-acceptance.spec.mjs`.
 |---|---|---|---|---|
 | S-01 | Denied API: a role without the permission gets 403 with only `error`, never 200 with empty data | yes, every admin read route | `test/admin-acceptance.test.ts` "S-01: ..." | pass |
 | S-02 | Unauthenticated call: 401 with a token configured, 403 when none is (fail closed); unknown cookie 401 | yes | `test/admin-acceptance.test.ts` "S-02: ..." | pass |
-| S-03 | Hidden URL: a lower role does not see the tab, and the API URL typed in the address bar shows an error, no data | yes (browser) | `e2e/admin-acceptance.spec.mjs` "S-03 ..."; API side is S-01 | pass in CI e2e |
+| S-03 | Hidden URL: a lower role does not see the tab, and the API URL typed in the address bar shows an error, no data | yes (browser) | `e2e/admin-acceptance.spec.mjs` "S-03 ..."; API side is S-01 | pass in CI e2e (run at eb2a947) |
 | S-04 | Self-escalation: nobody raises or changes their own role; Admin and Agent get 403 | yes | `test/admin-acceptance.test.ts` and `test/admin-acceptance-sql.test.ts` "S-04: ..." | pass |
 | S-05 | Last owner: the last active Super Admin cannot be demoted or disabled (real SQLite, route level) | yes | `test/admin-acceptance-sql.test.ts` "S-05: ..." | pass |
 | S-06 | Export refusal: no `leads:export`, no fresh MFA, no reason, 11th export in an hour | yes | `test/admin-acceptance.test.ts` "S-06: ..." | pass |

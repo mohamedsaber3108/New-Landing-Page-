@@ -13,6 +13,7 @@ const ENV = (globalThis as { process?: { env?: Record<string, string | undefined
 const KEY = "q".repeat(40); // test-only
 const TOKEN = "t".repeat(48); // test-only
 const ORIGIN = "https://x.test";
+const ORIGINAL_ENV = { USAM_AUDIT_HMAC_KEY: ENV.USAM_AUDIT_HMAC_KEY, USAM_ADMIN_TOKEN: ENV.USAM_ADMIN_TOKEN };
 
 const state: { sqlite: DatabaseSyncType } = { sqlite: new DatabaseSync(":memory:") };
 function exec(sqlText: string, params: unknown[], method: string) {
@@ -83,8 +84,11 @@ beforeEach(async () => {
   delete ENV.USAM_ADMIN_TOKEN;
 });
 afterEach(() => {
-  delete ENV.USAM_AUDIT_HMAC_KEY;
-  delete ENV.USAM_ADMIN_TOKEN;
+  // Put back what the environment had before this file ran.
+  for (const [k, v] of Object.entries(ORIGINAL_ENV)) {
+    if (v === undefined) delete ENV[k];
+    else ENV[k] = v;
+  }
 });
 
 describe("S-04 self-escalation (real SQLite)", () => {

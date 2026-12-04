@@ -38,6 +38,8 @@ import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as exportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
+import * as outboxProcessRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { ListStatus } from "@/components/admin/admin-state";
 import { adminCopy } from "@/lib/admin/copy";
@@ -167,6 +169,37 @@ describe("S-01 denied API", () => {
         expect((await r.handler(req(r.path, { cookie }))).status).toBe(200);
       });
     }
+  }
+});
+
+// Writes: a Lead Inbox Agent lacks each of these permissions (checked below against roleHas).
+type Write = { name: string; key: keyof typeof ROUTE_PERMISSIONS; path: string; method: string; handler: Handler };
+const WRITES: Write[] = [
+  { name: "privacy PATCH", key: "PATCH /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", method: "PATCH", handler: privacyRoute.PATCH },
+  { name: "outbox process", key: "POST /api/v1/admin/outbox/process", path: "/api/v1/admin/outbox/process", method: "POST", handler: outboxProcessRoute.POST },
+  { name: "policies publish", key: "POST /api/v1/admin/policies", path: "/api/v1/admin/policies", method: "POST", handler: policiesRoute.POST },
+  { name: "staff PATCH", key: "PATCH /api/v1/admin/staff", path: "/api/v1/admin/staff", method: "PATCH", handler: staffRoute.PATCH },
+  { name: "staff invite", key: "POST /api/v1/admin/staff/invite", path: "/api/v1/admin/staff/invite", method: "POST", handler: staffInviteRoute.POST },
+  { name: "staff invite reissue", key: "POST /api/v1/admin/staff/invite/reissue", path: "/api/v1/admin/staff/invite/reissue", method: "POST", handler: staffReissueRoute.POST },
+];
+// Writes a Lead Inbox Agent may do (its own job), covered by S-11 instead.
+const AGENT_WRITES = ["PATCH /api/v1/admin/leads"];
+
+describe("S-01 coverage and denied writes", () => {
+  it("S-01: every admin route in ROUTE_PERMISSIONS is covered by a read, a write or the agent-write list", () => {
+    const covered = new Set<string>([...READS.map((r) => r.key), ...WRITES.map((w) => w.key), ...AGENT_WRITES]);
+    const missing = Object.keys(ROUTE_PERMISSIONS).filter((k) => !covered.has(k));
+    expect(missing, "add a test for each new admin route").toEqual([]);
+  });
+
+  for (const w of WRITES) {
+    it(`S-01: lead_inbox_agent ${w.name} -> 403 forbidden, nothing written`, async () => {
+      expect(roleHas("lead_inbox_agent", ROUTE_PERMISSIONS[w.key])).toBe(false);
+      const { cookie } = await login("lead_inbox_agent");
+      const res = await w.handler(req(w.path, { method: w.method, cookie, body: {} }));
+      expect(await errorOf(res.clone())).toBe("forbidden");
+      await expectRefusal(res, 403);
+    });
   }
 });
 
@@ -350,7 +383,8 @@ describe("S-11 CSRF origin", () => {
       await expectRefusal(await leadsRoute.PATCH(req("/api/v1/admin/leads", { method: "PATCH", cookie, body, origin })), 403);
     }
     const ok = await leadsRoute.PATCH(req("/api/v1/admin/leads", { method: "PATCH", cookie, body }));
-    expect([401, 403]).not.toContain(ok.status);
+    // The gate passed: the request reached the handler, which answers 404 for an unknown reference.
+    expect(ok.status).toBe(404);
   });
 });
 
