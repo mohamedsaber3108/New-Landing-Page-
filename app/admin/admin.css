@@ -117,3 +117,15 @@
 .admin-table{inline-size:100%;border-collapse:collapse;margin:0 0 16px}
 .admin-table th,.admin-table td{padding:8px 10px;border-block-end:1px solid var(--line);text-align:start}
 .admin-table th{font-weight:700}
+/* Command palette and tour (LM-ADM-14). Logical properties, site variables, so light, dark and RTL follow. */
+.admin-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-block:16px 0}
+.admin-palette-input{box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}
+.admin-palette-list{margin:10px 0;padding:0;list-style:none;display:grid;gap:4px}
+.admin-palette-option{display:flex;justify-content:space-between;gap:12px;align-items:center;min-block-size:44px;padding:8px 12px;border:2px solid transparent;border-radius:10px;cursor:pointer}
+.admin-palette-option[aria-selected="true"]{border-color:var(--accent);background:var(--surface-2);font-weight:800}
+.admin-palette-group{color:var(--ink-soft);font-size:.85rem;font-weight:700}
+.admin-palette-input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.admin-tour{margin-block:16px 0;padding:14px 16px;border:1px solid var(--line-strong);border-inline-start:4px solid var(--accent);border-radius:12px;background:var(--surface)}
+.admin-panel .admin-tour h3{margin:0 0 6px;font-size:1.05rem}
+.admin-tour h3:focus{outline:none}
+.admin-tour h3:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
