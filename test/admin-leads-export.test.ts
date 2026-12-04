@@ -36,6 +36,8 @@ import * as exportRoute from "@/app/api/v1/admin/leads/export/route";
 import { EXPORT_MAX_ROWS, STAFF_LIST_FIELDS } from "@/lib/api/leads";
 import { csvCell } from "@/lib/api/leads-export";
 import { resetRateLimits } from "@/lib/api/rate-limit";
+import { adminCopy } from "@/lib/admin/copy";
+import { retryMinutes } from "@/components/admin/admin-leads";
 import { ROUTE_PERMISSIONS, STEP_UP_PERMISSIONS, roleHas } from "@/lib/api/staff-permissions";
 import { SESSION_COOKIE, sha256Hex } from "@/lib/api/staff-session";
 
@@ -291,6 +293,40 @@ describe("rate cap (10 an hour per staff user)", () => {
     expect((await get("", { cookie: true })).status).toBe(429);
     for (let i = 0; i < 10; i++) expect((await get("", { token: true })).status).toBe(200);
     expect((await get("", { token: true })).status).toBe(429);
+  });
+
+  it("failed tries (audit down, or no audit key: 503) do not use up a slot", async () => {
+    await seedSession("admin", true);
+    auditFault.on = true;
+    for (let i = 0; i < 10; i++) expect((await get("", { cookie: true })).status).toBe(503);
+    auditFault.on = false;
+    const key = ENV.USAM_AUDIT_HMAC_KEY;
+    delete ENV.USAM_AUDIT_HMAC_KEY;
+    for (let i = 0; i < 10; i++) expect((await get("", { cookie: true })).status).toBe(503);
+    ENV.USAM_AUDIT_HMAC_KEY = key;
+    // All 10 slots are still free: 10 delivered files, then the 11th is refused.
+    for (let i = 0; i < 10; i++) expect((await get("", { cookie: true })).status).toBe(200);
+    const r = await get("", { cookie: true });
+    expect(r.status).toBe(429);
+    expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+
+  it("retryMinutes rounds Retry-After seconds up and ignores a missing or bad value", () => {
+    expect(retryMinutes("1")).toBe(1);
+    expect(retryMinutes("60")).toBe(1);
+    expect(retryMinutes("61")).toBe(2);
+    expect(retryMinutes("3600")).toBe(60);
+    for (const bad of [null, "", "abc", "0", "-5"]) expect(retryMinutes(bad)).toBeUndefined();
+  });
+
+  it("exportLimitedIn names the wait in English and Arabic; exportLimited is the fallback", () => {
+    const en = adminCopy.en.leads;
+    const ar = adminCopy.ar.leads;
+    expect(en.exportLimitedIn(1)).toContain("Try again in 1 minute.");
+    expect(en.exportLimitedIn(12)).toContain("Try again in 12 minutes.");
+    expect(ar.exportLimitedIn(12)).toContain("بعد 12 دقيقة");
+    expect(en.exportLimited).not.toMatch(/\d+ minute/);
+    expect(ar.exportLimited.length).toBeGreaterThan(0);
   });
 
   it("refused tries (no step-up) do not use up the cap", async () => {

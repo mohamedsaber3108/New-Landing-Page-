@@ -8,7 +8,7 @@
 
 import { fail, newRequestId } from "@/lib/api/envelope";
 import { adminActor, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
-import { limitKey } from "@/lib/api/rate-limit";
+import { limitKey, recordHit } from "@/lib/api/rate-limit";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import { EXPORT_MAX_ROWS, listAllLeads } from "@/lib/api/leads";
 import { leadsToCsv } from "@/lib/api/leads-export";
@@ -33,9 +33,12 @@ export async function GET(request: Request) {
   }
 
   // O19-L09b: 10 exports an hour per staff user (the break-glass token is its own bucket).
-  // Counted after the auth and filter checks, so refused or invalid tries do not use it up.
+  // Checked here without counting (peek). A try is counted only once the audit row is
+  // written, right before the file goes out, so refused, invalid and failed (503) tries
+  // do not use it up. Parallel requests may all pass the peek (see recordHit).
   const actor = adminActor(request);
-  const limited = limitKey(request, "leadsExport", actor?.type === "staff" ? `u${actor.id}` : "break_glass", requestId);
+  const capKey = actor?.type === "staff" ? `u${actor.id}` : "break_glass";
+  const limited = limitKey(request, "leadsExport", capKey, requestId, { count: false });
   if (limited) return limited;
 
   // One extra row tells whether the cap cut the list.
@@ -50,6 +53,7 @@ export async function GET(request: Request) {
     after: { count: leads.length, truncated, ...(kind ? { kind } : {}), ...(status ? { status } : {}) },
   });
   if (auditDenied) return auditDenied;
+  recordHit("leadsExport", capKey); // delivered: now it counts
 
   const day = new Date().toISOString().slice(0, 10);
   return new Response(leadsToCsv(leads), {

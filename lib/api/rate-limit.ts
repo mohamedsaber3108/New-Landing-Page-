@@ -159,6 +159,17 @@ export function limitKey(
 }
 
 /**
+ * Count one hit for `key` without checking. Pair it with `limitKey(..., { count: false })`
+ * (the peek) to count only work that finished, e.g. a delivered export.
+ * shortcut: peek and record are two steps, so parallel requests can all pass the
+ * peek before any records (a few extra files past the cap). Fine for one process
+ * with in-memory counters; use an atomic shared counter if the site runs on many.
+ */
+export function recordHit(name: LimitName, key: string): void {
+  liveBucket(`${name}:${key}`, RATE_LIMITS[name], Date.now()).count += 1;
+}
+
+/**
  * Public routes: count this request for the caller's IP. Returns null when
  * allowed, or a ready 429 Response (with Retry-After). With no usable IP the
  * request is NOT limited (fail open): a missing proxy header must never turn
