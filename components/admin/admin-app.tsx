@@ -25,7 +25,8 @@ import { AdminOutbox } from "./admin-outbox";
 import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
 import { AdminStaff } from "./admin-staff";
-import { Modal } from "./modal";
+import { AdminDialog } from "./ui/admin-dialog";
+import { AdminButton } from "./ui/admin-button";
 import { AdminPalette } from "./admin-palette";
 import { AdminTour } from "./admin-tour";
 import { TOUR_KEY, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
@@ -118,7 +119,7 @@ function CodeForm({
         autoComplete="one-time-code" inputMode={totpOnly ? "numeric" : "text"} spellCheck={false}
         autoCapitalize={totpOnly ? "off" : "characters"} maxLength={32} dir="ltr" required
       />
-      <button type="submit" className="admin-button" disabled={busy}>{busy ? "…" : submit}</button>
+      <AdminButton type="submit" disabled={busy}>{busy ? "…" : submit}</AdminButton>
     </form>
   );
 }
@@ -438,7 +439,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <Field id="passphrase" label={t.signIn.passphrase} type="password" autoComplete="current-password" value={pass} ref={passRef}
                   onChange={(e) => { setPass(e.target.value); setSignInError(undefined); }}
                   error={signInError && email.trim() ? signInError : undefined} required />
-                <button type="submit" className="admin-button" disabled={busy}>{busy ? t.signIn.busy : t.signIn.submit}</button>
+                <AdminButton type="submit" disabled={busy}>{busy ? t.signIn.busy : t.signIn.submit}</AdminButton>
               </form>
             </>
           )}
@@ -553,21 +554,21 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
         />
       )}
 
-      <Modal open={dialog === "step-up"} onClose={closeStepUp} labelId="step-up-heading" describedById="step-up-intro">
+      <AdminDialog open={dialog === "step-up"} onClose={closeStepUp} labelId="step-up-heading" describedById="step-up-intro">
         <h2 id="step-up-heading">{t.stepUp.heading}</h2>
         <p id="step-up-intro">{t.stepUp.intro}</p>
         <CodeForm id="step-up-code" label={t.stepUp.code} hint={t.mfa.hint} submit={t.stepUp.submit} onCode={onStepUp} autoFocus />
-        <button type="button" className="admin-link-button" onClick={closeStepUp}>{t.stepUp.cancel}</button>
-      </Modal>
+        <AdminButton variant="link" onClick={closeStepUp}>{t.stepUp.cancel}</AdminButton>
+      </AdminDialog>
 
-      <Modal open={dialog === "idle"} onClose={stay} labelId="timeout-heading" describedById="timeout-body" role="alertdialog">
+      <AdminDialog open={dialog === "idle"} onClose={stay} labelId="timeout-heading" describedById="timeout-body" role="alertdialog">
         <h2 id="timeout-heading">{t.timeout.heading}</h2>
         <p id="timeout-body">{t.timeout.body(minutesLeft)}</p>
         <div className="admin-actions">
-          <button type="button" className="admin-button" onClick={stay} data-autofocus="">{t.timeout.stay}</button>
-          <button type="button" className="admin-link-button" onClick={signOut}>{t.timeout.signOut}</button>
+          <AdminButton onClick={stay} data-autofocus="">{t.timeout.stay}</AdminButton>
+          <AdminButton variant="link" onClick={signOut}>{t.timeout.signOut}</AdminButton>
         </div>
-      </Modal>
+      </AdminDialog>
     </div>
   );
 }

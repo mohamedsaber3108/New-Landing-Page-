@@ -8,6 +8,7 @@ import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "re
 import type { AdminLocale } from "@/lib/admin/copy";
 import { guardCopy } from "@/lib/admin/guard-copy";
 import { REASON_MAX, reasonOk } from "@/lib/admin/reason";
+import { AdminButton } from "./ui/admin-button";
 
 export function ReasonConfirm({
   locale, title, preview, saving, confirmLabel, savingLabel, cancelLabel, onConfirm, onCancel, children,
@@ -46,8 +47,8 @@ export function ReasonConfirm({
         <p id={`${id}-c`} className="admin-hint">{G.count(reason.trim().length)}</p>
       </div>
       <div className="admin-actions">
-        <button type="submit" className="admin-button" disabled={!valid || saving}>{saving ? savingLabel : confirmLabel}</button>
-        <button type="button" className="admin-link-button" disabled={saving} onClick={onCancel}>{cancelLabel}</button>
+        <AdminButton type="submit" disabled={!valid || saving}>{saving ? savingLabel : confirmLabel}</AdminButton>
+        <AdminButton variant="link" disabled={saving} onClick={onCancel}>{cancelLabel}</AdminButton>
       </div>
     </form>
   );

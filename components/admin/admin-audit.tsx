@@ -11,6 +11,8 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
 import { ListStatus } from "./admin-state";
+import { AdminButton } from "./ui/admin-button";
+import { AdminSelect } from "./ui/admin-select";
 
 export type AuditRow = {
   id: number; ts: string; actorType: string; actorId: number | null; role: string | null; action: string;
@@ -125,16 +127,15 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
       <h2 id={`${ids}-h`}>{A.heading}</h2>
       <p>{A.intro}</p>
       <form className="admin-filters" onSubmit={show} noValidate>
-        <label htmlFor={`${ids}-r`}>{A.result}</label>
-        <select id={`${ids}-r`} value={result} onChange={(e) => setResult(e.target.value)}>
+        <AdminSelect id={`${ids}-r`} label={A.result} value={result} onChange={(e) => setResult(e.target.value)}>
           <option value="">{A.all}</option>
           {(Object.keys(A.results) as (keyof typeof A.results)[]).map((r) => <option key={r} value={r}>{A.results[r]}</option>)}
-        </select>
+        </AdminSelect>
         <label htmlFor={`${ids}-f`}>{A.from}</label>
         <input id={`${ids}-f`} type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={dateError || undefined} aria-describedby={dateError ? `${ids}-de` : undefined} />
         <label htmlFor={`${ids}-t`}>{A.to}</label>
         <input id={`${ids}-t`} type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={dateError || undefined} aria-describedby={dateError ? `${ids}-de` : undefined} />
-        <button type="submit" className="admin-button secondary" aria-disabled={busy}>{A.apply}</button>
+        <AdminButton type="submit" variant="secondary" aria-disabled={busy}>{A.apply}</AdminButton>
         {dateError && <p id={`${ids}-de`} className="admin-field-error" role="alert">{A.badDates}</p>}
       </form>
       <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={A.loading} failedText={A.failed} empty={A.empty} count={A.count(rows.length)} onRetry={retry} />
@@ -163,7 +164,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
       )}
       {next && !failed && (
         <p>
-          <button type="button" className="admin-button secondary" onClick={more} aria-disabled={busy}>{A.more}</button>
+          <AdminButton variant="secondary" onClick={more} aria-disabled={busy}>{A.more}</AdminButton>
         </p>
       )}
     </section>

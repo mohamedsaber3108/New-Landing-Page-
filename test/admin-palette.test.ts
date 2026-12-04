@@ -55,7 +55,7 @@ describe("copy and source", () => {
     expect(app).toContain("aria-keyshortcuts");
     expect(read("components/admin/admin-reason-confirm.tsx")).toContain("data-reason-confirm");
     const pal = read("components/admin/admin-palette.tsx");
-    for (const s of ['role="combobox"', 'role="listbox"', 'role="option"', "aria-activedescendant", 'aria-live="polite"', "<Modal open"]) expect(pal).toContain(s);
+    for (const s of ['role="combobox"', 'role="listbox"', 'role="option"', "aria-activedescendant", 'aria-live="polite"', "<AdminDialog open"]) expect(pal).toContain(s);
     expect(read("lib/admin/palette.ts")).toContain("usam-admin-tour-v1");
   });
 });
