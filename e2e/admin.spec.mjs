@@ -103,7 +103,11 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await page.goto("/admin");
   await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
   // The live region is in the tree even when empty (review-023 #2).
-  await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveCount(1);
+  // Scoped to <main>: the two always-mounted toast regions sit outside it.
+  await expect(page.locator('main [role="status"][aria-live="polite"]')).toHaveCount(1);
+  await expect(page.locator('.admin-toasts [role="status"][aria-live="polite"]')).toHaveCount(1);
+  await expect(page.locator(".admin-toasts [role=alert]")).toHaveCount(1);
+  await expect(page.locator(".admin-toasts .admin-toast")).toHaveCount(0);
   await noSerious(page, "sign-in");
 
   // Wrong passphrase: text error linked to the field; it clears while typing.

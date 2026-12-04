@@ -12,6 +12,7 @@ import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
 import { guardCopy } from "@/lib/admin/guard-copy";
+import { useAdminToast } from "./ui/admin-toast";
 
 type Lead = {
   id: number; reference: string; createdAt: string; kind: string; status: string;
@@ -155,6 +156,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState("");
+  const toast = useAdminToast();
   const [askExport, setAskExport] = useState<{ status: string; kind: string } | null>(null);
   const exportBtn = useRef<HTMLButtonElement>(null);
   const G = guardCopy[locale];
@@ -218,8 +220,9 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
       stepUp.current(() => void doExport(why, true));
       return;
     }
-    if (r.kind === "limited") { setExportNote(r.minutes ? L.exportLimitedIn(r.minutes) : L.exportLimited); return; }
-    if (r.kind !== "ok") { setExportNote(L.exportFailed); return; }
+    setExportNote("");
+    if (r.kind === "limited") { toast.error(r.minutes ? L.exportLimitedIn(r.minutes) : L.exportLimited); return; }
+    if (r.kind !== "ok") { toast.error(L.exportFailed); return; }
     const url = URL.createObjectURL(r.blob);
     const a = document.createElement("a");
     a.href = url;
@@ -228,7 +231,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setExportNote(r.truncated ? L.exportTruncated : L.exportDone);
+    toast.success(r.truncated ? L.exportTruncated : L.exportDone);
   };
 
   return (

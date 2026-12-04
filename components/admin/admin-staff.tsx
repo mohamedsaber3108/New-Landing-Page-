@@ -10,6 +10,7 @@ import { ReasonConfirm } from "./admin-reason-confirm";
 import { guardCopy } from "@/lib/admin/guard-copy";
 import { AdminStaffInvite } from "./admin-staff-invite";
 import { AdminStaffReissue } from "./admin-staff-reissue";
+import { useAdminToast } from "./ui/admin-toast";
 
 export type StaffRow = {
   id: number; displayName: string; email: string; role: string; mfaEnabled: boolean;
@@ -68,6 +69,7 @@ export function AdminStaff({
   const [role, setRole] = useState("");
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
+  const toast = useAdminToast();
   const ended = useRef(onSessionEnd);
   const stepUp = useRef(onStepUp);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
@@ -105,7 +107,8 @@ export function AdminStaff({
     if (r === "refused") { setNote(action === "set_role" ? S.refusedRole : S.refused); return; }
     if (r === "failed") { setNote(S.saveFailed); return; }
     setPending(null);
-    setNote(
+    setNote("");
+    toast.success(
       action === "set_role"
         ? S.doneRole(who.name, t.roles[newRole as keyof typeof t.roles] ?? newRole)
         : action === "disable" ? S.doneDisabled(who.name) : S.doneRestored(who.name),

@@ -27,6 +27,7 @@ import { AdminHealth } from "./admin-health";
 import { AdminStaff } from "./admin-staff";
 import { AdminDialog } from "./ui/admin-dialog";
 import { AdminButton } from "./ui/admin-button";
+import { AdminToastProvider } from "./ui/admin-toast";
 import { AdminPalette } from "./admin-palette";
 import { AdminTour } from "./admin-tour";
 import { TOUR_KEY, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
@@ -409,6 +410,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   // it is a plain button that only changes the words.
   return (
     <div className="admin-app" dir={dirFor(locale)} lang={locale}>
+      <AdminToastProvider locale={locale} active={user !== null}>
       <div className="admin-envbar">
         <span>{t.env.product}</span>
         <span>{t.env.label}: {t.env.names[adminEnvName(process.env.NODE_ENV)]}</span>
@@ -569,6 +571,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
           <AdminButton variant="link" onClick={signOut}>{t.timeout.signOut}</AdminButton>
         </div>
       </AdminDialog>
+      </AdminToastProvider>
     </div>
   );
 }

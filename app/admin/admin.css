@@ -131,3 +131,14 @@
 .admin-panel .admin-tour h3{margin:0 0 6px;font-size:1.05rem}
 .admin-tour h3:focus{outline:none}
 .admin-tour h3:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+/* Toasts (LM-SHR-03). Inside .admin-app, so light, dark and RTL follow. The kind word carries the meaning; the side bar is only extra. Off under reduced motion. */
+.admin-toasts{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:90;display:grid;gap:8px;inline-size:min(380px,calc(100vw - 32px));margin:0;padding:0;pointer-events:none}
+.admin-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);border-inline-start:6px solid var(--accent);border-radius:12px;box-shadow:0 8px 24px rgba(3,29,27,.22);animation:admin-toast-in var(--usam-motion-duration-page-fade-admin,150ms) var(--usam-motion-easing-standard,ease-out) both}
+.admin-toast-error{border-inline-start-color:#a3261c}
+.admin-toast-body{flex:1;min-inline-size:0;overflow-wrap:anywhere}
+.admin-toast-kind{display:block;font-size:.85rem;font-weight:800}
+.admin-toast-text{margin:0;font-weight:600}
+.admin-toast-close{flex:none;min-block-size:44px;min-inline-size:44px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:1.25rem;line-height:1;cursor:pointer}
+@keyframes admin-toast-in{from{transform:translateY(var(--usam-motion-distance-rise,8px))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.admin-toast{animation:none}}
+@media (prefers-color-scheme:dark){.admin-app .admin-toast{box-shadow:none}.admin-app .admin-toast-error{border-inline-start-color:#ffb4a8}}
