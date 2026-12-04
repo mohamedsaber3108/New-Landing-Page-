@@ -1,10 +1,13 @@
 "use client";
 
 import { formErrorText } from "./form-error";
-import { useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
 import { ENQUIRY_KINDS, ENQUIRY_PRODUCTS } from "@/db/schema";
 import { isolateLtr } from "./bidi";
 import { AcceptanceFields, useLegalRequirements } from "./legal-acceptance";
+
+// Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
+const SuccessMark = lazy<ComponentType<{ size?: number }>>(() => import("./anim/success-mark").catch(() => ({ default: () => null })));
 
 type Locale = "en" | "ar";
 
@@ -139,6 +142,9 @@ export function ContactLeadForm({ locale }: { locale: Locale }) {
   if (state.kind === "success") {
     return (
       <section className="lead-form lead-form-success" role="status" aria-live="polite">
+        <span className="state-art" aria-hidden="true">
+          <Suspense fallback={null}><SuccessMark /></Suspense>
+        </span>
         <h2>{L.successTitle}</h2>
         <p>{L.successBody}</p>
         <p className="lead-reference"><bdi>{state.reference}</bdi></p>

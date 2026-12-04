@@ -11,7 +11,7 @@
 // post to the same canonical endpoint. No field is concatenated into message.
 
 import { formErrorText } from "./form-error";
-import { useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
 import {
   BUDGET_RANGES,
   ENTERPRISE_ENQUIRY_TYPES,
@@ -21,6 +21,9 @@ import {
 } from "@/db/schema";
 import { AcceptanceFields, useLegalRequirements } from "./legal-acceptance";
 import { isolateLtr } from "./bidi";
+
+// Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
+const SuccessMark = lazy<ComponentType<{ size?: number }>>(() => import("./anim/success-mark").catch(() => ({ default: () => null })));
 
 type Locale = "en" | "ar";
 type Variant = "enterprise" | "government";
@@ -203,6 +206,9 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
   if (state.kind === "success") {
     return (
       <section className="lead-form lead-form-success" role="status" aria-live="polite">
+        <span className="state-art" aria-hidden="true">
+          <Suspense fallback={null}><SuccessMark /></Suspense>
+        </span>
         <h2>{C.successTitle}</h2>
         <p>{C.successBody}</p>
         <p className="lead-reference"><bdi>{state.reference}</bdi></p>

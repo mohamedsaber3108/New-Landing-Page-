@@ -1,0 +1,50 @@
+/* LM-FE-14: state animations (success mark, empty-state art). Decorative, plays once, under 1 s.
+   Tokens: app/motion-tokens.css (chart-draw 600ms, standard easing). The final frame is the
+   base style, so reduced motion shows it with no animation. Colours are theme variables.
+   The wrapper reserves the box so the lazy chunk causes no layout shift. */
+.state-art {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-block-end: 12px;
+  flex: none;
+}
+.state-anim {
+  display: block;
+  overflow: visible;
+}
+.state-anim .sa-track { stroke: var(--line); stroke-width: 3; }
+.state-anim .sa-ring {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transform: rotate(-90deg);
+  transform-origin: 32px 32px;
+}
+.state-anim .sa-tick { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.state-anim .sa-lens { stroke: var(--ink-soft); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.state-anim .sa-handle { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.state-anim .sa-dash { stroke: var(--ink-soft); stroke-width: 3; opacity: 0.55; }
+
+@keyframes usam-state-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes usam-state-fade {
+  from { opacity: 0; }
+  to { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .state-anim .sa-ring { animation: usam-state-draw var(--usam-motion-duration-chart-draw) var(--usam-motion-easing-standard) both; }
+  .state-anim .sa-tick { animation: usam-state-draw var(--usam-motion-duration-chart-draw) var(--usam-motion-easing-standard) 200ms both; }
+  .state-anim .sa-lens { animation: usam-state-draw var(--usam-motion-duration-chart-draw) var(--usam-motion-easing-standard) both; }
+  .state-anim .sa-handle { animation: usam-state-draw 400ms var(--usam-motion-easing-standard) 350ms both; }
+  .state-anim .sa-dash { animation: usam-state-fade 300ms var(--usam-motion-easing-standard) 500ms both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-anim * { animation: none; }
+}

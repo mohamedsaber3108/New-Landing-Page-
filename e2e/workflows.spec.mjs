@@ -81,6 +81,9 @@ test.describe("contact form", () => {
 
     await form.locator('[name="message"]').fill("This is an end-to-end contact test message.");
     const ref = await submitAndGetReference(page, form, "USAM");
+    // LM-FE-14: the success mark shows above the text and is hidden from screen readers.
+    await expect(page.locator(".lead-form-success .state-art svg")).toBeVisible();
+    await expect(page.locator(".lead-form-success .state-art")).toHaveAttribute("aria-hidden", "true");
 
     const data = await admin(request, "/api/v1/admin/leads?limit=200");
     const lead = data.leads.find((l) => l.reference === ref);

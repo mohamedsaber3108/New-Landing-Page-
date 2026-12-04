@@ -1,7 +1,10 @@
 "use client";
 
 import { formErrorText } from "./form-error";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, type ComponentType, useEffect, useRef, useState } from "react";
+
+// Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
+const EmptyStateArt = lazy<ComponentType<{ size?: number }>>(() => import("./anim/empty-state-art").catch(() => ({ default: () => null })));
 
 type Locale = "en" | "ar";
 
@@ -102,7 +105,12 @@ export function ExploreSearch({ locale }: { locale: Locale }) {
         <p className="explore-status explore-error" role="alert">{state.message}</p>
       )}
       {state.kind === "ready" && state.results.length === 0 && (
-        <p className="explore-status" role="status">{L.empty}</p>
+        <>
+          <span className="state-art" aria-hidden="true">
+            <Suspense fallback={null}><EmptyStateArt /></Suspense>
+          </span>
+          <p className="explore-status" role="status">{L.empty}</p>
+        </>
       )}
       {state.kind === "ready" && state.results.length > 0 && (
         <section aria-label={L.results}>
