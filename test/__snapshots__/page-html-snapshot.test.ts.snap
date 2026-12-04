@@ -51,8 +51,8 @@ exports[`server HTML (ar) > /faq 1`] = `
 
 exports[`server HTML (ar) > /for-enterprises 1`] = `
 {
-  "bytes": 38516,
-  "sha256": "2c9690cf581070bdbd1b36c91e515f1c6fede28893a7c88fcd5c3b412c26f65f",
+  "bytes": 38846,
+  "sha256": "24821de58e4f2ada710ab1ae06a419835d6193eb31f18d93d21b3226e02347c8",
 }
 `;
 
@@ -72,8 +72,8 @@ exports[`server HTML (ar) > /for-talent 1`] = `
 
 exports[`server HTML (ar) > /government 1`] = `
 {
-  "bytes": 38221,
-  "sha256": "3a16a94b340d201bf738f73d2b58e3c425bb12847df3c7490707e0f81c48c0c1",
+  "bytes": 38551,
+  "sha256": "c0c90b933c397676105b63a715e4a9a683c50c26a12996654a65d8f90b3a1555",
 }
 `;
 
@@ -226,8 +226,8 @@ exports[`server HTML (en) > /faq 1`] = `
 
 exports[`server HTML (en) > /for-enterprises 1`] = `
 {
-  "bytes": 38995,
-  "sha256": "8138590b8bec8acde92d3fe750b92d5c70ebf4b4266abe3101b128c7079489c6",
+  "bytes": 39368,
+  "sha256": "b354ffe6bfe2049f23f0dc771d47fa5e47cbc79c0eb4f80f52ab351a582210e1",
 }
 `;
 
@@ -247,8 +247,8 @@ exports[`server HTML (en) > /for-talent 1`] = `
 
 exports[`server HTML (en) > /government 1`] = `
 {
-  "bytes": 38792,
-  "sha256": "fe93270023f4148e54bcbefac378b27246e859eb8cf2bb28fa0ca1e8e14b39c4",
+  "bytes": 39165,
+  "sha256": "3219c5e2c89e3bfadf1f08a00b76799070a2eca9d9eaf949119e18a0be804c45",
 }
 `;
 
