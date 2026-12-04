@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type Ref } from "react";
 import { dirFor, writeLocaleCookie } from "@/lib/locale";
-import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, westernDigits, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
+import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, adminEnvName, adminNavGroups, westernDigits, type AdminCopy, type AdminLocale, type AdminSection } from "@/lib/admin/copy";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { AdminOverview } from "./admin-overview";
 import { AdminLeads } from "./admin-leads";
@@ -138,8 +138,12 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
 export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
-  const [section, setSection] = useState<"overview" | "leads" | "privacy" | "consent" | "outbox" | "policies" | "health" | "staff" | "audit">("overview");
+  const [section, setSection] = useState<AdminSection>("overview");
   const t = adminCopy[locale];
+  const tabLabels: Record<AdminSection, string> = {
+    overview: t.tabs.overview, leads: t.leads.tab, privacy: t.privacy.tab, consent: t.consent.tab, outbox: t.outbox.tab,
+    policies: t.policies.tab, health: t.health.tab, staff: t.staff.tab, audit: t.audit.tab,
+  };
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
   const [mfa, setMfa] = useState<Mfa | null>(null);
@@ -364,6 +368,10 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   // it is a plain button that only changes the words.
   return (
     <div className="admin-app" dir={dirFor(locale)} lang={locale}>
+      <div className="admin-envbar">
+        <span>{t.env.product}</span>
+        <span>{t.env.label}: {t.env.names[adminEnvName(process.env.NODE_ENV)]}</span>
+      </div>
       <div className="admin-main">
         <header className="admin-header">
           <UsamLogo variant="nav" height={36} className="admin-brand" priority />
@@ -444,32 +452,18 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <dd>{t.roles[user.role] ?? user.role}</dd>
               </dl>
               <nav className="admin-tabs" aria-label={t.tabs.label}>
-                <button type="button" className="admin-tab" aria-current={section === "overview" ? "true" : undefined} onClick={() => setSection("overview")}>{t.tabs.overview}</button>
-                {user.permissions.includes("leads:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "leads" ? "true" : undefined} onClick={() => setSection("leads")}>{t.leads.tab}</button>
-                )}
-                {user.permissions.includes("privacy_requests:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "privacy" ? "true" : undefined} onClick={() => setSection("privacy")}>{t.privacy.tab}</button>
-                )}
-                {user.permissions.includes("consent:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "consent" ? "true" : undefined} onClick={() => setSection("consent")}>{t.consent.tab}</button>
-                )}
-                {user.permissions.includes("outbox:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "outbox" ? "true" : undefined} onClick={() => setSection("outbox")}>{t.outbox.tab}</button>
-                )}
-                {user.permissions.includes("policies:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "policies" ? "true" : undefined} onClick={() => setSection("policies")}>{t.policies.tab}</button>
-                )}
-                {user.permissions.includes("health:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "health" ? "true" : undefined} onClick={() => setSection("health")}>{t.health.tab}</button>
-                )}
-                {user.permissions.includes("staff:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "staff" ? "true" : undefined} onClick={() => setSection("staff")}>{t.staff.tab}</button>
-                )}
-                {user.permissions.includes("audit:view") && (
-                  <button type="button" className="admin-tab" aria-current={section === "audit" ? "true" : undefined} onClick={() => setSection("audit")}>{t.audit.tab}</button>
-                )}
+                {adminNavGroups(user.permissions).map((g) => (
+                  <div key={g.id} className="admin-tab-group" role="group" aria-labelledby={`admin-group-${g.id}`}>
+                    <span id={`admin-group-${g.id}`} className="admin-tab-group-title">{t.tabs.groups[g.id]}</span>
+                    {g.sections.map((s) => (
+                      <button key={s} type="button" className="admin-tab" aria-current={section === s ? "true" : undefined} onClick={() => setSection(s)}>{tabLabels[s]}</button>
+                    ))}
+                  </div>
+                ))}
               </nav>
+
+
+
               {section === "audit" && user.permissions.includes("audit:view")
                 ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "privacy" && user.permissions.includes("privacy_requests:view")

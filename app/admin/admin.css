@@ -73,6 +73,20 @@
 .admin-tab{min-block-size:44px;padding-inline:14px;border:0;border-block-end:3px solid transparent;background:none;color:inherit;font:inherit;cursor:pointer}
 .admin-tab[aria-current="true"]{font-weight:800;border-block-end-color:var(--accent)}
 .admin-tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* Nav groups and environment bar (LM-ADM-10c). Logical properties only. The nav is a plain nav with aria-current buttons (not an ARIA tablist), so each group is a labelled role=group inside it. */
+.admin-envbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 20px;background:var(--surface-2);color:var(--ink);border-block-end:1px solid var(--line-strong);font-size:.85rem;font-weight:750}
+.admin-tab-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.admin-tab-group:last-child{border-inline-end:0;padding-inline-end:0}
+.admin-tab-group-title{margin-inline-end:4px;color:var(--ink-soft);font-size:.8rem;font-weight:750}
+/* Dark: follows the system setting, admin classes only, no toggle. Same colours as the site's .theme-dark. Text pairs are above 4.5:1 (ink on surface about 15:1, ink-soft on paper about 9:1, error text on paper about 9:1). */
+@media (prefers-color-scheme:dark){
+.admin-app{color-scheme:dark;--ink:#eef7f5;--ink-soft:#b9d5d0;--surface:#061f1d;--surface-2:#0b3632;--paper:#0d2e2b;--line:rgba(199,232,225,.15);--line-strong:rgba(199,232,225,.28);--accent:#9bd2c8;--dark:#d9b04d;--dark-2:#ecc365;--shadow:none}
+.admin-app .admin-button{color:#06221f}
+.admin-app .admin-button.secondary{color:var(--ink)}
+.admin-app .admin-error,.admin-app .admin-field-error{color:#ffb4a8}
+.admin-app .admin-field input[aria-invalid="true"]{border-color:#ffb4a8}
+.admin-app .admin-brand{background:#fff;border-radius:8px;padding:4px}
+}
 .admin-filters{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px;margin-block:8px 12px}
 .admin-filters label{font-weight:700}
 .admin-filters select{min-block-size:44px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit}
