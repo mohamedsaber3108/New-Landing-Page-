@@ -5,6 +5,7 @@
 import { HomeIntroSkip } from "./home-intro";
 import { handoffUrl } from "@/lib/handoff";
 import { ScrollReveal } from "./scroll-reveal";
+import { MotionEffects } from "./motion-effects";
 import Link from "./nav-link";
 import { ContactInfo } from "./contact-info";
 import { UsamLogo } from "./usam-logo";
@@ -166,5 +167,5 @@ export function USAMSite({ kind = "home", slug, initialLocale = "en" }: { kind?:
   }, [locale,theme,ready]);
   const chooseLocale = (value: Locale) => { userChose.current = true; localeChosen.current = true; setLocale(value); };
   const chooseTheme = (value: "light" | "dark") => { userChose.current = true; setTheme(value); };
-  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} />}<Footer locale={locale} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /></div>;
+  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} />}<Footer locale={locale} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
 }
