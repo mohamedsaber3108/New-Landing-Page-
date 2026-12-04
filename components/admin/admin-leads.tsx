@@ -9,6 +9,7 @@
 // (it needs an assignee column).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import { AdminState } from "./admin-state";
 
 type Lead = {
   id: number; reference: string; createdAt: string; kind: string; status: string;
@@ -140,6 +141,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [updated, setUpdated] = useState<number | undefined>();
   const [open, setOpen] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const ended = useRef(onSessionEnd);
@@ -155,6 +157,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
     if (r.kind === "ended") { ended.current(); return; }
     if (r.kind === "failed") { setFailed(true); return; }
     setFailed(false);
+    setUpdated(Date.now());
     setLeads((old) => (append ? [...old, ...r.page.leads] : r.page.leads));
     setNext(r.page.next);
   }, []);
@@ -244,8 +247,10 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
           <span className="admin-lead-note" role="status" aria-live="polite">{exportNote}</span>
         </p>
       )}
-      <p className="admin-status" role="status" aria-live="polite">{busy ? L.loading : failed ? L.failed : L.count(leads.length)}</p>
-      {!busy && !failed && leads.length === 0 && <p>{L.empty}</p>}
+      {busy ? <AdminState kind="loading" t={t} locale={locale} message={L.loading} />
+        : failed ? <AdminState kind={leads.length > 0 ? "stale" : "error"} t={t} locale={locale} message={L.failed} onRetry={retry} updatedAt={updated} />
+        : leads.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={L.empty} />
+        : <p className="admin-status" role="status" aria-live="polite">{L.count(leads.length)}</p>}
       {leads.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {leads.map((lead) => {
@@ -285,11 +290,9 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
           })}
         </ul>
       )}
-      {(next || failed) && (
+      {next && !failed && (
         <p>
-          <button type="button" className="admin-button secondary" onClick={failed ? retry : more} aria-disabled={busy}>
-            {failed ? L.retry : L.more}
-          </button>
+          <button type="button" className="admin-button secondary" onClick={more} aria-disabled={busy}>{L.more}</button>
         </p>
       )}
     </section>

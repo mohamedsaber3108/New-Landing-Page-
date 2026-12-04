@@ -479,7 +479,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 : section === "outbox" && user.permissions.includes("outbox:view")
                 ? <AdminOutbox t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "policies" && user.permissions.includes("policies:view")
-                ? <AdminPolicies t={t} canPublish={user.permissions.includes("policies:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "health" && user.permissions.includes("health:view")
                 ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "staff" && user.permissions.includes("staff:view")

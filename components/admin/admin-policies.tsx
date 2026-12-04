@@ -6,8 +6,9 @@
 // policies:publish each row also gets History, Preview and Publish (see
 // admin-policy-publish.tsx). No edit or delete (policies:edit-draft comes later).
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { AdminCopy } from "@/lib/admin/copy";
+import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { AdminPolicyPublish } from "./admin-policy-publish";
+import { AdminState } from "./admin-state";
 
 export type PolicyRow = {
   policyType: string; locale: string; baselineVersion: string; baselineApproval: string;
@@ -29,13 +30,14 @@ async function load(): Promise<Res> {
 }
 
 export function AdminPolicies({
-  t, canPublish = false, onStepUp = () => {}, onSessionEnd,
-}: { t: AdminCopy; canPublish?: boolean; onStepUp?: (retry: () => void) => void; onSessionEnd: () => void }) {
+  t, locale, canPublish = false, onStepUp = () => {}, onSessionEnd,
+}: { t: AdminCopy; locale: AdminLocale; canPublish?: boolean; onStepUp?: (retry: () => void) => void; onSessionEnd: () => void }) {
   const P = t.policies;
   const ids = useId();
   const [rows, setRows] = useState<PolicyRow[]>([]);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [updated, setUpdated] = useState<number | undefined>();
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
 
@@ -44,6 +46,7 @@ export function AdminPolicies({
     if (r.kind === "ended") { ended.current(); return; }
     if (r.kind === "failed") { setFailed(true); return; }
     setFailed(false);
+    setUpdated(Date.now());
     setRows(r.rows);
   }, []);
 
@@ -63,8 +66,10 @@ export function AdminPolicies({
     <section className="admin-policies" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{P.heading}</h2>
       <p>{P.intro}</p>
-      <p className="admin-status" role="status" aria-live="polite">{busy ? P.loading : failed ? P.failed : P.count(rows.length)}</p>
-      {!busy && !failed && rows.length === 0 && <p>{P.empty}</p>}
+      {busy ? <AdminState kind="loading" t={t} locale={locale} message={P.loading} />
+        : failed ? <AdminState kind={rows.length > 0 ? "stale" : "error"} t={t} locale={locale} message={P.failed} onRetry={retry} updatedAt={updated} />
+        : rows.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={P.empty} />
+        : <p className="admin-status" role="status" aria-live="polite">{P.count(rows.length)}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">
@@ -84,16 +89,11 @@ export function AdminPolicies({
                 <dd dir="ltr">{String(Number(row.versionCount))}</dd>
               </dl>
               {canPublish && (
-                <AdminPolicyPublish t={t} row={row} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onPublished={() => void load().then(apply)} />
+                <AdminPolicyPublish t={t} locale={locale} row={row} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onPublished={() => void load().then(apply)} />
               )}
             </li>
           ))}
         </ul>
-      )}
-      {failed && (
-        <p>
-          <button type="button" className="admin-button secondary" onClick={retry} aria-disabled={busy}>{P.retry}</button>
-        </p>
       )}
       <p className="admin-hint">{P.readOnly}</p>
     </section>

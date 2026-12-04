@@ -5,6 +5,7 @@
 // then PATCH /api/v1/admin/staff. Server text is never shown, only our own copy.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import { AdminState } from "./admin-state";
 import { AdminStaffInvite } from "./admin-staff-invite";
 import { AdminStaffReissue } from "./admin-staff-reissue";
 
@@ -60,6 +61,7 @@ export function AdminStaff({
   const [rows, setRows] = useState<StaffRow[]>([]);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [updated, setUpdated] = useState<number | undefined>();
   const [pending, setPending] = useState<{ id: number; action: Change } | null>(null);
   const [reason, setReason] = useState("");
   const [role, setRole] = useState("");
@@ -77,6 +79,7 @@ export function AdminStaff({
     if (r.kind === "ended") { ended.current(); return; }
     if (r.kind === "failed") { setFailed(true); return; }
     setFailed(false);
+    setUpdated(Date.now());
     setRows(r.rows);
   }, []);
 
@@ -126,12 +129,14 @@ export function AdminStaff({
     <section className="admin-staff" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{S.heading}</h2>
       <p>{S.intro}</p>
-      <p className="admin-status" role="status" aria-live="polite">{busy ? S.loading : failed ? S.failed : S.count(rows.length)}</p>
+      {busy ? <AdminState kind="loading" t={t} locale={locale} message={S.loading} />
+        : failed ? <AdminState kind={rows.length > 0 ? "stale" : "error"} t={t} locale={locale} message={S.failed} onRetry={retry} updatedAt={updated} />
+        : rows.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={S.empty} />
+        : <p className="admin-status" role="status" aria-live="polite">{S.count(rows.length)}</p>}
       <p className="admin-status" role="status" aria-live="polite">{note}</p>
       {canManage && (
         <AdminStaffInvite t={t} locale={locale} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onCreated={() => void load().then(apply)} />
       )}
-      {!busy && !failed && rows.length === 0 && <p>{S.empty}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">
@@ -222,11 +227,6 @@ export function AdminStaff({
             );
           })}
         </ul>
-      )}
-      {failed && (
-        <p>
-          <button type="button" className="admin-button secondary" onClick={retry} aria-disabled={busy}>{S.retry}</button>
-        </p>
       )}
       <p className="admin-hint">{S.readOnly}</p>
     </section>
