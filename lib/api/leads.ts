@@ -89,6 +89,47 @@ export const createLeadSchema = z.object({
 
 export type CreateLeadInput = z.infer<typeof createLeadSchema>;
 
+/**
+ * Waitlist signup (LM-NF-10): email, product, locale and the same acceptance
+ * block as the other forms. No name or message is asked for. The row keeps an
+ * empty name and "Waitlist: <product>" as its message, so the staff list and
+ * the CSV show what the row is for with no new personal field.
+ */
+export const waitlistLeadSchema = z.object({
+  kind: z.literal("waitlist"),
+  email: createLeadSchema.shape.email,
+  product: z.enum(ENQUIRY_PRODUCTS),
+  locale: localeSchema,
+  marketingOptIn: z.boolean().default(false).catch(false),
+  structured: structuredEnquirySchema.optional(),
+});
+
+/** Parse a POST /api/v1/leads body: the waitlist shape for kind "waitlist", else the canonical one. */
+export function parseLeadInput(
+  raw: unknown,
+): { success: true; data: CreateLeadInput } | { success: false; error: z.ZodError } {
+  if (typeof raw === "object" && raw !== null && (raw as { kind?: unknown }).kind === "waitlist") {
+    const r = waitlistLeadSchema.safeParse(raw);
+    if (!r.success) return { success: false, error: r.error };
+    const { email, product, locale, marketingOptIn, structured } = r.data;
+    return {
+      success: true,
+      data: {
+        name: "",
+        email,
+        kind: "waitlist",
+        product,
+        organization: undefined,
+        locale,
+        message: `Waitlist: ${product}`,
+        marketingOptIn,
+        structured,
+      },
+    };
+  }
+  return createLeadSchema.safeParse(raw);
+}
+
 export type LeadResult =
   | {
       ok: true;
@@ -174,6 +215,31 @@ export async function createLead(args: {
     return dependencyError(error);
   }
 
+  // Waitlist: one row per email + product. The reference is derived from both,
+  // so a repeat finds the same row (lookup first, same 201 answer) and a parallel duplicate
+  // loses on the unique reference index (handled at the insert below).
+  let waitlistRef: string | null = null;
+  if (input.kind === "waitlist") {
+    if (!input.product) {
+      return {
+        ok: false,
+        status: 422,
+        error: {
+          code: "validation_failed",
+          message: "One or more fields are invalid.",
+          fieldErrors: { product: ["product is required for the waitlist."] },
+        },
+      };
+    }
+    waitlistRef = await waitlistReference(input.email, input.product);
+    try {
+      const existing = await findWaitlist(db, waitlistRef);
+      if (existing) return existing;
+    } catch (error) {
+      return dependencyError(error);
+    }
+  }
+
   const requestHash = await hashBody(input);
 
   // --- Idempotency reservation (if a key was supplied) ---------------------
@@ -214,7 +280,7 @@ export async function createLead(args: {
   }
 
   // --- Durable write: lead + outbox event in one transaction ---------------
-  const reference = newReference();
+  const reference = waitlistRef ?? newReference();
   const eventId = `evt_${cryptoRandomId(20)}`;
   const s = input.structured;
   // Record a privacy ACKNOWLEDGEMENT timestamp only when the privacy policy is
@@ -345,6 +411,15 @@ export async function createLead(args: {
       ...consentInsertStatements(db, consentInputs),
     ]);
   } catch (error) {
+    // A parallel duplicate waitlist signup lost on the unique reference. The
+    // batch rolled back whole, so answer with the row that won.
+    if (waitlistRef) {
+      const existing = await findWaitlist(db, waitlistRef).catch(() => null);
+      if (existing) {
+        if (complete) await complete(201, JSON.stringify(existing.body)).catch(() => {});
+        return existing;
+      }
+    }
     return dependencyError(error);
   }
 
@@ -359,6 +434,42 @@ export async function createLead(args: {
   }
 
   return { ok: true, status: 201, body: { ...body } };
+}
+
+const REFERENCE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** Same email + product always gives the same reference: "USAM-WL" + 10 characters from SHA-256 (50 bits). */
+export async function waitlistReference(email: string, product: string): Promise<string> {
+  const bytes = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`waitlist\n${email}\n${product}`)),
+  );
+  let out = "";
+  for (let i = 0; i < 10; i++) out += REFERENCE_ALPHABET[bytes[i] % REFERENCE_ALPHABET.length];
+  return `USAM-WL${out}`;
+}
+
+/**
+ * The stored waitlist row for this reference, answered exactly like a new signup (201),
+ * so the status code never tells a caller whether an email is already on a waitlist.
+ * The reference is derived from email + product; no public route looks a lead up by
+ * reference (status reads are staff-only), so knowing it opens nothing.
+ */
+async function findWaitlist(db: Db, reference: string): Promise<Extract<LeadResult, { ok: true }> | null> {
+  const rows = (await db
+    .select({ status: enquiries.status })
+    .from(enquiries)
+    .where(eq(enquiries.reference, reference))
+    .limit(1)) as { status: string }[];
+  if (!rows[0]) return null;
+  return {
+    ok: true,
+    status: 201,
+    body: {
+      reference,
+      status: rows[0].status,
+      notificationStatus: notificationChannelConfigured() ? "pending" : "not_configured",
+    },
+  };
 }
 
 /** List the signed-in owner's own leads (handoff: enquiry contents are private). */

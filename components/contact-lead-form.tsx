@@ -2,7 +2,7 @@
 
 import { formErrorText } from "./form-error";
 import { lazy, Suspense, type ComponentType, useRef, useState } from "react";
-import { ENQUIRY_KINDS, ENQUIRY_PRODUCTS } from "@/db/schema";
+import { CONTACT_ENQUIRY_KINDS, ENQUIRY_PRODUCTS } from "@/db/schema";
 import { isolateLtr } from "./bidi";
 import { AcceptanceFields, useLegalRequirements } from "./legal-acceptance";
 
@@ -182,7 +182,7 @@ export function ContactLeadForm({ locale }: { locale: Locale }) {
         <label>
           {L.kind}
           <select name="kind" defaultValue="general">
-            {ENQUIRY_KINDS.map((k) => (
+            {CONTACT_ENQUIRY_KINDS.map((k) => (
               <option key={k} value={k}>{L.kinds[k] ?? k}</option>
             ))}
           </select>
