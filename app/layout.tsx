@@ -8,6 +8,7 @@ import "./motion-tokens.css";
 import "../components/scroll-reveal.css";
 import "../components/home-intro.css";
 import "./motion-ui.css";
+import "./backgrounds.css";
 import { INTRO_BOOT } from "@/lib/intro";
 import { siteMetadata } from "@/lib/site-metadata";
 import { dirFor } from "@/lib/locale";
