@@ -1,4 +1,5 @@
 export type ProductId = "education" | "career" | "freelancing" | "kids";
+export type AccountNeed = "required" | "not_required" | "unknown";
 
 export type Product = {
   id: ProductId;
@@ -16,6 +17,16 @@ export type Product = {
   arabicDescription: string;
   arabicCta: string;
   arabicFeatures: string[];
+  /** LM-NF-19: the task this product serves, one line, taken from description and features. */
+  task: string;
+  arabicTask: string;
+  /** "unknown" until a repo fact says otherwise. The card then says "check inside the product". */
+  account: AccountNeed;
+  /** A real page on this product's own host, or null. Null shows "check inside the product". Never a price. */
+  pricingUrl: string | null;
+  /** ISO date (YYYY-MM-DD) the fields above were last checked against USAM records in this repo
+   * (not a product review). Update it whenever the facts are checked again. */
+  reviewedAt: string;
 };
 
 export const products: Product[] = [
@@ -35,6 +46,14 @@ export const products: Product[] = [
     arabicDescription: "دورات عملية، وتغذية راجعة بالذكاء الاصطناعي، ومحاكاة، ومسارات تعلم مبنية حول تقدّم حقيقي.",
     arabicCta: "استكشف التعليم",
     arabicFeatures: ["الدورات", "الممارسة", "المحاكاة", "مسارات التعلم", "الشهادات"],
+    // LM-NF-19 source: task from description and features above. account and pricingUrl are unknown:
+    // docs/PLATFORM-LEGAL-LINKS.md verifies only the home page, and the /pricing path in lib/packages.ts is
+    // "default taken", not confirmed by the product site.
+    task: "Learn practical skills with courses, practice and simulations.",
+    arabicTask: "تعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة.",
+    account: "unknown",
+    pricingUrl: null,
+    reviewedAt: "2026-12-04",
   },
   {
     id: "career",
@@ -52,6 +71,12 @@ export const products: Product[] = [
     arabicDescription: "اكتشف الفرص، وطوّر سيرتك الذاتية، واستعد بمهاراتك ومقابلاتك بخطوات واضحة.",
     arabicCta: "استكشف المسار المهني",
     arabicFeatures: ["الوظائف", "خريطة الكارير", "السيرة الذاتية", "تدريب المقابلات", "الرواتب"],
+    // LM-NF-19 source: task from description and features above. account and pricingUrl unknown (see education).
+    task: "Find opportunities and get your CV and interviews ready.",
+    arabicTask: "اعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك.",
+    account: "unknown",
+    pricingUrl: null,
+    reviewedAt: "2026-12-04",
   },
   {
     id: "freelancing",
@@ -69,6 +94,12 @@ export const products: Product[] = [
     arabicDescription: "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها.",
     arabicCta: "استكشف العمل الحر",
     arabicFeatures: ["المواهب", "الخدمات", "الحلول", "الفرق", "الخبراء"],
+    // LM-NF-19 source: task from description and features above. account and pricingUrl unknown (see education).
+    task: "Find the talent, service, team or expert for a result you need.",
+    arabicTask: "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها.",
+    account: "unknown",
+    pricingUrl: null,
+    reviewedAt: "2026-12-04",
   },
   {
     id: "kids",
@@ -86,6 +117,12 @@ export const products: Product[] = [
     arabicDescription: "مهام وقصص وبرمجة وإنجليزية ومشروعات واستكشاف إبداعي للأعمار من 7 إلى 15 سنة.",
     arabicCta: "استكشف الأطفال",
     arabicFeatures: ["المهام", "البرمجة", "الإنجليزية", "المشروعات", "الشخصيات"],
+    // LM-NF-19 source: task and ages from description above. account and pricingUrl unknown (see education).
+    task: "Explore missions, stories, coding and English at ages 7–15.",
+    arabicTask: "استكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة.",
+    account: "unknown",
+    pricingUrl: null,
+    reviewedAt: "2026-12-04",
   },
 ];
 
