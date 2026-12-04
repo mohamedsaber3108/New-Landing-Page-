@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `enquiries_waitlist_email_product_uq` ON `enquiries` (lower(trim("email")),`product`) WHERE "enquiries"."kind" = 'waitlist';

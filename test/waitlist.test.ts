@@ -201,6 +201,8 @@ describe("waitlist privacy (PR 84 review)", () => {
     );
     expect(res.status).toBeLessThan(500);
     expect(store.tables.enquiries.filter((r) => r.kind === "waitlist")).toHaveLength(0);
+    // It is stored as an ordinary general enquiry, never as a waitlist row.
+    if (res.status === 201) expect(store.tables.enquiries.map((r) => r.kind)).toEqual(["general"]);
   });
 
   it("works with an Idempotency-Key: a retry replays the same answer and keeps one row", async () => {

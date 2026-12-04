@@ -90,6 +90,8 @@ function tableKey(table: unknown): string {
 // Unique-key extractor per table (the constraint that makes inserts race-safe).
 function uniqueKey(table: string, row: Row): string | null {
   if (table === "idempotency_keys") return `${row.scope}\u0000${row.actor}\u0000${row.key}`;
+  // Waitlist rows: the partial unique index on (lower(trim(email)), product) (migration 0009).
+  if (table === "enquiries" && row.kind === "waitlist") return `wl:${String(row.email ?? "").trim().toLowerCase()}\u0000${row.product}`;
   if (table === "enquiries") return row.reference != null ? `ref:${row.reference}` : null;
   if (table === "outbox_events") return row.eventId != null ? `evt:${row.eventId}` : null;
   if (table === "privacy_requests") return row.reference != null ? `prq:${row.reference}` : null;

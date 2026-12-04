@@ -156,6 +156,11 @@ export const enquiries = sqliteTable(
     index("enquiries_created_at_idx").on(table.createdAt),
     index("enquiries_user_id_idx").on(table.userId),
     index("enquiries_status_idx").on(table.status),
+    // LM-NF-10: one waitlist row per normalised email + product, even for parallel
+    // sign-ups (migration 0009). Only waitlist rows; other kinds may repeat.
+    uniqueIndex("enquiries_waitlist_email_product_uq")
+      .on(sql`lower(trim(${table.email}))`, table.product)
+      .where(sql`${table.kind} = 'waitlist'`),
   ],
 );
 

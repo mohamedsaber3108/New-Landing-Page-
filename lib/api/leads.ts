@@ -218,29 +218,22 @@ export async function createLead(args: {
     return dependencyError(error);
   }
 
-  // Waitlist: one row per email + product. A repeat finds the stored row and gets the
-  // same 201 answer a new signup gets (status "received", its random reference), so the
-  // answer never tells a caller whether an email is already on a waitlist.
-  // shortcut: two exactly parallel first signups can both insert; staff see two rows.
-  // A repeat answers faster than a new signup (no write); the per-IP rate limit bounds that.
-  if (input.kind === "waitlist") {
-    if (!input.product) {
-      return {
-        ok: false,
-        status: 422,
-        error: {
-          code: "validation_failed",
-          message: "One or more fields are invalid.",
-          fieldErrors: { product: ["product is required for the waitlist."] },
-        },
-      };
-    }
-    try {
-      const existing = await findWaitlist(db, input.email, input.product);
-      if (existing) return existing;
-    } catch (error) {
-      return dependencyError(error);
-    }
+  // Waitlist: one row per normalised email + product, enforced by the partial unique
+  // index enquiries_waitlist_email_product_uq (migration 0009), so parallel sign-ups
+  // cannot make duplicates. There is no lookup first: a repeat runs the same write as a
+  // new sign-up, the index rejects it, the batch rolls back whole (no new row, outbox
+  // event or consent record), and it gets the same 201 "received" answer with the
+  // stored reference. Same work on both paths keeps their timing close.
+  if (input.kind === "waitlist" && !input.product) {
+    return {
+      ok: false,
+      status: 422,
+      error: {
+        code: "validation_failed",
+        message: "One or more fields are invalid.",
+        fieldErrors: { product: ["product is required for the waitlist."] },
+      },
+    };
   }
 
   const requestHash = await hashBody(input);
@@ -414,6 +407,14 @@ export async function createLead(args: {
       ...consentInsertStatements(db, consentInputs),
     ]);
   } catch (error) {
+    // A waitlist repeat (or a parallel twin) lost on the unique index: answer with the stored row.
+    if (input.kind === "waitlist" && input.product && isUniqueViolation(error)) {
+      const existing = await findWaitlist(db, input.email, input.product).catch(() => null);
+      if (existing) {
+        if (complete) await complete(201, JSON.stringify(existing.body)).catch(() => {});
+        return existing;
+      }
+    }
     return dependencyError(error);
   }
 
@@ -430,6 +431,12 @@ export async function createLead(args: {
   return { ok: true, status: 201, body: { ...body } };
 }
 
+/** D1 and SQLite report a unique-index clash as "UNIQUE constraint failed". */
+function isUniqueViolation(error: unknown): boolean {
+  const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}` : String(error);
+  return /UNIQUE constraint failed/i.test(text);
+}
+
 /**
  * The stored waitlist row for this email + product, answered exactly like a new signup:
  * 201, status "received", and the row's own random reference (never derived from the email).
@@ -438,7 +445,7 @@ async function findWaitlist(db: Db, email: string, product: string): Promise<Ext
   const rows = (await db
     .select({ reference: enquiries.reference })
     .from(enquiries)
-    .where(and(eq(enquiries.kind, "waitlist"), eq(enquiries.email, email), eq(enquiries.product, product)))
+    .where(and(eq(enquiries.kind, "waitlist"), eq(enquiries.email, email.trim().toLowerCase()), eq(enquiries.product, product)))
     .limit(1)) as { reference: string }[];
   if (!rows[0]) return null;
   return {
