@@ -2,7 +2,7 @@
 
 // O19-L11b: per policy and language, History, Preview and Publish.
 // Uses only the existing API: GET ?type=&locale= (history, filtered here by
-// language), GET ?type=&locale=&preview=1, and POST { policyType, locale,
+// language), GET ?type=&locale=&preview=builtin (the built-in text Publish makes live), and POST { policyType, locale,
 // version } for the built-in version. The POST takes no reason. No new text.
 import { useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy } from "@/lib/admin/copy";
@@ -68,6 +68,9 @@ export function AdminPolicyPublish({
   // Focus goes back to a button that stays on the page (review r1 point 1).
   const historyBtn = useRef<HTMLButtonElement>(null);
   const publishBtn = useRef<HTMLButtonElement>(null);
+  const confirmBtn = useRef<HTMLButtonElement>(null);
+  // Focus moves into the confirm when it opens (judges PR #63 low).
+  useEffect(() => { if (panel === "publish") confirmBtn.current?.focus(); }, [panel]);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
 
@@ -88,7 +91,7 @@ export function AdminPolicyPublish({
     }
     if (next === "preview") {
       setDoc(null);
-      void read<Doc | null>(`${q}&preview=1`, (d) => ((d.policy as Doc | null | undefined) ?? null)).then((r) => {
+      void read<Doc | null>(`${q}&preview=builtin`, (d) => ((d.policy as Doc | null | undefined) ?? null)).then((r) => {
         if (r.kind === "ended") ended.current(); else setDoc(r);
       });
     }
@@ -143,7 +146,7 @@ export function AdminPolicyPublish({
             {doc === null ? <p>{X.loading}</p> : doc.kind !== "ok" ? <p>{X.previewFailed}</p> : !doc.data ? <p>{X.previewNone}</p> : (
               <>
                 <p>{X.previewVersion}: <bdi dir="ltr">{doc.data.version ?? ""}</bdi></p>
-                {doc.data.version !== row.baselineVersion && <p className="admin-hint">{X.previewLive(row.baselineVersion)}</p>}
+                <p className="admin-hint">{X.previewBuiltIn(row.baselineVersion)}</p>
                 <div role="region" tabIndex={0} aria-label={X.previewHeading} lang={row.locale} dir={row.locale === "ar" ? "rtl" : "ltr"}>
                   {doc.data.title && <h5>{doc.data.title}</h5>}
                   {doc.data.scope && <p>{doc.data.scope}</p>}
@@ -159,11 +162,12 @@ export function AdminPolicyPublish({
           </div>
         )}
         {panel === "publish" && !live && (
-          <form className="admin-form" onSubmit={(e) => { e.preventDefault(); if (!saving) { setNote(""); void run(); } }} noValidate>
+          <form className="admin-form" onSubmit={(e) => { e.preventDefault(); if (!saving) { setNote(""); void run(); } }} onKeyDown={(e) => { if (e.key === "Escape" && !saving) { e.preventDefault(); setPanel(null); setNote(""); publishBtn.current?.focus(); } }} noValidate>
             <p>{X.confirm(policy, lang, row.baselineVersion)}</p>
+            {row.publishedVersion && row.publishedVersion !== row.baselineVersion && <p className="admin-error" role="note">{X.confirmReplaces(row.publishedVersion)}</p>}
             <p className="admin-hint">{X.confirmHint}</p>
             <div className="admin-actions">
-              <button type="submit" className="admin-button" disabled={saving}>{saving ? X.saving : X.confirmButton}</button>
+              <button ref={confirmBtn} type="submit" className="admin-button" disabled={saving}>{saving ? X.saving : X.confirmButton}</button>
               <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPanel(null); setNote(""); publishBtn.current?.focus(); }}>{X.cancel}</button>
             </div>
           </form>

@@ -73,7 +73,7 @@ export type AdminCopy = {
       history: string; preview: string; publish: string; cancel: string; loading: string;
       historyHeading: string; historyEmpty: string; historyFailed: string; saved: string;
       previewHeading: string; previewNone: string; previewFailed: string; previewVersion: string;
-      previewLive: (builtIn: string) => string;
+      previewBuiltIn: (builtIn: string) => string; confirmReplaces: (live: string) => string;
       confirm: (policy: string, language: string, version: string) => string;
       confirmHint: string; confirmButton: string; saving: string;
       done: (policy: string, language: string, version: string) => string;
@@ -354,7 +354,8 @@ const en: AdminCopy = {
       previewNone: "No text was returned.",
       previewFailed: "The preview could not be loaded.",
       previewVersion: "Version shown",
-      previewLive: (builtIn) => `This is the text that is live now. The built-in version ${builtIn} is not shown.`,
+      previewBuiltIn: (builtIn) => `This is the built-in text, version ${builtIn}: the exact text that Publish makes live.`,
+      confirmReplaces: (live) => `Live now: version ${live}. Publishing replaces it with the built-in text shown in Preview.`,
       confirm: (policy, language, version) => `Publish ${policy} (${language}) version ${version}?`,
       confirmHint: "This makes the built-in text the published text in this language. It is saved in the audit log. The release that is live now stays in the history. Publish only text the owner or legal adviser has approved.",
       confirmButton: "Publish",
@@ -728,7 +729,8 @@ const ar: AdminCopy = {
       previewNone: "لم يُرجَع أي نص.",
       previewFailed: "تعذّرت المعاينة.",
       previewVersion: "الإصدار المعروض",
-      previewLive: (builtIn) => `هذا هو النص المنشور حاليًا. الإصدار المدمج ${builtIn} غير معروض.`,
+      previewBuiltIn: (builtIn) => `هذا هو النص المدمج، الإصدار ${builtIn}: النص نفسه الذي يجعله النشر منشورًا.`,
+      confirmReplaces: (live) => `المنشور الآن: الإصدار ${live}. سيحل محله النص المدمج المعروض في المعاينة.`,
       confirm: (policy, language, version) => `نشر ${policy} (${language}) الإصدار ${version}؟`,
       confirmHint: "سيصبح النص المدمج هو النص المنشور بهذه اللغة. يُحفظ الإجراء في سجل التدقيق، ويبقى الإصدار المنشور حاليًا في السجل. لا تنشر إلا نصًا وافق عليه المالك أو المستشار القانوني.",
       confirmButton: "نشر",

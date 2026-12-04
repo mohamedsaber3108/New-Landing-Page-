@@ -58,7 +58,7 @@ describe("policies publish screen wiring", () => {
 
   it("history and preview use the existing GET with type and locale", () => {
     expect(comp).toContain("?type=${encodeURIComponent(row.policyType)}&locale=${encodeURIComponent(row.locale)}");
-    expect(comp).toContain("&preview=1");
+    expect(comp).toContain("&preview=builtin");
     expect(comp).toContain("h.locale === row.locale");
   });
 
@@ -71,6 +71,19 @@ describe("policies publish screen wiring", () => {
       expect(s).toContain("V1");
     }
     expect(adminCopy.en.policies.publish.confirm("Terms of Use", "Arabic", "X")).toBe("Publish Terms of Use (Arabic) version X?");
+  });
+
+  it("when another release is live, the confirm names it and says it is replaced (judges PR #63)", () => {
+    expect(comp).toContain("row.publishedVersion && row.publishedVersion !== row.baselineVersion && <p className=\"admin-error\" role=\"note\">{X.confirmReplaces(row.publishedVersion)}</p>");
+    for (const l of ["en", "ar"] as const) expect(adminCopy[l].policies.publish.confirmReplaces("L9")).toContain("L9");
+    expect(adminCopy.en.policies.publish.confirmReplaces("L9")).toMatch(/Live now: version L9\. Publishing replaces it/);
+    expect(adminCopy.ar.policies.publish.confirmReplaces("L9")).toMatch(/[\u0600-\u06ff]/);
+    expect(adminCopy.en.policies.publish.previewBuiltIn("B2")).toMatch(/built-in text, version B2/);
+  });
+
+  it("focus moves into the confirm and Escape cancels it", () => {
+    expect(comp).toContain("if (panel === \"publish\") confirmBtn.current?.focus();");
+    expect(comp).toContain("e.key === \"Escape\"");
   });
 
   it("step-up: asks for a code and retries once; 401 ends the session", () => {
@@ -158,6 +171,24 @@ describe("admin policies POST (publish)", () => {
     expect(r.status).toBe(201);
     expect(store.tables.policy_publications).toHaveLength(1);
     expect(JSON.stringify(store.tables.admin_audit)).toContain("policies:publish");
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(JSON.stringify(store.tables.policy_publications[0])).toContain("staff:1"); // published by
+  });
+
+  it("preview=builtin shows the built-in text even when another release is live", async () => {
+    await seedSession("super_admin", true);
+    expect((await post({ ...BODY, content: { title: "LIVE TITLE ONLY" } }, COOKIE)).status).toBe(201);
+    const getP = async (q: string) => {
+      const r = await policiesRoute.GET(new Request(`https://x.test/api/v1/admin/policies?type=terms&locale=ar${q}`, {
+        headers: { "X-Real-IP": `10.97.1.${++ipn}`, cookie: `${SESSION_COOKIE}=${COOKIE}` },
+      }));
+      expect(r.status).toBe(200);
+      return JSON.stringify(((await r.json()) as { data: { policy: unknown } }).data.policy);
+    };
+    expect(await getP("&preview=1")).toContain("LIVE TITLE ONLY");
+    const builtin = await getP("&preview=builtin");
+    expect(builtin).not.toContain("LIVE TITLE ONLY");
+    expect(builtin).not.toContain("v-test-1");
   });
 
   it("a bad body is refused before anything is written", async () => {
