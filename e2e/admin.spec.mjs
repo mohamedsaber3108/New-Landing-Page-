@@ -441,7 +441,6 @@ test("admin: nav groups per role, axe in dark colour scheme (auth/me faked in th
 // LM-ADM-14: command palette and tour (auth/me faked in the browser).
 test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", async ({ page }) => {
   const nav = await asRole(page, "super_admin", ALL_PERMS);
-  const tour = page.getByRole("region", { name: "Step 1 of 3", exact: false });
   await expect(page.locator(".admin-tour")).toBeVisible();
   await page.keyboard.press("Control+K");
   const dialog = page.getByRole("dialog", { name: "Search sections" });
@@ -482,6 +481,5 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await page.getByRole("button", { name: "Show tour again" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "The menu groups" })).toBeFocused();
   await noSerious(page, "tour");
-  void tour;
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });

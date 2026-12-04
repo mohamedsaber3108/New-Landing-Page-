@@ -1,7 +1,7 @@
 // LM-ADM-14: pure helpers for the command palette and the first-sign-in tour.
 import { adminCopy, type AdminLocale, type AdminSection } from "./copy";
 
-/** The one localStorage key for the tour (a JSON list of staff emails that saw it). */
+/** The one localStorage key for the tour (a JSON list of short staff tags that saw it, never e-mails). */
 export const TOUR_KEY = "usam-admin-tour-v1";
 
 /** Lower case, no Arabic marks or tatweel, one alef form, single spaces. */
@@ -46,13 +46,23 @@ function seenList(raw: string | null): string[] {
   }
 }
 
-export function tourSeen(raw: string | null, email: string): boolean {
-  return seenList(raw).includes(email.toLowerCase());
+/** Short FNV-1a tag of the lower-case e-mail, so no address is kept in the browser (PR 71 review). */
+export function tourTag(email: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of email.trim().toLowerCase()) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
 }
 
-/** shortcut: keeps the last 20 emails on one browser, enough for a shared desk. */
+export function tourSeen(raw: string | null, email: string): boolean {
+  return seenList(raw).includes(tourTag(email));
+}
+
+/** shortcut: keeps the last 20 staff tags (not e-mails) on one browser, enough for a shared desk. */
 export function tourMarkSeen(raw: string | null, email: string): string {
   const list = seenList(raw);
-  const e = email.toLowerCase();
+  const e = tourTag(email);
   return JSON.stringify(list.includes(e) ? list : [...list, e].slice(-20));
 }

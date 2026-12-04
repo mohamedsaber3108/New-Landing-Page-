@@ -175,8 +175,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     if (!onHome) { setPaletteOpen(false); return; }
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k") return;
-      event.preventDefault();
       if (dialog !== null || document.querySelector("[data-reason-confirm]")) return;
+      event.preventDefault();
       setPaletteOpen(true);
     };
     document.addEventListener("keydown", onKey);

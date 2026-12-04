@@ -31,6 +31,7 @@ describe("palette filter", () => {
 describe("tour memory", () => {
   it("remembers a staff member once, survives bad storage", () => {
     const raw = tourMarkSeen(null, "A@x.test");
+    expect(raw).not.toContain("@"); // no e-mail kept in the browser
     expect(tourSeen(raw, "a@x.test")).toBe(true);
     expect(tourSeen(raw, "b@x.test")).toBe(false);
     expect(tourSeen("not json", "a@x.test")).toBe(false);
@@ -47,6 +48,7 @@ describe("copy and source", () => {
   });
   it("shortcut, guards and ARIA are in the source", () => {
     const app = read("components/admin/admin-app.tsx");
+    expect(app).toContain("items={adminNavGroups(user.permissions).flatMap("); // palette lists only permitted sections
     expect(app).toContain("event.ctrlKey || event.metaKey");
     expect(app).toContain('document.querySelector("[data-reason-confirm]")');
     expect(app).toContain("dialog !== null");
