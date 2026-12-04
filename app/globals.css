@@ -399,3 +399,12 @@
   .editorial-sections article, .faq-list details, .goal-ticket, .contact-info-page { break-inside: avoid; page-break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
 }
+
+/* Nav audit item 10: between the phone breakpoint (1080px) and 1280px the desktop header is tight, and
+   wider fallback fonts (CI) pushed the language button 14px past the window at 1081px. Tighter gaps keep room. */
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .site-header { gap: 12px; }
+  .site-header .desktop-nav { gap: 8px; font-size: .8rem; } /* beats research-landing.css (loaded later) */
+  .site-header .nav-actions :is(.guide-trigger, .locale-button) { padding-inline: 9px; }
+  .site-header .nav-actions { gap: 5px; }
+}
