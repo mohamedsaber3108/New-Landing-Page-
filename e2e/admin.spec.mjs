@@ -47,8 +47,18 @@ function totp(secret, now = Date.now()) {
   return String(bin % 1_000_000).padStart(6, "0");
 }
 
+/** Wait until short CSS animations and transitions (fades, colour changes after hydration) are done,
+ *  so axe never reads a colour half-way through a change. Long decorative loops (over 2 s) are ignored. */
+async function settled(page) {
+  await page.waitForFunction(() => document.getAnimations().every((a) => {
+    const d = Number(a.effect?.getTiming?.().duration) || 0;
+    return a.playState !== "running" || d > 2000;
+  }), null, { timeout: 5000 }).catch(() => {});
+}
+
 /** review-023 #3: critical AND serious fail (contrast is "serious"). */
 async function noSerious(page, label) {
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const bad = violations.filter((v) => v.impact === "critical" || v.impact === "serious");
   expect(bad.map((v) => `${v.id} (${v.impact}): ${v.help}`), `axe critical/serious on ${label}`).toEqual([]);
