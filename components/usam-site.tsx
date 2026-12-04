@@ -16,7 +16,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { Baby, Blocks, Bot, BriefcaseBusiness, Globe2, GraduationCap, Info, Menu, Moon, Route, Sparkles, Sun, X } from "lucide-react";
 import { ResearchLanding, GuideConnector } from "./research-landing";
 import { PageContent } from "./page-content";
-import { NavMenu, MobileNavSection } from "./nav-menu";
+import { NavMenu, MobileNavSection, currentProps } from "./nav-menu";
+import { MENU_UI } from "./nav-menu-data";
 import { CookieConsent, CookieSettingsModal, openCookieSettings } from "./cookie-consent";
 import { products, type Product, type ProductId } from "@/data/products";
 
@@ -42,7 +43,7 @@ function subscribeHover(onChange: () => void): () => void {
   return () => mq.removeEventListener?.("change", onChange);
 }
 
-function Nav({ locale, setLocale, theme, setTheme, onGuide }: { locale: Locale; setLocale: (value: Locale) => void; theme: "light" | "dark"; setTheme: (value: "light" | "dark") => void; onGuide: () => void }) {
+function Nav({ locale, setLocale, theme, setTheme, onGuide, currentPath }: { locale: Locale; setLocale: (value: Locale) => void; theme: "light" | "dark"; setTheme: (value: "light" | "dark") => void; onGuide: () => void; currentPath: string }) {
   const [open, setOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null); // desktop mega-menu
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
@@ -51,23 +52,44 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide }: { locale: Locale; 
   const hoverEnabled = useSyncExternalStore(subscribeHover, readHover, () => false);
   const t = siteCopy[locale].nav;
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Close the mobile menu on Escape; close the desktop mega-menu on Escape too.
+  // K2: Escape closes the open menu and puts focus back on the button that opened it
+  // (the arrow of the open desktop item, else the phone menu button).
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); setOpenMenu(null); } };
+    if (!open && !openMenu) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // Move focus back only when it is inside the header (or on the page body), never away from other content.
+      const active = document.activeElement;
+      const focusInHeader = !active || active === document.body || !!headerRef.current?.contains(active);
+      if (focusInHeader) {
+        if (openMenu) headerRef.current?.querySelector<HTMLElement>('.nav-menu[data-open="true"] .nav-menu-chevron')?.focus();
+        else menuButtonRef.current?.focus();
+      }
+      setOpen(false); setMobileExpanded(null); setOpenMenu(null);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open, openMenu]);
 
-  // Close the desktop mega-menu on outside click / focus leaving the header.
+  // Close on a tap or click outside the header (phone menu and desktop panel), and (K4) when focus
+  // moves anywhere outside the open desktop item, including another top item.
   useEffect(() => {
-    if (!openMenu) return;
-    const onDown = (e: MouseEvent) => { if (!headerRef.current?.contains(e.target as Node)) setOpenMenu(null); };
-    const onFocus = (e: FocusEvent) => { if (!headerRef.current?.contains(e.target as Node)) setOpenMenu(null); };
-    document.addEventListener("mousedown", onDown);
+    if (!open && !openMenu) return;
+    const onDown = (e: PointerEvent) => {
+      if (headerRef.current?.contains(e.target as Node)) return;
+      setOpenMenu(null); setOpen(false); setMobileExpanded(null);
+    };
+    const onFocus = (e: FocusEvent) => {
+      if (!openMenu) return;
+      const current = headerRef.current?.querySelector('.nav-menu[data-open="true"]');
+      if (!current?.contains(e.target as Node)) setOpenMenu(null);
+    };
+    document.addEventListener("pointerdown", onDown);
     document.addEventListener("focusin", onFocus);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("focusin", onFocus); };
-  }, [openMenu]);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("focusin", onFocus); };
+  }, [open, openMenu]);
 
   const navItems: { id: SectionId; label: string }[] = [
     { id: "individuals", label: t.individuals },
@@ -79,7 +101,7 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide }: { locale: Locale; 
   const productsMenu = [{ id: "education", icon: GraduationCap }, { id: "career", icon: BriefcaseBusiness }, { id: "freelancing", icon: Blocks }, { id: "kids", icon: Baby }] as const;
   const closeMobile = () => { setOpen(false); setMobileExpanded(null); };
 
-  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open}>{open ? <X /> : <Menu />}</button></div>{open && <nav className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}</span></a>; })}<button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
+  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} currentPath={currentPath} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button ref={menuButtonRef} className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open} aria-controls="mobile-nav">{open ? <X /> : <Menu />}</button></div>{open && <nav id="mobile-nav" className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} currentPath={currentPath} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile} {...currentProps(item.href, currentPath)}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a>; })}<button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
 }
 
 function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
@@ -90,7 +112,7 @@ function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
 function InfoPage({ slug, locale, onGuide }: { slug: string; locale: Locale; onGuide: () => void }) {
  const detail = siteCopy[locale].routes[slug];
  if (!detail) return null;
- return <main id="main-content" className="page-experience section-shell"><section className="page-hero"><span>{detail.label}</span><h1>{detail.title}</h1><p>{detail.intro}</p></section><PageContent slug={slug} locale={locale} onGuide={onGuide} /></main>;
+ return <main id="main-content" tabIndex={-1} className="page-experience section-shell"><section className="page-hero"><span>{detail.label}</span><h1>{detail.title}</h1><p>{detail.intro}</p></section><PageContent slug={slug} locale={locale} onGuide={onGuide} /></main>;
 }
 
 // ---- Footer, one small component per column --------------------------------
@@ -103,24 +125,24 @@ function FooterColumn({ id, heading, className, children }: { id: string; headin
   return <div className={className ? `footer-col ${className}` : "footer-col"}><span id={id}>{heading}</span><ul aria-labelledby={id}>{children}</ul></div>;
 }
 
-function FooterLinks({ links }: { links: LinkCopy[] }) {
-  return <>{links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</>;
+function FooterLinks({ links, currentPath }: { links: LinkCopy[]; currentPath: string }) {
+  return <>{links.map((l) => <li key={l.href}><Link href={l.href} {...currentProps(l.href, currentPath)}>{l.label}</Link></li>)}</>;
 }
 
 function FooterBrand({ tagline }: { tagline: string }) {
   return <div className="footer-brand"><UsamLogo variant="full" height={44} /><p>{tagline}</p></div>;
 }
 
-function FooterColumns({ locale }: { locale: Locale }) {
+function FooterColumns({ locale, currentPath }: { locale: Locale; currentPath: string }) {
   const { nav, footer: f } = siteCopy[locale];
   const explore: LinkCopy[] = [{ href: "/for-individuals", label: nav.individuals }, { href: "/for-enterprises", label: nav.enterprises }, { href: "/government", label: nav.government }, { href: "/kids", label: f.kidsParents }];
   return <nav className="footer-columns" aria-label={f.navLabel}>
-    <FooterColumn id="footer-product" heading={nav.products}>{products.map((product) => <li key={product.id}><a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicName : product.name}</a></li>)}</FooterColumn>
-    <FooterColumn id="footer-explore" heading={f.exploreHeading}><FooterLinks links={explore} /></FooterColumn>
-    <FooterColumn id="footer-company" heading={f.companyHeading}><FooterLinks links={f.companyLinks} /></FooterColumn>
-    <FooterColumn id="footer-resources" heading={f.resourcesHeading}><FooterLinks links={f.resourcesLinks} /></FooterColumn>
+    <FooterColumn id="footer-product" heading={nav.products}>{products.map((product) => <li key={product.id}><a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></a></li>)}</FooterColumn>
+    <FooterColumn id="footer-explore" heading={f.exploreHeading}><FooterLinks links={explore} currentPath={currentPath} /></FooterColumn>
+    <FooterColumn id="footer-company" heading={f.companyHeading}><FooterLinks links={f.companyLinks} currentPath={currentPath} /></FooterColumn>
+    <FooterColumn id="footer-resources" heading={f.resourcesHeading}><FooterLinks links={f.resourcesLinks} currentPath={currentPath} /></FooterColumn>
     {/* All eight legal destinations together, plus the Cookie Settings button. */}
-    <FooterColumn id="footer-legal" heading={f.legalHeading} className="footer-legal"><FooterLinks links={f.legalLinks} /><li><button type="button" className="footer-cookie-btn" onClick={() => openCookieSettings()}>{f.cookieSettings}</button></li></FooterColumn>
+    <FooterColumn id="footer-legal" heading={f.legalHeading} className="footer-legal"><FooterLinks links={f.legalLinks} currentPath={currentPath} /><li><button type="button" className="footer-cookie-btn" onClick={() => openCookieSettings()}>{f.cookieSettings}</button></li></FooterColumn>
   </nav>;
 }
 
@@ -128,9 +150,9 @@ function FooterContact({ locale }: { locale: Locale }) {
   return <div className="footer-contact"><span>{siteCopy[locale].footer.contactHeading}</span><ContactInfo locale={locale} variant="footer" /></div>;
 }
 
-function Footer({ locale }: { locale: Locale }) {
+function Footer({ locale, currentPath }: { locale: Locale; currentPath: string }) {
   const f = siteCopy[locale].footer;
-  return <footer className="site-footer section-shell"><FooterBrand tagline={f.tagline} /><FooterColumns locale={locale} /><FooterContact locale={locale} /><small>{f.copyright}</small></footer>;
+  return <footer className="site-footer section-shell"><FooterBrand tagline={f.tagline} /><FooterColumns locale={locale} currentPath={currentPath} /><FooterContact locale={locale} /><small>{f.copyright}</small></footer>;
 }
 
 export function USAMSite({ kind = "home", slug, initialLocale = "en" }: { kind?: RouteKind; slug?: string; initialLocale?: Locale }) {
@@ -167,5 +189,7 @@ export function USAMSite({ kind = "home", slug, initialLocale = "en" }: { kind?:
   }, [locale,theme,ready]);
   const chooseLocale = (value: Locale) => { userChose.current = true; localeChosen.current = true; setLocale(value); };
   const chooseTheme = (value: "light" | "dark") => { userChose.current = true; setTheme(value); };
-  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} />}<Footer locale={locale} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
+  // K6: the path of the page being shown, for aria-current="page" on nav and footer links.
+  const currentPath = kind === "home" ? "/" : `/${slug ?? "explore"}`;
+  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} currentPath={currentPath} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} />}<Footer locale={locale} currentPath={currentPath} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
 }

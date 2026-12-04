@@ -13,12 +13,19 @@ export function menuHref(link: MenuLink, locale: Locale): string {
   return link.external && link.product ? handoffUrl(link.product, { lang: locale }) : link.href;
 }
 
+/** aria-current="page" for a link to the page being shown (LM-FE-08 K6). Product sites and section anchors never match. */
+export function currentProps(href: string, currentPath?: string): { "aria-current"?: "page" } {
+  return currentPath !== undefined && href === currentPath ? { "aria-current": "page" } : {};
+}
+
 /**
  * One desktop navbar item with a mega-menu.
  *
  * - The top-level LABEL is a real <a href> (plain anchor) that always navigates
  *   — the menu never blocks normal navigation.
- * - A SEPARATE chevron <button> toggles the menu for click/keyboard/touch.
+ * - A SEPARATE chevron <button> toggles the menu for click/keyboard/touch. It is a
+ *   plain disclosure button (aria-expanded + aria-controls), not an app-style menu:
+ *   the panel has no app-style menu role and Tab is the way through its links (LM-FE-08 K1).
  * - On desktop, hovering the item opens the menu after a short delay; leaving
  *   it closes after a grace period so the pointer can travel into the panel.
  * - Only one menu is open at a time (coordinated by the parent via openId).
@@ -30,6 +37,7 @@ export function NavMenu({
   openId,
   setOpenId,
   hoverEnabled,
+  currentPath,
 }: {
   section: MenuSection["id"];
   label: string;
@@ -37,6 +45,7 @@ export function NavMenu({
   openId: string | null;
   setOpenId: (id: string | null) => void;
   hoverEnabled: boolean;
+  currentPath?: string;
 }) {
   const ar = locale === "ar";
   const data = MENU_BY_ID[section];
@@ -48,6 +57,8 @@ export function NavMenu({
   const rootRef = useRef<HTMLDivElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // K5: true while the panel is open because of the hover delay, so the first click on the arrow keeps it open.
+  const hoverOpened = useRef(false);
 
   const clearTimers = () => {
     if (openTimer.current) clearTimeout(openTimer.current);
@@ -59,7 +70,10 @@ export function NavMenu({
   const scheduleOpen = () => {
     if (!hoverEnabled) return;
     clearTimers();
-    openTimer.current = setTimeout(() => setOpenId(section), 120); // small opening delay
+    openTimer.current = setTimeout(() => {
+      if (rootRef.current?.dataset.open !== "true") hoverOpened.current = true;
+      setOpenId(section);
+    }, 120); // small opening delay
   };
   const scheduleClose = () => {
     if (!hoverEnabled) return;
@@ -80,18 +94,26 @@ export function NavMenu({
       onMouseEnter={scheduleOpen}
       onMouseLeave={scheduleClose}
     >
-      <Link href={data.href} className="nav-menu-label">
+      <Link href={data.href} className="nav-menu-label" {...currentProps(data.href, currentPath)}>
         <SectionIcon size={15} />
         <span>{label}</span>
       </Link>
       <button
         type="button"
         className="nav-menu-chevron"
-        aria-haspopup="true"
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`${label} — ${open ? ui.close : ui.more}`}
-        onClick={() => setOpenId(open ? null : section)}
+        onClick={(event) => {
+          clearTimers(); // an explicit press wins over a hover open still waiting on its delay
+          // A keyboard press (Enter/Space) has detail 0: it always toggles, even after a hover open.
+          if (open && hoverOpened.current && event.detail !== 0) {
+            hoverOpened.current = false; // hover just opened it: keep it open
+            return;
+          }
+          hoverOpened.current = false;
+          setOpenId(open ? null : section);
+        }}
         onMouseEnter={scheduleOpen}
       >
         <ChevronDown size={14} aria-hidden="true" />
@@ -100,8 +122,6 @@ export function NavMenu({
       <div
         id={panelId}
         className="nav-menu-panel"
-        role="menu"
-        aria-label={label}
         hidden={!open}
         dir={ar ? "rtl" : "ltr"}
         onMouseEnter={clearTimers}
@@ -112,11 +132,11 @@ export function NavMenu({
             const Icon = link.icon;
             const copy = ar ? link.ar : link.en;
             return (
-              <li key={`${link.href}-${copy.title}`} role="none">
+              <li key={`${link.href}-${copy.title}`}>
                 <Link
-                  role="menuitem"
                   href={menuHref(link, locale)}
                   className="nav-menu-item"
+                  {...currentProps(link.href, currentPath)}
                   {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
                   onClick={() => setOpenId(null)}
                 >
@@ -149,6 +169,7 @@ export function MobileNavSection({
   expanded,
   setExpanded,
   onNavigate,
+  currentPath,
 }: {
   section: MenuSection["id"];
   label: string;
@@ -156,6 +177,7 @@ export function MobileNavSection({
   expanded: boolean;
   setExpanded: (id: string | null) => void;
   onNavigate: () => void;
+  currentPath?: string;
 }) {
   const ar = locale === "ar";
   const data = MENU_BY_ID[section];
@@ -166,7 +188,7 @@ export function MobileNavSection({
   return (
     <div className="mobile-nav-section" data-open={expanded ? "true" : "false"}>
       <div className="mobile-nav-row">
-        <Link href={data.href} className="mobile-nav-head" onClick={onNavigate}>
+        <Link href={data.href} className="mobile-nav-head" onClick={onNavigate} {...currentProps(data.href, currentPath)}>
           <SectionIcon size={17} />
           <span>{label}</span>
         </Link>
@@ -190,12 +212,16 @@ export function MobileNavSection({
               <Link
                 href={menuHref(link, locale)}
                 className="mobile-nav-sublink"
+                {...currentProps(link.href, currentPath)}
                 {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
                 onClick={onNavigate}
               >
                 <Icon size={16} />
                 <span>
-                  <span className="mobile-nav-sub-title">{copy.title}</span>
+                  <span className="mobile-nav-sub-title">
+                    {copy.title}
+                    {link.external && <span className="sr-only">{ui.opensNewTab}</span>}
+                  </span>
                   <span className="mobile-nav-sub-desc">{copy.desc}</span>
                 </span>
               </Link>
