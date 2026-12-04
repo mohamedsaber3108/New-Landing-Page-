@@ -6,6 +6,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { formatUntil, inviteCopy } from "@/lib/admin/staff-invite-copy";
+import { useAdminToast } from "./ui/admin-toast";
 
 type Body = { email: string; displayName: string; role: string; reason: string };
 type Sent =
@@ -54,6 +55,7 @@ export function AdminStaffInvite({
   const [note, setNote] = useState("");
   const [link, setLink] = useState<{ url: string; until: string } | null>(null);
   const linkRef = useRef<HTMLInputElement>(null);
+  const toast = useAdminToast();
 
   async function run(body: Body, retried = false): Promise<void> {
     setSaving(true);
@@ -67,7 +69,8 @@ export function AdminStaffInvite({
     if (r.kind === "invalid") { setNote(C.invalid); return; }
     if (r.kind !== "ok") return;
     setLink({ url: `${window.location.origin}${r.setupPath}`, until: r.expiresAt });
-    setNote(C.created(body.displayName));
+    setNote("");
+    toast.success(C.created(body.displayName));
     setEmail(""); setDisplayName(""); setReason(""); setRole("lead_inbox_agent");
     onCreated();
   }
@@ -84,7 +87,8 @@ export function AdminStaffInvite({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link?.url ?? "");
-      setNote(C.copied);
+      setNote("");
+      toast.success(C.copied);
     } catch {
       linkRef.current?.select();
       setNote(C.copyFailed);
