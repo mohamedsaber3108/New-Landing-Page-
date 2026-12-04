@@ -1,0 +1,170 @@
+"use client";
+
+// O19-L11b: per policy and language, History, Preview and Publish.
+// Uses only the existing API: GET ?type=&locale= (history, filtered here by
+// language), GET ?type=&locale=&preview=1, and POST { policyType, locale,
+// version } for the built-in version. The POST takes no reason. No new text.
+import { useEffect, useId, useRef, useState } from "react";
+import type { AdminCopy } from "@/lib/admin/copy";
+import type { PolicyRow } from "./admin-policies";
+
+type Hist = { id: number; locale: string; version: string; status: string; effectiveAt: string | null; publishedBy: string | null; createdAt: string };
+type Doc = { version?: string; approval?: string; title?: string; scope?: string; sections?: { id?: string; heading?: string; body?: string[] }[] };
+type Got<T> = { kind: "ok"; data: T } | { kind: "failed" } | { kind: "ended" };
+type Sent = "ok" | "ended" | "stepup" | "refused" | "failed";
+type Panel = "history" | "preview" | "publish" | null;
+
+const BASE = "/api/v1/admin/policies";
+
+async function read<T>(url: string, pick: (d: Record<string, unknown>) => T | null): Promise<Got<T>> {
+  try {
+    const res = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+    if (res.status === 401) return { kind: "ended" };
+    if (!res.ok) return { kind: "failed" };
+    const json = (await res.json()) as { data?: Record<string, unknown> };
+    const data = pick(json.data ?? {});
+    return data === null ? { kind: "failed" } : { kind: "ok", data };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+async function publish(policyType: string, locale: string, version: string): Promise<Sent> {
+  try {
+    const res = await fetch(BASE, {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ policyType, locale, version }),
+    });
+    if (res.ok) return "ok";
+    if (res.status === 401) return "ended";
+    if (res.status === 403) {
+      // Only the step-up refusal asks for a fresh code; any other 403 is a plain failure.
+      const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+      return body?.error?.code === "step_up_required" ? "stepup" : "failed";
+    }
+    if (res.status === 400 || res.status === 409 || res.status === 422) return "refused";
+    return "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+export function AdminPolicyPublish({
+  t, row, onStepUp, onSessionEnd, onPublished,
+}: { t: AdminCopy; row: PolicyRow; onStepUp: (retry: () => void) => void; onSessionEnd: () => void; onPublished: () => void }) {
+  const P = t.policies;
+  const X = P.publish;
+  const ids = useId();
+  const [panel, setPanel] = useState<Panel>(null);
+  const [hist, setHist] = useState<Got<Hist[]> | null>(null);
+  const [doc, setDoc] = useState<Got<Doc | null> | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState("");
+  const ended = useRef(onSessionEnd);
+  const stepUp = useRef(onStepUp);
+  useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
+  useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
+
+  const policy = P.types[row.policyType as keyof typeof P.types] ?? row.policyType;
+  const lang = P.languages[row.locale as "en" | "ar"] ?? row.locale;
+  const q = `${BASE}?type=${encodeURIComponent(row.policyType)}&locale=${encodeURIComponent(row.locale)}`;
+  const live = row.publishedVersion === row.baselineVersion;
+
+  const open = (next: Exclude<Panel, null>) => {
+    if (panel === next) { setPanel(null); return; }
+    setPanel(next);
+    setNote("");
+    if (next === "history") {
+      setHist(null);
+      void read<Hist[]>(q, (d) => (Array.isArray(d.history) ? (d.history as Hist[]).filter((h) => h.locale === row.locale) : null)).then((r) => {
+        if (r.kind === "ended") ended.current(); else setHist(r);
+      });
+    }
+    if (next === "preview") {
+      setDoc(null);
+      void read<Doc | null>(`${q}&preview=1`, (d) => ((d.policy as Doc | null | undefined) ?? null)).then((r) => {
+        if (r.kind === "ended") ended.current(); else setDoc(r);
+      });
+    }
+  };
+
+  // At most one retry after a step-up code, so a failing step-up cannot loop.
+  async function run(retried = false): Promise<void> {
+    setSaving(true);
+    const r = await publish(row.policyType, row.locale, row.baselineVersion);
+    setSaving(false);
+    if (r === "ended") { ended.current(); return; }
+    if (r === "stepup" && !retried) { stepUp.current(() => void run(true)); return; }
+    if (r === "stepup" || r === "failed") { setNote(X.failed); return; }
+    if (r === "refused") { setNote(X.refused); return; }
+    setPanel(null);
+    setNote(X.done(policy, lang, row.baselineVersion));
+    onPublished();
+  }
+
+  const who = <span className="sr-only">: {policy} ({lang})</span>;
+  return (
+    <div className="admin-policy-actions">
+      <div className="admin-actions">
+        <button type="button" className="admin-button secondary" aria-expanded={panel === "history"} aria-controls={`${ids}-p`} onClick={() => open("history")}>{X.history}{who}</button>
+        <button type="button" className="admin-button secondary" aria-expanded={panel === "preview"} aria-controls={`${ids}-p`} onClick={() => open("preview")}>{X.preview}{who}</button>
+        {!live && (
+          <button type="button" className="admin-button" aria-expanded={panel === "publish"} aria-controls={`${ids}-p`} onClick={() => open("publish")} disabled={saving}>{X.publish}{who}</button>
+        )}
+      </div>
+      <p className="admin-status" role="status" aria-live="polite">{note}</p>
+      <div id={`${ids}-p`}>
+        {panel === "history" && (
+          <div>
+            <h4>{X.historyHeading}</h4>
+            {hist === null ? <p>{X.loading}</p> : hist.kind !== "ok" ? <p>{X.historyFailed}</p> : hist.data.length === 0 ? <p>{X.historyEmpty}</p> : (
+              <ul className="admin-audit-list" role="list">
+                {hist.data.map((h) => (
+                  <li key={h.id} className="admin-audit-row">
+                    <bdi dir="ltr">{h.version}</bdi> ({X.statuses[h.status] ?? h.status})
+                    {h.effectiveAt && <> · {P.effective}: <bdi dir="ltr">{h.effectiveAt}</bdi></>}
+                    {h.createdAt && <> · {X.saved}: <bdi dir="ltr">{h.createdAt}</bdi></>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {panel === "preview" && (
+          <div>
+            <h4>{X.previewHeading}</h4>
+            {doc === null ? <p>{X.loading}</p> : doc.kind !== "ok" ? <p>{X.previewFailed}</p> : !doc.data ? <p>{X.previewNone}</p> : (
+              <>
+                <p>{X.previewVersion}: <bdi dir="ltr">{doc.data.version ?? ""}</bdi></p>
+                {doc.data.version !== row.baselineVersion && <p className="admin-hint">{X.previewLive(row.baselineVersion)}</p>}
+                <div role="region" tabIndex={0} aria-label={X.previewHeading} lang={row.locale} dir={row.locale === "ar" ? "rtl" : "ltr"}>
+                  {doc.data.title && <h5>{doc.data.title}</h5>}
+                  {doc.data.scope && <p>{doc.data.scope}</p>}
+                  {(doc.data.sections ?? []).map((s, i) => (
+                    <section key={s.id ?? i}>
+                      {s.heading && <h6>{s.heading}</h6>}
+                      {(s.body ?? []).map((para, j) => <p key={j}>{para}</p>)}
+                    </section>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        {panel === "publish" && !live && (
+          <form className="admin-form" onSubmit={(e) => { e.preventDefault(); if (!saving) { setNote(""); void run(); } }} noValidate>
+            <p>{X.confirm(policy, lang, row.baselineVersion)}</p>
+            <p className="admin-hint">{X.confirmHint}</p>
+            <div className="admin-actions">
+              <button type="submit" className="admin-button" disabled={saving}>{saving ? X.saving : X.confirmButton}</button>
+              <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPanel(null); setNote(""); }}>{X.cancel}</button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

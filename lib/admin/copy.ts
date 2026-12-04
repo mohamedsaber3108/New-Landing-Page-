@@ -69,6 +69,17 @@ export type AdminCopy = {
     count: (n: number) => string; baseline: string; published: string; notPublished: string; effective: string; versions: string; readOnly: string;
     types: Record<"privacy" | "terms" | "cookies" | "refunds" | "payments" | "ai-use" | "privacy-requests", string>;
     approvals: Record<"draft" | "in_review" | "published" | "retired", string>;
+    publish: {
+      history: string; preview: string; publish: string; cancel: string; loading: string;
+      historyHeading: string; historyEmpty: string; historyFailed: string; saved: string;
+      previewHeading: string; previewNone: string; previewFailed: string; previewVersion: string;
+      previewLive: (builtIn: string) => string;
+      confirm: (policy: string, language: string, version: string) => string;
+      confirmHint: string; confirmButton: string; saving: string;
+      done: (policy: string, language: string, version: string) => string;
+      refused: string; failed: string;
+      statuses: Record<string, string>;
+    };
     languages: Record<"en" | "ar", string>;
   };
   health: {
@@ -315,7 +326,7 @@ const en: AdminCopy = {
   policies: {
     tab: "Policies",
     heading: "Site policies",
-    intro: "Each policy in English and Arabic: the built-in text and the release that is published now. This screen only reads.",
+    intro: "Each policy in English and Arabic: the built-in text and the release that is published now. Staff who may publish can see the history, preview the text and publish the built-in version.",
     loading: "Loading policies…",
     failed: "The policies could not be loaded.",
     retry: "Try again",
@@ -326,9 +337,33 @@ const en: AdminCopy = {
     notPublished: "Not published",
     effective: "Effective from",
     versions: "Versions kept",
-    readOnly: "Editing and publishing a policy come in a later step.",
+    readOnly: "Editing a policy comes in a later step. Publishing uses the built-in version only.",
     types: { privacy: "Privacy Policy", terms: "Terms of Use", cookies: "Cookie Policy", refunds: "Refund Policy", payments: "Payment Policy", "ai-use": "AI Use Policy", "privacy-requests": "Privacy Requests" },
     approvals: { draft: "Draft", in_review: "In review", published: "Published", retired: "Retired" },
+    publish: {
+      history: "History",
+      preview: "Preview",
+      publish: "Publish",
+      cancel: "Cancel",
+      loading: "Loading…",
+      historyHeading: "Versions kept in this language",
+      historyEmpty: "Nothing was published in this language yet.",
+      historyFailed: "The history could not be loaded.",
+      saved: "Saved",
+      previewHeading: "Text to preview",
+      previewNone: "No text was returned.",
+      previewFailed: "The preview could not be loaded.",
+      previewVersion: "Version shown",
+      previewLive: (builtIn) => `This is the text that is live now. The built-in version ${builtIn} is not shown.`,
+      confirm: (policy, language, version) => `Publish ${policy} (${language}) version ${version}?`,
+      confirmHint: "This makes the built-in text the published text in this language. It is saved in the audit log. The release that is live now stays in the history. Publish only text the owner or legal adviser has approved.",
+      confirmButton: "Publish",
+      saving: "Publishing…",
+      done: (policy, language, version) => `${policy} (${language}) version ${version} is published.`,
+      refused: "Not done. The server did not accept this version.",
+      failed: "The policy could not be published.",
+      statuses: { current: "Live", retired: "Retired" },
+    },
     languages: { en: "English", ar: "Arabic" },
   },
   health: {
@@ -665,7 +700,7 @@ const ar: AdminCopy = {
   policies: {
     tab: "السياسات",
     heading: "سياسات الموقع",
-    intro: "كل سياسة بالإنجليزية والعربية: النص المدمج والإصدار المنشور حاليًا. هذه الشاشة للعرض فقط.",
+    intro: "كل سياسة بالإنجليزية والعربية: النص المدمج والإصدار المنشور حاليًا. من يملك صلاحية النشر يرى السجل ويعاين النص وينشر الإصدار المدمج.",
     loading: "جارٍ تحميل السياسات…",
     failed: "تعذّر تحميل السياسات.",
     retry: "حاول مرة أخرى",
@@ -676,9 +711,33 @@ const ar: AdminCopy = {
     notPublished: "غير منشورة",
     effective: "تسري من",
     versions: "الإصدارات المحفوظة",
-    readOnly: "تعديل السياسة ونشرها يأتيان في خطوة لاحقة.",
+    readOnly: "تعديل السياسة يأتي في خطوة لاحقة. النشر يستخدم الإصدار المدمج فقط.",
     types: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام", cookies: "سياسة ملفات الارتباط", refunds: "سياسة الاسترداد", payments: "سياسة الدفع", "ai-use": "سياسة استخدام الذكاء الاصطناعي", "privacy-requests": "طلبات الخصوصية" },
     approvals: { draft: "مسودة", in_review: "قيد المراجعة", published: "منشورة", retired: "متقاعدة" },
+    publish: {
+      history: "السجل",
+      preview: "معاينة",
+      publish: "نشر",
+      cancel: "إلغاء",
+      loading: "جارٍ التحميل…",
+      historyHeading: "الإصدارات المحفوظة بهذه اللغة",
+      historyEmpty: "لم يُنشر شيء بهذه اللغة بعد.",
+      historyFailed: "تعذّر تحميل السجل.",
+      saved: "تاريخ الحفظ",
+      previewHeading: "النص المعروض للمعاينة",
+      previewNone: "لم يُرجَع أي نص.",
+      previewFailed: "تعذّرت المعاينة.",
+      previewVersion: "الإصدار المعروض",
+      previewLive: (builtIn) => `هذا هو النص المنشور حاليًا. الإصدار المدمج ${builtIn} غير معروض.`,
+      confirm: (policy, language, version) => `نشر ${policy} (${language}) الإصدار ${version}؟`,
+      confirmHint: "سيصبح النص المدمج هو النص المنشور بهذه اللغة. يُحفظ الإجراء في سجل التدقيق، ويبقى الإصدار المنشور حاليًا في السجل. لا تنشر إلا نصًا وافق عليه المالك أو المستشار القانوني.",
+      confirmButton: "نشر",
+      saving: "جارٍ النشر…",
+      done: (policy, language, version) => `تم نشر ${policy} (${language}) الإصدار ${version}.`,
+      refused: "لم يتم الإجراء. لم يقبل الخادم هذا الإصدار.",
+      failed: "تعذّر نشر السياسة.",
+      statuses: { current: "منشور حاليًا", retired: "متقاعد" },
+    },
     languages: { en: "الإنجليزية", ar: "العربية" },
   },
   health: {

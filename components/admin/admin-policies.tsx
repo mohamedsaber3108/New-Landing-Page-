@@ -2,10 +2,12 @@
 
 // Admin Policies screen (O19-L11), read part. Lists GET /api/v1/admin/policies
 // (permission policies:view): per policy and language, the built-in baseline
-// and the current published release. Shows only what the API returns. No edit,
-// publish or delete here (policies:edit-draft / policies:publish come later).
+// and the current published release. Shows only what the API returns. With
+// policies:publish each row also gets History, Preview and Publish (see
+// admin-policy-publish.tsx). No edit or delete (policies:edit-draft comes later).
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy } from "@/lib/admin/copy";
+import { AdminPolicyPublish } from "./admin-policy-publish";
 
 export type PolicyRow = {
   policyType: string; locale: string; baselineVersion: string; baselineApproval: string;
@@ -26,7 +28,9 @@ async function load(): Promise<Res> {
   }
 }
 
-export function AdminPolicies({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: () => void }) {
+export function AdminPolicies({
+  t, canPublish = false, onStepUp = () => {}, onSessionEnd,
+}: { t: AdminCopy; canPublish?: boolean; onStepUp?: (retry: () => void) => void; onSessionEnd: () => void }) {
   const P = t.policies;
   const ids = useId();
   const [rows, setRows] = useState<PolicyRow[]>([]);
@@ -79,6 +83,9 @@ export function AdminPolicies({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd:
                 <dt>{P.versions}</dt>
                 <dd dir="ltr">{String(Number(row.versionCount))}</dd>
               </dl>
+              {canPublish && (
+                <AdminPolicyPublish t={t} row={row} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onPublished={() => void load().then(apply)} />
+              )}
             </li>
           ))}
         </ul>
