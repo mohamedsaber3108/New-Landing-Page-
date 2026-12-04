@@ -325,6 +325,11 @@ describe("rate cap (10 an hour per staff user)", () => {
     expect(en.exportLimitedIn(1)).toContain("Try again in 1 minute.");
     expect(en.exportLimitedIn(12)).toContain("Try again in 12 minutes.");
     expect(ar.exportLimitedIn(12)).toContain("بعد 12 دقيقة");
+    expect(ar.exportLimitedIn(1)).toContain("بعد دقيقة واحدة.");
+    expect(ar.exportLimitedIn(2)).toContain("بعد دقيقتين.");
+    expect(ar.exportLimitedIn(5)).toContain("بعد 5 دقائق.");
+    expect(ar.exportLimitedIn(10)).toContain("بعد 10 دقائق.");
+    expect(ar.exportLimitedIn(60)).toContain("بعد 60 دقيقة.");
     expect(en.exportLimited).not.toMatch(/\d+ minute/);
     expect(ar.exportLimited.length).toBeGreaterThan(0);
   });
