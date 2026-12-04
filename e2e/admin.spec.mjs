@@ -437,3 +437,49 @@ test("admin: nav groups per role, axe in dark colour scheme (auth/me faked in th
   await noSerious(page, "home lead inbox agent dark");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// LM-ADM-14: command palette and tour (auth/me faked in the browser).
+test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", async ({ page }) => {
+  const nav = await asRole(page, "super_admin", ALL_PERMS);
+  await expect(page.locator(".admin-tour")).toBeVisible();
+  await page.keyboard.press("Control+K");
+  const dialog = page.getByRole("dialog", { name: "Search sections" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await noSerious(page, "palette");
+  await page.keyboard.type("aud");
+  await expect(dialog.getByRole("option")).toHaveCount(1);
+  await expect(dialog.getByRole("status")).toHaveText("1 section matches.");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: "Audit log" })).toHaveAttribute("aria-current", "true");
+
+  // Escape closes; focus goes back to the button that opened it.
+  const opener = page.getByRole("button", { name: "Search sections" });
+  await opener.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+
+  // A Lead Inbox Agent never sees Audit.
+  await asRole(page, "lead_inbox_agent", ["leads:view", "leads:assign", "leads:update-status", "overview:view"]);
+  await page.keyboard.press("Control+K");
+  await expect(dialog.getByRole("option")).toHaveCount(2);
+  await page.keyboard.type("audit");
+  await expect(dialog.getByRole("option")).toHaveCount(0);
+  await expect(dialog.getByRole("status")).toHaveText("No sections match.");
+  await page.keyboard.press("Escape");
+
+  // Tour: Skip hides it, and it stays hidden after a reload; "Show tour again" brings it back.
+  await expect(page.locator(".admin-tour")).toBeVisible();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".admin-tour")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.locator(".admin-tour")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show tour again" }).click();
+  await expect(page.getByRole("heading", { level: 3, name: "The menu groups" })).toBeFocused();
+  await noSerious(page, "tour");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

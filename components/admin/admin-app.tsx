@@ -26,6 +26,10 @@ import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
 import { AdminStaff } from "./admin-staff";
 import { Modal } from "./modal";
+import { AdminPalette } from "./admin-palette";
+import { AdminTour } from "./admin-tour";
+import { TOUR_KEY, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
+import { paletteCopy } from "@/lib/admin/palette-copy";
 import { UsamLogo } from "../usam-logo";
 
 type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[] };
@@ -140,6 +144,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
   const [section, setSection] = useState<AdminSection>("overview");
   const t = adminCopy[locale];
+  const pc = paletteCopy[locale];
   const tabLabels: Record<AdminSection, string> = {
     overview: t.tabs.overview, leads: t.leads.tab, privacy: t.privacy.tab, consent: t.consent.tab, outbox: t.outbox.tab,
     policies: t.policies.tab, health: t.health.tab, staff: t.staff.tab, audit: t.audit.tab,
@@ -156,6 +161,41 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const codesHeading = useRef<HTMLHeadingElement>(null);
   const signedIn = screen === "home" || screen === "enrol" || screen === "codes";
+
+  // LM-ADM-14: command palette (Ctrl/Cmd+K, always allowed, even in a text field)
+  // and the first-sign-in tour. No palette while another dialog or the reason
+  // confirm step is open.
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourRun, setTourRun] = useState(0);
+  const tourButton = useRef<HTMLButtonElement>(null);
+  const onHome = screen === "home" && user !== null;
+  const staffEmail = user?.email ?? "";
+  useEffect(() => {
+    if (!onHome) { setPaletteOpen(false); return; }
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k") return;
+      if (dialog !== null || document.querySelector("[data-reason-confirm]")) return;
+      event.preventDefault();
+      setPaletteOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onHome, dialog]);
+  useEffect(() => {
+    if (dialog !== null) setPaletteOpen(false);
+  }, [dialog]);
+  useEffect(() => {
+    if (!onHome) { setTourOpen(false); return; }
+    try {
+      if (!tourSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)) setTourOpen(true);
+    } catch { /* storage blocked: no tour */ }
+  }, [onHome, staffEmail]);
+  const closeTour = () => {
+    try { window.localStorage.setItem(TOUR_KEY, tourMarkSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)); } catch { /* not remembered */ }
+    setTourOpen(false);
+    window.setTimeout(() => tourButton.current?.focus(), 0);
+  };
 
   /** Every successful call while signed in counts as activity (the server touches the session). */
   const call = useCallback(async (path: string, method: "GET" | "POST" = "GET", body?: unknown) => {
@@ -451,6 +491,12 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 <dt>{t.home.role}</dt>
                 <dd>{t.roles[user.role] ?? user.role}</dd>
               </dl>
+              <div className="admin-tools">
+                <button type="button" className="admin-button secondary" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={() => setPaletteOpen(true)}>{pc.open}</button>
+                <span className="admin-hint" dir="ltr">{pc.shortcut}</span>
+                <button ref={tourButton} type="button" className="admin-link-button" onClick={() => { setTourRun((n) => n + 1); setTourOpen(true); }}>{pc.tourAgain}</button>
+              </div>
+              {tourOpen && <AdminTour key={tourRun} copy={pc} autoFocus={tourRun > 0} onClose={closeTour} />}
               <nav className="admin-tabs" aria-label={t.tabs.label}>
                 {adminNavGroups(user.permissions).map((g) => (
                   <div key={g.id} className="admin-tab-group" role="group" aria-labelledby={`admin-group-${g.id}`}>
@@ -498,6 +544,14 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
           )}
         </main>
       </div>
+
+      {paletteOpen && user && (
+        <AdminPalette
+          copy={pc} onClose={() => setPaletteOpen(false)}
+          items={adminNavGroups(user.permissions).flatMap((g) => g.sections.map((s) => ({ section: s, label: sectionLabel(locale, s), group: t.tabs.groups[g.id] })))}
+          onPick={(s) => { setSection(s); setPaletteOpen(false); }}
+        />
+      )}
 
       <Modal open={dialog === "step-up"} onClose={closeStepUp} labelId="step-up-heading" describedById="step-up-intro">
         <h2 id="step-up-heading">{t.stepUp.heading}</h2>

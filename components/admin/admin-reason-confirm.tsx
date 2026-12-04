@@ -24,7 +24,7 @@ export function ReasonConfirm({
   const valid = reasonOk(reason);
   return (
     <form
-      className="admin-form" role="group" aria-labelledby={`${id}-t`} noValidate
+      className="admin-form" role="group" aria-labelledby={`${id}-t`} noValidate data-reason-confirm=""
       onSubmit={(e) => { e.preventDefault(); if (valid && !saving) onConfirm(reason.trim()); }}
       onKeyDown={(e) => { if (e.key === "Escape" && !saving) { e.preventDefault(); onCancel(); } }}
     >
