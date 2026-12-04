@@ -9,11 +9,11 @@
 // published version, falling back to the built-in draft baseline.
 
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
-import { auditFailed, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
+import { adminActor, auditFailed, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import { z } from "zod";
 import { listPolicyHistory, listPolicyOverview, publishPolicy, resolvePolicy } from "@/lib/legal/store";
-import { POLICY_TYPES, type Locale, type PolicyType } from "@/lib/legal/policies";
+import { POLICY_TYPES, getPolicy, localizedPolicy, type Locale, type PolicyType } from "@/lib/legal/policies";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,12 @@ export async function GET(request: Request) {
     // here WITHOUT being presented publicly as a final policy.
     if (preview) {
       const locale: Locale = url.searchParams.get("locale") === "ar" ? "ar" : "en";
+      // ?preview=builtin: the built-in text itself, the exact text Publish makes live
+      // (judges PR #63), even when another release is live now.
+      if (preview === "builtin") {
+        const base = getPolicy(type);
+        return ok({ preview: true, builtin: true, policy: base ? localizedPolicy(base, locale) : null }, { requestId, headers: NO_STORE });
+      }
       const doc = await resolvePolicy(type as PolicyType, locale, { preview: true });
       return ok({ preview: true, policy: doc }, { requestId, headers: NO_STORE });
     }
@@ -87,11 +93,19 @@ export async function POST(request: Request) {
     effectiveAt: parsed.data.effectiveAt ?? null,
     materialChange: parsed.data.materialChange,
     content: parsed.data.content as never,
-    publishedBy: parsed.data.publishedBy ?? null,
+    // Who published: the signed-in staff member unless the caller names one (judges PR #63 low).
+    publishedBy: parsed.data.publishedBy ?? publisherOf(request),
   });
   if (!result.ok) {
     await auditFailed(request, requestId, { ...target, after });
     return fail({ code: "internal_error", message: result.message, requestId });
   }
-  return ok({ published: true, version: result.version }, { status: 201, requestId });
+  return ok({ published: true, version: result.version }, { status: 201, requestId, headers: NO_STORE });
+}
+
+function publisherOf(request: Request): string | null {
+  const actor = adminActor(request);
+  if (actor?.type === "staff") return "staff:" + actor.id;
+  if (actor?.type === "break_glass") return "break_glass";
+  return null;
 }

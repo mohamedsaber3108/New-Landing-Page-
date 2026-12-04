@@ -71,7 +71,7 @@ describe("admin policies screen (O19-L11)", () => {
     expect(src).toContain("t.policies.tab");
   });
 
-  it("the screen has no write controls and only reads the list", () => {
+  it("the list file itself only reads (publish lives in admin-policy-publish.tsx)", () => {
     const src = read("components/admin/admin-policies.tsx");
     expect(src).toContain("/api/v1/admin/policies");
     expect(src).not.toMatch(/method:\s*"(POST|PUT|PATCH|DELETE)"/);
