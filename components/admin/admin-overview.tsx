@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { OverviewCard } from "@/lib/api/admin-overview";
+import { AdminState, AdminZone } from "./admin-state";
 
 type Data = { cards: OverviewCard[]; asOf: string };
 type Result = { kind: "ok"; data: Data } | { kind: "failed" } | { kind: "ended" };
@@ -46,11 +47,11 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
   const apply = useCallback((r: Result, announce: boolean) => {
     setBusy(false);
     if (r.kind === "ended") { ended.current(); return; }
-    if (r.kind === "failed") { setFailed(true); setSaid(o.failed); return; }
+    if (r.kind === "failed") { setFailed(true); setSaid(""); return; }
     setFailed(false);
     setData(r.data);
     if (announce) setSaid(o.updated);
-  }, [o.failed, o.updated]);
+  }, [o.updated]);
 
   useEffect(() => {
     let live = true;
@@ -61,17 +62,19 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
   const refresh = () => {
     if (busy) return;
     setBusy(true);
-    setSaid(o.loading);
+    setSaid(data ? o.loading : "");
     void load().then((r) => apply(r, true));
   };
 
   return (
     <section className="admin-overview" aria-labelledby="admin-overview-heading" aria-busy={busy}>
       <h2 id="admin-overview-heading">{o.heading}</h2>
-      <p className="admin-status" role="status" aria-live="polite">{said}</p>
-      {busy && !data && !failed && <p>{o.loading}</p>}
-      {failed && !data && <p className="admin-overview-failed">{o.failed}</p>}
-      {data && data.cards.length === 0 && <p>{o.none}</p>}
+      <AdminZone live={busy && !data ? <AdminState kind="loading" t={t} locale={locale} message={o.loading} />
+        : data && data.cards.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={o.none} />
+        : failed && data ? <AdminState kind="stale" t={t} locale={locale} message={o.failed} updatedAt={data.asOf} />
+        : <p className="admin-status">{said}</p>}>
+        {failed && !data && !busy && <AdminState kind="error" t={t} locale={locale} message={o.failed} />}
+      </AdminZone>
       {data && data.cards.length > 0 && (
         <ul className="admin-cards" role="list">
           {data.cards.map((card) => {

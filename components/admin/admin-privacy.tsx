@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc, waited } from "./admin-leads";
-import { AdminState } from "./admin-state";
+import { AdminState, AdminZone, ListStatus } from "./admin-state";
 
 export type PrivacyRow = {
   id: number; reference: string; createdAt: string; requestType: string; status: string; identityVerified: boolean | number;
@@ -107,9 +107,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale
         </select>
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{P.apply}</button>
       </form>
-      {busy ? <AdminState kind="loading" t={t} message={P.loading} />
-        : failed ? <AdminState kind="error" t={t} message={P.failed} onRetry={retry} />
-        : rows.length === 0 ? <AdminState kind="empty" t={t} message={P.empty} /> : <p className="admin-status" role="status" aria-live="polite">{P.count(rows.length)}</p>}
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={P.loading} failedText={P.failed} empty={P.empty} count={P.count(rows.length)} onRetry={retry} />
       {rows.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {rows.map((row) => {
@@ -199,9 +197,9 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
     <section className="admin-consent" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{C.heading}</h2>
       <p>{C.intro}</p>
-      {busy && <AdminState kind="loading" t={t} message={C.loading} />}
-      {data?.kind === "failed" && <AdminState kind="error" t={t} message={C.failed} onRetry={retry} />}
-      {data?.kind === "ok" && data.byType.length === 0 && <AdminState kind="empty" t={t} message={C.empty} />}
+      <AdminZone live={busy ? <AdminState kind="loading" t={t} message={C.loading} /> : data?.kind === "ok" && data.byType.length === 0 ? <AdminState kind="empty" t={t} message={C.empty} /> : null}>
+        {data?.kind === "failed" && <AdminState kind="error" t={t} message={C.failed} onRetry={retry} />}
+      </AdminZone>
       {data?.kind === "ok" && data.byType.length > 0 && (
         <>
           <h3 id={`${ids}-t1`}>{C.byType}</h3>

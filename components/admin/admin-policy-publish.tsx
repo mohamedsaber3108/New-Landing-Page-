@@ -5,8 +5,9 @@
 // language), GET ?type=&locale=&preview=builtin (the built-in text Publish makes live), and POST { policyType, locale,
 // version } for the built-in version. The POST takes no reason. No new text.
 import { useEffect, useId, useRef, useState } from "react";
-import type { AdminCopy } from "@/lib/admin/copy";
+import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { PolicyRow } from "./admin-policies";
+import { AdminState, AdminZone } from "./admin-state";
 
 type Hist = { id: number; locale: string; version: string; status: string; effectiveAt: string | null; publishedBy: string | null; createdAt: string };
 type Doc = { version?: string; approval?: string; title?: string; scope?: string; sections?: { id?: string; heading?: string; body?: string[] }[] };
@@ -53,8 +54,8 @@ async function publish(policyType: string, locale: string, version: string): Pro
 }
 
 export function AdminPolicyPublish({
-  t, row, onStepUp, onSessionEnd, onPublished,
-}: { t: AdminCopy; row: PolicyRow; onStepUp: (retry: () => void) => void; onSessionEnd: () => void; onPublished: () => void }) {
+  t, locale, row, onStepUp, onSessionEnd, onPublished,
+}: { t: AdminCopy; locale: AdminLocale; row: PolicyRow; onStepUp: (retry: () => void) => void; onSessionEnd: () => void; onPublished: () => void }) {
   const P = t.policies;
   const X = P.publish;
   const ids = useId();
@@ -127,7 +128,10 @@ export function AdminPolicyPublish({
         {panel === "history" && (
           <div>
             <h4>{X.historyHeading}</h4>
-            {hist === null ? <p>{X.loading}</p> : hist.kind !== "ok" ? <p>{X.historyFailed}</p> : hist.data.length === 0 ? <p>{X.historyEmpty}</p> : (
+            <AdminZone live={hist === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : hist.kind === "ok" && hist.data.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={X.historyEmpty} /> : null}>
+              {hist !== null && hist.kind !== "ok" && <AdminState kind="error" t={t} locale={locale} message={X.historyFailed} />}
+            </AdminZone>
+            {hist !== null && hist.kind === "ok" && hist.data.length > 0 && (
               <ul className="admin-audit-list" role="list">
                 {hist.data.map((h) => (
                   <li key={h.id} className="admin-audit-row">
@@ -143,7 +147,10 @@ export function AdminPolicyPublish({
         {panel === "preview" && (
           <div>
             <h4>{X.previewHeading}</h4>
-            {doc === null ? <p>{X.loading}</p> : doc.kind !== "ok" ? <p>{X.previewFailed}</p> : !doc.data ? <p>{X.previewNone}</p> : (
+            <AdminZone live={doc === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : doc.kind === "ok" && !doc.data ? <AdminState kind="empty" t={t} locale={locale} message={X.previewNone} /> : null}>
+              {doc !== null && doc.kind !== "ok" && <AdminState kind="error" t={t} locale={locale} message={X.previewFailed} />}
+            </AdminZone>
+            {doc !== null && doc.kind === "ok" && doc.data && (
               <>
                 <p>{X.previewVersion}: <bdi dir="ltr">{doc.data.version ?? ""}</bdi></p>
                 <p className="admin-hint">{X.previewBuiltIn(row.baselineVersion)}</p>

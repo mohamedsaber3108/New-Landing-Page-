@@ -25,7 +25,7 @@ export type AdminCopy = {
     cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit", { title: string; definition: string }>;
   };
   leads: {
-    tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
     reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
     changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
@@ -35,14 +35,14 @@ export type AdminCopy = {
   };
   audit: {
     tab: string; heading: string; intro: string; result: string; from: string; to: string; all: string; apply: string;
-    loading: string; failed: string; retry: string; empty: string; more: string; count: (n: number) => string;
+    loading: string; failed: string; empty: string; more: string; count: (n: number) => string;
     when: string; who: string; action: string; target: string; change: string; badDates: string;
     results: Record<"success" | "denied" | "failed", string>;
     actors: Record<"staff" | "break_glass" | "anonymous" | "server_cli", string>;
     actions: Record<string, string>;
   };
   privacy: {
-    tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; count: (n: number) => string; received: string; reference: string; type: string; from: string; email: string;
     related: string; language: string; message: string; showMessage: string; hideMessage: string;
     verified: string; notVerified: string; readOnly: string;
@@ -51,21 +51,21 @@ export type AdminCopy = {
     languages: Record<"en" | "ar", string>;
   };
   outbox: {
-    tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string; retry: string;
+    tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; count: (n: number) => string; created: string; reference: string; attempts: string; nextTry: string;
     delivered: string; lastError: string; readOnly: string; noChannel: string; noChannelHttp: string;
     statuses: Record<"pending" | "delivering" | "delivered" | "failed" | "dead_letter", string>;
     types: Record<string, string>;
   };
   consent: {
-    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
+    tab: string; heading: string; intro: string; loading: string; failed: string; empty: string;
     byType: string; byVersion: string; event: string; result: string; policy: string; version: string; count: string; noVersion: string;
     events: Record<"terms_acceptance" | "privacy_acknowledgement" | "privacy_notice_presented" | "marketing_consent" | "cookie_choice", string>;
     statuses: Record<"granted" | "denied" | "withdrawn", string>;
     policies: Record<string, string>;
   };
   policies: {
-    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
+    tab: string; heading: string; intro: string; loading: string; failed: string; empty: string;
     count: (n: number) => string; baseline: string; published: string; notPublished: string; effective: string; versions: string; readOnly: string;
     types: Record<"privacy" | "terms" | "cookies" | "refunds" | "payments" | "ai-use" | "privacy-requests", string>;
     approvals: Record<"draft" | "in_review" | "published" | "retired", string>;
@@ -83,14 +83,14 @@ export type AdminCopy = {
     languages: Record<"en" | "ar", string>;
   };
   health: {
-    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; readOnly: string;
+    tab: string; heading: string; intro: string; loading: string; failed: string; readOnly: string;
     statusTitle: string; overall: string; monitoring: string; on: string; off: string; incidents: string; database: string; dbOk: string; dbDown: string;
     components: string; checked: string; never: string; outbox: string; unreadable: string; channel: string; asOf: string;
     states: Record<string, string>;
     channels: Record<"webhook" | "invalid_webhook" | "none", string>;
   };
   staff: {
-    tab: string; heading: string; intro: string; loading: string; failed: string; retry: string; empty: string;
+    tab: string; heading: string; intro: string; loading: string; failed: string; empty: string;
     count: (n: number) => string; email: string; role: string; mfa: string; mfaOn: string; mfaOff: string;
     state: string; active: string; disabled: string; pending: string; lockedUntil: string; notLocked: string;
     created: string; lastSignIn: string; never: string; readOnly: string;
@@ -188,7 +188,6 @@ const en: AdminCopy = {
     apply: "Show",
     loading: "Loading leads…",
     failed: "The leads could not be loaded.",
-    retry: "Try again",
     empty: "No leads match these filters.",
     more: "Show older leads",
     showMessage: "Show message",
@@ -228,7 +227,6 @@ const en: AdminCopy = {
     apply: "Show",
     loading: "Loading the audit log…",
     failed: "The audit log could not be loaded.",
-    retry: "Try again",
     empty: "No entries match these filters.",
     more: "Show older entries",
     count: (n) => (n === 1 ? "1 entry shown" : `${n} entries shown`),
@@ -259,7 +257,6 @@ const en: AdminCopy = {
     apply: "Show",
     loading: "Loading privacy requests…",
     failed: "The privacy requests could not be loaded.",
-    retry: "Try again",
     empty: "No privacy requests match this filter.",
     more: "Show older requests",
     count: (n) => (n === 1 ? "1 request shown" : `${n} requests shown`),
@@ -289,7 +286,6 @@ const en: AdminCopy = {
     apply: "Show",
     loading: "Loading notifications…",
     failed: "The notifications could not be loaded.",
-    retry: "Try again",
     empty: "No notifications match this filter.",
     more: "Show older notifications",
     count: (n) => (n === 1 ? "1 notification shown" : `${n} notifications shown`),
@@ -311,7 +307,6 @@ const en: AdminCopy = {
     intro: "Counts of recorded consent events. Each event keeps its policy version and time; no names are shown here.",
     loading: "Loading consent records…",
     failed: "The consent records could not be loaded.",
-    retry: "Try again",
     empty: "No consent events are recorded yet.",
     byType: "By event and answer",
     byVersion: "By policy version",
@@ -331,7 +326,6 @@ const en: AdminCopy = {
     intro: "Each policy in English and Arabic: the built-in text and the release that is published now. Staff who may publish can see the history, preview the text and publish the built-in version.",
     loading: "Loading policies…",
     failed: "The policies could not be loaded.",
-    retry: "Try again",
     empty: "No policies were returned.",
     count: (n) => (n === 1 ? "1 policy shown" : `${n} policies shown`),
     baseline: "Built-in version",
@@ -375,7 +369,6 @@ const en: AdminCopy = {
     intro: "What the server knows right now. Nothing here is guessed: a number that cannot be read says so.",
     loading: "Loading system health…",
     failed: "The system health could not be loaded.",
-    retry: "Try again",
     readOnly: "This screen only reads. It is not live monitoring.",
     statusTitle: "Public status",
     overall: "Overall state",
@@ -402,7 +395,6 @@ const en: AdminCopy = {
     intro: "Everyone who can sign in to the staff area. Only the Super Admin sees this. Passwords and MFA secrets are never shown.",
     loading: "Loading staff…",
     failed: "The staff list could not be loaded.",
-    retry: "Try again",
     empty: "No staff accounts were returned.",
     count: (n) => (n === 1 ? "1 account shown" : `${n} accounts shown`),
     email: "Email",
@@ -573,7 +565,6 @@ const ar: AdminCopy = {
     apply: "عرض",
     loading: "جارٍ تحميل العملاء المحتملين…",
     failed: "تعذّر تحميل العملاء المحتملين.",
-    retry: "حاول مرة أخرى",
     empty: "لا يوجد عملاء محتملون بهذه الفلاتر.",
     more: "عرض الأقدم",
     showMessage: "عرض الرسالة",
@@ -614,7 +605,6 @@ const ar: AdminCopy = {
     apply: "عرض",
     loading: "جارٍ تحميل سجل التدقيق…",
     failed: "تعذّر تحميل سجل التدقيق.",
-    retry: "حاول مرة أخرى",
     empty: "لا توجد سجلات بهذه الفلاتر.",
     more: "عرض الأقدم",
     count: (n) => `المعروض: ${n}`,
@@ -645,7 +635,6 @@ const ar: AdminCopy = {
     apply: "عرض",
     loading: "جارٍ تحميل طلبات الخصوصية…",
     failed: "تعذّر تحميل طلبات الخصوصية.",
-    retry: "حاول مرة أخرى",
     empty: "لا توجد طلبات خصوصية بهذا الفلتر.",
     more: "عرض الأقدم",
     count: (n) => `المعروض: ${n}`,
@@ -675,7 +664,6 @@ const ar: AdminCopy = {
     apply: "عرض",
     loading: "جارٍ تحميل الإشعارات…",
     failed: "تعذّر تحميل الإشعارات.",
-    retry: "حاول مرة أخرى",
     empty: "لا توجد إشعارات بهذا الفلتر.",
     more: "عرض الأقدم",
     count: (n) => `المعروض: ${n}`,
@@ -697,7 +685,6 @@ const ar: AdminCopy = {
     intro: "أعداد أحداث الموافقة المسجّلة. يحتفظ كل حدث بإصدار السياسة ووقته، ولا تظهر هنا أي أسماء.",
     loading: "جارٍ تحميل سجلات الموافقة…",
     failed: "تعذّر تحميل سجلات الموافقة.",
-    retry: "حاول مرة أخرى",
     empty: "لا توجد أحداث موافقة مسجّلة بعد.",
     byType: "حسب الحدث والإجابة",
     byVersion: "حسب إصدار السياسة",
@@ -717,7 +704,6 @@ const ar: AdminCopy = {
     intro: "كل سياسة بالإنجليزية والعربية: النص المدمج والإصدار المنشور حاليًا. من يملك صلاحية النشر يرى السجل ويعاين النص وينشر الإصدار المدمج.",
     loading: "جارٍ تحميل السياسات…",
     failed: "تعذّر تحميل السياسات.",
-    retry: "حاول مرة أخرى",
     empty: "لم تُرجَع أي سياسات.",
     count: (n) => `المعروض: ${n}`,
     baseline: "الإصدار المدمج",
@@ -761,7 +747,6 @@ const ar: AdminCopy = {
     intro: "ما يعرفه الخادم الآن. لا شيء هنا مُخمَّن: الرقم الذي تتعذّر قراءته يُذكر بوضوح.",
     loading: "جارٍ تحميل صحة النظام…",
     failed: "تعذّر تحميل صحة النظام.",
-    retry: "حاول مرة أخرى",
     readOnly: "هذه الشاشة للعرض فقط. وهي ليست مراقبة مباشرة.",
     statusTitle: "الحالة العامة",
     overall: "الحالة الإجمالية",
@@ -788,7 +773,6 @@ const ar: AdminCopy = {
     intro: "كل من يمكنه الدخول إلى منطقة الفريق. يراها المدير العام فقط. لا تُعرض كلمات المرور ولا أسرار المصادقة أبدًا.",
     loading: "جارٍ تحميل الموظفين…",
     failed: "تعذّر تحميل قائمة الموظفين.",
-    retry: "حاول مرة أخرى",
     empty: "لم يتم إرجاع أي حساب.",
     count: (n) => (n === 1 ? "حساب واحد معروض" : `${n} حسابات معروضة`),
     email: "البريد الإلكتروني",

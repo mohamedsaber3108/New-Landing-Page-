@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
-import { AdminState } from "./admin-state";
+import { ListStatus } from "./admin-state";
 
 export type OutboxRow = {
   id: number; eventType: string; aggregateRef: string | null; status: string; attempts: number;
@@ -105,9 +105,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
         </select>
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{O.apply}</button>
       </form>
-      {busy ? <AdminState kind="loading" t={t} message={O.loading} />
-        : failed ? <AdminState kind="error" t={t} message={O.failed} onRetry={retry} />
-        : rows.length === 0 ? <AdminState kind="empty" t={t} message={O.empty} /> : <p className="admin-status" role="status" aria-live="polite">{O.count(rows.length)}</p>}
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={O.loading} failedText={O.failed} empty={O.empty} count={O.count(rows.length)} onRetry={retry} />
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">
