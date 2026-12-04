@@ -1,0 +1,135 @@
+/* LM-FE-03 / LM-FE-22: hover, dialog and panel motion, blurred header, card glow.
+   Tokens come from app/motion-tokens.css (kit copy, not edited):
+   hover 160ms, dialog 200ms, page fade 250ms, standard and drawer (emphasised) easing.
+   One new token: panel 250ms. Only transform, opacity, colours and shadows move.
+   Loaded after research-landing.css so these values win. See docs/motion.md. */
+:root {
+  --usam-motion-duration-panel: 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --usam-motion-duration-panel: 0.01ms; }
+}
+
+/* Hover and focus: links, buttons, nav items. */
+.desktop-nav a, .nav-menu-label, .nav-menu-chevron, .guide-trigger, .locale-button, .icon-button, .menu-button,
+.discovery-strip a, .discovery-strip button, .mobile-nav a, .mobile-nav-head, .mobile-nav-toggle, .mobile-nav-sublink,
+.nav-menu-item, .footer-col a, .footer-cookie-btn, .cookie-btn, .quiet-button, .product-link, .text-link,
+.guide-options button, .connector-prompts button, .scenario-picker button,
+.admin-button, .admin-tab, .admin-link-button, .admin-palette-option {
+  transition:
+    color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    box-shadow var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+.primary-button, .ai-connector {
+  transition:
+    transform var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    box-shadow var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+
+/* Cards. */
+.audience-grid a, .legal-card, .platform-directory-card, .package-card, .entry-grid a, .architecture-stream button {
+  transition:
+    transform var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    box-shadow var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+.package-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+
+/* Mega-menu panel and chevrons. The panel is display:none when closed, so it
+   rises in from @starting-style; closing is instant (shortcut: add an exit
+   animation when the menu state is kept mounted). */
+.nav-menu-panel {
+  transition:
+    opacity var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    transform var(--usam-motion-duration-panel) var(--usam-motion-easing-drawer);
+}
+@starting-style {
+  .nav-menu[data-open="true"] .nav-menu-panel { opacity: 0; transform: translateY(-6px); }
+}
+.nav-menu-chevron svg, .mobile-nav-toggle svg {
+  transition: transform var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+
+/* Dialogs and drawer: Ask USAM drawer, connector panel, cookie modal, admin modal. */
+.guide-dialog.usam-app.guide-drawer[data-state=open] {
+  animation: usam-drawer-in var(--usam-motion-duration-panel) var(--usam-motion-easing-drawer) both;
+}
+.guide-dialog.usam-app.guide-drawer[data-state=closed] {
+  animation: usam-drawer-out var(--usam-motion-duration-dialog) var(--usam-motion-easing-standard) both;
+}
+.connector-panel {
+  transition:
+    transform var(--usam-motion-duration-panel) var(--usam-motion-easing-standard),
+    opacity var(--usam-motion-duration-dialog) var(--usam-motion-easing-standard);
+}
+@keyframes usam-dialog-in {
+  from { opacity: 0; transform: scale(var(--usam-motion-dialog-scale-from)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes usam-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.cookie-modal, .admin-modal {
+  animation: usam-dialog-in var(--usam-motion-duration-dialog) var(--usam-motion-easing-standard) both;
+}
+.cookie-modal-backdrop, .admin-modal-backdrop {
+  animation: usam-backdrop-in var(--usam-motion-duration-dialog) var(--usam-motion-easing-standard) both;
+}
+
+/* Header: 72 px on desktop, solid at the top of the page. Once the page is
+   scrolled (html[data-scrolled="true"], set by components/motion-effects.tsx)
+   it turns translucent with a blur. Without backdrop-filter support it stays
+   solid, so text keeps 4.5:1. Height is fixed, so nothing shifts. */
+@media (min-width: 721px) {
+  .site-header { height: 72px; }
+}
+.usam-app .site-header {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    background-color var(--usam-motion-duration-panel) var(--usam-motion-easing-standard),
+    box-shadow var(--usam-motion-duration-panel) var(--usam-motion-easing-standard);
+}
+html[data-scrolled="true"] .usam-app .site-header { box-shadow: 0 1px 0 var(--line-strong); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-scrolled="true"] .usam-app .site-header {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+}
+
+/* Pointer glow on package cards. JS sets only --glow-x and --glow-y.
+   Fine pointer and no reduced-motion preference only. The layer ignores
+   the pointer and sits under the card text, so layout and focus are untouched. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .package-card { position: relative; isolation: isolate; }
+  .package-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(240px circle at var(--glow-x, 50%) var(--glow-y, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+    transition: opacity var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+  }
+  .package-card:hover::before { opacity: 1; }
+}
+
+/* Reduced motion: no movement, no animation, no glow. */
+@media (prefers-reduced-motion: reduce) {
+  .package-card:hover { transform: none; }
+  .package-card::before { display: none; }
+  .nav-menu-panel, .connector-panel, .usam-app .site-header { transition: none; }
+  @starting-style {
+    .nav-menu[data-open="true"] .nav-menu-panel { opacity: 1; transform: none; }
+  }
+  .cookie-modal, .admin-modal, .cookie-modal-backdrop, .admin-modal-backdrop,
+  .guide-dialog.usam-app.guide-drawer[data-state] { animation: none; }
+}
