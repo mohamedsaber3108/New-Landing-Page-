@@ -10,7 +10,7 @@ export function AdminSelect({
   return (
     <>
       <label htmlFor={id}>{label}</label>
-      <select id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...rest}>
+      <select {...rest} id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}>
         {children}
       </select>
       {error && <p id={`${id}-error`} className="admin-error">{error}</p>}
