@@ -10,6 +10,7 @@ import type { PolicyRow } from "./admin-policies";
 import { AdminState, AdminZone } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
 import { guardCopy } from "@/lib/admin/guard-copy";
+import { useAdminToast } from "./ui/admin-toast";
 
 type Hist = { id: number; locale: string; version: string; status: string; effectiveAt: string | null; publishedBy: string | null; createdAt: string };
 type Doc = { version?: string; approval?: string; title?: string; scope?: string; sections?: { id?: string; heading?: string; body?: string[] }[] };
@@ -66,6 +67,7 @@ export function AdminPolicyPublish({
   const [doc, setDoc] = useState<Got<Doc | null> | null>(null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
+  const toast = useAdminToast();
   const ended = useRef(onSessionEnd);
   const stepUp = useRef(onStepUp);
   // Focus goes back to a button that stays on the page (review r1 point 1).
@@ -108,7 +110,8 @@ export function AdminPolicyPublish({
     if (r === "stepup" || r === "failed") { setNote(X.failed); return; }
     if (r === "refused") { setNote(X.refused); return; }
     setPanel(null);
-    setNote(X.done(policy, lang, row.baselineVersion));
+    setNote("");
+    toast.success(X.done(policy, lang, row.baselineVersion));
     historyBtn.current?.focus();
     onPublished();
   }
