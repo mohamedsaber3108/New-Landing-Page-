@@ -65,6 +65,9 @@ export function AdminPolicyPublish({
   const [note, setNote] = useState("");
   const ended = useRef(onSessionEnd);
   const stepUp = useRef(onStepUp);
+  // Focus goes back to a button that stays on the page (review r1 point 1).
+  const historyBtn = useRef<HTMLButtonElement>(null);
+  const publishBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
 
@@ -102,6 +105,7 @@ export function AdminPolicyPublish({
     if (r === "refused") { setNote(X.refused); return; }
     setPanel(null);
     setNote(X.done(policy, lang, row.baselineVersion));
+    historyBtn.current?.focus();
     onPublished();
   }
 
@@ -109,10 +113,10 @@ export function AdminPolicyPublish({
   return (
     <div className="admin-policy-actions">
       <div className="admin-actions">
-        <button type="button" className="admin-button secondary" aria-expanded={panel === "history"} aria-controls={`${ids}-p`} onClick={() => open("history")}>{X.history}{who}</button>
+        <button ref={historyBtn} type="button" className="admin-button secondary" aria-expanded={panel === "history"} aria-controls={`${ids}-p`} onClick={() => open("history")}>{X.history}{who}</button>
         <button type="button" className="admin-button secondary" aria-expanded={panel === "preview"} aria-controls={`${ids}-p`} onClick={() => open("preview")}>{X.preview}{who}</button>
         {!live && (
-          <button type="button" className="admin-button" aria-expanded={panel === "publish"} aria-controls={`${ids}-p`} onClick={() => open("publish")} disabled={saving}>{X.publish}{who}</button>
+          <button ref={publishBtn} type="button" className="admin-button" aria-expanded={panel === "publish"} aria-controls={`${ids}-p`} onClick={() => open("publish")} disabled={saving}>{X.publish}{who}</button>
         )}
       </div>
       <p className="admin-status" role="status" aria-live="polite">{note}</p>
@@ -146,7 +150,7 @@ export function AdminPolicyPublish({
                   {(doc.data.sections ?? []).map((s, i) => (
                     <section key={s.id ?? i}>
                       {s.heading && <h6>{s.heading}</h6>}
-                      {(s.body ?? []).map((para, j) => <p key={j}>{para}</p>)}
+                      {(s.body ?? []).map((para, j) => (typeof para === "string" ? <p key={j}>{para}</p> : null))}
                     </section>
                   ))}
                 </div>
@@ -160,7 +164,7 @@ export function AdminPolicyPublish({
             <p className="admin-hint">{X.confirmHint}</p>
             <div className="admin-actions">
               <button type="submit" className="admin-button" disabled={saving}>{saving ? X.saving : X.confirmButton}</button>
-              <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPanel(null); setNote(""); }}>{X.cancel}</button>
+              <button type="button" className="admin-link-button" disabled={saving} onClick={() => { setPanel(null); setNote(""); publishBtn.current?.focus(); }}>{X.cancel}</button>
             </div>
           </form>
         )}
