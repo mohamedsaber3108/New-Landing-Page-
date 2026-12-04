@@ -13,10 +13,10 @@ Where the code is:
 - lib/search-synonyms.ts and components/explore-search.tsx (search)
 - lib/legal/policies.ts, policy "ai-use" (the /ai-use page text, EN and AR)
 
-User-facing line, EN: "This is not a live AI conversation. It matches the words you type."
-User-facing line, AR: "هذا ليس محادثة ذكاء اصطناعي حية. هو يطابق الكلمات التي تكتبها."
+User-facing line on the site today (guide footnote, components/research-landing.tsx), EN: "A platform-finding guide, not a live AI conversation. It matches the words you type to a product and does not write answers."
+Same line, AR: "دليل لاختيار المنصة، وليس محادثة ذكاء اصطناعي حية. يطابق الكلمات التي تكتبها مع منتج ولا يكتب إجابات."
 
-test/ai-rules.test.ts fails if an AI package or model address appears in app/, components/, lib/ or package.json.
+test/ai-rules.test.ts fails if a known model package, model name, Workers AI binding or provider key name appears in app/, components/, lib/, scripts/, wrangler config or package.json. It is a marker list: a model host built from parts or an unknown provider is not caught, so the Reviewer checks for those.
 
 ## (b) Text from outside is data, never orders
 
@@ -44,10 +44,11 @@ Every AI label and refusal has an EN line and an AR line, checked by test/copy-p
 ## (e) Say it is AI
 
 Every AI answer shows a clear label, next to the answer.
+OWNER DECISION: proposed wording, not on the site yet; the owner reviews the Arabic before use.
 EN: "AI-generated. Check it before you rely on it."
 AR: "تم إنشاؤه بالذكاء الاصطناعي. راجعه قبل الاعتماد عليه."
 The label links to the /ai-use page, which must describe the feature first.
-The words "AI" in site copy stay out until the feature is live (test/ask-usam-honest-copy.test.ts).
+Until an AI feature is live, no site copy claims that the guide gives AI answers (test/ask-usam-honest-copy.test.ts). The /ai-use page may still describe AI on the products.
 
 ## (f) No user data goes to a model company without a purpose
 
