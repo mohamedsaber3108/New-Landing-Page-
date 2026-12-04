@@ -75,6 +75,6 @@ describe("CI uploads the screenshots", () => {
   });
 
   it("test-results is not committed", () => {
-    expect(read(".gitignore")).toContain("/test-results/");
+    expect(read(".gitignore")).toMatch(/^test-results\/$/m); // any depth, also e2e/test-results
   });
 });

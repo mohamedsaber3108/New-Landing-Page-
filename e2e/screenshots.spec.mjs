@@ -58,7 +58,8 @@ for (const route of ROUTES) {
               await expect(page.locator(".admin-form #passphrase")).toBeVisible();
             } else {
               await expect(page.locator("h1").first()).toBeVisible();
-              await page.waitForSelector(theme === "dark" ? ".usam-app.usam-dark" : ".usam-app.theme-light", { timeout: 10_000 }).catch(() => {});
+              // A dark shot must really be dark: no silent fallback to light (the admin branch above has no site theme).
+              await page.waitForSelector(theme === "dark" ? ".usam-app.usam-dark" : ".usam-app.theme-light", { timeout: 10_000 });
             }
             await page.evaluate(() => document.fonts.ready);
             await page.screenshot({

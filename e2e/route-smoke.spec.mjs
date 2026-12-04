@@ -62,6 +62,8 @@ test("an unknown path is a real 404, so the error check can fail", async ({ brow
   try {
     const res = await context.request.get(baseURL + "/no-such-page-smoke-check", { failOnStatusCode: false });
     expect(res.status()).toBe(404);
+    // The error check must be able to see a real error page, or it proves nothing.
+    expect(await res.text()).toMatch(ERROR_TEXT);
   } finally {
     await context.close();
   }
@@ -101,6 +103,13 @@ for (const locale of LOCALES) {
         const h1 = ((await page.locator("h1").first().textContent()) ?? "").trim();
         expect(h1.length, `${route.path} h1 has text`).toBeGreaterThan(0);
         expect(h1, `${route.path} h1 is not an error code`).not.toMatch(/^(404|500)$/);
+
+        // The page script really runs: the header theme button switches the page to dark.
+        // (Most selectors above are server HTML, so without this a dead script would pass.)
+        if (route.path !== "/admin") {
+          await page.locator(".site-header .icon-button").click();
+          await expect(page.locator(".usam-app.usam-dark"), `${route.path} (${locale}) page script runs`).toHaveCount(1);
+        }
       } finally {
         await context.close();
       }

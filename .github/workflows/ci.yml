@@ -116,6 +116,7 @@ jobs:
           name: e2e-screenshots
           path: test-results/screenshots
           if-no-files-found: ignore
+          retention-days: 7
       - name: Server log on failure
         if: failure()
         run: tail -n 200 server.log
