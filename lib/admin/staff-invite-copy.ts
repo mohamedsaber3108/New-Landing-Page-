@@ -49,6 +49,13 @@ export const inviteCopy: Record<AdminLocale, Invite> = {
   },
 };
 
+/** Readable local date and time in the page language. Falls back to the raw text if it is not a date. */
+export function formatUntil(iso: string, locale: AdminLocale): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(d);
+}
+
 type Reissue = {
   button: string; confirm: (name: string) => string; done: (name: string) => string;
   refused: string; failed: string; needReason: string;

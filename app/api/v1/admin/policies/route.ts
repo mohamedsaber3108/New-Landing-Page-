@@ -61,7 +61,7 @@ const publishSchema = z.object({
   effectiveAt: z.string().trim().max(40).nullish(),
   materialChange: z.boolean().optional(),
   content: z.record(z.string(), z.unknown()).optional(),
-  publishedBy: z.string().trim().max(120).nullish(),
+  // No publishedBy: the publisher is always the signed-in actor. zod drops unknown keys.
 });
 
 export async function POST(request: Request) {
@@ -93,8 +93,8 @@ export async function POST(request: Request) {
     effectiveAt: parsed.data.effectiveAt ?? null,
     materialChange: parsed.data.materialChange,
     content: parsed.data.content as never,
-    // Who published: the signed-in staff member unless the caller names one (judges PR #63 low).
-    publishedBy: parsed.data.publishedBy ?? publisherOf(request),
+    // Who published: always the signed-in actor, never a caller-supplied name (judges PR #63 low).
+    publishedBy: publisherOf(request),
   });
   if (!result.ok) {
     await auditFailed(request, requestId, { ...target, after });
