@@ -68,6 +68,12 @@ describe("site metadata per locale", () => {
   it("info pages set no title of their own, so they use the layout title", async () => {
     const mod = (await import("@/app/[...slug]/page")) as Record<string, unknown>;
     expect(mod.metadata).toBeUndefined();
-    expect(mod.generateMetadata).toBeUndefined();
+    // LM-FE-23: info pages set only their own canonical, never a title.
+    const gen = mod.generateMetadata as (a: { params: Promise<{ slug: string[] }> }) => Promise<Record<string, unknown>>;
+    expect(typeof gen).toBe("function");
+    const meta = await gen({ params: Promise.resolve({ slug: ["faq"] }) });
+    expect(meta).toEqual({ alternates: { canonical: "/faq" } });
+    expect(meta.title).toBeUndefined();
+    expect(await gen({ params: Promise.resolve({ slug: ["no-such-page"] }) })).toEqual({});
   });
 });
