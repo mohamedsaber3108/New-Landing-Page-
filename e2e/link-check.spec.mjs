@@ -52,7 +52,11 @@ for (const locale of LOCALES) {
             add("phone menu", await page.evaluate(COLLECT, "#mobile-nav"));
             const toggles = await page.locator(".mobile-nav-toggle").count();
             for (let i = 0; i < toggles; i += 1) {
-              await page.locator(".mobile-nav-toggle").nth(i).click();
+              const toggle = page.locator(".mobile-nav-toggle").nth(i);
+              // Open this section if it is closed (the menu may be an accordion), and prove it is open
+              // before reading, so no section's links can be missed silently.
+              if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+              await expect(toggle).toHaveAttribute("aria-expanded", "true");
               add("phone menu", await page.evaluate(COLLECT, "#mobile-nav"));
             }
           }

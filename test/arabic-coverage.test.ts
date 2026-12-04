@@ -75,5 +75,7 @@ describe("site metadata per locale", () => {
     expect(meta).toEqual({ alternates: { canonical: "/faq" } });
     expect(meta.title).toBeUndefined();
     expect(await gen({ params: Promise.resolve({ slug: ["no-such-page"] }) })).toEqual({});
+    expect(await gen({ params: Promise.resolve({ slug: ["constructor"] }) })).toEqual({});
+    expect(await gen({ params: Promise.resolve({ slug: ["__proto__"] }) })).toEqual({});
   });
 });
