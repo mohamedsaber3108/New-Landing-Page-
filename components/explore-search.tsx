@@ -1,6 +1,7 @@
 "use client";
 
 import { formErrorText } from "./form-error";
+import { ExploreEmptyNext } from "./explore-empty-next";
 import { lazy, Suspense, type ComponentType, useEffect, useRef, useState } from "react";
 
 // Decorative only: if the chunk fails to load, show nothing rather than lose the state view.
@@ -49,7 +50,7 @@ const t = {
  * short debounce and renders loading / error / empty / results states. The page
  * remains usable if the request fails (honest error, not a blank screen).
  */
-export function ExploreSearch({ locale }: { locale: Locale }) {
+export function ExploreSearch({ locale, onGuide }: { locale: Locale; onGuide?: () => void }) {
   const L = t[locale];
   const [query, setQuery] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -110,6 +111,7 @@ export function ExploreSearch({ locale }: { locale: Locale }) {
             <Suspense fallback={null}><EmptyStateArt /></Suspense>
           </span>
           <p className="explore-status" role="status">{L.empty}</p>
+          <ExploreEmptyNext locale={locale} onGuide={onGuide} />
         </>
       )}
       {state.kind === "ready" && state.results.length > 0 && (
