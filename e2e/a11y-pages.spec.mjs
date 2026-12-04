@@ -91,8 +91,18 @@ async function pagePaths(page) {
   return cachedPaths;
 }
 
+/** Wait until short CSS animations and transitions (fades, colour changes after hydration) are done,
+ *  so axe never reads a colour half-way through a change. Long decorative loops (over 2 s) are ignored. */
+async function settled(page) {
+  await page.waitForFunction(() => document.getAnimations().every((a) => {
+    const d = Number(a.effect?.getTiming?.().duration) || 0;
+    return a.playState !== "running" || d > 2000;
+  }), null, { timeout: 5000 }).catch(() => {});
+}
+
 /** critical AND serious fail (colour contrast is "serious"). */
 async function noSerious(page, label) {
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   return violations
     .filter((v) => v.impact === "critical" || v.impact === "serious")
