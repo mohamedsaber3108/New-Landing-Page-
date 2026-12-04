@@ -1,71 +1,123 @@
-// LM-ADM-10b: leads, policies, staff, overview and policy publish use AdminState.
+// LM-ADM-10c: one persistent live region, focus after Retry, thicker tab tests.
+// Approach: ListStatus is a props-driven component, so every state of a list
+// tab (loading, count, empty, error, stale) is rendered with
+// renderToStaticMarkup and the tab's own EN/AR copy, with no effects needed.
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AdminAudit } from "@/components/admin/admin-audit";
+import { AdminHealth } from "@/components/admin/admin-health";
 import { AdminLeads } from "@/components/admin/admin-leads";
+import { AdminOutbox } from "@/components/admin/admin-outbox";
 import { AdminOverview } from "@/components/admin/admin-overview";
 import { AdminPolicies } from "@/components/admin/admin-policies";
+import { AdminConsent, AdminPrivacy } from "@/components/admin/admin-privacy";
 import { AdminStaff } from "@/components/admin/admin-staff";
-import { AdminState } from "@/components/admin/admin-state";
+import { AdminState, ListStatus } from "@/components/admin/admin-state";
 import { adminCopy } from "@/lib/admin/copy";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const html = (c: unknown, props: Record<string, unknown>) => renderToStaticMarkup(createElement(c as never, props as never));
+const n = (s: string, x: string) => s.split(x).length - 1;
 const end = () => {};
 const LOCALES = ["en", "ar"] as const;
+const TABS = ["leads", "audit", "privacy", "outbox", "policies", "staff"] as const;
+type C = { loading: string; failed: string; empty: string; count: (k: number) => string };
 
-describe("tabs show one loading state first", () => {
-  it("leads, policies, staff and overview, in both languages", () => {
+describe("first render of every tab", () => {
+  it("has the one persistent status wrapper, the loading state and no alert", () => {
     for (const locale of LOCALES) {
       const t = adminCopy[locale];
       const base = { t, locale, onSessionEnd: end };
-      for (const out of [html(AdminLeads, base), html(AdminPolicies, base), html(AdminStaff, { ...base, canManage: false, onStepUp: end }), html(AdminOverview, base)]) {
+      const all = [AdminLeads, AdminPolicies, AdminOverview, AdminAudit, AdminOutbox, AdminPrivacy, AdminConsent, AdminHealth].map((c) => html(c, base));
+      all.push(html(AdminStaff, { ...base, canManage: false, onStepUp: end }));
+      for (const out of all) {
         expect(out).toContain('data-state="loading"');
-        expect(out).not.toContain('data-state="empty"');
+        expect(n(out, 'div role="status"')).toBe(1);
+        expect(out).not.toContain('role="alert"');
       }
     }
   });
 });
 
-describe("error path with Retry", () => {
-  it("each tab's failed text shows as an alert with a Retry button", () => {
+describe("ListStatus with each list tab's copy", () => {
+  for (const locale of LOCALES) {
+    for (const tab of TABS) {
+      it(`${tab} ${locale}: loading, empty, count, error with Retry, stale`, () => {
+        const t = adminCopy[locale];
+        const c = t[tab] as unknown as C;
+        const p = { t, locale, loading: c.loading, failedText: c.failed, empty: c.empty, count: c.count(2), onRetry: end };
+        const show = (o: Record<string, unknown>) => html(ListStatus, { ...p, busy: false, failed: false, rows: 0, ...o });
+        const same = '<div role="status">';
+
+        const loading = show({ busy: true });
+        expect(loading).toContain('data-state="loading"');
+        expect(loading).toContain(c.loading);
+
+        const empty = show({});
+        expect(empty).toContain('data-state="empty"');
+        expect(empty).toContain(c.empty);
+        expect(empty).not.toContain(p.count);
+
+        const list = show({ rows: 2 });
+        expect(list).toContain(p.count);
+        expect(list).not.toContain("data-state");
+
+        const error = show({ failed: true });
+        expect(error).toContain('role="alert"');
+        expect(error).toContain(c.failed);
+        expect(error).toContain(t.states.retry);
+        expect(error).toContain("<button");
+        expect(error).toContain('<div role="status"></div>');
+
+        const stale = show({ failed: true, rows: 2, updatedAt: "2026-12-04T10:00:00Z" });
+        expect(stale).toContain('data-state="stale"');
+        expect(stale).toContain("<time");
+        expect(stale).toContain("<button");
+        expect(stale).not.toContain('role="alert"');
+
+        for (const out of [loading, empty, list, error, stale]) {
+          expect(out).toContain(same);
+          expect(n(out, 'role="status"')).toBe(1);
+        }
+      });
+    }
+  }
+
+  it("error without updatedAt stays an error even when rows are shown (audit, outbox, privacy)", () => {
+    const t = adminCopy.en;
+    const out = html(ListStatus, { t, locale: "en", busy: false, failed: true, rows: 3, loading: "l", failedText: "f", empty: "e", count: "c", onRetry: end });
+    expect(out).toContain('role="alert"');
+  });
+});
+
+describe("focus and types", () => {
+  it("Retry moves focus to the zone first; the zone is focusable and persists", () => {
+    const src = read("components/admin/admin-state.tsx");
+    expect(src).toContain("focusZone?.(); onRetry?.();");
+    expect(src).toContain("tabIndex={-1}");
+    expect(src).toContain('<InLive.Provider value={true}><div role="status">{live}</div></InLive.Provider>');
+  });
+
+  it("stale needs a locale (checked by tsc)", () => {
+    // @ts-expect-error locale is required for kind="stale"
+    const el = createElement(AdminState, { kind: "stale", t: adminCopy.en });
+    expect(renderToStaticMarkup(el)).toContain('data-state="stale"');
+  });
+});
+
+describe("tab wiring and copy", () => {
+  it("list tabs use ListStatus; consent, health and publish use AdminZone", () => {
+    for (const f of ["leads", "policies", "staff", "audit", "outbox", "privacy"]) expect(read(`components/admin/admin-${f}.tsx`), f).toContain("<ListStatus");
+    for (const f of ["privacy", "health", "policy-publish", "overview"]) expect(read(`components/admin/admin-${f}.tsx`), f).toContain("<AdminZone");
+  });
+
+  it("the unused per-tab retry strings are gone; the overview one is still used", () => {
     for (const locale of LOCALES) {
-      const t = adminCopy[locale];
-      for (const message of [t.leads.failed, t.policies.failed, t.staff.failed]) {
-        const out = html(AdminState, { kind: "error", t, locale, message, onRetry: end });
-        expect(out).toContain('role="alert"');
-        expect(out).toContain(message);
-        expect(out).toContain(t.states.retry);
-        expect(out).toContain("<button");
-      }
+      const t = adminCopy[locale] as unknown as Record<string, Record<string, unknown>>;
+      for (const s of ["leads", "audit", "privacy", "outbox", "consent", "policies", "health", "staff"]) expect(t[s], `${locale} ${s}`).not.toHaveProperty("retry");
+      expect(t.overview).toHaveProperty("retry");
     }
-  });
-
-  it("stale keeps the tab's text, the time and Retry", () => {
-    const t = adminCopy.ar;
-    const out = html(AdminState, { kind: "stale", t, locale: "ar", message: t.leads.failed, onRetry: end, updatedAt: "2026-12-04T10:00:00Z" });
-    expect(out).toContain(t.leads.failed);
-    expect(out).toContain("<time");
-    expect(out).toContain("<button");
-  });
-});
-
-describe("tab wiring", () => {
-  it("leads, policies and staff: error or stale with Retry, empty before the count", () => {
-    for (const [f, rows] of [["leads", "leads"], ["policies", "rows"], ["staff", "rows"]] as const) {
-      const src = read(`components/admin/admin-${f}.tsx`);
-      expect(src, f).toContain(`kind={${rows}.length > 0 ? "stale" : "error"}`);
-      expect(src, f).toContain("onRetry={retry}");
-      expect(src, f).toContain(`${rows}.length === 0 ? <AdminState kind="empty"`);
-    }
-  });
-
-  it("overview, publish and the shell pass the page language", () => {
-    expect(read("components/admin/admin-overview.tsx")).toContain('kind="empty" t={t} locale={locale}');
-    const pub = read("components/admin/admin-policy-publish.tsx");
-    expect(pub).toContain('kind="error" t={t} locale={locale} message={X.historyFailed}');
-    expect(pub).toContain('kind="empty" t={t} locale={locale} message={X.historyEmpty}');
-    expect(read("components/admin/admin-app.tsx")).toContain("<AdminPolicies t={t} locale={locale}");
   });
 });

@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { AdminPolicyPublish } from "./admin-policy-publish";
-import { AdminState } from "./admin-state";
+import { ListStatus } from "./admin-state";
 
 export type PolicyRow = {
   policyType: string; locale: string; baselineVersion: string; baselineApproval: string;
@@ -66,10 +66,7 @@ export function AdminPolicies({
     <section className="admin-policies" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{P.heading}</h2>
       <p>{P.intro}</p>
-      {busy ? <AdminState kind="loading" t={t} locale={locale} message={P.loading} />
-        : failed ? <AdminState kind={rows.length > 0 ? "stale" : "error"} t={t} locale={locale} message={P.failed} onRetry={retry} updatedAt={updated} />
-        : rows.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={P.empty} />
-        : <p className="admin-status" role="status" aria-live="polite">{P.count(rows.length)}</p>}
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={P.loading} failedText={P.failed} empty={P.empty} count={P.count(rows.length)} onRetry={retry} updatedAt={updated} />
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">

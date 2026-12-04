@@ -5,7 +5,7 @@
 // then PATCH /api/v1/admin/staff. Server text is never shown, only our own copy.
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
-import { AdminState } from "./admin-state";
+import { ListStatus } from "./admin-state";
 import { AdminStaffInvite } from "./admin-staff-invite";
 import { AdminStaffReissue } from "./admin-staff-reissue";
 
@@ -129,10 +129,7 @@ export function AdminStaff({
     <section className="admin-staff" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{S.heading}</h2>
       <p>{S.intro}</p>
-      {busy ? <AdminState kind="loading" t={t} locale={locale} message={S.loading} />
-        : failed ? <AdminState kind={rows.length > 0 ? "stale" : "error"} t={t} locale={locale} message={S.failed} onRetry={retry} updatedAt={updated} />
-        : rows.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={S.empty} />
-        : <p className="admin-status" role="status" aria-live="polite">{S.count(rows.length)}</p>}
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={S.loading} failedText={S.failed} empty={S.empty} count={S.count(rows.length)} onRetry={retry} updatedAt={updated} />
       <p className="admin-status" role="status" aria-live="polite">{note}</p>
       {canManage && (
         <AdminStaffInvite t={t} locale={locale} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onCreated={() => void load().then(apply)} />

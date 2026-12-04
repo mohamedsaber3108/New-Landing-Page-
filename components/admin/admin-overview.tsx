@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { OverviewCard } from "@/lib/api/admin-overview";
-import { AdminState } from "./admin-state";
+import { AdminState, AdminZone } from "./admin-state";
 
 type Data = { cards: OverviewCard[]; asOf: string };
 type Result = { kind: "ok"; data: Data } | { kind: "failed" } | { kind: "ended" };
@@ -69,11 +69,12 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
   return (
     <section className="admin-overview" aria-labelledby="admin-overview-heading" aria-busy={busy}>
       <h2 id="admin-overview-heading">{o.heading}</h2>
-      <p className="admin-status" role="status" aria-live="polite">{said}</p>
-      {busy && !data ? <AdminState kind="loading" t={t} locale={locale} message={o.loading} />
-        : failed ? <AdminState kind={data ? "stale" : "error"} t={t} locale={locale} message={o.failed} updatedAt={data?.asOf} />
-        : null}
-      {data && data.cards.length === 0 && <AdminState kind="empty" t={t} locale={locale} message={o.none} />}
+      <AdminZone live={busy && !data ? <AdminState kind="loading" t={t} locale={locale} message={o.loading} />
+        : data && data.cards.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={o.none} />
+        : failed && data ? <AdminState kind="stale" t={t} locale={locale} message={o.failed} updatedAt={data.asOf} />
+        : <p className="admin-status">{said}</p>}>
+        {failed && !data && !busy && <AdminState kind="error" t={t} locale={locale} message={o.failed} />}
+      </AdminZone>
       {data && data.cards.length > 0 && (
         <ul className="admin-cards" role="list">
           {data.cards.map((card) => {

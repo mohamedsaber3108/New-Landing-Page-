@@ -9,7 +9,7 @@
 // (it needs an assignee column).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
-import { AdminState } from "./admin-state";
+import { ListStatus } from "./admin-state";
 
 type Lead = {
   id: number; reference: string; createdAt: string; kind: string; status: string;
@@ -247,10 +247,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
           <span className="admin-lead-note" role="status" aria-live="polite">{exportNote}</span>
         </p>
       )}
-      {busy ? <AdminState kind="loading" t={t} locale={locale} message={L.loading} />
-        : failed ? <AdminState kind={leads.length > 0 ? "stale" : "error"} t={t} locale={locale} message={L.failed} onRetry={retry} updatedAt={updated} />
-        : leads.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={L.empty} />
-        : <p className="admin-status" role="status" aria-live="polite">{L.count(leads.length)}</p>}
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={leads.length} loading={L.loading} failedText={L.failed} empty={L.empty} count={L.count(leads.length)} onRetry={retry} updatedAt={updated} />
       {leads.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {leads.map((lead) => {

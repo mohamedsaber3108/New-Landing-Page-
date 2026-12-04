@@ -7,7 +7,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { PolicyRow } from "./admin-policies";
-import { AdminState } from "./admin-state";
+import { AdminState, AdminZone } from "./admin-state";
 
 type Hist = { id: number; locale: string; version: string; status: string; effectiveAt: string | null; publishedBy: string | null; createdAt: string };
 type Doc = { version?: string; approval?: string; title?: string; scope?: string; sections?: { id?: string; heading?: string; body?: string[] }[] };
@@ -128,7 +128,10 @@ export function AdminPolicyPublish({
         {panel === "history" && (
           <div>
             <h4>{X.historyHeading}</h4>
-            {hist === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : hist.kind !== "ok" ? <AdminState kind="error" t={t} locale={locale} message={X.historyFailed} /> : hist.data.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={X.historyEmpty} /> : (
+            <AdminZone live={hist === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : hist.kind === "ok" && hist.data.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={X.historyEmpty} /> : null}>
+              {hist !== null && hist.kind !== "ok" && <AdminState kind="error" t={t} locale={locale} message={X.historyFailed} />}
+            </AdminZone>
+            {hist !== null && hist.kind === "ok" && hist.data.length > 0 && (
               <ul className="admin-audit-list" role="list">
                 {hist.data.map((h) => (
                   <li key={h.id} className="admin-audit-row">
@@ -144,7 +147,10 @@ export function AdminPolicyPublish({
         {panel === "preview" && (
           <div>
             <h4>{X.previewHeading}</h4>
-            {doc === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : doc.kind !== "ok" ? <AdminState kind="error" t={t} locale={locale} message={X.previewFailed} /> : !doc.data ? <AdminState kind="empty" t={t} locale={locale} message={X.previewNone} /> : (
+            <AdminZone live={doc === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : doc.kind === "ok" && !doc.data ? <AdminState kind="empty" t={t} locale={locale} message={X.previewNone} /> : null}>
+              {doc !== null && doc.kind !== "ok" && <AdminState kind="error" t={t} locale={locale} message={X.previewFailed} />}
+            </AdminZone>
+            {doc !== null && doc.kind === "ok" && doc.data && (
               <>
                 <p>{X.previewVersion}: <bdi dir="ltr">{doc.data.version ?? ""}</bdi></p>
                 <p className="admin-hint">{X.previewBuiltIn(row.baselineVersion)}</p>

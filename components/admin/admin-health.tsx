@@ -6,7 +6,7 @@
 // Real values only. No product links, no URLs, no secrets.
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy } from "@/lib/admin/copy";
-import { AdminState } from "./admin-state";
+import { AdminState, AdminZone } from "./admin-state";
 
 export type HealthData = {
   status: { overall: string; monitoringEnabled: boolean; incidents: number; components: { id: string; name: string; state: string; checkedAt: string | null }[] };
@@ -64,8 +64,9 @@ export function AdminHealth({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: (
     <section className="admin-health" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{H.heading}</h2>
       <p>{H.intro}</p>
-      {busy && <AdminState kind="loading" t={t} message={H.loading} />}
-      {failed && !busy && <AdminState kind="error" t={t} message={H.failed} onRetry={retry} />}
+      <AdminZone live={busy ? <AdminState kind="loading" t={t} message={H.loading} /> : null}>
+        {failed && !busy && <AdminState kind="error" t={t} message={H.failed} onRetry={retry} />}
+      </AdminZone>
       {data && (
         <>
           <h3>{H.statusTitle}</h3>
