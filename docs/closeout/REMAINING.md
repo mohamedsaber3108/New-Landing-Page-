@@ -1,23 +1,21 @@
 # Landing (usamif.com) remaining work, 2026-12-05
 
-Main: fdf10ed. Recorded live: f41e530 (unconfirmed). Nothing here is built by this closeout.
+Main: 97fb9a2 (fdf10ed + docs/closeout). Live: 97fb9a2982f71cc76c733109f46dd87a16cb5ee6, confirmed on the server 2026-12-05 (before: f41e530). Nothing here is built by this closeout.
 Sources: .usam-ops/plan/PRS.md, DEPLOY_BATCH.md, outputs/landing/ matrix files, DEPLOY_AUDIT_2026-12-04.md, OWNER_DECISIONS.md, chat-3 facts of 2026-12-05.
 Size: S under 1 hour, M a few hours, L a day or more.
 
-## 1. Not deployed
+## 1. Not deployed, or owner checks
+Deploy done 2026-12-05 (live 97fb9a2); the old items R1, R2, R5, R6 are removed. Only checks and the optional step are left.
+
 | Item | Kind | Priority | Size | What it needs |
 |---|---|---|---|---|
-| R1 Deploy PRs 44 to 89 (46 merges, 157 commits) to usamif.com | not deployed | P1 | M | Owner runs DEPLOY_NOW-fdf10ed-1, -2, -3, -5 in order (see VERIFY_COMMANDS.md part 5). Migrations 0008 and 0009. Read-only duplicate check before 0009 (STOP above 0). Backup first, undo in part 3. |
-| R2 Confirm the live sha is f41e530 | not deployed | P1 | S | Owner runs VERIFY_COMMANDS.md part 2. The sheet stops at step 1 if live is anything else. |
-| R3 Run the live checks after deploy (sheet parts 3 and 5, 25 canonicals, admin tabs) | not deployed | P1 | M | Owner sign-in as Super Admin with MFA. USAM_AUDIT_HMAC_KEY and USAM_MFA_ENCRYPTION_KEY must already be in dev.vars (names only). |
-| R4 Optional CSP enforce (CSP_MODE=enforce, sheet part 4) | not deployed | P3 | S | Run only after R1 to R3 pass and the console shows no "Refused to" lines. |
-| R5 Sheet gaps: add basic page and API checks, confirm node and wrangler version step | not deployed | P2 | S | Pass 2 read status-latest 915232b: part 1 step 2 has `node -v` (v22.13.0 or newer, else STOP) and `npm ls wrangler workerd miniflare` (wrangler@4.92.0, else STOP); part 3 step 8 has GET / = 200 and a bad waitlist POST to /api/v1/leads = 422. Resolved in the sheet. The sheet has no /api/v1/status or /contact line; VERIFY_COMMANDS.md adds them. The owner must use the copy at 915232b or newer. |
-| R6 Backup-then-restart window in sheet part 1 step 3 | not deployed | P3 | S | Anything written between the backup and the migration is lost on undo. Small window (audit finding 10). Accepted unless chat-3 wants the sheet changed. |
+| R3 Owner browser checks after deploy: DEPLOY_NOW-fdf10ed-3.md step 9 (admin tabs, Super Admin sign-in with MFA) and DEPLOY_NOW-fdf10ed-5.md (25 canonicals) | owner check | P2 | M | Rows stay ❓ in CHECKLIST.md until done. Do not run invites, disable, role change, export or publish on real accounts. |
+| R4 Optional CSP enforce (CSP_MODE=enforce, sheet part 4) | not deployed | P3 | S | Run only after R3 passes and the console shows no "Refused to" lines. |
 
 ## 2. Not merged
 | Item | Kind | Priority | Size | What it needs |
 |---|---|---|---|---|
-| R7 origin/landing/tst08-09-smoke-screens (746cb6e, 2026-12-04): smoke and screenshot tests, CI only | not merged | P3 | S | chat-3: PR 90 is open and parked until landing is live. Merge after R1 to R3. |
+| R7 origin/landing/tst08-09-smoke-screens (746cb6e, 2026-12-04): smoke and screenshot tests, CI only | not merged | P3 | S | chat-3: PR 90 is open and parked. Landing is live now, so it can be merged later (R3 first is wise). |
 | R8 origin/landing/chore-ci (ee41d7f) | not merged | P3 | S | Superseded by PR 3. Keep; delete only if the owner agrees. |
 | R9 origin/landing/docs-env-names (4bef17f) | not merged | P3 | S | Superseded by PR 9. Keep. |
 | R10 origin/landing/feat-lead-notify (a371370) | not merged | P3 | S | Superseded by PR 10. Keep. |
@@ -71,6 +69,6 @@ Size: S under 1 hour, M a few hours, L a day or more.
 | R45 Canonical product domains | owner decision | P3 | S | LM-SHR-08. |
 
 ## 6. Counts
-- 46 items: 6 not deployed, 5 not merged (1 parked PR 90 branch, 4 superseded), 11 not built, 12 blocked, 12 owner decisions.
+- 42 items (R1, R2, R5, R6 removed): 2 deploy-side (R3 owner checks, R4 CSP enforce), 5 not merged (1 parked PR 90 branch, 4 superseded), 11 not built, 12 blocked, 12 owner decisions.
 - Unmerged remote branches: 5.
-- P1 items: R1, R2, R3, R34, R35.
+- P1 items: R34, R35.
