@@ -11,7 +11,7 @@ Size: S under 1 hour, M a few hours, L a day or more.
 | R2 Confirm the live sha is f41e530 | not deployed | P1 | S | Owner runs VERIFY_COMMANDS.md part 2. The sheet stops at step 1 if live is anything else. |
 | R3 Run the live checks after deploy (sheet parts 3 and 5, 25 canonicals, admin tabs) | not deployed | P1 | M | Owner sign-in as Super Admin with MFA. USAM_AUDIT_HMAC_KEY and USAM_MFA_ENCRYPTION_KEY must already be in dev.vars (names only). |
 | R4 Optional CSP enforce (CSP_MODE=enforce, sheet part 4) | not deployed | P3 | S | Run only after R1 to R3 pass and the console shows no "Refused to" lines. |
-| R5 Sheet gaps: add basic page and API checks, confirm node and wrangler version step | not deployed | P2 | S | chat-3 said the sheet has no node and wrangler version check and no 200/422 live checks. The copy I read (outputs/landing/DEPLOY_NOW-fdf10ed-1.md step 2 and -3.md step 8) already has `node -v`, `npm ls wrangler workerd miniflare`, GET / = 200 and POST /api/v1/leads = 422. It has no /api/v1/status, /contact or /privacy line; VERIFY_COMMANDS.md adds them. chat-3 to confirm which copy the owner has. |
+| R5 Sheet gaps: add basic page and API checks, confirm node and wrangler version step | not deployed | P2 | S | Pass 2 read status-latest 915232b: part 1 step 2 has `node -v` (v22.13.0 or newer, else STOP) and `npm ls wrangler workerd miniflare` (wrangler@4.92.0, else STOP); part 3 step 8 has GET / = 200 and a bad waitlist POST to /api/v1/leads = 422. Resolved in the sheet. The sheet has no /api/v1/status or /contact line; VERIFY_COMMANDS.md adds them. The owner must use the copy at 915232b or newer. |
 | R6 Backup-then-restart window in sheet part 1 step 3 | not deployed | P3 | S | Anything written between the backup and the migration is lost on undo. Small window (audit finding 10). Accepted unless chat-3 wants the sheet changed. |
 
 ## 2. Not merged
@@ -34,7 +34,8 @@ Size: S under 1 hour, M a few hours, L a day or more.
 | R17 vitest 2 to 5 and vinext beta.5 to 1.4 (SEC-02) | not built | P2 | M | Dev tooling. A runtime note goes to DEPLOY_BATCH first; no runtime bump without telling the owner. |
 | R18 Retire the shared admin token (SEC-06) | not built | P2 | S | Owner gives a cutover date. |
 | R19 Goal hand-off: level and hours fields | not built | P3 | S | Default taken: not sent. Owner may change. |
-| R20 Review follow-up lows, PRS rows 81 to 90 and the PR 32, 34, 35, 37 lists (nav, perf, state art, og:url on info pages, Explore search, waitlist non-ASCII email, product-card staleness, idempotency, admin acceptance) | not built | P3 | L | The og:url bug (row 84, medium) is the first to take. Mobile Lighthouse 0.63 vs 0.85 budget (row 82). |
+| R20 Review follow-up lows, PRS rows 70, 72 to 90 (rows 72 to 79 added in pass 2), the "later" notes in rows 24 and 26 (parallel guard test, ping timeout) and the PR 32, 34, 35, 37 lists (nav, perf, state art, og:url on info pages, Explore search, waitlist non-ASCII email, product-card staleness, idempotency, admin acceptance) | not built | P3 | L | The og:url bug (row 84, medium) is the first to take. Mobile Lighthouse 0.63 vs 0.85 budget (row 82). |
+| R46 OSS research note per new dependency, and tracking of previous audit rows (PRS rows 68, 69; added in pass 2) | not built | P3 | S | Written with each PR that adds a dependency; no standalone work. |
 | R21 Stale PRS rows (19, 25, 27, 28, 38, 40, 41, 42, 60, L-A2b, LND-UI-01b still say queued but are merged) and stale DEPLOY_BATCH lines 7, 9, 86 | not built | P3 | S | Record fix only, no code. |
 
 ## 4. Blocked
@@ -70,6 +71,6 @@ Size: S under 1 hour, M a few hours, L a day or more.
 | R45 Canonical product domains | owner decision | P3 | S | LM-SHR-08. |
 
 ## 6. Counts
-- 45 items: 6 not deployed, 5 not merged (1 parked PR 90 branch, 4 superseded), 10 not built, 12 blocked, 12 owner decisions.
+- 46 items: 6 not deployed, 5 not merged (1 parked PR 90 branch, 4 superseded), 11 not built, 12 blocked, 12 owner decisions.
 - Unmerged remote branches: 5.
 - P1 items: R1, R2, R3, R34, R35.

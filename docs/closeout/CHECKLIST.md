@@ -5,7 +5,7 @@
 | Live sha | f41e530f6f0526c1ae0ca131f1d0e98367a80f63 ❓ | Recorded in DEPLOY_BATCH.md line 4 ("LIVE NOW 2026-12-02 14:05 UTC", owner deploy, RESULT 200, smoke PASS 250) and CHANGELOG_SINCE_START.md. No server read confirms it. The owner must run VERIFY_COMMANDS.md part 2. |
 | Public check | https://usamif.com/ gives 200 HTML | chat-3, 2026-12-05 14:06 UTC. This proves the site is up, not which sha runs. |
 | origin/main | fdf10ed45c628204f0c7647e930ca7b19a64fb3c (PR 89 merge) | `git rev-parse origin/main` in the worktree |
-| Live to main | 157 commits, 46 merges (PR 44 to 89) not deployed | `git rev-list --count f41e530..origin/main` = 157; `merge-base --is-ancestor d553dc9 f41e530` exit 1 (PR 44 is NOT in live); `merge-base --is-ancestor 3d03cf1 f41e530` exit 0 (PR 28 is in live) |
+| Live to main | 157 commits, 46 PR merges (PR 44 to 89; 60 merge commits in all) not deployed | `git rev-list --count f41e530..origin/main` = 157; `merge-base --is-ancestor d553dc9 f41e530` exit 1 (PR 44 is NOT in live); `merge-base --is-ancestor 3d03cf1 f41e530` exit 0 (PR 28 is in live) |
 | Date | 2026-12-05 | |
 
 Marks: ✅ proven, ❌ no, ❓ unclear (reason given).
@@ -70,12 +70,12 @@ Deployed is ❌ for every row here: f41e530 is not a descendant of these merges 
 | vitest 2 to 5, vinext beta.5 to 1.4 (SEC-02) [W] | ✅ | ❌ | ❌ | ❌ | ❌ | PRS row 3, queued. Runtime note must go to DEPLOY_BATCH first. |
 | Retire the shared admin token (SEC-06 second half) [W] | ✅ | ❌ | ❌ | ❌ | ❌ | Identity-header half is merged (PR 38). Token retirement waits for an owner cutover date. |
 | CSP enforce (CSP_MODE=enforce) [W] | ✅ | ✅ | ✅ | ❌ | ❌ | Code merged in PR 43 (report-only). Enforce is the optional sheet part 4, not run. |
-| Follow-up lows from reviews (PRS rows 81 to 90, plus PR 32, 34, 35, 37 lows) [W] | ✅ | ❌ | ❌ | ❌ | ❌ | Queued, none blocks a deploy. |
+| Follow-up lows from reviews (PRS rows 70, 72 to 90, plus PR 32, 34, 35, 37 lows, "later" notes in rows 24 and 26, and OSS notes rows 68 and 69) [W] | ✅ | ❌ | ❌ | ❌ | ❌ | Queued, none blocks a deploy. |
 | Owner-blocked rows (see REMAINING.md section 6) [W] | ✅ | ❌ | ❌ | ❌ | ❌ | Waitlist form placement, colour set, social URLs, true numbers, Docs, PWA, prices, AI label wording, product facts, email alerts, analytics, SSO, branch protection, off-server backups, staging, counsel sign-off. |
 | Rejected on landing (not a gap) | ✅ | n/a | n/a | n/a | n/a | Custom roles builder, finance console, payments, plugin registry, forecasts, 3D agent view, model layer, Lottie set of 5 and others: rejected in the matrix with a reason. |
 
 ## 2. Branches
-Command: `git branch -r --no-merged origin/main` (after `git fetch --all --prune` by chat-3). 5 branches are not merged into origin/main.
+Command: `git branch -r --no-merged origin/main` (after `git fetch --all --prune` by chat-3). 5 landing branches are not merged into origin/main. The closeout branches (`origin/closeout/2026-12-05`, pass 1 docs, sha 34ff34a, merged by chat-3 as bf1eeef; and the pass 2 branch) also show until deleted. Pass 2 re-ran the command and all 5 last-commit shas below match.
 | Branch | Last commit (sha, date, subject) | State |
 |---|---|---|
 | origin/landing/chore-ci | ee41d7f, 2026-11-27 01:26, chore(ci): add CI workflow (lint, types, tests, build, secret + dependency scan, axe) | Superseded by PR 3 (merged 48da2b6). PR 1 closed. |
@@ -91,3 +91,20 @@ Section 1 has 45 grouped rows (11 in 1a, 22 in 1b, 12 in 1c). They group feature
 - ❌ (1b): 22 rows. Merged, not deployed.
 - ❌ (1c): 11 rows not built, not merged, not deployed or waiting on the owner; 1 row (rejected on landing) is not a gap.
 - Unmerged remote branches: 5 (4 superseded, 1 parked).
+
+## Pass 2 (2026-12-05): 45 rows checked, 9 fixed
+Checked: 45 CHECKLIST rows, 5 branches, 46 REMAINING items, 90 PRS rows, 3 sheet parts (1, 2, 3). No mark was changed from ✅ to anything else, because no row had a ✅ for Deployed or Verified live.
+Checks that passed: all 44 sha in 1a exist and are ancestors of f41e530 and of origin/main (`git rev-list --no-walk --count <shas> ^f41e530` = 0, `^origin/main` = 0); all 46 sha in 1b exist, are on origin/main, and each appears in `git log f41e530..origin/main` (157 commits, 60 merge commits); the 5 unmerged branches and their last commits match; PR 28 in live, PR 44 not in live.
+Base note: the local clone has no `bf1eeef` (chat-3 says it is the docs-only closeout merge). origin/main here is still fdf10ed, so this branch was cut from origin/closeout/2026-12-05 (34ff34a, pass 1), which is fdf10ed plus the docs.
+Fixes:
+1. CHECKLIST "Live to main": "46 merges" now says 46 PR merges (60 merge commits).
+2. CHECKLIST Branches intro: closeout branches also show in the no-merged list; pass 2 re-ran it.
+3. CHECKLIST row "Follow-up lows": now names PRS rows 70, 72 to 90 and the "later" notes (rows 72 to 79 were missing).
+4. REMAINING R20: same rows added.
+5. REMAINING: new R46 for PRS rows 68 and 69 (OSS notes); counts now 46 items, 11 not built.
+6. REMAINING R5: resolved against 915232b (node -v and wrangler@4.92.0 STOP in part 1; GET / 200 and bad waitlist 422 in part 3).
+7. VERIFY_COMMANDS part 3: the 422 command now uses the sheet body `{"kind":"waitlist"}` (it used `{}`).
+8. VERIFY_COMMANDS part 1: branch list allows closeout branches; main sha note for bf1eeef.
+9. VERIFY_COMMANDS part 5: "smoke test (PASS 250)" changed to "(PASS)", as in the sheet; known-sheet-notes line updated to 915232b.
+Spot-checked VERIFY_COMMANDS against the sheets: backup lines (part 1 step 3), duplicate check "duplicate groups: 0" (part 2 step 7b), undo (part 3), `/admin/setup` and `/api/v1/admin/consent` (part 3), canonical /about (part 5): all match. Not run: any test, any server command, any curl; `/api/v1/status` and `/contact` are not in the sheet (routes exist in the repo).
+Not checked: the live sha (no server read), PR 90 state (GitHub not readable), bf1eeef (not fetched).
