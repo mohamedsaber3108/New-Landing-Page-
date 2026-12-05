@@ -108,6 +108,15 @@ jobs:
         env:
           E2E_BASE_URL: http://127.0.0.1:3000
         run: npx playwright test --config e2e/playwright.config.mjs
+      # REPORT-ONLY (LM-TST-08): screenshots from e2e/screenshots.spec.mjs, for a person to look at.
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: e2e-screenshots
+          path: test-results/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Server log on failure
         if: failure()
         run: tail -n 200 server.log
