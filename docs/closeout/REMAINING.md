@@ -68,6 +68,14 @@ Deploy done 2026-12-05 (live 97fb9a2); the old items R1, R2, R5, R6 are removed.
 | R44 Ask USAM as Daleel and provider | owner decision | P3 | S | Default: rule-based guide labelled "guide, not AI". |
 | R45 Canonical product domains | owner decision | P3 | S | LM-SHR-08. |
 
+## Frozen work in flight (owner freeze)
+Read from GitHub (read-only): 0 open pull requests. Unmerged remote branches: 4. PR 90 (smoke and screenshot tests, R7) is now merged, so R7 above is done.
+- origin/landing/chore-ci (ee41d7f): superseded, content is in main (PR 3). Keep, do not merge. Nothing left.
+- origin/landing/docs-env-names (4bef17f): superseded, content is in main (PR 9). Keep, do not merge. Nothing left.
+- origin/landing/feat-lead-notify (a371370): superseded, content is in main (PR 10). Keep, do not merge. Nothing left.
+- origin/landing/feat-rate-limits (4097616): superseded, content is in main (PR 7). Keep, do not merge. Nothing left.
+- No other branch holds unmerged work. Open items are the not-built rows R12 to R21 above.
+
 ## 6. Counts
 - 42 items (R1, R2, R5, R6 removed): 2 deploy-side (R3 owner checks, R4 CSP enforce), 5 not merged (1 parked PR 90 branch, 4 superseded), 11 not built, 12 blocked, 12 owner decisions.
 - Unmerged remote branches: 5.
