@@ -114,7 +114,7 @@ export const en: SiteCopy = {
       kids: [
         { title: "Explore through doing", body: "Discover coding, English, stories, and creative projects for ages 7–15." },
         { title: "For parents", body: "Review the activities and product terms together. Choose learning that fits your child's interests and needs." },
-        { title: "Meet Azouz", body: "Continue in USAM Kids to discover the specialist learning experience and its guide." },
+        { title: "Meet Azzouz", body: "Continue in USAM Kids to discover the specialist learning experience and its guide." },
       ],
       pricing: [
         { title: "Choose the product first", body: "Plans and available features are managed by each platform. Open your destination and review its current offer before purchasing." },

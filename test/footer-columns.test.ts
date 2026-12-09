@@ -47,6 +47,6 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
   });
 
   it("no invented feature names, no social or download links", () => {
-    expect(html).not.toMatch(/Masar|Daleel|Rasheed|Azouz|linkedin|twitter|facebook|instagram|download/i);
+    expect(html).not.toMatch(/Masar|Daleel|Rashid|Azzouz|linkedin|twitter|facebook|instagram|download/i);
   });
 });
