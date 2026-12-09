@@ -2,7 +2,8 @@
 
 import Link from "./nav-link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, BriefcaseBusiness, Blocks, Baby, Check, CheckCircle2, GraduationCap, UserRound, Building2, Landmark, Code2, FileText, MessageSquare, Compass, Layers, ShieldCheck, X, Plus, Bot, RotateCcw } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, Blocks, Baby, Check, CheckCircle2, GraduationCap, UserRound, Building2, Landmark, Code2, FileText, MessageSquare, Compass, Layers, ShieldCheck, X, Plus, Bot, RotateCcw, Languages as LanguagesIcon } from "lucide-react";
+import { LANGUAGES_URL } from "@/lib/footer-links";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { products, type ProductId } from "@/data/products";
 import { resolveGuideIntent, type GuideIntent } from "@/lib/guide-intent";
@@ -90,7 +91,7 @@ export function ConnectedJourney({ locale, onChoose }: { locale: Locale; onChoos
       </div><p className="journey-caption">{ar ? "مثال توضيحي للرحلة. لا يعني نقل بياناتك تلقائيًا بين المنصات." : "An illustrative journey. Your data is not automatically transferred between platforms."}</p></div>
       <div className="journey-chapters">{story.steps.map((s,i)=><article className={active===i ? "chapter is-current" : "chapter"} key={`${scenario}-${i}`} data-step={i}><span className="chapter-number">0{i+1} / {s.verb}</span><h3>{s.title}</h3><p>{s.text}</p><Destination id={s.id} locale={locale} goal/>{i===2&&scenario==="grow"&&<a className="text-link" href={handoffUrl("career", { lang: locale })} target="_blank" rel="noreferrer">{ar ? "أو استكشف الفرص الوظيفية" : "Or explore job opportunities"}</a>}{i===2&&scenario==="kids"&&<Link className="text-link" href="/kids">{ar ? "معلومات لأولياء الأمور" : "For parents"}</Link>}</article>)}</div>
     </div>
-    <nav className="ecosystem-exits" aria-label={ar ? "انتقل مباشرة إلى منصة" : "Go directly to a platform"}>{products.map(p=>{const I=icons[p.id];return <a key={p.id} href={handoffUrl(p.id, { lang: locale })} target="_blank" rel="noreferrer"><I size={20}/><span>{names[locale][p.id]}</span></a>;})}</nav>
+    <nav className="ecosystem-exits" aria-label={ar ? "انتقل مباشرة إلى منصة" : "Go directly to a platform"}>{products.map(p=>{const I=icons[p.id];return <a key={p.id} href={handoffUrl(p.id, { lang: locale })} target="_blank" rel="noreferrer"><I size={20}/><span>{names[locale][p.id]}</span></a>;})}<a href={LANGUAGES_URL} target="_blank" rel="noreferrer"><LanguagesIcon size={20}/><span>{ar ? "اللغات" : "Languages"}</span><span className="sr-only">{ar ? "، يفتح في تبويب جديد" : ", opens in a new tab"}</span></a></nav>
   </section>;
 }
 

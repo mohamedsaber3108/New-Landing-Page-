@@ -46,20 +46,23 @@ export const en: SiteCopy = {
   footer: {
     tagline: "Learn · Grow · Work · Discover",
     navLabel: "Footer",
-    exploreHeading: "Explore",
+    platformsHeading: "Platforms",
+    languagesName: "USAM Languages",
+    connectHeading: "Connect",
+    installLabel: "Install the USAM web app",
+    installHint: "Adds USAM to your home screen or desktop",
     kidsParents: "Kids & Parents",
     companyHeading: "Company",
     companyLinks: [
       { href: "/about", label: "About" },
       { href: "/trust", label: "Trust" },
       { href: "/faq", label: "FAQ" },
-      { href: "/contact", label: "Contact" },
-      { href: "/how-it-works", label: "How it works" },
-      { href: "/pricing", label: "Pricing" },
     ],
-    // No "Downloads" entry: no real install or download targets exist yet.
+    // Downloads: the install button is rendered by the footer only when the PWA can really install.
     resourcesHeading: "Resources",
     resourcesLinks: [
+      { href: "/how-it-works", label: "How it works" },
+      { href: "/pricing", label: "Pricing" },
       { href: "/guide", label: "Guide" },
       { href: "/status", label: "Status" },
       { href: "/sitemap", label: "Sitemap" },
@@ -74,7 +77,6 @@ export const en: SiteCopy = {
       { href: "/refunds", label: "Refunds & Cancellations" },
       { href: "/payments", label: "Payment Security" },
       { href: "/ai-use", label: "AI & Data Use" },
-      { href: "/privacy-requests", label: "Privacy Requests" },
     ],
     cookieSettings: "Cookie Settings",
     contactHeading: "Contact us",

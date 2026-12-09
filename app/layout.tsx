@@ -11,6 +11,7 @@ import "./motion-ui.css";
 import "./backgrounds.css";
 import "./anim.css";
 import "./product-facts.css";
+import "../components/site-footer.css";
 import { INTRO_BOOT } from "@/lib/intro";
 import { siteMetadata } from "@/lib/site-metadata";
 import { dirFor } from "@/lib/locale";

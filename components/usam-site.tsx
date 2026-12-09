@@ -8,12 +8,14 @@ import { ScrollReveal } from "./scroll-reveal";
 import { MotionEffects } from "./motion-effects";
 import Link from "./nav-link";
 import { ContactInfo } from "./contact-info";
+import { FooterInstallButton } from "./pwa-install";
+import { LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links";
 import { UsamLogo } from "./usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { siteCopy, type LinkCopy } from "@/lib/copy";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { Baby, Blocks, Bot, BriefcaseBusiness, Globe2, GraduationCap, Info, Menu, Moon, Route, Sparkles, Sun, X } from "lucide-react";
+import { Baby, Blocks, Bot, BriefcaseBusiness, ChevronDown, Globe2, GraduationCap, Languages as LanguagesIcon, Info, Menu, Moon, Route, Sparkles, Sun, X } from "lucide-react";
 import { ResearchLanding, GuideConnector } from "./research-landing";
 import { PageContent } from "./page-content";
 import { NavMenu, MobileNavSection, currentProps } from "./nav-menu";
@@ -101,7 +103,7 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide, currentPath }: { loc
   const productsMenu = [{ id: "education", icon: GraduationCap }, { id: "career", icon: BriefcaseBusiness }, { id: "freelancing", icon: Blocks }, { id: "kids", icon: Baby }] as const;
   const closeMobile = () => { setOpen(false); setMobileExpanded(null); };
 
-  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} currentPath={currentPath} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button ref={menuButtonRef} className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open} aria-controls="mobile-nav">{open ? <X /> : <Menu />}</button></div>{open && <nav id="mobile-nav" className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} currentPath={currentPath} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile} {...currentProps(item.href, currentPath)}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a>; })}<button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
+  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} currentPath={currentPath} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button ref={menuButtonRef} className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open} aria-controls="mobile-nav">{open ? <X /> : <Menu />}</button></div>{open && <nav id="mobile-nav" className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} currentPath={currentPath} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile} {...currentProps(item.href, currentPath)}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a>; })}<a href={LANGUAGES_URL} target="_blank" rel="noreferrer"><LanguagesIcon size={15} /><span>{siteCopy[locale].footer.languagesName}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a><button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
 }
 
 function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
@@ -121,38 +123,73 @@ function InfoPage({ slug, locale, onGuide }: { slug: string; locale: Locale; onG
 // Product = only the products in data/products.ts; no invented feature names;
 // no Docs, Downloads or Connect/social column until real targets exist.
 
+const WIDE_QUERY = "(min-width: 768px)";
+const subscribeWide = (cb: () => void) => { const m = window.matchMedia(WIDE_QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
+/** true at 768px and wider; the server renders the wide layout (every column open, no layout jump on desktop). */
+function useWideFooter() {
+  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => true);
+}
+
+// Under 768px each column is an accordion (same open/close timing as the sidebar tokens);
+// from 768px up it is a plain column with a quiet title.
 function FooterColumn({ id, heading, className, children }: { id: string; heading: string; className?: string; children: ReactNode }) {
-  return <div className={className ? `footer-col ${className}` : "footer-col"}><span id={id}>{heading}</span><ul aria-labelledby={id}>{children}</ul></div>;
+  const wide = useWideFooter();
+  const [open, setOpen] = useState(false);
+  const expanded = wide || open;
+  const cls = ["footer-col", className, wide ? "" : "is-accordion", expanded ? "is-open" : ""].filter(Boolean).join(" ");
+  return <div className={cls}>
+    {wide ? <span id={id}>{heading}</span> : <span className="footer-col-title"><button type="button" id={id} className="footer-col-toggle" aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen((v) => !v)}>{heading}<ChevronDown size={16} aria-hidden="true" /></button></span>}
+    <div className="footer-col-body" {...(expanded ? {} : { inert: true })}><ul id={`${id}-list`} aria-labelledby={id}>{children}</ul></div>
+  </div>;
 }
 
 function FooterLinks({ links, currentPath }: { links: LinkCopy[]; currentPath: string }) {
   return <>{links.map((l) => <li key={l.href}><Link href={l.href} {...currentProps(l.href, currentPath)}>{l.label}</Link></li>)}</>;
 }
 
+function ExternalItem({ href, children, opensNewTab }: { href: string; children: ReactNode; opensNewTab: string }) {
+  return <li><a href={href} target="_blank" rel="noreferrer">{children}<span className="sr-only">{opensNewTab}</span></a></li>;
+}
+
 function FooterBrand({ tagline }: { tagline: string }) {
   return <div className="footer-brand"><UsamLogo variant="full" height={44} /><p>{tagline}</p></div>;
 }
 
+// Final columns (owner decisions F0, 2026-12-10). Not shown because no real target exists yet:
+// Features (Masar, Rashid, Daleel, Azzouz, Simulations), Careers, Docs (until D1), and any channel
+// other than LinkedIn, Facebook and Instagram. No "#" and no invented links.
 function FooterColumns({ locale, currentPath }: { locale: Locale; currentPath: string }) {
   const { nav, footer: f } = siteCopy[locale];
-  const explore: LinkCopy[] = [{ href: "/for-individuals", label: nav.individuals }, { href: "/for-enterprises", label: nav.enterprises }, { href: "/government", label: nav.government }, { href: "/kids", label: f.kidsParents }];
+  const newTab = MENU_UI[locale].opensNewTab;
+  const resources: LinkCopy[] = [
+    { href: "/for-individuals", label: nav.individuals }, { href: "/for-enterprises", label: nav.enterprises },
+    { href: "/government", label: nav.government }, { href: "/kids", label: f.kidsParents },
+    ...f.resourcesLinks,
+  ];
   return <nav className="footer-columns" aria-label={f.navLabel}>
-    <FooterColumn id="footer-product" heading={nav.products}>{products.map((product) => <li key={product.id}><a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></a></li>)}</FooterColumn>
-    <FooterColumn id="footer-explore" heading={f.exploreHeading}><FooterLinks links={explore} currentPath={currentPath} /></FooterColumn>
+    <FooterColumn id="footer-product" heading={f.platformsHeading}>
+      {products.map((product) => <ExternalItem key={product.id} href={handoffUrl(product.id, { lang: locale })} opensNewTab={newTab}>{locale === "ar" ? product.arabicName : product.name}</ExternalItem>)}
+      <ExternalItem href={LANGUAGES_URL} opensNewTab={newTab}>{f.languagesName}</ExternalItem>
+    </FooterColumn>
     <FooterColumn id="footer-company" heading={f.companyHeading}><FooterLinks links={f.companyLinks} currentPath={currentPath} /></FooterColumn>
-    <FooterColumn id="footer-resources" heading={f.resourcesHeading}><FooterLinks links={f.resourcesLinks} currentPath={currentPath} /></FooterColumn>
-    {/* All eight legal destinations together, plus the Cookie Settings button. */}
+    <FooterColumn id="footer-resources" heading={f.resourcesHeading}>
+      <FooterLinks links={resources} currentPath={currentPath} />
+      <FooterInstallButton label={f.installLabel} hint={f.installHint} />
+    </FooterColumn>
+    <FooterColumn id="footer-connect" heading={f.connectHeading}>
+      {SOCIAL_LINKS.map((l) => <ExternalItem key={l.id} href={l.href} opensNewTab={newTab}><span lang="en">{l.label}</span></ExternalItem>)}
+      <li><Link href="/contact" {...currentProps("/contact", currentPath)}>{f.contactHeading}</Link></li>
+      <li className="footer-contact"><ContactInfo locale={locale} variant="footer" /></li>
+    </FooterColumn>
+    {/* Legal stays its own column: the seven policy pages, then the Cookie Settings button.
+        "Your Privacy Choices" (same page as Privacy Requests) lives once, in Resources. */}
     <FooterColumn id="footer-legal" heading={f.legalHeading} className="footer-legal"><FooterLinks links={f.legalLinks} currentPath={currentPath} /><li><button type="button" className="footer-cookie-btn" onClick={() => openCookieSettings()}>{f.cookieSettings}</button></li></FooterColumn>
   </nav>;
 }
 
-function FooterContact({ locale }: { locale: Locale }) {
-  return <div className="footer-contact"><span>{siteCopy[locale].footer.contactHeading}</span><ContactInfo locale={locale} variant="footer" /></div>;
-}
-
 function Footer({ locale, currentPath }: { locale: Locale; currentPath: string }) {
   const f = siteCopy[locale].footer;
-  return <footer className="site-footer section-shell"><FooterBrand tagline={f.tagline} /><FooterColumns locale={locale} currentPath={currentPath} /><FooterContact locale={locale} /><small>{f.copyright}</small></footer>;
+  return <footer className="site-footer section-shell"><FooterBrand tagline={f.tagline} /><FooterColumns locale={locale} currentPath={currentPath} /><small>{f.copyright}</small></footer>;
 }
 
 export function USAMSite({ kind = "home", slug, initialLocale = "en" }: { kind?: RouteKind; slug?: string; initialLocale?: Locale }) {
