@@ -33,9 +33,12 @@ export function siteMetadata(locale: SiteLocale): Metadata {
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
       type: "website",
     },
+    // PWA install (usam-pwa-kit). The worker is /pwa-sw.js with scope "/".
+    manifest: "/pwa/manifest.webmanifest",
     icons: {
       icon: "/favicon.svg?v=10",
       shortcut: "/favicon.svg?v=10",
+      apple: "/pwa/icons/apple-touch-icon.png",
     },
   };
 }
