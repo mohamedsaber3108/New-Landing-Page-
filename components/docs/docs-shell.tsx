@@ -7,7 +7,6 @@
 // saved usam-theme choice as the rest of the site.
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Dialog } from "@base-ui/react/dialog";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { FileText, LifeBuoy, Menu as MenuIcon, Moon, Search, Sun, X } from "lucide-react";
 import { UsamLogo } from "@/components/usam-logo";
@@ -17,6 +16,8 @@ import type { DocsLocale, DocsTree } from "@/lib/docs/types";
 import Link from "@/components/nav-link";
 import { DocsIconView } from "./docs-icons";
 import { DocsCopyPage } from "./docs-copy";
+import { DocsSearch } from "./docs-search";
+import { DocsLanguage } from "./docs-islands";
 
 const NARROW = "(max-width: 768px)";
 const subscribeNarrow = (cb: () => void) => {
@@ -195,6 +196,7 @@ export function DocsShell({
             </div>
             <div className="docs-topbar-end">
               {narrow && searchButton}
+              <DocsLanguage current={locale} label={t.language} title={t.languageLabel} />
               <IconButton label={t.toggleTheme} onClick={toggleTheme}>
                 {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
               </IconButton>
@@ -204,21 +206,7 @@ export function DocsShell({
           </header>
           <main id="docs-content" tabIndex={-1} className="docs-content">{children}</main>
         </div>
-        <Dialog.Root open={search} onOpenChange={setSearch}>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="docs-dialog-backdrop" />
-            <Dialog.Popup className={`docs-dialog theme-${theme}`} dir={locale === "ar" ? "rtl" : "ltr"}>
-              <Dialog.Title className="sr-only">{t.search}</Dialog.Title>
-              <div className="docs-search-input">
-                <Search size={18} aria-hidden="true" />
-                <input type="search" placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />
-                <Dialog.Close className="docs-round" aria-label={t.close}><X size={16} aria-hidden="true" /></Dialog.Close>
-              </div>
-              {/* D4 adds the index and results. Until then the dialog says so plainly. */}
-              <p className="docs-search-empty">{t.searchNotReady}</p>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
+        <DocsSearch open={search} onOpenChange={setSearch} locale={locale} theme={theme} t={t} />
       </div>
     </Tooltip.Provider>
   );

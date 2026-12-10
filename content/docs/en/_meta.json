@@ -1,0 +1,59 @@
+{
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "icon": "rocket"
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "icon": "book"
+    },
+    {
+      "id": "career",
+      "title": "Career and jobs",
+      "icon": "briefcase"
+    },
+    {
+      "id": "freelancing",
+      "title": "Freelancing",
+      "icon": "blocks"
+    },
+    {
+      "id": "languages",
+      "title": "Languages",
+      "icon": "languages"
+    },
+    {
+      "id": "kids-and-families",
+      "title": "Kids and families",
+      "icon": "baby"
+    },
+    {
+      "id": "ai-guides",
+      "title": "AI guides",
+      "icon": "bot"
+    },
+    {
+      "id": "payments-and-billing",
+      "title": "Payments and billing",
+      "icon": "card"
+    },
+    {
+      "id": "account-and-privacy",
+      "title": "Account and privacy",
+      "icon": "shield"
+    },
+    {
+      "id": "enterprises-and-government",
+      "title": "For enterprises and government",
+      "icon": "building"
+    },
+    {
+      "id": "help",
+      "title": "Help",
+      "icon": "life-buoy"
+    }
+  ]
+}

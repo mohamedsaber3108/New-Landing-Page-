@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocsShell } from "@/components/docs/docs-shell";
 import { DocsArticle } from "@/components/docs/docs-views";
-import { breadcrumb, docsTree, findPage, pageMarkdown } from "@/lib/docs/nav";
-import { DOCS_UI } from "@/lib/docs/ui";
+import { breadcrumb, docsTree, findPage } from "@/lib/docs/nav";
+import { docsMetadata } from "@/lib/docs/meta";
 import { requestLocale } from "@/lib/request-locale";
 import "@/components/docs/docs.css";
 
@@ -15,8 +15,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const locale = await requestLocale();
   const page = findPage(docsTree(locale), slug.join("/"));
-  if (!page) return {};
-  return { title: `${page.title} | ${DOCS_UI[locale].homeTitle}`, description: page.summary, alternates: { canonical: `/docs/${page.slug}` } };
+  return page ? docsMetadata(locale, page) : {};
 }
 
 export default async function DocsArticlePage({ params }: Params) {
@@ -27,7 +26,7 @@ export default async function DocsArticlePage({ params }: Params) {
   const page = findPage(tree, slug.join("/"));
   if (!page) notFound();
   return (
-    <DocsShell locale={locale} tree={tree} currentSlug={page.slug} crumbs={breadcrumb(tree, page)} markdown={pageMarkdown(page)}>
+    <DocsShell locale={locale} tree={tree} currentSlug={page.slug} crumbs={breadcrumb(tree, page)} markdown={page.markdown}>
       <DocsArticle locale={locale} tree={tree} page={page} />
     </DocsShell>
   );

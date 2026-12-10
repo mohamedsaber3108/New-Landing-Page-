@@ -1,0 +1,6681 @@
+{
+ "hash": "41b4851ea2193fd1",
+ "langs": {
+  "en": {
+   "sections": [
+    {
+     "id": "getting-started",
+     "title": "Getting started",
+     "icon": "rocket",
+     "order": 1
+    },
+    {
+     "id": "education",
+     "title": "Education",
+     "icon": "book",
+     "order": 2
+    },
+    {
+     "id": "career",
+     "title": "Career and jobs",
+     "icon": "briefcase",
+     "order": 3
+    },
+    {
+     "id": "freelancing",
+     "title": "Freelancing",
+     "icon": "blocks",
+     "order": 4
+    },
+    {
+     "id": "languages",
+     "title": "Languages",
+     "icon": "languages",
+     "order": 5
+    },
+    {
+     "id": "kids-and-families",
+     "title": "Kids and families",
+     "icon": "baby",
+     "order": 6
+    },
+    {
+     "id": "ai-guides",
+     "title": "AI guides",
+     "icon": "bot",
+     "order": 7
+    },
+    {
+     "id": "payments-and-billing",
+     "title": "Payments and billing",
+     "icon": "card",
+     "order": 8
+    },
+    {
+     "id": "account-and-privacy",
+     "title": "Account and privacy",
+     "icon": "shield",
+     "order": 9
+    },
+    {
+     "id": "enterprises-and-government",
+     "title": "For enterprises and government",
+     "icon": "building",
+     "order": 10
+    },
+    {
+     "id": "help",
+     "title": "Help",
+     "icon": "life-buoy",
+     "order": 11
+    }
+   ],
+   "pages": [
+    {
+     "slug": "account-and-privacy/privacy-requests",
+     "section": "account-and-privacy",
+     "title": "Privacy requests",
+     "summary": "Exercise your data rights for information this website holds, with identity verification.",
+     "icon": "shield",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Privacy requests\n\nExercise your data rights for information this website holds, with identity verification.\n\n## Summary\n\nExercise your data rights for information this website holds, with identity verification.\n\n## Full page\n\nRead [Privacy Requests & Contact](/privacy-requests).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/account-and-privacy/privacy-requests.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Exercise your data rights for information this website holds, with identity verification."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/privacy-requests",
+         "c": [
+          {
+           "t": "text",
+           "v": "Privacy Requests & Contact"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/masar",
+     "section": "ai-guides",
+     "title": "Masar",
+     "summary": "The specialist guide in USAM Education.",
+     "icon": "bot",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Masar\n\nThe specialist guide in USAM Education.\n\n## Where it works\n\nMasar is the specialist guide inside [USAM Education](/docs/education/education-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Masar.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/masar.mdx",
+     "toc": [
+      {
+       "id": "where-it-works",
+       "text": "Where it works",
+       "level": 2
+      },
+      {
+       "id": "what-it-does",
+       "text": "What it does",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "where-it-works",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where it works"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Masar is the specialist guide inside "
+        },
+        {
+         "t": "link",
+         "href": "/docs/education/education-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Education"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-it-does",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it does"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "a description of Masar."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "career/career-overview",
+     "section": "career",
+     "title": "USAM Career overview",
+     "summary": "Find opportunities and get your CV and interviews ready.",
+     "icon": "briefcase",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# USAM Career overview\n\nFind opportunities and get your CV and interviews ready.\n\n## What it is\n\nDiscover opportunities, strengthen your CV, and prepare your skills and interviews with direction.\n\n## What you can do there\n\n- Jobs\n- Career graph\n- CV\n- Interview practice\n- Salary\n\n## Open the product\n\n**Note:**\n> USAM Career has its own site: [jobs.usamif.com](https://jobs.usamif.com). Its specialist guide is [Rasheed](/docs/ai-guides/rasheed).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/career/career-overview.mdx",
+     "toc": [
+      {
+       "id": "what-it-is",
+       "text": "What it is",
+       "level": 2
+      },
+      {
+       "id": "what-you-can-do-there",
+       "text": "What you can do there",
+       "level": 2
+      },
+      {
+       "id": "open-the-product",
+       "text": "Open the product",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "what-it-is",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it is"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Discover opportunities, strengthen your CV, and prepare your skills and interviews with direction."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-you-can-do-there",
+       "c": [
+        {
+         "t": "text",
+         "v": "What you can do there"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "Jobs"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Career graph"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "CV"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Interview practice"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Salary"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "open-the-product",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open the product"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Career has its own site: "
+          },
+          {
+           "t": "link",
+           "href": "https://jobs.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "jobs.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". Its specialist guide is "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/rasheed",
+           "c": [
+            {
+             "t": "text",
+             "v": "Rasheed"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "education/education-overview",
+     "section": "education",
+     "title": "USAM Education overview",
+     "summary": "Learn practical skills with courses, practice and simulations.",
+     "icon": "book",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# USAM Education overview\n\nLearn practical skills with courses, practice and simulations.\n\n## What it is\n\nPractical courses, AI feedback, simulations, and learning paths built around real progress.\n\n## What you can do there\n\n- Courses\n- Practice\n- Simulations\n- Learning paths\n- Certificates\n\n## Open the product\n\n**Note:**\n> USAM Education has its own site: [edu.usamif.com](https://edu.usamif.com). Its specialist guide is [Masar](/docs/ai-guides/masar).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/education-overview.mdx",
+     "toc": [
+      {
+       "id": "what-it-is",
+       "text": "What it is",
+       "level": 2
+      },
+      {
+       "id": "what-you-can-do-there",
+       "text": "What you can do there",
+       "level": 2
+      },
+      {
+       "id": "open-the-product",
+       "text": "Open the product",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "what-it-is",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it is"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Practical courses, AI feedback, simulations, and learning paths built around real progress."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-you-can-do-there",
+       "c": [
+        {
+         "t": "text",
+         "v": "What you can do there"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "Courses"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Practice"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Simulations"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Learning paths"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Certificates"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "open-the-product",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open the product"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Education has its own site: "
+          },
+          {
+           "t": "link",
+           "href": "https://edu.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "edu.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". Its specialist guide is "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/masar",
+           "c": [
+            {
+             "t": "text",
+             "v": "Masar"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "enterprises-and-government/for-enterprises",
+     "section": "enterprises-and-government",
+     "title": "For enterprises",
+     "summary": "Explore the relevant USAM path for hiring, talent, projects, or workforce learning.",
+     "icon": "building",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# For enterprises\n\nExplore the relevant USAM path for hiring, talent, projects, or workforce learning.\n\n## Overview\n\nExplore the relevant USAM path for hiring, talent, projects, or workforce learning.\n\n### Hiring and talent\n\nStart with Career for employment opportunities, or Freelancing for a defined project or specialist service.\n\n### Workforce learning\n\nIdentify the skills your team needs, the audience, and the desired outcomes before exploring Education.\n\n### Prepare your brief\n\nInclude your goal, team size, timeline, and required skills. Discuss any custom scope through the relevant platform.\n\n## Full page\n\nRead [Find people, capability, and progress](/for-enterprises).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/enterprises-and-government/for-enterprises.mdx",
+     "toc": [
+      {
+       "id": "overview",
+       "text": "Overview",
+       "level": 2
+      },
+      {
+       "id": "hiring-and-talent",
+       "text": "Hiring and talent",
+       "level": 3
+      },
+      {
+       "id": "workforce-learning",
+       "text": "Workforce learning",
+       "level": 3
+      },
+      {
+       "id": "prepare-your-brief",
+       "text": "Prepare your brief",
+       "level": 3
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "overview",
+       "c": [
+        {
+         "t": "text",
+         "v": "Overview"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Explore the relevant USAM path for hiring, talent, projects, or workforce learning."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "hiring-and-talent",
+       "c": [
+        {
+         "t": "text",
+         "v": "Hiring and talent"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Start with Career for employment opportunities, or Freelancing for a defined project or specialist service."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "workforce-learning",
+       "c": [
+        {
+         "t": "text",
+         "v": "Workforce learning"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Identify the skills your team needs, the audience, and the desired outcomes before exploring Education."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "prepare-your-brief",
+       "c": [
+        {
+         "t": "text",
+         "v": "Prepare your brief"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Include your goal, team size, timeline, and required skills. Discuss any custom scope through the relevant platform."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/for-enterprises",
+         "c": [
+          {
+           "t": "text",
+           "v": "Find people, capability, and progress"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "freelancing/freelancing-overview",
+     "section": "freelancing",
+     "title": "USAM Freelancing overview",
+     "summary": "Find the talent, service, team or expert for a result you need.",
+     "icon": "blocks",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# USAM Freelancing overview\n\nFind the talent, service, team or expert for a result you need.\n\n## What it is\n\nFind the right talent, service, team, or expert for the outcome you need to reach.\n\n## What you can do there\n\n- Talent\n- Services\n- Solutions\n- Teams\n- Experts\n\n## Open the product\n\n**Note:**\n> USAM Freelancing has its own site: [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com). Its specialist guide is [Dalel](/docs/ai-guides/dalel).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/freelancing/freelancing-overview.mdx",
+     "toc": [
+      {
+       "id": "what-it-is",
+       "text": "What it is",
+       "level": 2
+      },
+      {
+       "id": "what-you-can-do-there",
+       "text": "What you can do there",
+       "level": 2
+      },
+      {
+       "id": "open-the-product",
+       "text": "Open the product",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "what-it-is",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it is"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Find the right talent, service, team, or expert for the outcome you need to reach."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-you-can-do-there",
+       "c": [
+        {
+         "t": "text",
+         "v": "What you can do there"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "Talent"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Services"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Solutions"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Teams"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Experts"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "open-the-product",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open the product"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Freelancing has its own site: "
+          },
+          {
+           "t": "link",
+           "href": "https://freelancing-platform.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "freelancing-platform.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". Its specialist guide is "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/dalel",
+           "c": [
+            {
+             "t": "text",
+             "v": "Dalel"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "getting-started/what-is-usam",
+     "section": "getting-started",
+     "title": "What is USAM",
+     "summary": "A first look at the USAM ecosystem and where to begin.",
+     "icon": "rocket",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# What is USAM\n\nA first look at the USAM ecosystem and where to begin.\n\n## Overview\n\nUSAM connects learning, career growth, work, and early discovery—without making you guess where to begin.\n\n### One starting point\n\nBegin with a goal, then continue in a specialist product. USAM Master brings the destinations together.\n\n### Learning that connects to work\n\nBuild a skill in Education, prepare for opportunities in Career, and apply your expertise through Freelancing.\n\n### A place for early discovery\n\nKids offers a separate route for children and parents to explore learning through missions and projects.\n\n## The products\n\n- [USAM Education](/docs/education/education-overview): Learn practical skills with courses, practice and simulations.\n- [USAM Career](/docs/career/career-overview): Find opportunities and get your CV and interviews ready.\n- [USAM Freelancing](/docs/freelancing/freelancing-overview): Find the talent, service, team or expert for a result you need.\n- [USAM Kids](/docs/kids-and-families/kids-overview): Explore missions, stories, coding and English at ages 7–15.\n\n## Where to begin\n\nTell the guide what you are trying to achieve. It routes you to the right product and the next useful action.\n\n**Tip:**\n> Not sure where to start? Describe your goal in the [USAM guide](/guide).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/what-is-usam.mdx",
+     "toc": [
+      {
+       "id": "overview",
+       "text": "Overview",
+       "level": 2
+      },
+      {
+       "id": "one-starting-point",
+       "text": "One starting point",
+       "level": 3
+      },
+      {
+       "id": "learning-that-connects-to-work",
+       "text": "Learning that connects to work",
+       "level": 3
+      },
+      {
+       "id": "a-place-for-early-discovery",
+       "text": "A place for early discovery",
+       "level": 3
+      },
+      {
+       "id": "the-products",
+       "text": "The products",
+       "level": 2
+      },
+      {
+       "id": "where-to-begin",
+       "text": "Where to begin",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "overview",
+       "c": [
+        {
+         "t": "text",
+         "v": "Overview"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "USAM connects learning, career growth, work, and early discovery—without making you guess where to begin."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "one-starting-point",
+       "c": [
+        {
+         "t": "text",
+         "v": "One starting point"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Begin with a goal, then continue in a specialist product. USAM Master brings the destinations together."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "learning-that-connects-to-work",
+       "c": [
+        {
+         "t": "text",
+         "v": "Learning that connects to work"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Build a skill in Education, prepare for opportunities in Career, and apply your expertise through Freelancing."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "a-place-for-early-discovery",
+       "c": [
+        {
+         "t": "text",
+         "v": "A place for early discovery"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Kids offers a separate route for children and parents to explore learning through missions and projects."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "the-products",
+       "c": [
+        {
+         "t": "text",
+         "v": "The products"
+        }
+       ]
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "t": "card",
+         "title": "USAM Education",
+         "href": "/docs/education/education-overview",
+         "icon": "book",
+         "c": [
+          {
+           "t": "text",
+           "v": "Learn practical skills with courses, practice and simulations."
+          }
+         ]
+        },
+        {
+         "t": "card",
+         "title": "USAM Career",
+         "href": "/docs/career/career-overview",
+         "icon": "briefcase",
+         "c": [
+          {
+           "t": "text",
+           "v": "Find opportunities and get your CV and interviews ready."
+          }
+         ]
+        },
+        {
+         "t": "card",
+         "title": "USAM Freelancing",
+         "href": "/docs/freelancing/freelancing-overview",
+         "icon": "blocks",
+         "c": [
+          {
+           "t": "text",
+           "v": "Find the talent, service, team or expert for a result you need."
+          }
+         ]
+        },
+        {
+         "t": "card",
+         "title": "USAM Kids",
+         "href": "/docs/kids-and-families/kids-overview",
+         "icon": "baby",
+         "c": [
+          {
+           "t": "text",
+           "v": "Explore missions, stories, coding and English at ages 7–15."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "where-to-begin",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where to begin"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Tell the guide what you are trying to achieve. It routes you to the right product and the next useful action."
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "tip",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "Not sure where to start? Describe your goal in the "
+          },
+          {
+           "t": "link",
+           "href": "/guide",
+           "c": [
+            {
+             "t": "text",
+             "v": "USAM guide"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "help/status",
+     "section": "help",
+     "title": "Status",
+     "summary": "Each USAM product maintains its own service and application experience.",
+     "icon": "life-buoy",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Status\n\nEach USAM product maintains its own service and application experience.\n\n## Summary\n\n### Check your destination\n\nOpen a platform below to check access. This page does not have live service monitoring and does not assert an operational status.\n\n### Having trouble?\n\nRecord the time, affected page, and error message, then contact the destination's support channel.\n\n## Full page\n\nRead [Product availability](/status).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/help/status.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "check-your-destination",
+       "text": "Check your destination",
+       "level": 3
+      },
+      {
+       "id": "having-trouble",
+       "text": "Having trouble?",
+       "level": 3
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "check-your-destination",
+       "c": [
+        {
+         "t": "text",
+         "v": "Check your destination"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open a platform below to check access. This page does not have live service monitoring and does not assert an operational status."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "having-trouble",
+       "c": [
+        {
+         "t": "text",
+         "v": "Having trouble?"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Record the time, affected page, and error message, then contact the destination's support channel."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/status",
+         "c": [
+          {
+           "t": "text",
+           "v": "Product availability"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "kids-and-families/kids-overview",
+     "section": "kids-and-families",
+     "title": "USAM Kids overview",
+     "summary": "Explore missions, stories, coding and English at ages 7–15.",
+     "icon": "baby",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# USAM Kids overview\n\nExplore missions, stories, coding and English at ages 7–15.\n\n## What it is\n\nMissions, stories, coding, English, projects, and creative exploration for ages 7–15.\n\n## What you can do there\n\n- Missions\n- Coding\n- English\n- Projects\n- Characters\n\n## Open the product\n\n**Note:**\n> USAM Kids has its own site: [kids.usamif.com](https://kids.usamif.com). Its specialist guide is [Azouz](/docs/ai-guides/azouz).\n>\n\n## For families\n\nA guided learning universe where children can explore, create, code, and build confidence.\n\n### Explore through doing\n\nDiscover coding, English, stories, and creative projects for ages 7–15.\n\n### For parents\n\nReview the activities and product terms together. Choose learning that fits your child's interests and needs.\n\n### Meet Azouz\n\nContinue in USAM Kids to discover the specialist learning experience and its guide.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/kids-and-families/kids-overview.mdx",
+     "toc": [
+      {
+       "id": "what-it-is",
+       "text": "What it is",
+       "level": 2
+      },
+      {
+       "id": "what-you-can-do-there",
+       "text": "What you can do there",
+       "level": 2
+      },
+      {
+       "id": "open-the-product",
+       "text": "Open the product",
+       "level": 2
+      },
+      {
+       "id": "for-families",
+       "text": "For families",
+       "level": 2
+      },
+      {
+       "id": "explore-through-doing",
+       "text": "Explore through doing",
+       "level": 3
+      },
+      {
+       "id": "for-parents",
+       "text": "For parents",
+       "level": 3
+      },
+      {
+       "id": "meet-azouz",
+       "text": "Meet Azouz",
+       "level": 3
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "what-it-is",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it is"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Missions, stories, coding, English, projects, and creative exploration for ages 7–15."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-you-can-do-there",
+       "c": [
+        {
+         "t": "text",
+         "v": "What you can do there"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "Missions"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Coding"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "English"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Projects"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "Characters"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "open-the-product",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open the product"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Kids has its own site: "
+          },
+          {
+           "t": "link",
+           "href": "https://kids.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "kids.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". Its specialist guide is "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/azouz",
+           "c": [
+            {
+             "t": "text",
+             "v": "Azouz"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "for-families",
+       "c": [
+        {
+         "t": "text",
+         "v": "For families"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "A guided learning universe where children can explore, create, code, and build confidence."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "explore-through-doing",
+       "c": [
+        {
+         "t": "text",
+         "v": "Explore through doing"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Discover coding, English, stories, and creative projects for ages 7–15."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "for-parents",
+       "c": [
+        {
+         "t": "text",
+         "v": "For parents"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Review the activities and product terms together. Choose learning that fits your child's interests and needs."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "meet-azouz",
+       "c": [
+        {
+         "t": "text",
+         "v": "Meet Azouz"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Continue in USAM Kids to discover the specialist learning experience and its guide."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "languages/languages-overview",
+     "section": "languages",
+     "title": "USAM Languages overview",
+     "summary": "USAM Languages has its own site.",
+     "icon": "languages",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# USAM Languages overview\n\nUSAM Languages has its own site.\n\n## Where to find it\n\nUSAM Languages is at [languages.usamif.com](https://languages.usamif.com/).\n\n## What it offers\n\n> TODO (owner to fill): a description of USAM Languages.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/languages/languages-overview.mdx",
+     "toc": [
+      {
+       "id": "where-to-find-it",
+       "text": "Where to find it",
+       "level": 2
+      },
+      {
+       "id": "what-it-offers",
+       "text": "What it offers",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "where-to-find-it",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where to find it"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "USAM Languages is at "
+        },
+        {
+         "t": "link",
+         "href": "https://languages.usamif.com/",
+         "c": [
+          {
+           "t": "text",
+           "v": "languages.usamif.com"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-it-offers",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it offers"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "a description of USAM Languages."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "payments-and-billing/payment-security",
+     "section": "payments-and-billing",
+     "title": "Payment security",
+     "summary": "How and where payment happens, and how currency and prices are shown.",
+     "icon": "card",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Payment security\n\nHow and where payment happens, and how currency and prices are shown.\n\n## Summary\n\nHow and where payment happens, and how currency and prices are shown.\n\n## Full page\n\nRead [Payment Security & Currency](/payments).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/payments-and-billing/payment-security.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "How and where payment happens, and how currency and prices are shown."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/payments",
+         "c": [
+          {
+           "t": "text",
+           "v": "Payment Security & Currency"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "account-and-privacy/ai-and-data-use",
+     "section": "account-and-privacy",
+     "title": "AI and data use",
+     "summary": "What the Ask USAM guide does with what you type, and how platform AI is disclosed.",
+     "icon": "shield",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# AI and data use\n\nWhat the Ask USAM guide does with what you type, and how platform AI is disclosed.\n\n## Summary\n\nWhat the Ask USAM guide does with what you type, and how platform AI is disclosed.\n\n## Full page\n\nRead [AI & Data Use](/ai-use).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/account-and-privacy/ai-and-data-use.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "What the Ask USAM guide does with what you type, and how platform AI is disclosed."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/ai-use",
+         "c": [
+          {
+           "t": "text",
+           "v": "AI & Data Use"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/rasheed",
+     "section": "ai-guides",
+     "title": "Rasheed",
+     "summary": "The specialist guide in USAM Career.",
+     "icon": "bot",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Rasheed\n\nThe specialist guide in USAM Career.\n\n## Where it works\n\nRasheed is the specialist guide inside [USAM Career](/docs/career/career-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Rasheed.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/rasheed.mdx",
+     "toc": [
+      {
+       "id": "where-it-works",
+       "text": "Where it works",
+       "level": 2
+      },
+      {
+       "id": "what-it-does",
+       "text": "What it does",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "where-it-works",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where it works"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Rasheed is the specialist guide inside "
+        },
+        {
+         "t": "link",
+         "href": "/docs/career/career-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Career"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-it-does",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it does"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "a description of Rasheed."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "career/profile-and-applications",
+     "section": "career",
+     "title": "Profile and applications",
+     "summary": "Your CV and job applications in USAM Career.",
+     "icon": "briefcase",
+     "order": 2,
+     "parent": "career/career-overview",
+     "updated": "2026-12-10",
+     "markdown": "# Profile and applications\n\nYour CV and job applications in USAM Career.\n\n## Your CV\n\nA CV and interview practice are among the features listed for USAM Career.\n\n> TODO (owner to fill): how to build and edit a profile.\n\n## Applying for jobs\n\n> TODO (owner to fill): how applications work.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/career/profile-and-applications.mdx",
+     "toc": [
+      {
+       "id": "your-cv",
+       "text": "Your CV",
+       "level": 2
+      },
+      {
+       "id": "applying-for-jobs",
+       "text": "Applying for jobs",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "your-cv",
+       "c": [
+        {
+         "t": "text",
+         "v": "Your CV"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "A CV and interview practice are among the features listed for USAM Career."
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how to build and edit a profile."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "applying-for-jobs",
+       "c": [
+        {
+         "t": "text",
+         "v": "Applying for jobs"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how applications work."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "education/courses",
+     "section": "education",
+     "title": "Courses",
+     "summary": "Courses in USAM Education.",
+     "icon": "book",
+     "order": 2,
+     "parent": "education/education-overview",
+     "updated": "2026-12-10",
+     "markdown": "# Courses\n\nCourses in USAM Education.\n\n## About courses\n\nCourses are one of the features listed for USAM Education, next to practice, simulations, learning paths and certificates.\n\n## Finding a course\n\n> TODO (owner to fill): how to find and start a course.\n\n## Certificates\n\n> TODO (owner to fill): how certificates are earned.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/courses.mdx",
+     "toc": [
+      {
+       "id": "about-courses",
+       "text": "About courses",
+       "level": 2
+      },
+      {
+       "id": "finding-a-course",
+       "text": "Finding a course",
+       "level": 2
+      },
+      {
+       "id": "certificates",
+       "text": "Certificates",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "about-courses",
+       "c": [
+        {
+         "t": "text",
+         "v": "About courses"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Courses are one of the features listed for USAM Education, next to practice, simulations, learning paths and certificates."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "finding-a-course",
+       "c": [
+        {
+         "t": "text",
+         "v": "Finding a course"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how to find and start a course."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "certificates",
+       "c": [
+        {
+         "t": "text",
+         "v": "Certificates"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how certificates are earned."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "enterprises-and-government/for-government",
+     "section": "enterprises-and-government",
+     "title": "For government",
+     "summary": "Discover available ecosystem pathways for learning, talent, innovation, and youth-focused programs. Some capabilities depend on a direct partnership scope.",
+     "icon": "building",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# For government\n\nDiscover available ecosystem pathways for learning, talent, innovation, and youth-focused programs. Some capabilities depend on a direct partnership scope.\n\n## Overview\n\nDiscover available ecosystem pathways for learning, talent, innovation, and youth-focused programs. Some capabilities depend on a direct partnership scope.\n\n### Define the audience\n\nIdentify the beneficiaries, locations, skills, and intended outcomes of your initiative.\n\n### Select the delivery pathway\n\nExplore learning, career readiness, or youth discovery. A combined program needs an agreed scope.\n\n### Agree responsibilities\n\nConfirm delivery, reporting, data handling, and participant support before launching a partnership.\n\n## Full page\n\nRead [Explore the right USAM pathway for your institution](/government).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/enterprises-and-government/for-government.mdx",
+     "toc": [
+      {
+       "id": "overview",
+       "text": "Overview",
+       "level": 2
+      },
+      {
+       "id": "define-the-audience",
+       "text": "Define the audience",
+       "level": 3
+      },
+      {
+       "id": "select-the-delivery-pathway",
+       "text": "Select the delivery pathway",
+       "level": 3
+      },
+      {
+       "id": "agree-responsibilities",
+       "text": "Agree responsibilities",
+       "level": 3
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "overview",
+       "c": [
+        {
+         "t": "text",
+         "v": "Overview"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Discover available ecosystem pathways for learning, talent, innovation, and youth-focused programs. Some capabilities depend on a direct partnership scope."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "define-the-audience",
+       "c": [
+        {
+         "t": "text",
+         "v": "Define the audience"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Identify the beneficiaries, locations, skills, and intended outcomes of your initiative."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "select-the-delivery-pathway",
+       "c": [
+        {
+         "t": "text",
+         "v": "Select the delivery pathway"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Explore learning, career readiness, or youth discovery. A combined program needs an agreed scope."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "agree-responsibilities",
+       "c": [
+        {
+         "t": "text",
+         "v": "Agree responsibilities"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Confirm delivery, reporting, data handling, and participant support before launching a partnership."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/government",
+         "c": [
+          {
+           "t": "text",
+           "v": "Explore the right USAM pathway for your institution"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "freelancing/posting-and-finding-work",
+     "section": "freelancing",
+     "title": "Posting and finding work",
+     "summary": "Work and talent in USAM Freelancing.",
+     "icon": "blocks",
+     "order": 2,
+     "parent": "freelancing/freelancing-overview",
+     "updated": "2026-12-10",
+     "markdown": "# Posting and finding work\n\nWork and talent in USAM Freelancing.\n\n## Finding talent\n\nFind the right talent, service, team, or expert for the outcome you need to reach.\n\n> TODO (owner to fill): how to post a project.\n\n## Finding work\n\n> TODO (owner to fill): how freelancers find and accept work.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/freelancing/posting-and-finding-work.mdx",
+     "toc": [
+      {
+       "id": "finding-talent",
+       "text": "Finding talent",
+       "level": 2
+      },
+      {
+       "id": "finding-work",
+       "text": "Finding work",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "finding-talent",
+       "c": [
+        {
+         "t": "text",
+         "v": "Finding talent"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Find the right talent, service, team, or expert for the outcome you need to reach."
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how to post a project."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "finding-work",
+       "c": [
+        {
+         "t": "text",
+         "v": "Finding work"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how freelancers find and accept work."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "getting-started/create-an-account",
+     "section": "getting-started",
+     "title": "Create an account",
+     "summary": "Accounts are created inside each product.",
+     "icon": "compass",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Create an account\n\nAccounts are created inside each product.\n\n## Where accounts live\n\nOpen the specialist platform to use its tools. Account, plan, and service conditions are managed there.\n\n## From goal to product\n\n1. **Describe your goal**\n   Use your own words: learning a skill, preparing for an interview, hiring talent, or helping your child learn.\n\n2. **Review a starting point**\n   The guide suggests a product based on your description. You can also browse every product directly.\n\n3. **Continue in the product**\n   Open the specialist platform to use its tools. Account, plan, and service conditions are managed there.\n\n## Sign-up steps per product\n\n> TODO (owner to fill): the sign-up steps and sign-up address for each product.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/create-an-account.mdx",
+     "toc": [
+      {
+       "id": "where-accounts-live",
+       "text": "Where accounts live",
+       "level": 2
+      },
+      {
+       "id": "from-goal-to-product",
+       "text": "From goal to product",
+       "level": 2
+      },
+      {
+       "id": "sign-up-steps-per-product",
+       "text": "Sign-up steps per product",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "where-accounts-live",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where accounts live"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open the specialist platform to use its tools. Account, plan, and service conditions are managed there."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "from-goal-to-product",
+       "c": [
+        {
+         "t": "text",
+         "v": "From goal to product"
+        }
+       ]
+      },
+      {
+       "t": "steps",
+       "items": [
+        {
+         "t": "step",
+         "title": "Describe your goal",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "Use your own words: learning a skill, preparing for an interview, hiring talent, or helping your child learn."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "step",
+         "title": "Review a starting point",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "The guide suggests a product based on your description. You can also browse every product directly."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "step",
+         "title": "Continue in the product",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "Open the specialist platform to use its tools. Account, plan, and service conditions are managed there."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "sign-up-steps-per-product",
+       "c": [
+        {
+         "t": "text",
+         "v": "Sign-up steps per product"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "the sign-up steps and sign-up address for each product."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "help/contact-support",
+     "section": "help",
+     "title": "Contact support",
+     "summary": "How to reach the USAM team.",
+     "icon": "life-buoy",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Contact support\n\nHow to reach the USAM team.\n\n## E-mail\n\nsupport@usamif.com\n\n## Address\n\nMasr El Gedida, Cairo, Egypt\n\n## Contact form\n\nFor general questions, partnerships, or business needs, tell us what you are looking to achieve. [Open the contact page](/contact).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/help/contact-support.mdx",
+     "toc": [
+      {
+       "id": "e-mail",
+       "text": "E-mail",
+       "level": 2
+      },
+      {
+       "id": "address",
+       "text": "Address",
+       "level": 2
+      },
+      {
+       "id": "contact-form",
+       "text": "Contact form",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "e-mail",
+       "c": [
+        {
+         "t": "text",
+         "v": "E-mail"
+        }
+       ]
+      },
+      {
+       "t": "contact",
+       "field": "email"
+      },
+      {
+       "t": "h2",
+       "id": "address",
+       "c": [
+        {
+         "t": "text",
+         "v": "Address"
+        }
+       ]
+      },
+      {
+       "t": "contact",
+       "field": "address"
+      },
+      {
+       "t": "h2",
+       "id": "contact-form",
+       "c": [
+        {
+         "t": "text",
+         "v": "Contact form"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "For general questions, partnerships, or business needs, tell us what you are looking to achieve. "
+        },
+        {
+         "t": "link",
+         "href": "/contact",
+         "c": [
+          {
+           "t": "text",
+           "v": "Open the contact page"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "kids-and-families/parent-controls",
+     "section": "kids-and-families",
+     "title": "Parent controls",
+     "summary": "What parents can review and choose.",
+     "icon": "shield",
+     "order": 2,
+     "parent": "kids-and-families/kids-overview",
+     "updated": "2026-12-10",
+     "markdown": "# Parent controls\n\nWhat parents can review and choose.\n\n## For parents\n\nReview the activities and product terms together. Choose learning that fits your child's interests and needs.\n\n## Controls in USAM Kids\n\n> TODO (owner to fill): the parent controls USAM Kids offers.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/kids-and-families/parent-controls.mdx",
+     "toc": [
+      {
+       "id": "for-parents",
+       "text": "For parents",
+       "level": 2
+      },
+      {
+       "id": "controls-in-usam-kids",
+       "text": "Controls in USAM Kids",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "for-parents",
+       "c": [
+        {
+         "t": "text",
+         "v": "For parents"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Review the activities and product terms together. Choose learning that fits your child's interests and needs."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "controls-in-usam-kids",
+       "c": [
+        {
+         "t": "text",
+         "v": "Controls in USAM Kids"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "the parent controls USAM Kids offers."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "payments-and-billing/refunds-and-cancellations",
+     "section": "payments-and-billing",
+     "title": "Refunds and cancellations",
+     "summary": "Where purchases happen and how refunds and cancellations are handled on the platforms.",
+     "icon": "card",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Refunds and cancellations\n\nWhere purchases happen and how refunds and cancellations are handled on the platforms.\n\n## Summary\n\nWhere purchases happen and how refunds and cancellations are handled on the platforms.\n\n## Full page\n\nRead [Refund & Cancellation Policy](/refunds).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/payments-and-billing/refunds-and-cancellations.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where purchases happen and how refunds and cancellations are handled on the platforms."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/refunds",
+         "c": [
+          {
+           "t": "text",
+           "v": "Refund & Cancellation Policy"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "account-and-privacy/cookie-settings",
+     "section": "account-and-privacy",
+     "title": "Cookie settings",
+     "summary": "The browser storage this website uses, and controls to review or change it.",
+     "icon": "shield",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Cookie settings\n\nThe browser storage this website uses, and controls to review or change it.\n\n## Summary\n\nThe browser storage this website uses, and controls to review or change it.\n\n## Full page\n\nRead [Cookie Policy & Settings](/cookies).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/account-and-privacy/cookie-settings.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "The browser storage this website uses, and controls to review or change it."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/cookies",
+         "c": [
+          {
+           "t": "text",
+           "v": "Cookie Policy & Settings"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/dalel",
+     "section": "ai-guides",
+     "title": "Dalel",
+     "summary": "The specialist guide in USAM Freelancing.",
+     "icon": "bot",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Dalel\n\nThe specialist guide in USAM Freelancing.\n\n## Where it works\n\nDalel is the specialist guide inside [USAM Freelancing](/docs/freelancing/freelancing-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Dalel.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/dalel.mdx",
+     "toc": [
+      {
+       "id": "where-it-works",
+       "text": "Where it works",
+       "level": 2
+      },
+      {
+       "id": "what-it-does",
+       "text": "What it does",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "where-it-works",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where it works"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Dalel is the specialist guide inside "
+        },
+        {
+         "t": "link",
+         "href": "/docs/freelancing/freelancing-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Freelancing"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-it-does",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it does"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "a description of Dalel."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "education/ai-coach",
+     "section": "education",
+     "title": "AI coach",
+     "summary": "AI feedback in USAM Education.",
+     "icon": "bot",
+     "order": 3,
+     "parent": "education/education-overview",
+     "updated": "2026-12-10",
+     "markdown": "# AI coach\n\nAI feedback in USAM Education.\n\n## What it is\n\nUSAM Education describes AI feedback as part of its courses. Its specialist guide is [Masar](/docs/ai-guides/masar).\n\n## How to use it\n\n> TODO (owner to fill): how learners use the AI coach.\n\n## Your data\n\nSee [AI and data use](/docs/account-and-privacy/ai-and-data-use).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/ai-coach.mdx",
+     "toc": [
+      {
+       "id": "what-it-is",
+       "text": "What it is",
+       "level": 2
+      },
+      {
+       "id": "how-to-use-it",
+       "text": "How to use it",
+       "level": 2
+      },
+      {
+       "id": "your-data",
+       "text": "Your data",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "what-it-is",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it is"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "USAM Education describes AI feedback as part of its courses. Its specialist guide is "
+        },
+        {
+         "t": "link",
+         "href": "/docs/ai-guides/masar",
+         "c": [
+          {
+           "t": "text",
+           "v": "Masar"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "how-to-use-it",
+       "c": [
+        {
+         "t": "text",
+         "v": "How to use it"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "how learners use the AI coach."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "your-data",
+       "c": [
+        {
+         "t": "text",
+         "v": "Your data"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "See "
+        },
+        {
+         "t": "link",
+         "href": "/docs/account-and-privacy/ai-and-data-use",
+         "c": [
+          {
+           "t": "text",
+           "v": "AI and data use"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "getting-started/choose-your-platform",
+     "section": "getting-started",
+     "title": "Choose your platform",
+     "summary": "Match your goal to the right USAM product.",
+     "icon": "compass",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Choose your platform\n\nMatch your goal to the right USAM product.\n\n## By goal\n\n**USAM Education**\n\nLearn practical skills with courses, practice and simulations. [edu.usamif.com](https://edu.usamif.com)\n\n**USAM Career**\n\nFind opportunities and get your CV and interviews ready. [jobs.usamif.com](https://jobs.usamif.com)\n\n**USAM Freelancing**\n\nFind the talent, service, team or expert for a result you need. [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com)\n\n**USAM Kids**\n\nExplore missions, stories, coding and English at ages 7–15. [kids.usamif.com](https://kids.usamif.com)\n\n## Languages\n\nUSAM Languages has its own site: [languages.usamif.com](https://languages.usamif.com/).\n\n## Still not sure?\n\nThe guide is an ecosystem router. It helps you decide where to begin; product-specific guides support the next step. [Open the guide](/guide).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/choose-your-platform.mdx",
+     "toc": [
+      {
+       "id": "by-goal",
+       "text": "By goal",
+       "level": 2
+      },
+      {
+       "id": "languages",
+       "text": "Languages",
+       "level": 2
+      },
+      {
+       "id": "still-not-sure",
+       "text": "Still not sure?",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "by-goal",
+       "c": [
+        {
+         "t": "text",
+         "v": "By goal"
+        }
+       ]
+      },
+      {
+       "t": "tabs",
+       "items": [
+        {
+         "t": "tab",
+         "label": "USAM Education",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "Learn practical skills with courses, practice and simulations. "
+            },
+            {
+             "t": "link",
+             "href": "https://edu.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "edu.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tab",
+         "label": "USAM Career",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "Find opportunities and get your CV and interviews ready. "
+            },
+            {
+             "t": "link",
+             "href": "https://jobs.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "jobs.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tab",
+         "label": "USAM Freelancing",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "Find the talent, service, team or expert for a result you need. "
+            },
+            {
+             "t": "link",
+             "href": "https://freelancing-platform.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "freelancing-platform.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tab",
+         "label": "USAM Kids",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "Explore missions, stories, coding and English at ages 7–15. "
+            },
+            {
+             "t": "link",
+             "href": "https://kids.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "kids.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "languages",
+       "c": [
+        {
+         "t": "text",
+         "v": "Languages"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "USAM Languages has its own site: "
+        },
+        {
+         "t": "link",
+         "href": "https://languages.usamif.com/",
+         "c": [
+          {
+           "t": "text",
+           "v": "languages.usamif.com"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "still-not-sure",
+       "c": [
+        {
+         "t": "text",
+         "v": "Still not sure?"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "The guide is an ecosystem router. It helps you decide where to begin; product-specific guides support the next step. "
+        },
+        {
+         "t": "link",
+         "href": "/guide",
+         "c": [
+          {
+           "t": "text",
+           "v": "Open the guide"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "help/guide",
+     "section": "help",
+     "title": "Guide",
+     "summary": "The guide is an ecosystem router. It helps you decide where to begin; product-specific guides support the next step.",
+     "icon": "compass",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Guide\n\nThe guide is an ecosystem router. It helps you decide where to begin; product-specific guides support the next step.\n\n## How the guide works\n\n### Describe your situation\n\nChoose a starting point or type what you want to achieve. The guide matches your goal to one of the four products.\n\n### Continue with a specialist\n\nOpen the relevant platform to explore its specialist guidance and available tools. Your message is not automatically transferred from this guide.\n\n## Open it\n\n[Open the USAM guide](/guide).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/help/guide.mdx",
+     "toc": [
+      {
+       "id": "how-the-guide-works",
+       "text": "How the guide works",
+       "level": 2
+      },
+      {
+       "id": "describe-your-situation",
+       "text": "Describe your situation",
+       "level": 3
+      },
+      {
+       "id": "continue-with-a-specialist",
+       "text": "Continue with a specialist",
+       "level": 3
+      },
+      {
+       "id": "open-it",
+       "text": "Open it",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "how-the-guide-works",
+       "c": [
+        {
+         "t": "text",
+         "v": "How the guide works"
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "describe-your-situation",
+       "c": [
+        {
+         "t": "text",
+         "v": "Describe your situation"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Choose a starting point or type what you want to achieve. The guide matches your goal to one of the four products."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "continue-with-a-specialist",
+       "c": [
+        {
+         "t": "text",
+         "v": "Continue with a specialist"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open the relevant platform to explore its specialist guidance and available tools. Your message is not automatically transferred from this guide."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "open-it",
+       "c": [
+        {
+         "t": "text",
+         "v": "Open it"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "link",
+         "href": "/guide",
+         "c": [
+          {
+           "t": "text",
+           "v": "Open the USAM guide"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "payments-and-billing/plans",
+     "section": "payments-and-billing",
+     "title": "Plans",
+     "summary": "USAM Master helps you reach the relevant product pricing without duplicating product-level plan details.",
+     "icon": "card",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Plans\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n## Summary\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n### Choose the product first\n\nPlans and available features are managed by each platform. Open your destination and review its current offer before purchasing.\n\n### Currency and prices\n\nThe base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency.\n\n### For organizations\n\nSpecify the number of participants, required services, and delivery period when discussing a custom scope.\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email [support@usamif.com](mailto:support@usamif.com) (Masr El Gedida, Cairo, Egypt).\n\n## Full page\n\nRead [Plans live with the products that use them](/pricing).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/payments-and-billing/plans.mdx",
+     "toc": [
+      {
+       "id": "summary",
+       "text": "Summary",
+       "level": 2
+      },
+      {
+       "id": "choose-the-product-first",
+       "text": "Choose the product first",
+       "level": 3
+      },
+      {
+       "id": "currency-and-prices",
+       "text": "Currency and prices",
+       "level": 3
+      },
+      {
+       "id": "for-organizations",
+       "text": "For organizations",
+       "level": 3
+      },
+      {
+       "id": "billing-and-payment-questions",
+       "text": "Billing and payment questions",
+       "level": 3
+      },
+      {
+       "id": "full-page",
+       "text": "Full page",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "summary",
+       "c": [
+        {
+         "t": "text",
+         "v": "Summary"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "USAM Master helps you reach the relevant product pricing without duplicating product-level plan details."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "choose-the-product-first",
+       "c": [
+        {
+         "t": "text",
+         "v": "Choose the product first"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Plans and available features are managed by each platform. Open your destination and review its current offer before purchasing."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "currency-and-prices",
+       "c": [
+        {
+         "t": "text",
+         "v": "Currency and prices"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "The base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "for-organizations",
+       "c": [
+        {
+         "t": "text",
+         "v": "For organizations"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Specify the number of participants, required services, and delivery period when discussing a custom scope."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "billing-and-payment-questions",
+       "c": [
+        {
+         "t": "text",
+         "v": "Billing and payment questions"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "For a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email "
+        },
+        {
+         "t": "link",
+         "href": "mailto:support@usamif.com",
+         "c": [
+          {
+           "t": "text",
+           "v": "support@usamif.com"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": " (Masr El Gedida, Cairo, Egypt)."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "full-page",
+       "c": [
+        {
+         "t": "text",
+         "v": "Full page"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Read "
+        },
+        {
+         "t": "link",
+         "href": "/pricing",
+         "c": [
+          {
+           "t": "text",
+           "v": "Plans live with the products that use them"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/azouz",
+     "section": "ai-guides",
+     "title": "Azouz",
+     "summary": "The specialist guide in USAM Kids.",
+     "icon": "bot",
+     "order": 4,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# Azouz\n\nThe specialist guide in USAM Kids.\n\n## Where it works\n\nAzouz is the specialist guide inside [USAM Kids](/docs/kids-and-families/kids-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Azouz.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/azouz.mdx",
+     "toc": [
+      {
+       "id": "where-it-works",
+       "text": "Where it works",
+       "level": 2
+      },
+      {
+       "id": "what-it-does",
+       "text": "What it does",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "where-it-works",
+       "c": [
+        {
+         "t": "text",
+         "v": "Where it works"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "Azouz is the specialist guide inside "
+        },
+        {
+         "t": "link",
+         "href": "/docs/kids-and-families/kids-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "USAM Kids"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "what-it-does",
+       "c": [
+        {
+         "t": "text",
+         "v": "What it does"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "a description of Azouz."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "ar": {
+   "sections": [
+    {
+     "id": "getting-started",
+     "title": "البداية",
+     "icon": "rocket",
+     "order": 1
+    },
+    {
+     "id": "education",
+     "title": "التعليم",
+     "icon": "book",
+     "order": 2
+    },
+    {
+     "id": "career",
+     "title": "المسار المهني والوظائف",
+     "icon": "briefcase",
+     "order": 3
+    },
+    {
+     "id": "freelancing",
+     "title": "العمل الحر",
+     "icon": "blocks",
+     "order": 4
+    },
+    {
+     "id": "languages",
+     "title": "اللغات",
+     "icon": "languages",
+     "order": 5
+    },
+    {
+     "id": "kids-and-families",
+     "title": "الأطفال والعائلات",
+     "icon": "baby",
+     "order": 6
+    },
+    {
+     "id": "ai-guides",
+     "title": "أدلة الذكاء الاصطناعي",
+     "icon": "bot",
+     "order": 7
+    },
+    {
+     "id": "payments-and-billing",
+     "title": "المدفوعات والفوترة",
+     "icon": "card",
+     "order": 8
+    },
+    {
+     "id": "account-and-privacy",
+     "title": "الحساب والخصوصية",
+     "icon": "shield",
+     "order": 9
+    },
+    {
+     "id": "enterprises-and-government",
+     "title": "للمؤسسات والجهات الحكومية",
+     "icon": "building",
+     "order": 10
+    },
+    {
+     "id": "help",
+     "title": "المساعدة",
+     "icon": "life-buoy",
+     "order": 11
+    }
+   ],
+   "pages": [
+    {
+     "slug": "account-and-privacy/privacy-requests",
+     "section": "account-and-privacy",
+     "title": "طلبات الخصوصية",
+     "summary": "مارس حقوقك على البيانات التي يحتفظ بها هذا الموقع، مع التحقق من الهوية.",
+     "icon": "shield",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# طلبات الخصوصية\n\nمارس حقوقك على البيانات التي يحتفظ بها هذا الموقع، مع التحقق من الهوية.\n\n## ملخص\n\nمارس حقوقك على البيانات التي يحتفظ بها هذا الموقع، مع التحقق من الهوية.\n\n## الصفحة الكاملة\n\nاقرأ [طلبات الخصوصية والتواصل](/privacy-requests).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/account-and-privacy/privacy-requests.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "مارس حقوقك على البيانات التي يحتفظ بها هذا الموقع، مع التحقق من الهوية."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/privacy-requests",
+         "c": [
+          {
+           "t": "text",
+           "v": "طلبات الخصوصية والتواصل"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/masar",
+     "section": "ai-guides",
+     "title": "مسار",
+     "summary": "الدليل المتخصص في يوزام للتعليم.",
+     "icon": "bot",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# مسار\n\nالدليل المتخصص في يوزام للتعليم.\n\n## أين يعمل\n\nمسار هو الدليل المتخصص داخل [يوزام للتعليم](/docs/education/education-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف مسار.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/masar.mdx",
+     "toc": [
+      {
+       "id": "أين-يعمل",
+       "text": "أين يعمل",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يفعل",
+       "text": "ماذا يفعل",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "أين-يعمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين يعمل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "مسار هو الدليل المتخصص داخل "
+        },
+        {
+         "t": "link",
+         "href": "/docs/education/education-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "يوزام للتعليم"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يفعل",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يفعل"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "وصف مسار."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "career/career-overview",
+     "section": "career",
+     "title": "نظرة عامة على يوزام للمسار المهني",
+     "summary": "اعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك.",
+     "icon": "briefcase",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# نظرة عامة على يوزام للمسار المهني\n\nاعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك.\n\n## ما هو\n\nاكتشف الفرص، وطوّر سيرتك الذاتية، واستعد بمهاراتك ومقابلاتك بخطوات واضحة.\n\n## ماذا يمكنك أن تفعل هناك\n\n- الوظائف\n- خريطة الكارير\n- السيرة الذاتية\n- تدريب المقابلات\n- الرواتب\n\n## افتح المنتج\n\n**Note:**\n> لـيوزام للمسار المهني موقع خاص: [jobs.usamif.com](https://jobs.usamif.com). ودليله المتخصص هو [رشيد](/docs/ai-guides/rasheed).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/career/career-overview.mdx",
+     "toc": [
+      {
+       "id": "ما-هو",
+       "text": "ما هو",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "text": "ماذا يمكنك أن تفعل هناك",
+       "level": 2
+      },
+      {
+       "id": "افتح-المنتج",
+       "text": "افتح المنتج",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ما-هو",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما هو"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اكتشف الفرص، وطوّر سيرتك الذاتية، واستعد بمهاراتك ومقابلاتك بخطوات واضحة."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يمكنك أن تفعل هناك"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "الوظائف"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "خريطة الكارير"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "السيرة الذاتية"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "تدريب المقابلات"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الرواتب"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "افتح-المنتج",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح المنتج"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "لـيوزام للمسار المهني موقع خاص: "
+          },
+          {
+           "t": "link",
+           "href": "https://jobs.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "jobs.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". ودليله المتخصص هو "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/rasheed",
+           "c": [
+            {
+             "t": "text",
+             "v": "رشيد"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "education/education-overview",
+     "section": "education",
+     "title": "نظرة عامة على يوزام للتعليم",
+     "summary": "تعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة.",
+     "icon": "book",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# نظرة عامة على يوزام للتعليم\n\nتعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة.\n\n## ما هو\n\nدورات عملية، وتغذية راجعة بالذكاء الاصطناعي، ومحاكاة، ومسارات تعلم مبنية حول تقدّم حقيقي.\n\n## ماذا يمكنك أن تفعل هناك\n\n- الدورات\n- الممارسة\n- المحاكاة\n- مسارات التعلم\n- الشهادات\n\n## افتح المنتج\n\n**Note:**\n> لـيوزام للتعليم موقع خاص: [edu.usamif.com](https://edu.usamif.com). ودليله المتخصص هو [مسار](/docs/ai-guides/masar).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/education-overview.mdx",
+     "toc": [
+      {
+       "id": "ما-هو",
+       "text": "ما هو",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "text": "ماذا يمكنك أن تفعل هناك",
+       "level": 2
+      },
+      {
+       "id": "افتح-المنتج",
+       "text": "افتح المنتج",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ما-هو",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما هو"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "دورات عملية، وتغذية راجعة بالذكاء الاصطناعي، ومحاكاة، ومسارات تعلم مبنية حول تقدّم حقيقي."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يمكنك أن تفعل هناك"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "الدورات"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الممارسة"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "المحاكاة"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "مسارات التعلم"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الشهادات"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "افتح-المنتج",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح المنتج"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "لـيوزام للتعليم موقع خاص: "
+          },
+          {
+           "t": "link",
+           "href": "https://edu.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "edu.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". ودليله المتخصص هو "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/masar",
+           "c": [
+            {
+             "t": "text",
+             "v": "مسار"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "enterprises-and-government/for-enterprises",
+     "section": "enterprises-and-government",
+     "title": "للمؤسسات",
+     "summary": "استكشف مسارات المواهب والتعلم والمشروعات المناسبة لاحتياج مؤسستك.",
+     "icon": "building",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# للمؤسسات\n\nاستكشف مسارات المواهب والتعلم والمشروعات المناسبة لاحتياج مؤسستك.\n\n## نظرة عامة\n\nاستكشف مسارات المواهب والتعلم والمشروعات المناسبة لاحتياج مؤسستك.\n\n### التوظيف والمواهب\n\nابدأ بالمسار المهني لفرص التوظيف، أو بالعمل الحر للمشروعات المحددة والخدمات المتخصصة.\n\n### تعلّم فرق العمل\n\nحدّد المهارات المطلوبة لفريقك والفئة المستهدفة والنتائج قبل استكشاف التعليم.\n\n### جهّز وصف احتياجك\n\nاكتب الهدف وحجم الفريق والمدة والمهارات المطلوبة، وناقش النطاق المخصص عبر المنصة المناسبة.\n\n## الصفحة الكاملة\n\nاقرأ [اربط القدرة بالنتيجة](/for-enterprises).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/enterprises-and-government/for-enterprises.mdx",
+     "toc": [
+      {
+       "id": "نظرة-عامة",
+       "text": "نظرة عامة",
+       "level": 2
+      },
+      {
+       "id": "التوظيف-والمواهب",
+       "text": "التوظيف والمواهب",
+       "level": 3
+      },
+      {
+       "id": "تعلم-فرق-العمل",
+       "text": "تعلّم فرق العمل",
+       "level": 3
+      },
+      {
+       "id": "جهز-وصف-احتياجك",
+       "text": "جهّز وصف احتياجك",
+       "level": 3
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "نظرة-عامة",
+       "c": [
+        {
+         "t": "text",
+         "v": "نظرة عامة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "استكشف مسارات المواهب والتعلم والمشروعات المناسبة لاحتياج مؤسستك."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "التوظيف-والمواهب",
+       "c": [
+        {
+         "t": "text",
+         "v": "التوظيف والمواهب"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "ابدأ بالمسار المهني لفرص التوظيف، أو بالعمل الحر للمشروعات المحددة والخدمات المتخصصة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "تعلم-فرق-العمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "تعلّم فرق العمل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "حدّد المهارات المطلوبة لفريقك والفئة المستهدفة والنتائج قبل استكشاف التعليم."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "جهز-وصف-احتياجك",
+       "c": [
+        {
+         "t": "text",
+         "v": "جهّز وصف احتياجك"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اكتب الهدف وحجم الفريق والمدة والمهارات المطلوبة، وناقش النطاق المخصص عبر المنصة المناسبة."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/for-enterprises",
+         "c": [
+          {
+           "t": "text",
+           "v": "اربط القدرة بالنتيجة"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "freelancing/freelancing-overview",
+     "section": "freelancing",
+     "title": "نظرة عامة على يوزام للعمل الحر",
+     "summary": "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها.",
+     "icon": "blocks",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# نظرة عامة على يوزام للعمل الحر\n\nاعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها.\n\n## ما هو\n\nاعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها.\n\n## ماذا يمكنك أن تفعل هناك\n\n- المواهب\n- الخدمات\n- الحلول\n- الفرق\n- الخبراء\n\n## افتح المنتج\n\n**Note:**\n> لـيوزام للعمل الحر موقع خاص: [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com). ودليله المتخصص هو [دليل](/docs/ai-guides/dalel).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/freelancing/freelancing-overview.mdx",
+     "toc": [
+      {
+       "id": "ما-هو",
+       "text": "ما هو",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "text": "ماذا يمكنك أن تفعل هناك",
+       "level": 2
+      },
+      {
+       "id": "افتح-المنتج",
+       "text": "افتح المنتج",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ما-هو",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما هو"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يمكنك أن تفعل هناك"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "المواهب"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الخدمات"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الحلول"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الفرق"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الخبراء"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "افتح-المنتج",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح المنتج"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "لـيوزام للعمل الحر موقع خاص: "
+          },
+          {
+           "t": "link",
+           "href": "https://freelancing-platform.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "freelancing-platform.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". ودليله المتخصص هو "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/dalel",
+           "c": [
+            {
+             "t": "text",
+             "v": "دليل"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "getting-started/what-is-usam",
+     "section": "getting-started",
+     "title": "ما هي يوزام",
+     "summary": "نظرة أولى على منظومة يوزام ومن أين تبدأ.",
+     "icon": "rocket",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# ما هي يوزام\n\nنظرة أولى على منظومة يوزام ومن أين تبدأ.\n\n## نظرة عامة\n\nتجمع يوزام التعلم والمسار المهني والعمل واكتشاف الأطفال في مسارات واضحة ومتصلة.\n\n### نقطة بداية واحدة\n\nابدأ بهدفك ثم أكمل داخل المنتج المتخصص. تجمع يوزام الرئيسية الوجهات في مكان واحد.\n\n### تعلّم يرتبط بالعمل\n\nابنِ مهارة في التعليم، واستعد للفرص في المسار المهني، وطبّق خبرتك من خلال العمل الحر.\n\n### مساحة للاكتشاف المبكر\n\nيقدم منتج الأطفال مسارًا مستقلًا للأطفال وأولياء الأمور لاكتشاف التعلم بالمهمات والمشروعات.\n\n## المنتجات\n\n- [يوزام للتعليم](/docs/education/education-overview): تعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة.\n- [يوزام للمسار المهني](/docs/career/career-overview): اعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك.\n- [يوزام للعمل الحر](/docs/freelancing/freelancing-overview): اعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها.\n- [يوزام للأطفال](/docs/kids-and-families/kids-overview): استكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة.\n\n## من أين تبدأ\n\nصف ما تحاول تحقيقه، ثم انتقل إلى المنتج والدليل المناسبين للخطوة التالية.\n\n**Tip:**\n> لست متأكدًا من أين تبدأ؟ صف هدفك في [دليل يوزام](/guide).\n>\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/what-is-usam.mdx",
+     "toc": [
+      {
+       "id": "نظرة-عامة",
+       "text": "نظرة عامة",
+       "level": 2
+      },
+      {
+       "id": "نقطة-بداية-واحدة",
+       "text": "نقطة بداية واحدة",
+       "level": 3
+      },
+      {
+       "id": "تعلم-يرتبط-بالعمل",
+       "text": "تعلّم يرتبط بالعمل",
+       "level": 3
+      },
+      {
+       "id": "مساحة-للاكتشاف-المبكر",
+       "text": "مساحة للاكتشاف المبكر",
+       "level": 3
+      },
+      {
+       "id": "المنتجات",
+       "text": "المنتجات",
+       "level": 2
+      },
+      {
+       "id": "من-أين-تبدأ",
+       "text": "من أين تبدأ",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "نظرة-عامة",
+       "c": [
+        {
+         "t": "text",
+         "v": "نظرة عامة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "تجمع يوزام التعلم والمسار المهني والعمل واكتشاف الأطفال في مسارات واضحة ومتصلة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "نقطة-بداية-واحدة",
+       "c": [
+        {
+         "t": "text",
+         "v": "نقطة بداية واحدة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "ابدأ بهدفك ثم أكمل داخل المنتج المتخصص. تجمع يوزام الرئيسية الوجهات في مكان واحد."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "تعلم-يرتبط-بالعمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "تعلّم يرتبط بالعمل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "ابنِ مهارة في التعليم، واستعد للفرص في المسار المهني، وطبّق خبرتك من خلال العمل الحر."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "مساحة-للاكتشاف-المبكر",
+       "c": [
+        {
+         "t": "text",
+         "v": "مساحة للاكتشاف المبكر"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "يقدم منتج الأطفال مسارًا مستقلًا للأطفال وأولياء الأمور لاكتشاف التعلم بالمهمات والمشروعات."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "المنتجات",
+       "c": [
+        {
+         "t": "text",
+         "v": "المنتجات"
+        }
+       ]
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "t": "card",
+         "title": "يوزام للتعليم",
+         "href": "/docs/education/education-overview",
+         "icon": "book",
+         "c": [
+          {
+           "t": "text",
+           "v": "تعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة."
+          }
+         ]
+        },
+        {
+         "t": "card",
+         "title": "يوزام للمسار المهني",
+         "href": "/docs/career/career-overview",
+         "icon": "briefcase",
+         "c": [
+          {
+           "t": "text",
+           "v": "اعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك."
+          }
+         ]
+        },
+        {
+         "t": "card",
+         "title": "يوزام للعمل الحر",
+         "href": "/docs/freelancing/freelancing-overview",
+         "icon": "blocks",
+         "c": [
+          {
+           "t": "text",
+           "v": "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها."
+          }
+         ]
+        },
+        {
+         "t": "card",
+         "title": "يوزام للأطفال",
+         "href": "/docs/kids-and-families/kids-overview",
+         "icon": "baby",
+         "c": [
+          {
+           "t": "text",
+           "v": "استكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "من-أين-تبدأ",
+       "c": [
+        {
+         "t": "text",
+         "v": "من أين تبدأ"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "صف ما تحاول تحقيقه، ثم انتقل إلى المنتج والدليل المناسبين للخطوة التالية."
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "tip",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "لست متأكدًا من أين تبدأ؟ صف هدفك في "
+          },
+          {
+           "t": "link",
+           "href": "/guide",
+           "c": [
+            {
+             "t": "text",
+             "v": "دليل يوزام"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "help/status",
+     "section": "help",
+     "title": "حالة الخدمات",
+     "summary": "يحافظ كل منتج من منتجات يوزام على تجربته وحالته الخاصة.",
+     "icon": "life-buoy",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# حالة الخدمات\n\nيحافظ كل منتج من منتجات يوزام على تجربته وحالته الخاصة.\n\n## ملخص\n\n### تحقّق من وجهتك\n\nافتح إحدى المنصات للتحقق من الوصول. هذه الصفحة لا تتصل بمراقبة مباشرة للخدمات ولا تؤكد حالتها التشغيلية.\n\n### تواجه مشكلة؟\n\nسجّل الوقت والصفحة المتأثرة ورسالة الخطأ، ثم تواصل مع قناة دعم المنصة.\n\n## الصفحة الكاملة\n\nاقرأ [توافر المنتجات](/status).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/help/status.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "تحقق-من-وجهتك",
+       "text": "تحقّق من وجهتك",
+       "level": 3
+      },
+      {
+       "id": "تواجه-مشكلة",
+       "text": "تواجه مشكلة؟",
+       "level": 3
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "تحقق-من-وجهتك",
+       "c": [
+        {
+         "t": "text",
+         "v": "تحقّق من وجهتك"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح إحدى المنصات للتحقق من الوصول. هذه الصفحة لا تتصل بمراقبة مباشرة للخدمات ولا تؤكد حالتها التشغيلية."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "تواجه-مشكلة",
+       "c": [
+        {
+         "t": "text",
+         "v": "تواجه مشكلة؟"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "سجّل الوقت والصفحة المتأثرة ورسالة الخطأ، ثم تواصل مع قناة دعم المنصة."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/status",
+         "c": [
+          {
+           "t": "text",
+           "v": "توافر المنتجات"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "kids-and-families/kids-overview",
+     "section": "kids-and-families",
+     "title": "نظرة عامة على يوزام للأطفال",
+     "summary": "استكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة.",
+     "icon": "baby",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# نظرة عامة على يوزام للأطفال\n\nاستكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة.\n\n## ما هو\n\nمهام وقصص وبرمجة وإنجليزية ومشروعات واستكشاف إبداعي للأعمار من 7 إلى 15 سنة.\n\n## ماذا يمكنك أن تفعل هناك\n\n- المهام\n- البرمجة\n- الإنجليزية\n- المشروعات\n- الشخصيات\n\n## افتح المنتج\n\n**Note:**\n> لـيوزام للأطفال موقع خاص: [kids.usamif.com](https://kids.usamif.com). ودليله المتخصص هو [عزوز](/docs/ai-guides/azouz).\n>\n\n## للعائلات\n\nعالم تعلم موجّه يتيح للأطفال الاستكشاف والإبداع والبرمجة وبناء الثقة.\n\n### اكتشف بالممارسة\n\nاستكشف البرمجة والإنجليزية والقصص والمشروعات الإبداعية للأعمار من ٧ إلى ١٥ سنة.\n\n### لأولياء الأمور\n\nراجعوا الأنشطة وشروط المنتج معًا، واختاروا تعلمًا يناسب اهتمامات الطفل واحتياجاته.\n\n### تعرّف على عزوز\n\nانتقل إلى يوزام للأطفال لاستكشاف تجربة التعلم ودليلها المتخصص.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/kids-and-families/kids-overview.mdx",
+     "toc": [
+      {
+       "id": "ما-هو",
+       "text": "ما هو",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "text": "ماذا يمكنك أن تفعل هناك",
+       "level": 2
+      },
+      {
+       "id": "افتح-المنتج",
+       "text": "افتح المنتج",
+       "level": 2
+      },
+      {
+       "id": "للعائلات",
+       "text": "للعائلات",
+       "level": 2
+      },
+      {
+       "id": "اكتشف-بالممارسة",
+       "text": "اكتشف بالممارسة",
+       "level": 3
+      },
+      {
+       "id": "لأولياء-الأمور",
+       "text": "لأولياء الأمور",
+       "level": 3
+      },
+      {
+       "id": "تعرف-على-عزوز",
+       "text": "تعرّف على عزوز",
+       "level": 3
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ما-هو",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما هو"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "مهام وقصص وبرمجة وإنجليزية ومشروعات واستكشاف إبداعي للأعمار من 7 إلى 15 سنة."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يمكنك-أن-تفعل-هناك",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يمكنك أن تفعل هناك"
+        }
+       ]
+      },
+      {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "text",
+          "v": "المهام"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "البرمجة"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الإنجليزية"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "المشروعات"
+         }
+        ],
+        [
+         {
+          "t": "text",
+          "v": "الشخصيات"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "افتح-المنتج",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح المنتج"
+        }
+       ]
+      },
+      {
+       "t": "callout",
+       "kind": "note",
+       "c": [
+        {
+         "t": "p",
+         "c": [
+          {
+           "t": "text",
+           "v": "لـيوزام للأطفال موقع خاص: "
+          },
+          {
+           "t": "link",
+           "href": "https://kids.usamif.com",
+           "c": [
+            {
+             "t": "text",
+             "v": "kids.usamif.com"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": ". ودليله المتخصص هو "
+          },
+          {
+           "t": "link",
+           "href": "/docs/ai-guides/azouz",
+           "c": [
+            {
+             "t": "text",
+             "v": "عزوز"
+            }
+           ]
+          },
+          {
+           "t": "text",
+           "v": "."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "للعائلات",
+       "c": [
+        {
+         "t": "text",
+         "v": "للعائلات"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "عالم تعلم موجّه يتيح للأطفال الاستكشاف والإبداع والبرمجة وبناء الثقة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "اكتشف-بالممارسة",
+       "c": [
+        {
+         "t": "text",
+         "v": "اكتشف بالممارسة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "استكشف البرمجة والإنجليزية والقصص والمشروعات الإبداعية للأعمار من ٧ إلى ١٥ سنة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "لأولياء-الأمور",
+       "c": [
+        {
+         "t": "text",
+         "v": "لأولياء الأمور"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "راجعوا الأنشطة وشروط المنتج معًا، واختاروا تعلمًا يناسب اهتمامات الطفل واحتياجاته."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "تعرف-على-عزوز",
+       "c": [
+        {
+         "t": "text",
+         "v": "تعرّف على عزوز"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "انتقل إلى يوزام للأطفال لاستكشاف تجربة التعلم ودليلها المتخصص."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "languages/languages-overview",
+     "section": "languages",
+     "title": "نظرة عامة على يوزام للغات",
+     "summary": "ليوزام للغات موقع خاص.",
+     "icon": "languages",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# نظرة عامة على يوزام للغات\n\nليوزام للغات موقع خاص.\n\n## أين تجده\n\nيوزام للغات موجود على [languages.usamif.com](https://languages.usamif.com/).\n\n## ماذا يقدم\n\n> TODO (owner to fill): وصف يوزام للغات.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/languages/languages-overview.mdx",
+     "toc": [
+      {
+       "id": "أين-تجده",
+       "text": "أين تجده",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يقدم",
+       "text": "ماذا يقدم",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "أين-تجده",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين تجده"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "يوزام للغات موجود على "
+        },
+        {
+         "t": "link",
+         "href": "https://languages.usamif.com/",
+         "c": [
+          {
+           "t": "text",
+           "v": "languages.usamif.com"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يقدم",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يقدم"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "وصف يوزام للغات."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "payments-and-billing/payment-security",
+     "section": "payments-and-billing",
+     "title": "أمان الدفع",
+     "summary": "كيف وأين يتم الدفع، وكيف تُعرض العملة والأسعار.",
+     "icon": "card",
+     "order": 1,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# أمان الدفع\n\nكيف وأين يتم الدفع، وكيف تُعرض العملة والأسعار.\n\n## ملخص\n\nكيف وأين يتم الدفع، وكيف تُعرض العملة والأسعار.\n\n## الصفحة الكاملة\n\nاقرأ [أمان الدفع والعملة](/payments).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/payments-and-billing/payment-security.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "كيف وأين يتم الدفع، وكيف تُعرض العملة والأسعار."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/payments",
+         "c": [
+          {
+           "t": "text",
+           "v": "أمان الدفع والعملة"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "account-and-privacy/ai-and-data-use",
+     "section": "account-and-privacy",
+     "title": "الذكاء الاصطناعي واستخدام البيانات",
+     "summary": "ما يفعله دليل «اسأل يوزام» بما تكتبه، وكيف يُفصح عن الذكاء الاصطناعي في المنصات.",
+     "icon": "shield",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# الذكاء الاصطناعي واستخدام البيانات\n\nما يفعله دليل «اسأل يوزام» بما تكتبه، وكيف يُفصح عن الذكاء الاصطناعي في المنصات.\n\n## ملخص\n\nما يفعله دليل «اسأل يوزام» بما تكتبه، وكيف يُفصح عن الذكاء الاصطناعي في المنصات.\n\n## الصفحة الكاملة\n\nاقرأ [الذكاء الاصطناعي واستخدام البيانات](/ai-use).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/account-and-privacy/ai-and-data-use.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما يفعله دليل «اسأل يوزام» بما تكتبه، وكيف يُفصح عن الذكاء الاصطناعي في المنصات."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/ai-use",
+         "c": [
+          {
+           "t": "text",
+           "v": "الذكاء الاصطناعي واستخدام البيانات"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/rasheed",
+     "section": "ai-guides",
+     "title": "رشيد",
+     "summary": "الدليل المتخصص في يوزام للمسار المهني.",
+     "icon": "bot",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# رشيد\n\nالدليل المتخصص في يوزام للمسار المهني.\n\n## أين يعمل\n\nرشيد هو الدليل المتخصص داخل [يوزام للمسار المهني](/docs/career/career-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف رشيد.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/rasheed.mdx",
+     "toc": [
+      {
+       "id": "أين-يعمل",
+       "text": "أين يعمل",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يفعل",
+       "text": "ماذا يفعل",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "أين-يعمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين يعمل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "رشيد هو الدليل المتخصص داخل "
+        },
+        {
+         "t": "link",
+         "href": "/docs/career/career-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "يوزام للمسار المهني"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يفعل",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يفعل"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "وصف رشيد."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "career/profile-and-applications",
+     "section": "career",
+     "title": "الملف الشخصي والتقديم",
+     "summary": "سيرتك الذاتية وطلبات التوظيف في يوزام للمسار المهني.",
+     "icon": "briefcase",
+     "order": 2,
+     "parent": "career/career-overview",
+     "updated": "2026-12-10",
+     "markdown": "# الملف الشخصي والتقديم\n\nسيرتك الذاتية وطلبات التوظيف في يوزام للمسار المهني.\n\n## سيرتك الذاتية\n\nالسيرة الذاتية وتدريب المقابلات من المزايا المذكورة ليوزام للمسار المهني.\n\n> TODO (owner to fill): طريقة إنشاء الملف الشخصي وتعديله.\n\n## التقديم على الوظائف\n\n> TODO (owner to fill): طريقة عمل التقديم.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/career/profile-and-applications.mdx",
+     "toc": [
+      {
+       "id": "سيرتك-الذاتية",
+       "text": "سيرتك الذاتية",
+       "level": 2
+      },
+      {
+       "id": "التقديم-على-الوظائف",
+       "text": "التقديم على الوظائف",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "سيرتك-الذاتية",
+       "c": [
+        {
+         "t": "text",
+         "v": "سيرتك الذاتية"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "السيرة الذاتية وتدريب المقابلات من المزايا المذكورة ليوزام للمسار المهني."
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة إنشاء الملف الشخصي وتعديله."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "التقديم-على-الوظائف",
+       "c": [
+        {
+         "t": "text",
+         "v": "التقديم على الوظائف"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة عمل التقديم."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "education/courses",
+     "section": "education",
+     "title": "الدورات",
+     "summary": "الدورات في يوزام للتعليم.",
+     "icon": "book",
+     "order": 2,
+     "parent": "education/education-overview",
+     "updated": "2026-12-10",
+     "markdown": "# الدورات\n\nالدورات في يوزام للتعليم.\n\n## عن الدورات\n\nالدورات من المزايا المذكورة ليوزام للتعليم، مع الممارسة والمحاكاة ومسارات التعلم والشهادات.\n\n## العثور على دورة\n\n> TODO (owner to fill): طريقة العثور على دورة وبدئها.\n\n## الشهادات\n\n> TODO (owner to fill): طريقة الحصول على الشهادات.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/courses.mdx",
+     "toc": [
+      {
+       "id": "عن-الدورات",
+       "text": "عن الدورات",
+       "level": 2
+      },
+      {
+       "id": "العثور-على-دورة",
+       "text": "العثور على دورة",
+       "level": 2
+      },
+      {
+       "id": "الشهادات",
+       "text": "الشهادات",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "عن-الدورات",
+       "c": [
+        {
+         "t": "text",
+         "v": "عن الدورات"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "الدورات من المزايا المذكورة ليوزام للتعليم، مع الممارسة والمحاكاة ومسارات التعلم والشهادات."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "العثور-على-دورة",
+       "c": [
+        {
+         "t": "text",
+         "v": "العثور على دورة"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة العثور على دورة وبدئها."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الشهادات",
+       "c": [
+        {
+         "t": "text",
+         "v": "الشهادات"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة الحصول على الشهادات."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "enterprises-and-government/for-government",
+     "section": "enterprises-and-government",
+     "title": "للجهات الحكومية",
+     "summary": "تُبنى مسارات التعلم والمواهب والابتكار ضمن نطاق الشراكة المؤكد مع الجهة.",
+     "icon": "building",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# للجهات الحكومية\n\nتُبنى مسارات التعلم والمواهب والابتكار ضمن نطاق الشراكة المؤكد مع الجهة.\n\n## نظرة عامة\n\nتُبنى مسارات التعلم والمواهب والابتكار ضمن نطاق الشراكة المؤكد مع الجهة.\n\n### حدّد الفئة المستهدفة\n\nحدّد المستفيدين والمناطق والمهارات والنتائج المطلوبة للمبادرة.\n\n### اختر مسار التنفيذ\n\nاستكشف التعلم أو الاستعداد المهني أو اكتشاف الأطفال. يحتاج البرنامج المشترك إلى نطاق متفق عليه.\n\n### اتفق على المسؤوليات\n\nحدّد التنفيذ والتقارير والتعامل مع البيانات ودعم المشاركين قبل إطلاق الشراكة.\n\n## الصفحة الكاملة\n\nاقرأ [استكشف مسارًا مؤسسيًا مناسبًا](/government).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/enterprises-and-government/for-government.mdx",
+     "toc": [
+      {
+       "id": "نظرة-عامة",
+       "text": "نظرة عامة",
+       "level": 2
+      },
+      {
+       "id": "حدد-الفئة-المستهدفة",
+       "text": "حدّد الفئة المستهدفة",
+       "level": 3
+      },
+      {
+       "id": "اختر-مسار-التنفيذ",
+       "text": "اختر مسار التنفيذ",
+       "level": 3
+      },
+      {
+       "id": "اتفق-على-المسؤوليات",
+       "text": "اتفق على المسؤوليات",
+       "level": 3
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "نظرة-عامة",
+       "c": [
+        {
+         "t": "text",
+         "v": "نظرة عامة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "تُبنى مسارات التعلم والمواهب والابتكار ضمن نطاق الشراكة المؤكد مع الجهة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "حدد-الفئة-المستهدفة",
+       "c": [
+        {
+         "t": "text",
+         "v": "حدّد الفئة المستهدفة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "حدّد المستفيدين والمناطق والمهارات والنتائج المطلوبة للمبادرة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "اختر-مسار-التنفيذ",
+       "c": [
+        {
+         "t": "text",
+         "v": "اختر مسار التنفيذ"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "استكشف التعلم أو الاستعداد المهني أو اكتشاف الأطفال. يحتاج البرنامج المشترك إلى نطاق متفق عليه."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "اتفق-على-المسؤوليات",
+       "c": [
+        {
+         "t": "text",
+         "v": "اتفق على المسؤوليات"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "حدّد التنفيذ والتقارير والتعامل مع البيانات ودعم المشاركين قبل إطلاق الشراكة."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/government",
+         "c": [
+          {
+           "t": "text",
+           "v": "استكشف مسارًا مؤسسيًا مناسبًا"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "freelancing/posting-and-finding-work",
+     "section": "freelancing",
+     "title": "نشر الأعمال والعثور عليها",
+     "summary": "الأعمال والمواهب في يوزام للعمل الحر.",
+     "icon": "blocks",
+     "order": 2,
+     "parent": "freelancing/freelancing-overview",
+     "updated": "2026-12-10",
+     "markdown": "# نشر الأعمال والعثور عليها\n\nالأعمال والمواهب في يوزام للعمل الحر.\n\n## العثور على موهبة\n\nاعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها.\n\n> TODO (owner to fill): طريقة نشر مشروع.\n\n## العثور على عمل\n\n> TODO (owner to fill): طريقة عثور المستقلين على الأعمال وقبولها.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/freelancing/posting-and-finding-work.mdx",
+     "toc": [
+      {
+       "id": "العثور-على-موهبة",
+       "text": "العثور على موهبة",
+       "level": 2
+      },
+      {
+       "id": "العثور-على-عمل",
+       "text": "العثور على عمل",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "العثور-على-موهبة",
+       "c": [
+        {
+         "t": "text",
+         "v": "العثور على موهبة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها."
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة نشر مشروع."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "العثور-على-عمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "العثور على عمل"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة عثور المستقلين على الأعمال وقبولها."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "getting-started/create-an-account",
+     "section": "getting-started",
+     "title": "إنشاء حساب",
+     "summary": "تُنشأ الحسابات داخل كل منتج.",
+     "icon": "compass",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# إنشاء حساب\n\nتُنشأ الحسابات داخل كل منتج.\n\n## أين توجد الحسابات\n\nافتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها.\n\n## من الهدف إلى المنتج\n\n1. **صف هدفك**\n   اكتب بكلماتك: تعلم مهارة، أو الاستعداد لمقابلة، أو توظيف موهبة، أو مساعدة طفلك على التعلم.\n\n2. **راجع نقطة البداية**\n   يقترح الدليل منتجًا بناءً على وصفك، ويمكنك أيضًا استعراض جميع المنتجات مباشرة.\n\n3. **أكمل داخل المنتج**\n   افتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها.\n\n## خطوات التسجيل لكل منتج\n\n> TODO (owner to fill): خطوات التسجيل ورابط التسجيل لكل منتج.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/create-an-account.mdx",
+     "toc": [
+      {
+       "id": "أين-توجد-الحسابات",
+       "text": "أين توجد الحسابات",
+       "level": 2
+      },
+      {
+       "id": "من-الهدف-إلى-المنتج",
+       "text": "من الهدف إلى المنتج",
+       "level": 2
+      },
+      {
+       "id": "خطوات-التسجيل-لكل-منتج",
+       "text": "خطوات التسجيل لكل منتج",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "أين-توجد-الحسابات",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين توجد الحسابات"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "من-الهدف-إلى-المنتج",
+       "c": [
+        {
+         "t": "text",
+         "v": "من الهدف إلى المنتج"
+        }
+       ]
+      },
+      {
+       "t": "steps",
+       "items": [
+        {
+         "t": "step",
+         "title": "صف هدفك",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "اكتب بكلماتك: تعلم مهارة، أو الاستعداد لمقابلة، أو توظيف موهبة، أو مساعدة طفلك على التعلم."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "step",
+         "title": "راجع نقطة البداية",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "يقترح الدليل منتجًا بناءً على وصفك، ويمكنك أيضًا استعراض جميع المنتجات مباشرة."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "step",
+         "title": "أكمل داخل المنتج",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "افتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "خطوات-التسجيل-لكل-منتج",
+       "c": [
+        {
+         "t": "text",
+         "v": "خطوات التسجيل لكل منتج"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "خطوات التسجيل ورابط التسجيل لكل منتج."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "help/contact-support",
+     "section": "help",
+     "title": "تواصل مع الدعم",
+     "summary": "طريقة الوصول إلى فريق يوزام.",
+     "icon": "life-buoy",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# تواصل مع الدعم\n\nطريقة الوصول إلى فريق يوزام.\n\n## البريد الإلكتروني\n\nsupport@usamif.com\n\n## العنوان\n\nمصر الجديدة، القاهرة، مصر\n\n## نموذج التواصل\n\nللأسئلة العامة أو الشراكات أو احتياجات المؤسسات، ابدأ بوصف ما تريد تحقيقه. [افتح صفحة التواصل](/contact).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/help/contact-support.mdx",
+     "toc": [
+      {
+       "id": "البريد-الإلكتروني",
+       "text": "البريد الإلكتروني",
+       "level": 2
+      },
+      {
+       "id": "العنوان",
+       "text": "العنوان",
+       "level": 2
+      },
+      {
+       "id": "نموذج-التواصل",
+       "text": "نموذج التواصل",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "البريد-الإلكتروني",
+       "c": [
+        {
+         "t": "text",
+         "v": "البريد الإلكتروني"
+        }
+       ]
+      },
+      {
+       "t": "contact",
+       "field": "email"
+      },
+      {
+       "t": "h2",
+       "id": "العنوان",
+       "c": [
+        {
+         "t": "text",
+         "v": "العنوان"
+        }
+       ]
+      },
+      {
+       "t": "contact",
+       "field": "address"
+      },
+      {
+       "t": "h2",
+       "id": "نموذج-التواصل",
+       "c": [
+        {
+         "t": "text",
+         "v": "نموذج التواصل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "للأسئلة العامة أو الشراكات أو احتياجات المؤسسات، ابدأ بوصف ما تريد تحقيقه. "
+        },
+        {
+         "t": "link",
+         "href": "/contact",
+         "c": [
+          {
+           "t": "text",
+           "v": "افتح صفحة التواصل"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "kids-and-families/parent-controls",
+     "section": "kids-and-families",
+     "title": "أدوات أولياء الأمور",
+     "summary": "ما يمكن لأولياء الأمور مراجعته واختياره.",
+     "icon": "shield",
+     "order": 2,
+     "parent": "kids-and-families/kids-overview",
+     "updated": "2026-12-10",
+     "markdown": "# أدوات أولياء الأمور\n\nما يمكن لأولياء الأمور مراجعته واختياره.\n\n## لأولياء الأمور\n\nراجعوا الأنشطة وشروط المنتج معًا، واختاروا تعلمًا يناسب اهتمامات الطفل واحتياجاته.\n\n## الأدوات داخل يوزام للأطفال\n\n> TODO (owner to fill): أدوات أولياء الأمور التي يقدمها يوزام للأطفال.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/kids-and-families/parent-controls.mdx",
+     "toc": [
+      {
+       "id": "لأولياء-الأمور",
+       "text": "لأولياء الأمور",
+       "level": 2
+      },
+      {
+       "id": "الأدوات-داخل-يوزام-للأطفال",
+       "text": "الأدوات داخل يوزام للأطفال",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "لأولياء-الأمور",
+       "c": [
+        {
+         "t": "text",
+         "v": "لأولياء الأمور"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "راجعوا الأنشطة وشروط المنتج معًا، واختاروا تعلمًا يناسب اهتمامات الطفل واحتياجاته."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الأدوات-داخل-يوزام-للأطفال",
+       "c": [
+        {
+         "t": "text",
+         "v": "الأدوات داخل يوزام للأطفال"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "أدوات أولياء الأمور التي يقدمها يوزام للأطفال."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "payments-and-billing/refunds-and-cancellations",
+     "section": "payments-and-billing",
+     "title": "الاسترداد والإلغاء",
+     "summary": "أين تتم المشتريات وكيف يُعالَج الاسترداد والإلغاء على المنصات.",
+     "icon": "card",
+     "order": 2,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# الاسترداد والإلغاء\n\nأين تتم المشتريات وكيف يُعالَج الاسترداد والإلغاء على المنصات.\n\n## ملخص\n\nأين تتم المشتريات وكيف يُعالَج الاسترداد والإلغاء على المنصات.\n\n## الصفحة الكاملة\n\nاقرأ [سياسة الاسترداد والإلغاء](/refunds).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/payments-and-billing/refunds-and-cancellations.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين تتم المشتريات وكيف يُعالَج الاسترداد والإلغاء على المنصات."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/refunds",
+         "c": [
+          {
+           "t": "text",
+           "v": "سياسة الاسترداد والإلغاء"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "account-and-privacy/cookie-settings",
+     "section": "account-and-privacy",
+     "title": "إعدادات ملفات الارتباط",
+     "summary": "تخزين المتصفح الذي يستخدمه هذا الموقع، وأدوات لمراجعته أو تغييره.",
+     "icon": "shield",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# إعدادات ملفات الارتباط\n\nتخزين المتصفح الذي يستخدمه هذا الموقع، وأدوات لمراجعته أو تغييره.\n\n## ملخص\n\nتخزين المتصفح الذي يستخدمه هذا الموقع، وأدوات لمراجعته أو تغييره.\n\n## الصفحة الكاملة\n\nاقرأ [سياسة ملفات الارتباط والإعدادات](/cookies).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/account-and-privacy/cookie-settings.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "تخزين المتصفح الذي يستخدمه هذا الموقع، وأدوات لمراجعته أو تغييره."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/cookies",
+         "c": [
+          {
+           "t": "text",
+           "v": "سياسة ملفات الارتباط والإعدادات"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/dalel",
+     "section": "ai-guides",
+     "title": "دليل",
+     "summary": "الدليل المتخصص في يوزام للعمل الحر.",
+     "icon": "bot",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# دليل\n\nالدليل المتخصص في يوزام للعمل الحر.\n\n## أين يعمل\n\nدليل هو الدليل المتخصص داخل [يوزام للعمل الحر](/docs/freelancing/freelancing-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف دليل.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/dalel.mdx",
+     "toc": [
+      {
+       "id": "أين-يعمل",
+       "text": "أين يعمل",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يفعل",
+       "text": "ماذا يفعل",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "أين-يعمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين يعمل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "دليل هو الدليل المتخصص داخل "
+        },
+        {
+         "t": "link",
+         "href": "/docs/freelancing/freelancing-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "يوزام للعمل الحر"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يفعل",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يفعل"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "وصف دليل."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "education/ai-coach",
+     "section": "education",
+     "title": "المدرب الذكي",
+     "summary": "التغذية الراجعة بالذكاء الاصطناعي في يوزام للتعليم.",
+     "icon": "bot",
+     "order": 3,
+     "parent": "education/education-overview",
+     "updated": "2026-12-10",
+     "markdown": "# المدرب الذكي\n\nالتغذية الراجعة بالذكاء الاصطناعي في يوزام للتعليم.\n\n## ما هو\n\nيذكر يوزام للتعليم التغذية الراجعة بالذكاء الاصطناعي ضمن دوراته. ودليله المتخصص هو [مسار](/docs/ai-guides/masar).\n\n## طريقة الاستخدام\n\n> TODO (owner to fill): طريقة استخدام المتعلمين للمدرب الذكي.\n\n## بياناتك\n\nراجع [الذكاء الاصطناعي واستخدام البيانات](/docs/account-and-privacy/ai-and-data-use).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/ai-coach.mdx",
+     "toc": [
+      {
+       "id": "ما-هو",
+       "text": "ما هو",
+       "level": 2
+      },
+      {
+       "id": "طريقة-الاستخدام",
+       "text": "طريقة الاستخدام",
+       "level": 2
+      },
+      {
+       "id": "بياناتك",
+       "text": "بياناتك",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ما-هو",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما هو"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "يذكر يوزام للتعليم التغذية الراجعة بالذكاء الاصطناعي ضمن دوراته. ودليله المتخصص هو "
+        },
+        {
+         "t": "link",
+         "href": "/docs/ai-guides/masar",
+         "c": [
+          {
+           "t": "text",
+           "v": "مسار"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "طريقة-الاستخدام",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة الاستخدام"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "طريقة استخدام المتعلمين للمدرب الذكي."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "بياناتك",
+       "c": [
+        {
+         "t": "text",
+         "v": "بياناتك"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "راجع "
+        },
+        {
+         "t": "link",
+         "href": "/docs/account-and-privacy/ai-and-data-use",
+         "c": [
+          {
+           "t": "text",
+           "v": "الذكاء الاصطناعي واستخدام البيانات"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "getting-started/choose-your-platform",
+     "section": "getting-started",
+     "title": "اختر منصتك",
+     "summary": "طابق هدفك مع منتج يوزام المناسب.",
+     "icon": "compass",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# اختر منصتك\n\nطابق هدفك مع منتج يوزام المناسب.\n\n## حسب الهدف\n\n**يوزام للتعليم**\n\nتعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة. [edu.usamif.com](https://edu.usamif.com)\n\n**يوزام للمسار المهني**\n\nاعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك. [jobs.usamif.com](https://jobs.usamif.com)\n\n**يوزام للعمل الحر**\n\nاعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها. [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com)\n\n**يوزام للأطفال**\n\nاستكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة. [kids.usamif.com](https://kids.usamif.com)\n\n## اللغات\n\nليوزام للغات موقع خاص: [languages.usamif.com](https://languages.usamif.com/).\n\n## ما زلت غير متأكد؟\n\nالدليل يحدد أفضل نقطة دخول، ثم يكمل معك الدليل المتخصص داخل المنتج المناسب. [افتح الدليل](/guide).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/choose-your-platform.mdx",
+     "toc": [
+      {
+       "id": "حسب-الهدف",
+       "text": "حسب الهدف",
+       "level": 2
+      },
+      {
+       "id": "اللغات",
+       "text": "اللغات",
+       "level": 2
+      },
+      {
+       "id": "ما-زلت-غير-متأكد",
+       "text": "ما زلت غير متأكد؟",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "حسب-الهدف",
+       "c": [
+        {
+         "t": "text",
+         "v": "حسب الهدف"
+        }
+       ]
+      },
+      {
+       "t": "tabs",
+       "items": [
+        {
+         "t": "tab",
+         "label": "يوزام للتعليم",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "تعلّم مهارات عملية عبر الدورات والممارسة والمحاكاة. "
+            },
+            {
+             "t": "link",
+             "href": "https://edu.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "edu.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tab",
+         "label": "يوزام للمسار المهني",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "اعثر على الفرص وجهّز سيرتك الذاتية ومقابلاتك. "
+            },
+            {
+             "t": "link",
+             "href": "https://jobs.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "jobs.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tab",
+         "label": "يوزام للعمل الحر",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير لنتيجة تحتاجها. "
+            },
+            {
+             "t": "link",
+             "href": "https://freelancing-platform.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "freelancing-platform.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "t": "tab",
+         "label": "يوزام للأطفال",
+         "c": [
+          {
+           "t": "p",
+           "c": [
+            {
+             "t": "text",
+             "v": "استكشف المهام والقصص والبرمجة والإنجليزية للأعمار من 7 إلى 15 سنة. "
+            },
+            {
+             "t": "link",
+             "href": "https://kids.usamif.com",
+             "c": [
+              {
+               "t": "text",
+               "v": "kids.usamif.com"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "اللغات",
+       "c": [
+        {
+         "t": "text",
+         "v": "اللغات"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "ليوزام للغات موقع خاص: "
+        },
+        {
+         "t": "link",
+         "href": "https://languages.usamif.com/",
+         "c": [
+          {
+           "t": "text",
+           "v": "languages.usamif.com"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ما-زلت-غير-متأكد",
+       "c": [
+        {
+         "t": "text",
+         "v": "ما زلت غير متأكد؟"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "الدليل يحدد أفضل نقطة دخول، ثم يكمل معك الدليل المتخصص داخل المنتج المناسب. "
+        },
+        {
+         "t": "link",
+         "href": "/guide",
+         "c": [
+          {
+           "t": "text",
+           "v": "افتح الدليل"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "help/guide",
+     "section": "help",
+     "title": "الدليل",
+     "summary": "الدليل يحدد أفضل نقطة دخول، ثم يكمل معك الدليل المتخصص داخل المنتج المناسب.",
+     "icon": "compass",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# الدليل\n\nالدليل يحدد أفضل نقطة دخول، ثم يكمل معك الدليل المتخصص داخل المنتج المناسب.\n\n## كيف يعمل الدليل\n\n### صف حالتك\n\nاختر نقطة بداية أو اكتب ما تريد تحقيقه. يطابق الدليل هدفك مع أحد المنتجات الأربعة.\n\n### أكمل مع الدليل المتخصص\n\nافتح المنصة المناسبة لاستكشاف أدواتها ومساعدتها المتخصصة. لا تنتقل رسالتك من هذا الدليل تلقائيًا.\n\n## افتحه\n\n[افتح دليل يوزام](/guide).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/help/guide.mdx",
+     "toc": [
+      {
+       "id": "كيف-يعمل-الدليل",
+       "text": "كيف يعمل الدليل",
+       "level": 2
+      },
+      {
+       "id": "صف-حالتك",
+       "text": "صف حالتك",
+       "level": 3
+      },
+      {
+       "id": "أكمل-مع-الدليل-المتخصص",
+       "text": "أكمل مع الدليل المتخصص",
+       "level": 3
+      },
+      {
+       "id": "افتحه",
+       "text": "افتحه",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "كيف-يعمل-الدليل",
+       "c": [
+        {
+         "t": "text",
+         "v": "كيف يعمل الدليل"
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "صف-حالتك",
+       "c": [
+        {
+         "t": "text",
+         "v": "صف حالتك"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اختر نقطة بداية أو اكتب ما تريد تحقيقه. يطابق الدليل هدفك مع أحد المنتجات الأربعة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "أكمل-مع-الدليل-المتخصص",
+       "c": [
+        {
+         "t": "text",
+         "v": "أكمل مع الدليل المتخصص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتح المنصة المناسبة لاستكشاف أدواتها ومساعدتها المتخصصة. لا تنتقل رسالتك من هذا الدليل تلقائيًا."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "افتحه",
+       "c": [
+        {
+         "t": "text",
+         "v": "افتحه"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "link",
+         "href": "/guide",
+         "c": [
+          {
+           "t": "text",
+           "v": "افتح دليل يوزام"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "payments-and-billing/plans",
+     "section": "payments-and-billing",
+     "title": "الخطط",
+     "summary": "تساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.",
+     "icon": "card",
+     "order": 3,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# الخطط\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n## ملخص\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n### اختر المنتج أولًا\n\nتدير كل منصة الخطط والمزايا المتاحة. افتح وجهتك وراجع عرضها الحالي قبل الشراء.\n\n### العملة والأسعار\n\nالعملة الأساسية لتسعير يوزام هي الجنيه المصري (EGP). ولا يبيع هذا الموقع ولا يستقبل مدفوعات ولا يخترع أسعارًا. وأي مبلغ بعملة أخرى هو تقدير وليس المبلغ النهائي — ويُعرض المبلغ النهائي وعملته والضرائب والرسوم على المنصة البائعة قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للمؤسسات\n\nحدّد عدد المشاركين والخدمات المطلوبة ومدة التنفيذ عند مناقشة نطاق مخصص.\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنصة التي دفعت فيها. ولأسئلة معلومات الأسعار على هذا الموقع، أو مشكلة دفع لم تُحل، راسلنا على [support@usamif.com](mailto:support@usamif.com) (مصر الجديدة، القاهرة، مصر).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط تعيش داخل المنتجات](/pricing).\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/payments-and-billing/plans.mdx",
+     "toc": [
+      {
+       "id": "ملخص",
+       "text": "ملخص",
+       "level": 2
+      },
+      {
+       "id": "اختر-المنتج-أولا",
+       "text": "اختر المنتج أولًا",
+       "level": 3
+      },
+      {
+       "id": "العملة-والأسعار",
+       "text": "العملة والأسعار",
+       "level": 3
+      },
+      {
+       "id": "للمؤسسات",
+       "text": "للمؤسسات",
+       "level": 3
+      },
+      {
+       "id": "أسئلة-الفوترة-والدفع",
+       "text": "أسئلة الفوترة والدفع",
+       "level": 3
+      },
+      {
+       "id": "الصفحة-الكاملة",
+       "text": "الصفحة الكاملة",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "ملخص",
+       "c": [
+        {
+         "t": "text",
+         "v": "ملخص"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "تساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "اختر-المنتج-أولا",
+       "c": [
+        {
+         "t": "text",
+         "v": "اختر المنتج أولًا"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "تدير كل منصة الخطط والمزايا المتاحة. افتح وجهتك وراجع عرضها الحالي قبل الشراء."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "العملة-والأسعار",
+       "c": [
+        {
+         "t": "text",
+         "v": "العملة والأسعار"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "العملة الأساسية لتسعير يوزام هي الجنيه المصري (EGP). ولا يبيع هذا الموقع ولا يستقبل مدفوعات ولا يخترع أسعارًا. وأي مبلغ بعملة أخرى هو تقدير وليس المبلغ النهائي — ويُعرض المبلغ النهائي وعملته والضرائب والرسوم على المنصة البائعة قبل الدفع. راجع «أمان الدفع والعملة»."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "للمؤسسات",
+       "c": [
+        {
+         "t": "text",
+         "v": "للمؤسسات"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "حدّد عدد المشاركين والخدمات المطلوبة ومدة التنفيذ عند مناقشة نطاق مخصص."
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "id": "أسئلة-الفوترة-والدفع",
+       "c": [
+        {
+         "t": "text",
+         "v": "أسئلة الفوترة والدفع"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "لأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنصة التي دفعت فيها. ولأسئلة معلومات الأسعار على هذا الموقع، أو مشكلة دفع لم تُحل، راسلنا على "
+        },
+        {
+         "t": "link",
+         "href": "mailto:support@usamif.com",
+         "c": [
+          {
+           "t": "text",
+           "v": "support@usamif.com"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": " (مصر الجديدة، القاهرة، مصر)."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "الصفحة-الكاملة",
+       "c": [
+        {
+         "t": "text",
+         "v": "الصفحة الكاملة"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "اقرأ "
+        },
+        {
+         "t": "link",
+         "href": "/pricing",
+         "c": [
+          {
+           "t": "text",
+           "v": "الخطط تعيش داخل المنتجات"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "ai-guides/azouz",
+     "section": "ai-guides",
+     "title": "عزوز",
+     "summary": "الدليل المتخصص في يوزام للأطفال.",
+     "icon": "bot",
+     "order": 4,
+     "parent": null,
+     "updated": "2026-12-10",
+     "markdown": "# عزوز\n\nالدليل المتخصص في يوزام للأطفال.\n\n## أين يعمل\n\nعزوز هو الدليل المتخصص داخل [يوزام للأطفال](/docs/kids-and-families/kids-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف عزوز.\n",
+     "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/azouz.mdx",
+     "toc": [
+      {
+       "id": "أين-يعمل",
+       "text": "أين يعمل",
+       "level": 2
+      },
+      {
+       "id": "ماذا-يفعل",
+       "text": "ماذا يفعل",
+       "level": 2
+      }
+     ],
+     "body": [
+      {
+       "t": "h2",
+       "id": "أين-يعمل",
+       "c": [
+        {
+         "t": "text",
+         "v": "أين يعمل"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "c": [
+        {
+         "t": "text",
+         "v": "عزوز هو الدليل المتخصص داخل "
+        },
+        {
+         "t": "link",
+         "href": "/docs/kids-and-families/kids-overview",
+         "c": [
+          {
+           "t": "text",
+           "v": "يوزام للأطفال"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
+        }
+       ]
+      },
+      {
+       "t": "h2",
+       "id": "ماذا-يفعل",
+       "c": [
+        {
+         "t": "text",
+         "v": "ماذا يفعل"
+        }
+       ]
+      },
+      {
+       "t": "todo",
+       "c": [
+        {
+         "t": "text",
+         "v": "وصف عزوز."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

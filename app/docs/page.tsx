@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DocsShell } from "@/components/docs/docs-shell";
 import { DocsHome } from "@/components/docs/docs-views";
 import { docsTree } from "@/lib/docs/nav";
+import { docsMetadata } from "@/lib/docs/meta";
 import { DOCS_UI } from "@/lib/docs/ui";
 import { requestLocale } from "@/lib/request-locale";
 import "@/components/docs/docs.css";
@@ -10,8 +11,7 @@ import "@/components/docs/docs.css";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = DOCS_UI[await requestLocale()];
-  return { title: t.homeTitle, description: t.homeSubtitle, alternates: { canonical: "/docs" } };
+  return docsMetadata(await requestLocale(), null);
 }
 
 export default async function DocsHomePage() {

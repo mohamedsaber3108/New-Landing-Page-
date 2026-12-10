@@ -1,8 +1,9 @@
-// D1 docs shell: tree, lookups, Copy page Markdown and the server HTML of /docs.
+// Docs shell and tree: lookups, prev/next, Markdown copy and the server HTML of /docs.
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { allPages, breadcrumb, docsTree, findPage, pageMarkdown, suggested, tocOf } from "@/lib/docs/nav";
+import { allPages, breadcrumb, docsTree, findPage, POPULAR_SECTIONS, prevNext, suggested } from "@/lib/docs/nav";
+import { docsMetadata } from "@/lib/docs/meta";
 import { DocsShell } from "@/components/docs/docs-shell";
 import { DocsArticle, DocsHome } from "@/components/docs/docs-views";
 import { SITE_CONTACT } from "@/lib/site-contact";
@@ -12,7 +13,7 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
   const pages = allPages(tree);
 
   it("every page has a title, a summary, a known section and a unique slug", () => {
-    expect(pages.length).toBeGreaterThan(0);
+    expect(pages.length).toBe(28);
     for (const p of pages) {
       expect(p.title.trim()).not.toBe("");
       expect(p.summary.trim()).not.toBe("");
@@ -22,48 +23,65 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
     expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length);
   });
 
+  it("sections are the D3 list, without Communities", () => {
+    expect(tree.sections.map((s) => s.id)).toEqual(["getting-started", "education", "career", "freelancing", "languages", "kids-and-families", "ai-guides", "payments-and-billing", "account-and-privacy", "enterprises-and-government", "help"]);
+    expect(POPULAR_SECTIONS).toEqual(["getting-started", "education", "career", "freelancing"]);
+  });
+
+  it("AI guides use the code spelling (decision A)", () => {
+    expect(tree.sections.find((s) => s.id === "ai-guides")!.pages.map((p) => p.slug.split("/")[1])).toEqual(["masar", "rasheed", "dalel", "azouz"]);
+  });
+
   it("child pages point at a real parent in the same section", () => {
-    for (const p of pages.filter((x) => x.parent)) {
-      const parent = findPage(tree, p.parent!);
-      expect(parent?.section).toBe(p.section);
-    }
+    for (const p of pages.filter((x) => x.parent)) expect(findPage(tree, p.parent!)?.section).toBe(p.section);
   });
 
-  it("breadcrumb is section then page; TOC lists H2 and H3 in order", () => {
-    const page = pages[0];
+  it("breadcrumb, prev/next and suggested follow sidebar order", () => {
+    const page = pages[1];
     expect(breadcrumb(tree, page).map((c) => c.label)).toEqual([tree.sections.find((s) => s.id === page.section)!.title, page.title]);
-    const toc = tocOf(page.blocks);
-    expect(toc.length).toBeGreaterThan(0);
-    expect(toc.every((t) => t.level === 2 || t.level === 3)).toBe(true);
-    expect(new Set(toc.map((t) => t.id)).size).toBe(toc.length);
-  });
-
-  it("suggested articles never include the page itself", () => {
+    expect(prevNext(tree, page)).toEqual({ prev: pages[0], next: pages[2] });
+    expect(prevNext(tree, pages[0]).prev).toBeNull();
+    expect(prevNext(tree, pages[pages.length - 1]).next).toBeNull();
     for (const p of pages) expect(suggested(tree, p).map((x) => x.slug)).not.toContain(p.slug);
   });
 
-  it("Copy page returns Markdown with the title, summary and headings", () => {
+  it("Copy page Markdown starts with the title and summary and keeps every heading", () => {
+    for (const p of pages) {
+      expect(p.markdown.startsWith(`# ${p.title}\n\n${p.summary}\n`)).toBe(true);
+      for (const h of p.toc) expect(p.markdown).toContain(`${h.level === 2 ? "##" : "###"} ${h.text}`);
+      expect(p.markdown).not.toMatch(/<(Callout|Steps|Step|Tabs|Tab|CardGrid|Card|Todo|SupportEmail|SupportAddress)\b/);
+    }
+  });
+
+  it("contact page shows the official e-mail and address from lib/site-contact.ts", () => {
+    const page = findPage(tree, "help/contact-support")!;
+    const html = renderToStaticMarkup(createElement(DocsArticle, { locale, tree, page }));
+    expect(html).toContain(SITE_CONTACT.email);
+    expect(html).toContain(SITE_CONTACT.address[locale]);
+    expect(page.markdown).toContain(SITE_CONTACT.email);
+  });
+
+  it("metadata: title, description, canonical and Open Graph per page", () => {
     const page = pages[0];
-    const md = pageMarkdown(page);
-    expect(md.startsWith(`# ${page.title}\n\n${page.summary}\n`)).toBe(true);
-    for (const t of tocOf(page.blocks)) expect(md).toContain(`${t.level === 2 ? "##" : "###"} ${t.text}`);
+    const m = docsMetadata(locale, page);
+    expect(m.description).toBe(page.summary);
+    expect(m.alternates?.canonical).toBe(`/docs/${page.slug}`);
+    expect(m.openGraph).toMatchObject({ title: m.title, description: page.summary, locale: locale === "ar" ? "ar_AR" : "en_US" });
   });
 
-  it("the support e-mail comes from lib/site-contact.ts", () => {
-    const contact = findPage(tree, "help/contact-support")!;
-    expect(contact.blocks).toContainEqual({ type: "p", text: SITE_CONTACT.email });
-  });
-
-  it("server HTML: direction, no dead links, no Sign up, no invented bottom links", () => {
+  it("server HTML: direction, no dead links, no Sign up, edit link, feedback buttons", () => {
     const home = renderToStaticMarkup(createElement(DocsShell, { locale, tree, currentSlug: null, crumbs: [{ label: "x" }], markdown: null }, createElement(DocsHome, { locale, tree })));
-    const article = renderToStaticMarkup(createElement(DocsShell, { locale, tree, currentSlug: pages[0].slug, crumbs: breadcrumb(tree, pages[0]), markdown: pageMarkdown(pages[0]) }, createElement(DocsArticle, { locale, tree, page: pages[0] })));
+    const article = renderToStaticMarkup(createElement(DocsShell, { locale, tree, currentSlug: pages[0].slug, crumbs: breadcrumb(tree, pages[0]), markdown: pages[0].markdown }, createElement(DocsArticle, { locale, tree, page: pages[0] })));
     for (const html of [home, article]) {
       expect(html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
       expect(html).not.toMatch(/href="#"/);
-      expect(html).not.toMatch(/Sign up|Developers|Learn<\/span>/);
-      const internal = [...html.matchAll(/href="(\/docs[^"#]*)"/g)].map((m) => m[1]);
-      for (const h of internal) expect(h === "/docs" || !!findPage(tree, h.replace(/^\/docs\//, ""))).toBe(true);
+      expect(html).not.toMatch(/Sign up|Developers|>Learn</);
+      for (const m of html.matchAll(/href="(\/docs[^"#]*)"/g)) expect(m[1] === "/docs" || !!findPage(tree, m[1].replace(/^\/docs\//, ""))).toBe(true);
     }
     expect(article).toContain('aria-current="page"');
+    expect(article).toContain(`href="${pages[0].editUrl}"`);
+    expect(pages[0].editUrl).toBe(`https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/${locale}/${pages[0].slug}.mdx`);
+    expect((article.match(/class="docs-pill"/g) ?? []).length).toBe(2);
+    expect((home.match(/class="docs-card docs-card-tall"/g) ?? []).length).toBe(4);
   });
 });
