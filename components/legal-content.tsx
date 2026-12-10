@@ -50,7 +50,7 @@ const ui = {
   },
   ar: {
     centerIntro:
-      "تحكم هذه السياسات موقع يوزم الرئيسي (usamif.com) — بوابة اكتشاف واستفسار. أما الشراء والحسابات والمدفوعات فتتم على المنصات، كلٌّ وفق شروطها.",
+      "تحكم هذه السياسات موقع يوزام الرئيسي (usamif.com) — بوابة اكتشاف واستفسار. أما الشراء والحسابات والمدفوعات فتتم على المنصات، كلٌّ وفق شروطها.",
     onThisPage: "في هذه الصفحة",
     scope: "النطاق",
     appliesTo: "ينطبق على",
@@ -62,7 +62,7 @@ const ui = {
     openSettings: "فتح إعدادات ملفات الارتباط",
     related: "سياسات ذات صلة",
     actionPrivacyReq: "تقديم طلب خصوصية",
-    actionContact: "تواصل مع يوزم",
+    actionContact: "تواصل مع يوزام",
     actionCookies: "فتح إعدادات ملفات الارتباط",
     actionPlatforms: "عرض دليل المنصات",
   },
@@ -418,7 +418,7 @@ function PlatformDirectory({ locale }: { locale: Locale }) {
       </div>
       <p className="platform-directory-note">
         {ar
-          ? "نُدرج رابطًا مباشرًا (مثل الدعم أو الاسترداد) فقط بعد التحقق من وجود تلك الصفحة فعليًا. وبعض المنصات تعرض صفحاتها داخل التطبيق بعد فتحه، فلم نتمكّن بعد من تحديد روابطها المباشرة والتحقق منها — افتح المنصة وابحث فيها عن سياسة الاسترداد وقناة الدعم. ولأي مساعدة، تواصل مع يوزم عبر صفحة التواصل."
+          ? "نُدرج رابطًا مباشرًا (مثل الدعم أو الاسترداد) فقط بعد التحقق من وجود تلك الصفحة فعليًا. وبعض المنصات تعرض صفحاتها داخل التطبيق بعد فتحه، فلم نتمكّن بعد من تحديد روابطها المباشرة والتحقق منها — افتح المنصة وابحث فيها عن سياسة الاسترداد وقناة الدعم. ولأي مساعدة، تواصل مع يوزام عبر صفحة التواصل."
           : "We add a direct link (such as Support or Refunds) only after verifying that page exists. Some platforms render their pages inside the app after it opens, so we have not yet discovered and verified their direct links — open the platform and look for its refund policy and support channel there. For help, contact USAM via the Contact page."}
       </p>
     </section>

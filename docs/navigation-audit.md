@@ -38,8 +38,8 @@ Every top item has two parts: the label is a real link, and a small arrow button
 | EN label | AR label | Target |
 |---|---|---|
 | Kids & Parents | الأطفال وأولياء الأمور | /kids |
-| About | عن يوزم | /about |
-| How it works | كيف تعمل يوزم | /how-it-works |
+| About | عن يوزام | /about |
+| How it works | كيف تعمل يوزام | /how-it-works |
 
 These three are not in the desktop header at all. Desktop reaches About only through the footer. Desktop reaches Kids & Parents through the Individuals submenu and through the footer Explore column.
 
@@ -62,8 +62,8 @@ NEW TAB = opens a USAM product site in a new tab. DUP = same target as the top l
 | | Youth & early discovery | الشباب والاكتشاف المبكّر | Kids site | NEW TAB |
 | | Trust & boundaries | الثقة والحدود | /trust | |
 | Explore | Discover by goal | اكتشف حسب الهدف | /explore | DUP of parent |
-| | How USAM works | كيف تعمل يوزم | /how-it-works | also in mobile extras and footer |
-| | Ask USAM guide | دليل اسأل يوزم | /guide | also in footer |
+| | How USAM works | كيف تعمل يوزام | /how-it-works | also in mobile extras and footer |
+| | Ask USAM guide | دليل اسأل يوزام | /guide | also in footer |
 | | FAQ | الأسئلة الشائعة | /faq | also in footer |
 | Ecosystem | Learn — Education | تعلّم — التعليم | Education site | NEW TAB |
 | | Grow — Career | تطوّر — المسار المهني | Career site | NEW TAB |

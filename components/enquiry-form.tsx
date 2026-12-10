@@ -111,14 +111,14 @@ const variantCopy = {
       marketing: "Send me occasional USAM updates (optional)",
     },
     ar: {
-      heading: "اشترك مع يوزم",
+      heading: "اشترك مع يوزام",
       intro: "أخبرنا باحتياجك في التوظيف أو تطوير القوى العاملة أو الشراكة. نحفظ طلبك بأمان ونرد عبر البريد.",
       org: "المؤسسة",
       type: "نوع الطلب",
       size: "حجم الفريق / المشاركين",
       budget: "نطاق الميزانية",
       types: { hiring: "التوظيف والمواهب", "workforce-development": "تطوير القوى العاملة", "project-expertise": "خبرات المشاريع", partnership: "شراكة", other: "أخرى" } as Record<string, string>,
-      marketing: "أرسلوا لي تحديثات يوزم أحيانًا (اختياري)",
+      marketing: "أرسلوا لي تحديثات يوزام أحيانًا (اختياري)",
     },
   },
   government: {
