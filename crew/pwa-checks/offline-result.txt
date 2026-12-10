@@ -1,5 +1,0 @@
-A. before going offline: {"controlled":true,"cachedOfflineStatus":200,"cachedOfflineRedirected":false,"cachedOfflineTitle":"Offline · غير متصل"}
-B. setOffline(true) only: 200 title=USAM — Learn, Grow, Earn
-C. server stopped (fetch fails)
-D. real offline /pricing: 200 title="Offline · غير متصل" | h1="We’ll be right here."
-D. real offline /about: 200 title="Offline · غير متصل" | h1="We’ll be right here."
