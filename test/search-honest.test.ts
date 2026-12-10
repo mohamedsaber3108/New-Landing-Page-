@@ -113,7 +113,7 @@ describe("empty-state alternatives", () => {
     const en = exploreAlternatives("en");
     expect(en).toHaveLength(products.length);
     for (const a of en) expect(a.href).toMatch(/^https:\/\/[a-z-]+\.usamif\.com\/\?from=usam&lang=en$/);
-    expect(exploreAlternatives("ar")[0].label).toBe("يوزم للتعليم");
+    expect(exploreAlternatives("ar")[0].label).toBe("يوزام للتعليم");
   });
   it("renders the links, the contact link and the guide button (EN)", () => {
     const html = renderToStaticMarkup(createElement(ExploreEmptyNext, { locale: "en", onGuide: () => {} }));
@@ -125,7 +125,7 @@ describe("empty-state alternatives", () => {
   });
   it("renders in Arabic with no English text", () => {
     const html = renderToStaticMarkup(createElement(ExploreEmptyNext, { locale: "ar", onGuide: () => {} }));
-    expect(html).toContain("اسأل دليل يوزم");
+    expect(html).toContain("اسأل دليل يوزام");
     expect(html.replace(/<[^>]*>/g, "")).not.toMatch(/[A-Za-z]/);
   });
   it("without a guide handler it still offers the contact link and no button", () => {
