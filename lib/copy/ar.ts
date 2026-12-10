@@ -80,6 +80,7 @@ export const ar: SiteCopy = {
       { href: "/about", label: "عن يوزم" },
       { href: "/trust", label: "الثقة" },
       { href: "/faq", label: "الأسئلة الشائعة" },
+      { href: "/contact", label: "تواصل" },
     ],
     resourcesHeading: "المصادر",
     resourcesLinks: [
@@ -99,6 +100,7 @@ export const ar: SiteCopy = {
       { href: "/refunds", label: "الاسترداد والإلغاء" },
       { href: "/payments", label: "أمان الدفع" },
       { href: "/ai-use", label: "الذكاء الاصطناعي والبيانات" },
+      { href: "/privacy-requests", label: "طلبات الخصوصية" },
     ],
     cookieSettings: "إعدادات ملفات الارتباط",
     contactHeading: "تواصل معنا",

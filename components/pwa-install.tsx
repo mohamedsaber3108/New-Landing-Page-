@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from "react";
 
-type PwaState = { ready?: boolean; installed?: boolean; nativePromptAvailable?: boolean; serviceWorker?: string; secure?: boolean };
+type PwaState = { ready?: boolean; mode?: string; installed?: boolean; nativePromptAvailable?: boolean; serviceWorker?: string; secure?: boolean };
 type PwaApi = { init: (o?: object) => Promise<unknown>; getState: () => PwaState; install: () => Promise<{ outcome: string }> };
 
 declare global {
@@ -33,6 +33,16 @@ function loadKit(): Promise<PwaApi | null> {
   return loading;
 }
 
+const BLOCKED_WORKER = ["unsupported", "failed", "conflict"];
+// Shown only where the kit can really help: the browser's own install prompt (native), or real manual steps
+// (iOS Share, Android menu, Android Firefox, macOS Safari "Add to Dock"). Hidden for desktop Firefox and unknown
+// browsers ("generic"), in-app browsers, and desktop Chrome/Edge without a prompt ("desktop").
+const USEFUL_MODES = ["native", "ios", "android", "androidFirefox", "macSafari"];
+
+export function installAvailable(state: PwaState | null): boolean {
+  return !!state?.ready && !!state.secure && !state.installed && !BLOCKED_WORKER.includes(state.serviceWorker ?? "") && USEFUL_MODES.includes(state.mode ?? "");
+}
+
 /** Loads the kit once per page and reports whether an install control may be shown. */
 export function usePwaInstall() {
   const [state, setState] = useState<PwaState | null>(null);
@@ -48,9 +58,7 @@ export function usePwaInstall() {
     names.forEach((n) => window.addEventListener(n, refresh));
     return () => { alive = false; names.forEach((n) => window.removeEventListener(n, refresh)); };
   }, []);
-  // Shown only on a secure page, in a browser with a worker, and not inside the installed app.
-  const blocked = ["unsupported", "failed", "conflict"];
-  const available = !!state?.ready && !!state.secure && !state.installed && !blocked.includes(state.serviceWorker ?? "");
+  const available = installAvailable(state);
   const install = async () => {
     await window.USAMPWA?.install();
     if (window.USAMPWA) setState({ ...window.USAMPWA.getState() });

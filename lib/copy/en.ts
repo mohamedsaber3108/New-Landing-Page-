@@ -57,6 +57,7 @@ export const en: SiteCopy = {
       { href: "/about", label: "About" },
       { href: "/trust", label: "Trust" },
       { href: "/faq", label: "FAQ" },
+      { href: "/contact", label: "Contact" },
     ],
     // Downloads: the install button is rendered by the footer only when the PWA can really install.
     resourcesHeading: "Resources",
@@ -77,6 +78,7 @@ export const en: SiteCopy = {
       { href: "/refunds", label: "Refunds & Cancellations" },
       { href: "/payments", label: "Payment Security" },
       { href: "/ai-use", label: "AI & Data Use" },
+      { href: "/privacy-requests", label: "Privacy Requests" },
     ],
     cookieSettings: "Cookie Settings",
     contactHeading: "Contact us",

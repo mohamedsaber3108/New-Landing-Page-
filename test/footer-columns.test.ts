@@ -1,8 +1,10 @@
 // Footer columns (owner decisions F0, 2026-12-10).
 // Platforms: the products in data/products.ts, then USAM Languages (direct link, no ?from=usam).
-// Company, Resources, Connect (LinkedIn, Facebook, Instagram, Contact us, address and e-mail), Legal.
+// Company (About, Trust, FAQ, Contact), Resources, Connect (LinkedIn, Facebook, Instagram, Contact us, address and e-mail),
+// Legal (8 policy pages incl. Privacy Requests, then Cookie Settings).
 // Not shown until a real target exists: Features, Careers, Docs, Downloads (until the PWA can install),
-// X, YouTube, GitHub, Community. No "#" links. No destination appears twice in one footer.
+// X, YouTube, GitHub, Community. No "#" links. No destination appears twice in one footer, except the two
+// owner-approved pairs (/privacy-requests and /contact).
 // One labelled <nav>; every column is a list; DOM order is Platforms, Company, Resources, Connect, Legal, copyright.
 
 import { describe, expect, it } from "vitest";
@@ -44,14 +46,14 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
   });
 
   it("Company and Resources hold the agreed pages; Legal keeps the policies and the Cookie Settings button", () => {
-    expect(f.companyLinks.map((l) => l.href)).toEqual(["/about", "/trust", "/faq"]);
+    expect(f.companyLinks.map((l) => l.href)).toEqual(["/about", "/trust", "/faq", "/contact"]);
     expect(f.resourcesLinks.map((l) => l.href)).toEqual(["/how-it-works", "/pricing", "/guide", "/status", "/sitemap", "/privacy-requests"]);
     const resources = col("footer-resources");
     for (const href of ["/for-individuals", "/for-enterprises", "/government", "/kids", ...f.resourcesLinks.map((l) => l.href)]) expect(resources).toContain(`href="${href}"`);
     const legal = col("footer-legal");
     expect(legal).toContain('class="footer-cookie-btn"');
     for (const l of f.legalLinks) expect(legal).toContain(`href="${l.href}"`);
-    expect(f.legalLinks.map((l) => l.href)).not.toContain("/privacy-requests");
+    expect(f.legalLinks.map((l) => l.href)).toContain("/privacy-requests");
   });
 
   it("Connect: LinkedIn, Facebook, Instagram, Contact us, then address and support e-mail", () => {
@@ -69,8 +71,12 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
     expect(html).not.toMatch(/twitter\.com|x\.com|youtube\.com|github\.com|\/careers|\/docs|\/downloads/i);
     expect(html).not.toMatch(/Masar|Rasheed|Dalel|Daleel|Azouz|Simulations/);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    // Owner-approved pairs (v2 task file, F2 step 1 and 2): Privacy Requests (Legal) with Your Privacy Choices
+    // (Resources), and Contact (Company) with Contact us (Connect). Each pair shares one destination.
+    const allowed = new Set(["/privacy-requests", "/contact"]);
     const dupes = hrefs.filter((h, i) => hrefs.indexOf(h) !== i);
-    expect(dupes).toEqual([]);
+    expect([...new Set(dupes)].filter((h) => !allowed.has(h))).toEqual([]);
+    for (const h of allowed) expect(hrefs.filter((x) => x === h)).toHaveLength(2);
   });
 
   it("the install button is hidden on the server (shown only when the PWA can install)", () => {

@@ -123,15 +123,15 @@ function InfoPage({ slug, locale, onGuide }: { slug: string; locale: Locale; onG
 // Product = only the products in data/products.ts; no invented feature names;
 // no Docs, Downloads or Connect/social column until real targets exist.
 
-const WIDE_QUERY = "(min-width: 768px)";
+const WIDE_QUERY = "(min-width: 769px)";
 const subscribeWide = (cb: () => void) => { const m = window.matchMedia(WIDE_QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
-/** true at 768px and wider; the server renders the wide layout (every column open, no layout jump on desktop). */
+/** true above 768px (the accordion shows at 768px and below); the server renders the wide layout (every column open, no layout jump on desktop). */
 function useWideFooter() {
   return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => true);
 }
 
-// Under 768px each column is an accordion (same open/close timing as the sidebar tokens);
-// from 768px up it is a plain column with a quiet title.
+// At 768px and below each column is an accordion (same open/close timing as the sidebar tokens);
+// from 769px up it is a plain column with a quiet title.
 function FooterColumn({ id, heading, className, children }: { id: string; heading: string; className?: string; children: ReactNode }) {
   const wide = useWideFooter();
   const [open, setOpen] = useState(false);

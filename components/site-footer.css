@@ -35,8 +35,8 @@
   .footer-legal ul{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:28px}
 }
 
-/* Under 768px: stacked accordion. Same timing and easing as the site's sidebar motion tokens. */
-@media(max-width:767px){
+/* 768px and below: stacked accordion. Same timing and easing as the site's sidebar motion tokens. */
+@media(max-width:768px){
   .footer-columns{grid-template-columns:minmax(0,1fr);gap:0}
   .footer-col{border-block-end:1px solid var(--line)}
   .footer-legal{grid-column:auto;padding-block-start:0;border-block-start:0}
