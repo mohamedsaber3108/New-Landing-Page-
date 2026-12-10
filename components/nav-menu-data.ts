@@ -63,7 +63,7 @@ export const NAV_MENUS: MenuSection[] = [
         external: true,
         icon: GraduationCap,
         en: { title: "Learning", desc: "Courses, practice, and learning paths in USAM Education." },
-        ar: { title: "التعلّم", desc: "دورات وممارسة ومسارات تعلّم في يوزم للتعليم." },
+        ar: { title: "التعلّم", desc: "دورات وممارسة ومسارات تعلّم في يوزام للتعليم." },
       },
       {
         href: domain("career"),
@@ -71,7 +71,7 @@ export const NAV_MENUS: MenuSection[] = [
         external: true,
         icon: BriefcaseBusiness,
         en: { title: "Career opportunities", desc: "Jobs, CV, and interview preparation in USAM Career." },
-        ar: { title: "الفرص المهنية", desc: "وظائف وسيرة ذاتية وتحضير للمقابلات في يوزم للمسار المهني." },
+        ar: { title: "الفرص المهنية", desc: "وظائف وسيرة ذاتية وتحضير للمقابلات في يوزام للمسار المهني." },
       },
       {
         href: domain("freelancing"),
@@ -79,7 +79,7 @@ export const NAV_MENUS: MenuSection[] = [
         external: true,
         icon: Blocks,
         en: { title: "Freelancing", desc: "Offer expertise or find project work in USAM Freelancing." },
-        ar: { title: "العمل الحر", desc: "قدّم خبرتك أو اعثر على مشاريع في يوزم للعمل الحر." },
+        ar: { title: "العمل الحر", desc: "قدّم خبرتك أو اعثر على مشاريع في يوزام للعمل الحر." },
       },
       {
         href: "/kids",
@@ -99,7 +99,7 @@ export const NAV_MENUS: MenuSection[] = [
         external: true,
         icon: BriefcaseBusiness,
         en: { title: "Hiring & talent", desc: "Find candidates and opportunities through USAM Career." },
-        ar: { title: "التوظيف والمواهب", desc: "اعثر على المرشحين والفرص عبر يوزم للمسار المهني." },
+        ar: { title: "التوظيف والمواهب", desc: "اعثر على المرشحين والفرص عبر يوزام للمسار المهني." },
       },
       {
         href: domain("education"),
@@ -107,7 +107,7 @@ export const NAV_MENUS: MenuSection[] = [
         external: true,
         icon: GraduationCap,
         en: { title: "Workforce development", desc: "Build team capability with USAM Education." },
-        ar: { title: "تطوير القوى العاملة", desc: "طوّر قدرات فريقك مع يوزم للتعليم." },
+        ar: { title: "تطوير القوى العاملة", desc: "طوّر قدرات فريقك مع يوزام للتعليم." },
       },
       {
         href: domain("freelancing"),
@@ -115,13 +115,13 @@ export const NAV_MENUS: MenuSection[] = [
         external: true,
         icon: Blocks,
         en: { title: "Project expertise", desc: "Engage specialists and teams via USAM Freelancing." },
-        ar: { title: "خبرات المشاريع", desc: "استعن بالمتخصصين والفرق عبر يوزم للعمل الحر." },
+        ar: { title: "خبرات المشاريع", desc: "استعن بالمتخصصين والفرق عبر يوزام للعمل الحر." },
       },
       {
         href: "/for-enterprises",
         icon: Building2,
         en: { title: "Partnerships", desc: "Discuss a scoped enterprise engagement with USAM." },
-        ar: { title: "الشراكات", desc: "ناقش تعاونًا مؤسسيًا محدد النطاق مع يوزم." },
+        ar: { title: "الشراكات", desc: "ناقش تعاونًا مؤسسيًا محدد النطاق مع يوزام." },
       },
     ],
   },
@@ -173,13 +173,13 @@ export const NAV_MENUS: MenuSection[] = [
         href: "/how-it-works",
         icon: Route,
         en: { title: "How USAM works", desc: "Describe a goal, review a starting point, continue in a product." },
-        ar: { title: "كيف تعمل يوزم", desc: "صف هدفك، راجع نقطة البداية، ثم أكمل داخل المنتج." },
+        ar: { title: "كيف تعمل يوزام", desc: "صف هدفك، راجع نقطة البداية، ثم أكمل داخل المنتج." },
       },
       {
         href: "/guide",
         icon: Bot,
         en: { title: "Ask USAM guide", desc: "A local goal-matcher that points you to the right platform." },
-        ar: { title: "دليل اسأل يوزم", desc: "مطابقة محلية لهدفك توجّهك إلى المنصة المناسبة." },
+        ar: { title: "دليل اسأل يوزام", desc: "مطابقة محلية لهدفك توجّهك إلى المنصة المناسبة." },
       },
       {
         href: "/faq",

@@ -54,7 +54,7 @@ export function ProductFacts({ product, locale }: { product: Product; locale: Lo
         </dd>
       </div>
       <div>
-        <dt>{ar ? "آخر تحقق من سجلات يوزم" : "Checked against USAM records"}</dt>
+        <dt>{ar ? "آخر تحقق من سجلات يوزام" : "Checked against USAM records"}</dt>
         <dd><time dateTime={product.reviewedAt}>{formatReviewed(product.reviewedAt, locale)}</time></dd>
       </div>
     </dl>

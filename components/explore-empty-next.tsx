@@ -15,10 +15,10 @@ const t = {
     note: "Search and the guide match your words. They are not live AI.",
   },
   ar: {
-    heading: "كل منصات يوزم",
+    heading: "كل منصات يوزام",
     newTab: "تفتح كل منصة في تبويب جديد.",
     help: "تحتاج إلى مساعدة؟",
-    guide: "اسأل دليل يوزم",
+    guide: "اسأل دليل يوزام",
     contact: "تواصل معنا",
     note: "البحث والدليل يطابقان كلماتك، وليسا ذكاءً اصطناعيًا حيًا.",
   },

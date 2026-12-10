@@ -11,8 +11,8 @@ const text: Record<SiteLocale, { title: string; description: string; ogLocale: s
     ogLocale: "en_US",
   },
   ar: {
-    title: "يوزم — تعلّم، تطوّر، اكسب",
-    description: "يوزم تربط بين التعلّم والنمو المهني والعمل الحر واكتشاف الأطفال في منظومة واحدة.",
+    title: "يوزام — تعلّم، تطوّر، اكسب",
+    description: "يوزام تربط بين التعلّم والنمو المهني والعمل الحر واكتشاف الأطفال في منظومة واحدة.",
     ogLocale: "ar_AR",
   },
 };
@@ -28,7 +28,7 @@ export function siteMetadata(locale: SiteLocale): Metadata {
       title: t.title,
       description: t.description,
       url: siteUrl(),
-      siteName: locale === "ar" ? "يوزم" : "USAM",
+      siteName: locale === "ar" ? "يوزام" : "USAM",
       locale: t.ogLocale,
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
       type: "website",
