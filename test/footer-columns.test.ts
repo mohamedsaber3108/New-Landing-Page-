@@ -67,7 +67,7 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
   it("no dead or invented links, no duplicate destination", () => {
     expect(html).not.toMatch(/href="#"/);
     expect(html).not.toMatch(/twitter\.com|x\.com|youtube\.com|github\.com|\/careers|\/docs|\/downloads/i);
-    expect(html).not.toMatch(/Masar|Daleel|Rashid|Azzouz|Simulations/);
+    expect(html).not.toMatch(/Masar|Rasheed|Dalel|Daleel|Azouz|Simulations/);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     const dupes = hrefs.filter((h, i) => hrefs.indexOf(h) !== i);
     expect(dupes).toEqual([]);
