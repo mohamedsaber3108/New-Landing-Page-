@@ -28,7 +28,7 @@ export function DocsCopyPage({ markdown, labels }: { markdown: string; labels: L
   };
   return (
     <div className="docs-split" role="group" aria-label={labels.copyPage}>
-      <button type="button" className="docs-split-main" onClick={() => void copy(markdown)}>
+      <button type="button" className="docs-split-main" aria-label={done ? labels.copied : labels.copyPage} onClick={() => void copy(markdown)}>
         {done ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
         <span aria-live="polite">{done ? labels.copied : labels.copyPage}</span>
       </button>

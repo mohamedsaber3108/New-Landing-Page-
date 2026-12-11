@@ -60,3 +60,7 @@ export type DocsPage = {
 export type DocsSection = { id: string; title: string; icon: DocsIcon; order: number };
 
 export type DocsTree = { sections: (DocsSection & { pages: DocsPage[] })[] };
+
+/** What the client sidebar needs: no page bodies, so every page ships a small payload. */
+export type DocsNavPage = Pick<DocsPage, "slug" | "title" | "icon" | "parent">;
+export type DocsNavTree = { sections: (DocsSection & { pages: DocsNavPage[] })[] };

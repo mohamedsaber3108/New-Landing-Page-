@@ -12,7 +12,7 @@ import { FileText, LifeBuoy, Menu as MenuIcon, Moon, Search, Sun, X } from "luci
 import { UsamLogo } from "@/components/usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { DOCS_UI } from "@/lib/docs/ui";
-import type { DocsLocale, DocsTree } from "@/lib/docs/types";
+import type { DocsLocale, DocsNavTree } from "@/lib/docs/types";
 import Link from "@/components/nav-link";
 import { DocsIconView } from "./docs-icons";
 import { DocsCopyPage } from "./docs-copy";
@@ -44,7 +44,7 @@ function IconButton({ label, onClick, children, className = "docs-round" }: { la
   );
 }
 
-function SidebarNav({ tree, currentSlug }: { tree: DocsTree; currentSlug: string | null }) {
+function SidebarNav({ tree, currentSlug }: { tree: DocsNavTree; currentSlug: string | null }) {
   return (
     <div className="docs-sidebar-scroll">
       {tree.sections.map((s) => (
@@ -90,7 +90,7 @@ export function DocsShell({
   children,
 }: {
   locale: DocsLocale;
-  tree: DocsTree;
+  tree: DocsNavTree;
   currentSlug: string | null;
   crumbs: { label: string; href?: string }[];
   markdown: string | null;

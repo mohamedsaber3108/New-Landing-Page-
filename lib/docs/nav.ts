@@ -1,7 +1,7 @@
 // Docs tree and lookups. Pure functions (no React, no browser APIs), unit tested.
 
 import generated from "./generated/docs.json";
-import type { DocsLocale, DocsPage, DocsSection, DocsTree } from "./types";
+import type { DocsLocale, DocsNavTree, DocsPage, DocsSection, DocsTree } from "./types";
 
 type Generated = { hash: string; langs: Record<DocsLocale, { sections: DocsSection[]; pages: DocsPage[] }> };
 const data = generated as unknown as Generated;
@@ -13,6 +13,11 @@ export function docsTree(locale: DocsLocale): DocsTree {
       .sort((a, b) => a.order - b.order)
       .map((s) => ({ ...s, pages: pages.filter((p) => p.section === s.id).sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug)) })),
   };
+}
+
+/** The sidebar tree without page bodies (sent to the browser). */
+export function navTree(tree: DocsTree): DocsNavTree {
+  return { sections: tree.sections.map((s) => ({ ...s, pages: s.pages.map(({ slug, title, icon, parent }) => ({ slug, title, icon, parent })) })) };
 }
 
 /** Pages in sidebar order: each section, parents before their children. */

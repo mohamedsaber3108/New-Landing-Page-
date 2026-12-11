@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { allPages, breadcrumb, docsTree, findPage, POPULAR_SECTIONS, prevNext, suggested } from "@/lib/docs/nav";
+import { allPages, breadcrumb, docsTree, findPage, navTree, POPULAR_SECTIONS, prevNext, suggested } from "@/lib/docs/nav";
 import { docsMetadata } from "@/lib/docs/meta";
 import { DocsShell } from "@/components/docs/docs-shell";
 import { DocsArticle, DocsHome } from "@/components/docs/docs-views";
@@ -61,6 +61,13 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
     expect(page.markdown).toContain(SITE_CONTACT.email);
   });
 
+  it("the sidebar tree sent to the browser carries no page bodies", () => {
+    const json = JSON.stringify(navTree(tree));
+    expect(json).not.toContain('"body"');
+    expect(json).not.toContain('"markdown"');
+    expect(json.length).toBeLessThan(8000);
+  });
+
   it("metadata: title, description, canonical and Open Graph per page", () => {
     const page = pages[0];
     const m = docsMetadata(locale, page);
@@ -70,8 +77,8 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
   });
 
   it("server HTML: direction, no dead links, no Sign up, edit link, feedback buttons", () => {
-    const home = renderToStaticMarkup(createElement(DocsShell, { locale, tree, currentSlug: null, crumbs: [{ label: "x" }], markdown: null }, createElement(DocsHome, { locale, tree })));
-    const article = renderToStaticMarkup(createElement(DocsShell, { locale, tree, currentSlug: pages[0].slug, crumbs: breadcrumb(tree, pages[0]), markdown: pages[0].markdown }, createElement(DocsArticle, { locale, tree, page: pages[0] })));
+    const home = renderToStaticMarkup(createElement(DocsShell, { locale, tree: navTree(tree), currentSlug: null, crumbs: [{ label: "x" }], markdown: null }, createElement(DocsHome, { locale, tree })));
+    const article = renderToStaticMarkup(createElement(DocsShell, { locale, tree: navTree(tree), currentSlug: pages[0].slug, crumbs: breadcrumb(tree, pages[0]), markdown: pages[0].markdown }, createElement(DocsArticle, { locale, tree, page: pages[0] })));
     for (const html of [home, article]) {
       expect(html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
       expect(html).not.toMatch(/href="#"/);

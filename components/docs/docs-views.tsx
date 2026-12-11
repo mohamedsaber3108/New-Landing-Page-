@@ -115,7 +115,8 @@ export function DocsHome({ locale, tree }: { locale: DocsLocale; tree: DocsTree 
       </div>
       <h2>{t.explore}</h2>
       <div className="docs-grid">
-        {explore.map((s) => { const p = first(s.id)!; return <Card key={s.id} href={`/docs/${p.slug}`} title={s.title} text={p.summary} name={s.icon} />; })}
+        {/* One line per section: the titles of its pages. */}
+        {explore.map((s) => { const p = first(s.id)!; return <Card key={s.id} href={`/docs/${p.slug}`} title={s.title} text={s.pages.map((x) => x.title).join(locale === "ar" ? "، " : ", ")} name={s.icon} />; })}
       </div>
     </div>
   );
@@ -134,7 +135,7 @@ export function DocsArticle({ locale, tree, page }: { locale: DocsLocale; tree: 
         <p className="docs-lede">{page.summary}</p>
         <DocsBody nodes={page.body} t={t} locale={locale} />
         <div className="docs-page-foot">
-          <DocsHelpful labels={t} />
+          <DocsHelpful labels={{ helpful: t.helpful, yes: t.yes, no: t.no, thanks: t.thanks }} />
           <a href={page.editUrl} target="_blank" rel="noopener noreferrer" className="docs-edit"><PencilLine size={14} aria-hidden="true" />{t.editPage}<span className="sr-only">{t.opensNewTab}</span></a>
         </div>
         {(prev || next) && (

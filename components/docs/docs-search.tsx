@@ -9,7 +9,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Search, X } from "lucide-react";
-import MiniSearch, { type SearchResult } from "minisearch";
+import type MiniSearch from "minisearch";
+import type { SearchResult } from "minisearch";
 import { processTerm, tokenize } from "@/lib/docs/normalize.mjs";
 import type { DocsLabels } from "@/lib/docs/ui";
 
@@ -28,7 +29,8 @@ function loadIndex(locale: string): Promise<MiniSearch> {
   if (!p) {
     p = fetch(`/docs-search/${locale}.json`, { credentials: "same-origin" })
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
-      .then((raw) => MiniSearch.loadJSON(JSON.stringify(JSON.parse(raw).index), OPTIONS));
+      // MiniSearch loads only when search is first opened, so it is not in the page's first download.
+      .then(async (raw) => { const { default: MS } = await import("minisearch"); return MS.loadJSON(JSON.stringify(JSON.parse(raw).index), OPTIONS); });
     p.catch(() => cache.delete(locale));
     cache.set(locale, p);
   }
@@ -72,7 +74,7 @@ export function DocsSearch({ open, onOpenChange, locale, theme, t }: { open: boo
   useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
 
   // Results are real links; Enter follows the active one (a plain navigation, like the rest of the site).
-  const go = (i: number) => list.current?.querySelector<HTMLAnchorElement>(`[data-i="${i}"] a`)?.click();
+  const go = (i: number) => list.current?.querySelector<HTMLAnchorElement>(`a[data-i="${i}"]`)?.click();
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, Math.max(results.length - 1, 0))); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
@@ -114,13 +116,12 @@ export function DocsSearch({ open, onOpenChange, locale, theme, t }: { open: boo
                   <p className="sr-only" role="status">{t.results(results.length)}</p>
                   <div id={listId} role="listbox" ref={list} className="docs-results" aria-label={t.search}>
                     {results.map((r, i) => (
-                      <div key={r.id} id={`docs-r-${i}`} data-i={i} role="option" tabIndex={-1} aria-label={`${r.title}, ${r.section}`} aria-selected={i === active} className={i === active ? "docs-result is-active" : "docs-result"} onMouseMove={() => setActive(i)}>
-                        <a href={`/docs/${r.id}`} tabIndex={-1}>
-                          <span className="docs-result-title">{r.title}</span>
-                          <span className="docs-result-section">{r.section}</span>
-                          <span className="docs-result-snippet">{snippet(r.text, q).map((p, k) => (p.hit ? <mark key={k}>{p.text}</mark> : <span key={k}>{p.text}</span>))}</span>
-                        </a>
-                      </div>
+                      // Each option is the link itself (an <a> may take the option role), so nothing interactive is nested.
+                      <a key={r.id} href={`/docs/${r.id}`} id={`docs-r-${i}`} data-i={i} role="option" tabIndex={-1} aria-selected={i === active} className={i === active ? "docs-result is-active" : "docs-result"} onMouseMove={() => setActive(i)}>
+                        <span className="docs-result-title">{r.title}</span>
+                        <span className="docs-result-section">{r.section}</span>
+                        <span className="docs-result-snippet">{snippet(r.text, q).map((p, k) => (p.hit ? <mark key={k}>{p.text}</mark> : <span key={k}>{p.text}</span>))}</span>
+                      </a>
                     ))}
                   </div>
                 </>
