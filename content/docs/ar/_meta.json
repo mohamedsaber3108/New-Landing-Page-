@@ -1,0 +1,59 @@
+{
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "البداية",
+      "icon": "rocket"
+    },
+    {
+      "id": "education",
+      "title": "التعليم",
+      "icon": "book"
+    },
+    {
+      "id": "career",
+      "title": "المسار المهني والوظائف",
+      "icon": "briefcase"
+    },
+    {
+      "id": "freelancing",
+      "title": "العمل الحر",
+      "icon": "blocks"
+    },
+    {
+      "id": "languages",
+      "title": "اللغات",
+      "icon": "languages"
+    },
+    {
+      "id": "kids-and-families",
+      "title": "الأطفال والعائلات",
+      "icon": "baby"
+    },
+    {
+      "id": "ai-guides",
+      "title": "أدلة الذكاء الاصطناعي",
+      "icon": "bot"
+    },
+    {
+      "id": "payments-and-billing",
+      "title": "المدفوعات والفوترة",
+      "icon": "card"
+    },
+    {
+      "id": "account-and-privacy",
+      "title": "الحساب والخصوصية",
+      "icon": "shield"
+    },
+    {
+      "id": "enterprises-and-government",
+      "title": "للمؤسسات والجهات الحكومية",
+      "icon": "building"
+    },
+    {
+      "id": "help",
+      "title": "المساعدة",
+      "icon": "life-buoy"
+    }
+  ]
+}
