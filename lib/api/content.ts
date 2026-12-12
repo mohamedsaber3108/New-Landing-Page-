@@ -38,7 +38,7 @@ type Section = [string, string, string, string];
 
 const pageSections: Record<string, Section[]> = {
   about: [
-    ["One starting point", "Begin with a goal, then continue in a specialist product. USAM Master brings the destinations together.", "نقطة بداية واحدة", "ابدأ بهدفك ثم أكمل داخل المنتج المتخصص. تجمع يوزم الرئيسية الوجهات في مكان واحد."],
+    ["One starting point", "Begin with a goal, then continue in a specialist product. USAM Master brings the destinations together.", "نقطة بداية واحدة", "ابدأ بهدفك ثم أكمل داخل المنتج المتخصص. تجمع يوزام الرئيسية الوجهات في مكان واحد."],
     ["Learning that connects to work", "Build a skill in Education, prepare for opportunities in Career, and apply your expertise through Freelancing.", "تعلّم يرتبط بالعمل", "ابنِ مهارة في التعليم، واستعد للفرص في المسار المهني، وطبّق خبرتك من خلال العمل الحر."],
     ["A place for early discovery", "Kids offers a separate route for children and parents to explore learning through missions and projects.", "مساحة للاكتشاف المبكر", "يقدم منتج الأطفال مسارًا مستقلًا للأطفال وأولياء الأمور لاكتشاف التعلم بالمهمات والمشروعات."],
   ],

@@ -1,0 +1,57 @@
+/* Footer columns (Linear-style structure, USAM colours). Loaded after globals.css on purpose.
+   Tokens only: --ink, --ink-soft, --line, --accent and the USAM motion tokens. Logical
+   properties only, so Arabic RTL mirrors by itself. Breakpoints: 1024px and 768px. */
+
+.site-footer{grid-template-columns:minmax(0,1fr) minmax(0,5fr);column-gap:32px;row-gap:40px}
+.footer-columns{grid-template-columns:repeat(5,minmax(0,1fr));gap:32px 28px}
+
+/* Column title: small and quiet. */
+.footer-col>span{font-size:.8125rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);margin-block-end:10px}
+.footer-col-body{display:block}
+.footer-col ul{gap:0}
+
+/* Links: readable level; hover brightens the colour only (no underline jump). */
+.footer-col a,.footer-cookie-btn,.footer-install-btn{color:var(--ink-soft);text-decoration:none;transition:color var(--usam-motion-duration-hover,160ms) ease-out}
+.footer-col a:hover,.footer-cookie-btn:hover,.footer-install-btn:hover{color:var(--ink);text-decoration:none}
+.footer-install-btn{display:block;min-height:30px;line-height:1.35;padding:4px 0;font:inherit;font-size:.875rem;border:0;background:transparent;text-align:start;cursor:pointer}
+.footer-cookie-btn{font-size:.875rem;font-weight:400}
+.footer-col a:focus-visible,.footer-cookie-btn:focus-visible,.footer-install-btn:focus-visible,.footer-col-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* Address and support e-mail: quiet small text at the end of Connect. */
+.footer-col li.footer-contact{margin-block-start:14px}
+.footer-col .contact-info{gap:8px}
+.footer-col .contact-info-row a,.footer-col .contact-info-row span span{font-size:.8125rem;color:var(--ink-soft);font-weight:400}
+.footer-col .contact-info-row a:hover{color:var(--ink);text-decoration:none}
+.footer-col .contact-info-row b{display:none}
+
+/* Bottom row sits under a thin divider (the existing <small> border). */
+.site-footer small{padding-block-start:24px}
+
+/* 1024px and narrower: four columns; the logo block takes its own row and Legal becomes a quiet full-width row. */
+@media(max-width:1024px){
+  .site-footer{grid-template-columns:minmax(0,1fr)}
+  .footer-columns{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .footer-legal{grid-column:1/-1;padding-block-start:24px;border-block-start:1px solid var(--line)}
+  .footer-legal ul{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:28px}
+}
+
+/* 768px and below: stacked accordion. Same timing and easing as the site's sidebar motion tokens. */
+@media(max-width:768px){
+  .footer-columns{grid-template-columns:minmax(0,1fr);gap:0}
+  .footer-col{border-block-end:1px solid var(--line)}
+  .footer-legal{grid-column:auto;padding-block-start:0;border-block-start:0}
+  .footer-legal ul{grid-template-columns:minmax(0,1fr)}
+  .footer-col .footer-col-title{margin:0;display:block}
+  .footer-col-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:.9375rem;font-weight:600;text-align:start;cursor:pointer}
+  .footer-col-toggle svg{flex:0 0 auto;color:var(--ink-soft);transition:transform var(--usam-motion-duration-sidebar,250ms) var(--usam-motion-easing-standard,ease)}
+  .footer-col.is-open .footer-col-toggle svg{transform:rotate(180deg)}
+  .footer-col.is-accordion .footer-col-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--usam-motion-duration-sidebar,250ms) var(--usam-motion-easing-standard,ease)}
+  .footer-col.is-accordion.is-open .footer-col-body{grid-template-rows:1fr}
+  .footer-col.is-accordion .footer-col-body>ul{min-height:0;overflow:hidden}
+  .footer-col.is-accordion.is-open .footer-col-body>ul{padding-block-end:12px}
+  .footer-col a,.footer-cookie-btn,.footer-install-btn{min-height:40px;padding:7px 0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .footer-col a,.footer-cookie-btn,.footer-install-btn,.footer-col-toggle svg,.footer-col.is-accordion .footer-col-body{transition:none}
+}

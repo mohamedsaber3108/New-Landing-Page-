@@ -35,7 +35,7 @@ export function PackageCards({ locale }: { locale: Locale }) {
           );
         })}
       </ul>
-      <p className="package-note">{ar ? "لا تجمع يوزم أي بيانات دفع. الأسعار المعروضة على موقع المنتج هي المرجع." : "USAM collects no payment details. The prices shown on the product site are the reference."}</p>
+      <p className="package-note">{ar ? "لا تجمع يوزام أي بيانات دفع. الأسعار المعروضة على موقع المنتج هي المرجع." : "USAM collects no payment details. The prices shown on the product site are the reference."}</p>
     </section>
   );
 }

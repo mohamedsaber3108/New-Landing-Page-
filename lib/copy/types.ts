@@ -54,7 +54,11 @@ export type SiteCopy = {
     tagline: string;
     /** aria-label of the <nav> around the link columns. */
     navLabel: string;
-    exploreHeading: string;
+    platformsHeading: string;
+    languagesName: string;
+    connectHeading: string;
+    installLabel: string;
+    installHint: string;
     kidsParents: string;
     companyHeading: string;
     companyLinks: LinkCopy[];

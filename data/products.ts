@@ -33,7 +33,7 @@ export const products: Product[] = [
   {
     id: "education",
     name: "USAM Education",
-    arabicName: "يوزم للتعليم",
+    arabicName: "يوزام للتعليم",
     eyebrow: "LEARN",
     title: "Learn by doing.",
     description: "Practical courses, AI feedback, simulations, and learning paths built around real progress.",
@@ -58,7 +58,7 @@ export const products: Product[] = [
   {
     id: "career",
     name: "USAM Career",
-    arabicName: "يوزم للمسار المهني",
+    arabicName: "يوزام للمسار المهني",
     eyebrow: "GROW",
     title: "Find opportunities. Become ready for them.",
     description: "Discover opportunities, strengthen your CV, and prepare your skills and interviews with direction.",
@@ -81,7 +81,7 @@ export const products: Product[] = [
   {
     id: "freelancing",
     name: "USAM Freelancing",
-    arabicName: "يوزم للعمل الحر",
+    arabicName: "يوزام للعمل الحر",
     eyebrow: "EARN",
     title: "Turn a goal into work that gets done.",
     description: "Find the right talent, service, team, or expert for the outcome you need to reach.",
@@ -104,7 +104,7 @@ export const products: Product[] = [
   {
     id: "kids",
     name: "USAM Kids",
-    arabicName: "يوزم للأطفال",
+    arabicName: "يوزام للأطفال",
     eyebrow: "DISCOVER",
     title: "A learning universe for curious young minds.",
     description: "Missions, stories, coding, English, projects, and creative exploration for ages 7–15.",

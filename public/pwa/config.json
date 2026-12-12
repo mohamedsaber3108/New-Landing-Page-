@@ -1,0 +1,27 @@
+{
+  "appId": "usam-pwa",
+  "name": "USAM",
+  "shortName": "USAM",
+  "lang": "auto",
+  "theme": "dark",
+  "themeColor": "#148b88",
+  "showDelay": 2500,
+  "dismissDays": 7,
+  "showLauncher": false,
+  "autoShow": false,
+  "serviceWorker": true,
+  "push": {
+    "enabled": false,
+    "publicKey": "",
+    "endpoint": "/api/pwa/subscriptions"
+  },
+  "base": "/",
+  "scope": "/",
+  "startUrl": "/",
+  "manifestUrl": "/pwa/manifest.webmanifest",
+  "iconUrl": "/pwa/icons/icon-192.png",
+  "appleIconUrl": "/pwa/icons/apple-touch-icon.png",
+  "workerUrl": "/pwa-sw.js",
+  "cachePrefix": "usam-pwa:usam-pwa:8a5edab282:",
+  "version": "0290dbf456de6fae"
+}

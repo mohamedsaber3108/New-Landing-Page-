@@ -41,7 +41,7 @@ test("Arabic home: page, Ask USAM panel and cookie settings have no English", as
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   expect(await englishLeft(page, "body"), "home").toEqual([]);
-  await expect(page).toHaveTitle("يوزم — تعلّم، تطوّر، اكسب");
+  await expect(page).toHaveTitle("يوزام — تعلّم، تطوّر، اكسب");
   await expect(page.locator("meta[property=\"og:locale\"]")).toHaveAttribute("content", "ar_AR");
 
   await page.locator("button.guide-trigger").click();

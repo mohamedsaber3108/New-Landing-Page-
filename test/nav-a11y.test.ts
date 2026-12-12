@@ -45,9 +45,9 @@ describe("M6/F4: opens-in-a-new-tab note", () => {
     const note = MENU_UI[locale].opensNewTab;
     const html = render(locale);
     const strip = html.slice(html.indexOf('class="discovery-strip"'));
-    expect(count(strip.slice(0, strip.indexOf("</nav>")), note)).toBe(4);
-    const col = html.slice(html.indexOf('id="footer-product"'), html.indexOf('id="footer-explore"'));
-    expect(count(col, note)).toBe(4);
+    expect(count(strip.slice(0, strip.indexOf("</nav>")), note)).toBe(5);
+    const col = html.slice(html.indexOf('id="footer-product"'), html.indexOf('id="footer-company"'));
+    expect(count(col, note)).toBe(5);
   });
   it("the phone list uses the same note", () => {
     expect(count(navMenu, "ui.opensNewTab")).toBeGreaterThanOrEqual(2);

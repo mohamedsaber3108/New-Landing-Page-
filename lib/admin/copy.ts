@@ -493,7 +493,7 @@ const en: AdminCopy = {
 };
 
 const ar: AdminCopy = {
-  title: "دخول فريق يوزم",
+  title: "دخول فريق يوزام",
   language: "English",
   signIn: {
     heading: "دخول الفريق",
@@ -814,7 +814,7 @@ const ar: AdminCopy = {
     doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
   tabs: { label: "أقسام الموظفين", overview: "نظرة عامة", groups: { work: "العمل", people: "الأشخاص والخصوصية", system: "النظام" } },
-  env: { product: "إدارة بوابة يوزم", label: "البيئة", names: { production: "نسخة الإنتاج", development: "نسخة التطوير", test: "نسخة الاختبار" } },
+  env: { product: "إدارة بوابة يوزام", label: "البيئة", names: { production: "نسخة الإنتاج", development: "نسخة التطوير", test: "نسخة الاختبار" } },
   states: {
     loading: "جارٍ التحميل…",
     empty: "لا يوجد شيء لعرضه بعد.",
