@@ -68,6 +68,7 @@ export const en: SiteCopy = {
       { href: "/status", label: "Status" },
       { href: "/sitemap", label: "Sitemap" },
       { href: "/privacy-requests", label: "Your Privacy Choices" },
+      { href: "/docs", label: "Docs" },
     ],
     legalHeading: "Legal & Privacy",
     legalLinks: [
@@ -179,6 +180,7 @@ export const en: SiteCopy = {
             { href: "/ecosystem", label: "The ecosystem" },
             { href: "/how-it-works", label: "How it works" },
             { href: "/guide", label: "USAM Guide" },
+            { href: "/docs", label: "USAM Docs" },
           ],
         },
         {

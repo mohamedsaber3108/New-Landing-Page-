@@ -2,7 +2,8 @@
 // Platforms: the products in data/products.ts, then USAM Languages (direct link, no ?from=usam).
 // Company (About, Trust, FAQ, Contact), Resources, Connect (LinkedIn, Facebook, Instagram, Contact us, address and e-mail),
 // Legal (8 policy pages incl. Privacy Requests, then Cookie Settings).
-// Not shown until a real target exists: Features, Careers, Docs, Downloads (until the PWA can install),
+// Docs is shown in Resources since /docs went live (D5).
+// Not shown until a real target exists: Features, Careers, Downloads (until the PWA can install),
 // X, YouTube, GitHub, Community. No "#" links. No destination appears twice in one footer, except the two
 // owner-approved pairs (/privacy-requests and /contact).
 // One labelled <nav>; every column is a list; DOM order is Platforms, Company, Resources, Connect, Legal, copyright.
@@ -47,7 +48,7 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
 
   it("Company and Resources hold the agreed pages; Legal keeps the policies and the Cookie Settings button", () => {
     expect(f.companyLinks.map((l) => l.href)).toEqual(["/about", "/trust", "/faq", "/contact"]);
-    expect(f.resourcesLinks.map((l) => l.href)).toEqual(["/how-it-works", "/pricing", "/guide", "/status", "/sitemap", "/privacy-requests"]);
+    expect(f.resourcesLinks.map((l) => l.href)).toEqual(["/how-it-works", "/pricing", "/guide", "/status", "/sitemap", "/privacy-requests", "/docs"]);
     const resources = col("footer-resources");
     for (const href of ["/for-individuals", "/for-enterprises", "/government", "/kids", ...f.resourcesLinks.map((l) => l.href)]) expect(resources).toContain(`href="${href}"`);
     const legal = col("footer-legal");
@@ -68,7 +69,10 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
 
   it("no dead or invented links, no duplicate destination", () => {
     expect(html).not.toMatch(/href="#"/);
-    expect(html).not.toMatch(/twitter\.com|x\.com|youtube\.com|github\.com|\/careers|\/docs|\/downloads/i);
+    expect(html).not.toMatch(/twitter\.com|x\.com|youtube\.com|github\.com|\/careers|\/downloads/i);
+    // D5: /docs is live, so Docs is in Resources, right after Your Privacy Choices.
+    const resources = col("footer-resources");
+    expect(resources.indexOf('href="/docs"')).toBeGreaterThan(resources.indexOf('href="/privacy-requests"'));
     expect(html).not.toMatch(/Masar|Rasheed|Dalel|Daleel|Azouz|Simulations/);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     // Owner-approved pairs (v2 task file, F2 step 1 and 2): Privacy Requests (Legal) with Your Privacy Choices

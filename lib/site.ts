@@ -34,4 +34,5 @@ export const SITEMAP_PATHS = [
   "/privacy-requests",
   "/status",
   "/sitemap",
+  "/docs",
 ] as const;

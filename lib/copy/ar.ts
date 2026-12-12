@@ -90,6 +90,7 @@ export const ar: SiteCopy = {
       { href: "/status", label: "حالة الخدمات" },
       { href: "/sitemap", label: "خريطة الموقع" },
       { href: "/privacy-requests", label: "اختيارات الخصوصية" },
+      { href: "/docs", label: "التوثيق" },
     ],
     legalHeading: "القانون والخصوصية",
     legalLinks: [
@@ -201,6 +202,7 @@ export const ar: SiteCopy = {
             { href: "/ecosystem", label: "المنظومة" },
             { href: "/how-it-works", label: "كيف تعمل يوزام" },
             { href: "/guide", label: "دليل يوزام" },
+            { href: "/docs", label: "توثيق يوزام" },
           ],
         },
         {
