@@ -26,6 +26,9 @@ function loadKit(): Promise<PwaApi | null> {
     const el = document.createElement("script");
     el.src = SRC;
     el.async = true;
+    // Carry the page nonce, like every other script on the page (e2e/security-headers.spec.mjs).
+    const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
+    if (nonce) el.nonce = nonce;
     el.onload = () => resolve(window.USAMPWA ?? null);
     el.onerror = () => resolve(null);
     document.head.appendChild(el);
