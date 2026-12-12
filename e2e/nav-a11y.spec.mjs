@@ -140,14 +140,16 @@ for (const locale of LOCALES) {
     // 700 px is inside the 601-720 px band where the strip hides its names visually.
     await go(page, context, baseURL, "/", locale, { width: 700, height: 800 });
     const links = page.locator(".discovery-strip a");
-    await expect(links).toHaveCount(4);
-    for (let i = 0; i < 4; i += 1) {
+    // Five products since USAM Languages joined the strip and the footer Platforms column (F0/F2).
+    await expect(links).toHaveCount(5);
+    for (let i = 0; i < 5; i += 1) {
       await expect(links.nth(i)).toContainText(NOTE[locale]);
-      await expect(links.nth(i)).toHaveAccessibleName(/Education|Career|Freelancing|Kids|تعليم|مهني|حر|أطفال/);
+      await expect(links.nth(i)).toHaveAccessibleName(/Education|Career|Freelancing|Kids|Languages|تعليم|مهني|حر|أطفال|لغات/);
     }
-    const footer = page.locator("#footer-product + ul a");
-    await expect(footer).toHaveCount(4);
-    for (let i = 0; i < 4; i += 1) await expect(footer.nth(i)).toContainText(NOTE[locale]);
+    // The column list has its own id since the footer became an accordion under 768px.
+    const footer = page.locator("#footer-product-list a");
+    await expect(footer).toHaveCount(5);
+    for (let i = 0; i < 5; i += 1) await expect(footer.nth(i)).toContainText(NOTE[locale]);
   });
 }
 
