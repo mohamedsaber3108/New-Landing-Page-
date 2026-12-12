@@ -187,7 +187,7 @@ function FooterColumns({ locale, currentPath }: { locale: Locale; currentPath: s
   </nav>;
 }
 
-function Footer({ locale, currentPath }: { locale: Locale; currentPath: string }) {
+export function Footer({ locale, currentPath }: { locale: Locale; currentPath: string }) {
   const f = siteCopy[locale].footer;
   return <footer className="site-footer section-shell"><FooterBrand tagline={f.tagline} /><FooterColumns locale={locale} currentPath={currentPath} /><small>{f.copyright}</small></footer>;
 }
