@@ -16,6 +16,7 @@ import type { SiteLocale } from "@/lib/locale";
 import { ContactLeadForm } from "@/components/contact-lead-form";
 import { LegalPolicy } from "@/components/legal-content";
 import type { PolicyType } from "@/lib/legal/policies";
+import { showTodos } from "@/lib/docs/todos.mjs";
 import { GlowCard, Reveal } from "./mk-hooks";
 import { ProductMock } from "./mk-mock";
 import { BillingPlans, StickyContents, StoryCard, ThemedHeroGlow } from "./mk-client";
@@ -28,7 +29,9 @@ function Btn({ href, children, ghost = false, ext, locale }: { href: string; chi
   return <Link className={cls} href={href}>{children}</Link>;
 }
 
+/** TODO notes show only in `npm run dev`; in production and tests they render nothing. */
 function Todo({ locale, children }: { locale: SiteLocale; children: ReactNode }) {
+  if (!showTodos()) return null;
   return <p className="mk-todo"><Info size={16} aria-hidden="true" /><span><strong>{MK_UI[locale].todo}</strong> {children}</span></p>;
 }
 
@@ -64,7 +67,7 @@ export function MkHome({ locale }: { locale: SiteLocale }) {
         </div>
         <div className="mk-wrap mk-hero-visual">
           <ThemedHeroGlow label={ar ? "شعار يوزام" : "USAM logo"} />
-          <ProductMock t={t} products={items} />
+          <ProductMock t={{ mockTitle: t.mockTitle, mockTyped: t.mockTyped, mockStatus: t.mockStatus, mockResult: t.mockResult }} products={items} />
         </div>
       </section>
 
@@ -113,7 +116,17 @@ function FeaturesDemo({ items }: { items: readonly string[] }) {
   return <ul className="mk-demo-chips">{items.map((x, i) => <li key={x} style={{ ["--i" as string]: i }}><span className="mk-chip-dot" />{x}</li>)}</ul>;
 }
 
-function Media({ media, locale }: { media?: MkMedia; locale: SiteLocale }) {
+/** A TODO media slot counts as no media outside `npm run dev`. */
+function realMedia(media?: MkMedia): MkMedia | undefined {
+  return media?.kind === "todo" && !showTodos() ? undefined : media;
+}
+
+function ComingSoon({ locale }: { locale: SiteLocale }) {
+  return <section className="mk-wrap mk-section-tight"><p className="mk-coming-soon">{MK_UI[locale].comingSoon}</p></section>;
+}
+
+function Media({ media: raw, locale }: { media?: MkMedia; locale: SiteLocale }) {
+  const media = realMedia(raw);
   if (!media) return null;
   if (media.kind === "todo") return <div className="mk-feature-media mk-card"><Todo locale={locale}>{media.note}</Todo></div>;
   if (media.kind === "video") {
@@ -141,7 +154,7 @@ export function ProductPageView({ page, locale }: { page: MkProductPage; locale:
       </PageHero>
       <div className="mk-wrap mk-hero-media"><Media media={page.media} locale={locale} /></div>
       {page.sections.map((s, i) => (
-        <Reveal as="section" key={s.title} className={`mk-feature mk-wrap${i % 2 ? " is-flip" : ""}${s.media ? "" : " no-media"}`}>
+        <Reveal as="section" key={s.title} className={`mk-feature mk-wrap${i % 2 ? " is-flip" : ""}${realMedia(s.media) ? "" : " no-media"}`}>
           <div className="mk-feature-copy">
             <h2>{s.title}</h2>
             <p className="mk-muted">{s.body}</p>
@@ -166,7 +179,7 @@ export function PricingView({ locale }: { locale: SiteLocale }) {
       <PageHero eyebrow={L.eyebrow} title={L.title} subtitle={c.routes.pricing.intro} />
       <section className="mk-wrap mk-section-tight">
         <BillingPlans
-          labels={{ monthly: L.monthly, yearly: L.yearly, period: L.period, open: L.open, todo: MK_UI[locale].todo, priceMonthly: L.priceTodo(L.monthly), priceYearly: L.priceTodo(L.yearly), opensNewTab: MK_UI[locale].opensNewTab }}
+          labels={{ monthly: L.monthly, yearly: L.yearly, period: L.period, open: L.open, opensNewTab: MK_UI[locale].opensNewTab, ...(showTodos() ? { todo: MK_UI[locale].todo, priceMonthly: L.priceTodo(L.monthly), priceYearly: L.priceTodo(L.yearly) } : {}) }}
           plans={products.map((p) => ({ id: p.id, name: ar ? p.arabicName : p.name, task: ar ? p.arabicTask : p.task, features: ar ? p.arabicFeatures : p.features, href: handoffUrl(p.id, { lang: locale }) }))}
         />
       </section>
@@ -202,16 +215,18 @@ export function CustomersView({ locale }: { locale: SiteLocale }) {
   return (
     <>
       <PageHero eyebrow={L.eyebrow} title={L.title} subtitle={L.intro} />
-      <section className="mk-wrap mk-section-tight">
+      {/* Every story is still a placeholder: visitors see only "Coming soon". */}
+      {!showTodos() ? <ComingSoon locale={locale} /> : <section className="mk-wrap mk-section-tight">
         <div className="mk-grid-3">{[1, 2, 3].map((n) => <StoryCard key={n} title={`${L.storyTitle} ${n}`} body={L.storyBody} todo={L.storyTodo} />)}</div>
         <p><Link className="mk-text-link" href="/preview/customers/story">{L.template}<ArrowRight size={14} aria-hidden="true" className="mk-flip-rtl" /></Link></p>
-      </section>
+      </section>}
     </>
   );
 }
 
 export function StoryView({ locale }: { locale: SiteLocale }) {
   const L = MK_PAGES[locale].story;
+  if (!showTodos()) return <><PageHero eyebrow={L.eyebrow} title={[MK_UI[locale].comingSoon, ""]} /></>;
   return (
     <>
       <PageHero eyebrow={L.eyebrow} title={L.title} />
@@ -259,8 +274,9 @@ export function AboutView({ locale }: { locale: SiteLocale }) {
         <h2>{L.mission}</h2>
         <div className="mk-grid-3">{(c.page.sections.about ?? []).map((s) => <GlowCard key={s.title} as="article"><h3>{s.title}</h3><p className="mk-muted">{s.body}</p></GlowCard>)}</div>
       </section>
-      <section className="mk-wrap mk-section-tight"><h2>{L.team}</h2><Todo locale={locale}>{L.teamTodo}</Todo></section>
-      <section className="mk-wrap mk-section-tight"><h2>{L.backers}</h2><Todo locale={locale}>{L.backersTodo}</Todo></section>
+      {/* Team and backers are TODO only: the sections exist in dev, and are left out for visitors. */}
+      {showTodos() && <section className="mk-wrap mk-section-tight"><h2>{L.team}</h2><Todo locale={locale}>{L.teamTodo}</Todo></section>}
+      {showTodos() && <section className="mk-wrap mk-section-tight"><h2>{L.backers}</h2><Todo locale={locale}>{L.backersTodo}</Todo></section>}
     </>
   );
 }
@@ -270,11 +286,11 @@ export function CareersView({ locale }: { locale: SiteLocale }) {
   return (
     <>
       <PageHero eyebrow={L.eyebrow} title={L.title} />
-      <section className="mk-wrap mk-section-tight">
+      {!showTodos() ? <ComingSoon locale={locale} /> : <section className="mk-wrap mk-section-tight">
         <h2>{L.roles}</h2>
         <ul className="mk-roles"><li className="mk-muted">{L.none}</li></ul>
         <Todo locale={locale}>{L.todo}</Todo>
-      </section>
+      </section>}
     </>
   );
 }

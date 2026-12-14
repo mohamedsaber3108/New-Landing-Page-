@@ -8,6 +8,7 @@ import { DOCS_UI, type DocsLabels } from "@/lib/docs/ui";
 import { POPULAR_SECTIONS, prevNext, suggested } from "@/lib/docs/nav";
 import { SITE_CONTACT, mailtoHref } from "@/lib/site-contact";
 import type { DocsIcon, DocsInline, DocsLocale, DocsNode, DocsPage, DocsTree } from "@/lib/docs/types";
+import { visibleBody } from "@/lib/docs/todos.mjs";
 import { DocsIconView } from "./docs-icons";
 import { DocsToc } from "./docs-toc";
 import { DocsCodeCopy, DocsHelpful, DocsTabs, DocsVideo } from "./docs-islands";
@@ -128,12 +129,23 @@ export function DocsArticle({ locale, tree, page }: { locale: DocsLocale; tree: 
   const { prev, next } = prevNext(tree, page);
   const Back = locale === "ar" ? ArrowRight : ArrowLeft;
   const Fwd = locale === "ar" ? ArrowLeft : ArrowRight;
+  // TODO notes show only in `npm run dev`; elsewhere they and the sections they empty are left out.
+  const body = visibleBody(page.body) as DocsNode[];
+  if (body.length === 0) {
+    return (
+      <div className="docs-article-layout">
+        <article className="docs-article"><h1>{page.title}</h1><p className="docs-coming-soon">{t.comingSoon}</p></article>
+      </div>
+    );
+  }
+  const ids = new Set(body.filter((b) => b.t === "h2" || b.t === "h3").map((b) => (b as { id: string }).id));
+  const toc = page.toc.filter((h) => ids.has(h.id));
   return (
     <div className="docs-article-layout">
       <article className="docs-article">
         <h1>{page.title}</h1>
         <p className="docs-lede">{page.summary}</p>
-        <DocsBody nodes={page.body} t={t} locale={locale} />
+        <DocsBody nodes={body} t={t} locale={locale} />
         <div className="docs-page-foot">
           <DocsHelpful labels={{ helpful: t.helpful, yes: t.yes, no: t.no, thanks: t.thanks }} />
           <a href={page.editUrl} target="_blank" rel="noopener noreferrer" className="docs-edit"><PencilLine size={14} aria-hidden="true" />{t.editPage}<span className="sr-only">{t.opensNewTab}</span></a>
@@ -152,7 +164,7 @@ export function DocsArticle({ locale, tree, page }: { locale: DocsLocale; tree: 
         )}
       </article>
       <aside className="docs-toc-col">
-        <DocsToc items={page.toc} label={t.onThisPage} />
+        <DocsToc items={toc} label={t.onThisPage} />
       </aside>
     </div>
   );

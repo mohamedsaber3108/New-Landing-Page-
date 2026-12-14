@@ -20,7 +20,7 @@ export function ThemedHeroGlow({ label }: { label: string }) {
 export type PlanCard = { id: string; name: string; task: string; features: readonly string[]; href: string };
 
 /** M4: monthly / yearly toggle with an animated pill, and the plan cards it controls. */
-export function BillingPlans({ labels, plans }: { labels: { monthly: string; yearly: string; period: string; open: string; todo: string; priceMonthly: string; priceYearly: string; opensNewTab: string }; plans: PlanCard[] }) {
+export function BillingPlans({ labels, plans }: { labels: { monthly: string; yearly: string; period: string; open: string; todo?: string; priceMonthly?: string; priceYearly?: string; opensNewTab: string }; plans: PlanCard[] }) {
   const [period, setPeriod] = useState<"monthly" | "yearly">("yearly");
   return (
     <LazyMotion features={domAnimation} strict>
@@ -38,7 +38,7 @@ export function BillingPlans({ labels, plans }: { labels: { monthly: string; yea
             <h2>{p.name}</h2>
             <p className="mk-muted">{p.task}</p>
             {/* No prices on this site yet: the owner supplies them (shown as TODO, never invented). */}
-            <p className="mk-todo"><Info size={16} aria-hidden="true" /><span><strong>{labels.todo}</strong> {period === "monthly" ? labels.priceMonthly : labels.priceYearly}</span></p>
+            {labels.todo && <p className="mk-todo"><Info size={16} aria-hidden="true" /><span><strong>{labels.todo}</strong> {period === "monthly" ? labels.priceMonthly : labels.priceYearly}</span></p>}
             <ul className="mk-ticks">{p.features.map((f) => <li key={f}><Check size={14} aria-hidden="true" />{f}</li>)}</ul>
             <a className="mk-btn mk-btn-ghost" href={p.href} target="_blank" rel="noopener noreferrer">{labels.open}<span className="sr-only">{labels.opensNewTab}</span></a>
           </GlowCardClient>

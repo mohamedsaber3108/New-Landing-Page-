@@ -116,6 +116,7 @@
 /* TODO placeholder: a clearly marked gap the owner must fill */
 .mk-todo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px dashed var(--mk-border-3);border-radius:var(--mk-r8);background:var(--mk-bg-2);color:var(--mk-text-1);font-size:.9375rem}
 .mk-todo strong{white-space:nowrap}
+.mk-coming-soon{margin:0;font-size:1.125rem;color:var(--mk-text-2)}
 
 @media (prefers-reduced-motion:reduce){
   .mk *,.mk *::before,.mk *::after,.mk-dialog,.mk-dialog-backdrop,.mk-tooltip,.mk-drawer{transition:none!important;animation:none!important}

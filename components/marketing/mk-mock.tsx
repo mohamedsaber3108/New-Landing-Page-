@@ -12,7 +12,8 @@ import type { MkLabels } from "@/lib/marketing/copy";
 
 const ICONS = [BookOpen, BriefcaseBusiness, Blocks, Baby];
 
-export function ProductMock({ t, products }: { t: MkLabels; products: { name: string; task: string }[] }) {
+// Only the four labels it shows reach the browser.
+export function ProductMock({ t, products }: { t: Pick<MkLabels, "mockTitle" | "mockTyped" | "mockStatus" | "mockResult">; products: { name: string; task: string }[] }) {
   const reduce = useReducedMotion();
   const [count, setTyped] = useState(0);
   const typed = reduce ? t.mockTyped.length : count;
