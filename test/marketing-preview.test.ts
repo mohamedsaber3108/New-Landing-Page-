@@ -64,14 +64,20 @@ describe.each(["en", "ar"] as const)("preview pages render (%s)", (locale) => {
     expect(html).not.toMatch(/href="#"/);
     expect(html).not.toMatch(/\$\d|EGP \d|\d+ ?جنيه/); // no invented prices
   });
-  it("pricing shows TODO prices and the comparison table only lists real features", () => {
+  // Outside `npm run dev` TODO notes render nothing (test/no-todo.test.ts covers dev).
+  it("pricing shows no price TODO and the comparison table only lists real features", () => {
     const html = renderToStaticMarkup(createElement(PricingView, { locale }));
-    expect((html.match(/class="mk-todo"/g) ?? []).length).toBe(products.length);
+    expect(html).not.toContain("mk-todo");
     for (const p of products) for (const f of locale === "ar" ? p.arabicFeatures : p.features) expect(html).toContain(f);
   });
-  it("customer stories and the story template are TODO, not invented", () => {
-    expect(renderToStaticMarkup(createElement(CustomersView, { locale }))).toContain("mk-todo");
-    expect(renderToStaticMarkup(createElement(StoryView, { locale }))).toContain("mk-todo");
+  it("customer stories and the story template show only Coming soon, never invented stories", () => {
+    const soon = locale === "ar" ? "قريبًا" : "Coming soon";
+    for (const V of [CustomersView, StoryView]) {
+      const html = renderToStaticMarkup(createElement(V, { locale }));
+      expect(html).toContain(soon);
+      expect(html).not.toContain("mk-story");
+      expect(html).not.toContain("mk-stats");
+    }
   });
 });
 

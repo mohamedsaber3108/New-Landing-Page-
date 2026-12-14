@@ -7,6 +7,8 @@ import { docsMetadata } from "@/lib/docs/meta";
 import { DocsShell } from "@/components/docs/docs-shell";
 import { DocsArticle, DocsHome } from "@/components/docs/docs-views";
 import { SITE_CONTACT } from "@/lib/site-contact";
+import { withoutTodos } from "@/lib/docs/todos.mjs";
+import { headings } from "../scripts/docs-parse.mjs";
 
 describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
   const tree = docsTree(locale);
@@ -45,10 +47,12 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
     for (const p of pages) expect(suggested(tree, p).map((x) => x.slug)).not.toContain(p.slug);
   });
 
-  it("Copy page Markdown starts with the title and summary and keeps every heading", () => {
+  // Copy page is the visitor view: headings of sections that hold only TODO notes are left out.
+  it("Copy page Markdown starts with the title and summary and keeps every visible heading", () => {
     for (const p of pages) {
       expect(p.markdown.startsWith(`# ${p.title}\n\n${p.summary}\n`)).toBe(true);
-      for (const h of p.toc) expect(p.markdown).toContain(`${h.level === 2 ? "##" : "###"} ${h.text}`);
+      for (const h of headings(withoutTodos(p.body))) expect(p.markdown).toContain(`${h.level === 2 ? "##" : "###"} ${h.text}`);
+      expect(p.markdown).not.toMatch(/TODO|مطلوب من المالك/);
       expect(p.markdown).not.toMatch(/<(Callout|Steps|Step|Tabs|Tab|CardGrid|Card|Todo|SupportEmail|SupportAddress)\b/);
     }
   });

@@ -49,7 +49,7 @@ export function readSources() {
   const files = walk(CONTENT).filter((f) => f.endsWith(".mdx") || f.endsWith("_meta.json"));
   const hash = createHash("sha256");
   for (const f of files) hash.update(relative(ROOT, f)).update("\0").update(readFileSync(f)).update("\0");
-  hash.update(readFileSync(join(ROOT, "scripts/build-docs.mjs"))).update(readFileSync(join(ROOT, "lib/site-contact.ts"))).update(readFileSync(join(ROOT, "scripts/docs-parse.mjs"))).update(readFileSync(join(ROOT, "lib/docs/normalize.mjs")));
+  hash.update(readFileSync(join(ROOT, "scripts/build-docs.mjs"))).update(readFileSync(join(ROOT, "lib/site-contact.ts"))).update(readFileSync(join(ROOT, "scripts/docs-parse.mjs"))).update(readFileSync(join(ROOT, "lib/docs/normalize.mjs"))).update(readFileSync(join(ROOT, "lib/docs/todos.mjs")));
   return { files, hash: hash.digest("hex").slice(0, 16) };
 }
 
@@ -97,11 +97,12 @@ export function validate(files) {
 
 async function build(files, hash) {
   const contact = siteContact();
-  const [{ parseBody, headings, bodyText, toMarkdown }, { createHighlighter }, { default: MiniSearch }, norm] = await Promise.all([
+  const [{ parseBody, headings, bodyText, toMarkdown }, { createHighlighter }, { default: MiniSearch }, norm, { withoutTodos }] = await Promise.all([
     import("./docs-parse.mjs"),
     import("shiki"),
     import("minisearch"),
     import("../lib/docs/normalize.mjs"),
+    import("../lib/docs/todos.mjs"),
   ]);
   const langsUsed = new Set(["text"]);
   const highlighter = await createHighlighter({ themes: ["github-light", "github-dark"], langs: ["bash", "json", "ts", "tsx", "js", "html", "css", "md"] });
@@ -130,15 +131,17 @@ async function build(files, hash) {
         order: Number(data.order ?? 999),
         parent: data.parent ?? null,
         updated: data.updated ?? null,
-        markdown: toMarkdown(tree, { title: data.title, summary: data.summary, contact: { email: contact.email, address: contact.address[lang] } }),
+        // Copy page and search use the visitor view: TODO notes and the sections they empty are left out.
+        markdown: toMarkdown(withoutTodos(tree), { title: data.title, summary: data.summary, contact: { email: contact.email, address: contact.address[lang] } }),
         editUrl: EDIT_BASE + relative(ROOT, f),
         toc: headings(tree),
         body: tree,
-        text: bodyText(tree),
+        text: bodyText(withoutTodos(tree)),
+        visibleHeadings: headings(withoutTodos(tree)).map((h) => h.text).join(" "),
       });
     }
     pages.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
-    out.langs[lang] = { sections: meta.sections.map((s, i) => ({ id: s.id, title: s.title, icon: s.icon ?? "book", order: i + 1 })), pages: pages.map((p) => { const c = { ...p }; delete c.text; return c; }) };
+    out.langs[lang] = { sections: meta.sections.map((s, i) => ({ id: s.id, title: s.title, icon: s.icon ?? "book", order: i + 1 })), pages: pages.map((p) => { const c = { ...p }; delete c.text; delete c.visibleHeadings; return c; }) };
 
     const index = new MiniSearch({
       fields: ["title", "headings", "text"],
@@ -148,7 +151,7 @@ async function build(files, hash) {
       searchOptions: { boost: { title: 3, headings: 2 }, prefix: true, fuzzy: 0.15, processTerm: norm.processTerm, tokenize: norm.tokenize },
     });
     const sectionTitle = Object.fromEntries(meta.sections.map((s) => [s.id, s.title]));
-    index.addAll(pages.map((p) => ({ id: p.slug, title: p.title, headings: p.toc.map((t) => t.text).join(" "), text: p.text, section: sectionTitle[p.section] ?? p.section })));
+    index.addAll(pages.map((p) => ({ id: p.slug, title: p.title, headings: p.visibleHeadings, text: p.text, section: sectionTitle[p.section] ?? p.section })));
     mkdirSync(SEARCH_DIR, { recursive: true });
     writeFileSync(join(SEARCH_DIR, `${lang}.json`), JSON.stringify({ hash, index: index.toJSON() }));
   }

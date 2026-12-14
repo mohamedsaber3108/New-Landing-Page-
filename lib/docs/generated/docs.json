@@ -1,5 +1,5 @@
 {
- "hash": "41b4851ea2193fd1",
+ "hash": "063b36a2ec3d34ea",
  "langs": {
   "en": {
    "sections": [
@@ -158,7 +158,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Masar\n\nThe specialist guide in USAM Education.\n\n## Where it works\n\nMasar is the specialist guide inside [USAM Education](/docs/education/education-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Masar.\n",
+     "markdown": "# Masar\n\nThe specialist guide in USAM Education.\n\n## Where it works\n\nMasar is the specialist guide inside [USAM Education](/docs/education/education-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/masar.mdx",
      "toc": [
       {
@@ -1424,7 +1424,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# USAM Languages overview\n\nUSAM Languages has its own site.\n\n## Where to find it\n\nUSAM Languages is at [languages.usamif.com](https://languages.usamif.com/).\n\n## What it offers\n\n> TODO (owner to fill): a description of USAM Languages.\n",
+     "markdown": "# USAM Languages overview\n\nUSAM Languages has its own site.\n\n## Where to find it\n\nUSAM Languages is at [languages.usamif.com](https://languages.usamif.com/).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/languages/languages-overview.mdx",
      "toc": [
       {
@@ -1658,7 +1658,7 @@
      "order": 2,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Rasheed\n\nThe specialist guide in USAM Career.\n\n## Where it works\n\nRasheed is the specialist guide inside [USAM Career](/docs/career/career-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Rasheed.\n",
+     "markdown": "# Rasheed\n\nThe specialist guide in USAM Career.\n\n## Where it works\n\nRasheed is the specialist guide inside [USAM Career](/docs/career/career-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/rasheed.mdx",
      "toc": [
       {
@@ -1736,7 +1736,7 @@
      "order": 2,
      "parent": "career/career-overview",
      "updated": "2026-12-10",
-     "markdown": "# Profile and applications\n\nYour CV and job applications in USAM Career.\n\n## Your CV\n\nA CV and interview practice are among the features listed for USAM Career.\n\n> TODO (owner to fill): how to build and edit a profile.\n\n## Applying for jobs\n\n> TODO (owner to fill): how applications work.\n",
+     "markdown": "# Profile and applications\n\nYour CV and job applications in USAM Career.\n\n## Your CV\n\nA CV and interview practice are among the features listed for USAM Career.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/career/profile-and-applications.mdx",
      "toc": [
       {
@@ -1809,7 +1809,7 @@
      "order": 2,
      "parent": "education/education-overview",
      "updated": "2026-12-10",
-     "markdown": "# Courses\n\nCourses in USAM Education.\n\n## About courses\n\nCourses are one of the features listed for USAM Education, next to practice, simulations, learning paths and certificates.\n\n## Finding a course\n\n> TODO (owner to fill): how to find and start a course.\n\n## Certificates\n\n> TODO (owner to fill): how certificates are earned.\n",
+     "markdown": "# Courses\n\nCourses in USAM Education.\n\n## About courses\n\nCourses are one of the features listed for USAM Education, next to practice, simulations, learning paths and certificates.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/courses.mdx",
      "toc": [
       {
@@ -2047,7 +2047,7 @@
      "order": 2,
      "parent": "freelancing/freelancing-overview",
      "updated": "2026-12-10",
-     "markdown": "# Posting and finding work\n\nWork and talent in USAM Freelancing.\n\n## Finding talent\n\nFind the right talent, service, team, or expert for the outcome you need to reach.\n\n> TODO (owner to fill): how to post a project.\n\n## Finding work\n\n> TODO (owner to fill): how freelancers find and accept work.\n",
+     "markdown": "# Posting and finding work\n\nWork and talent in USAM Freelancing.\n\n## Finding talent\n\nFind the right talent, service, team, or expert for the outcome you need to reach.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/freelancing/posting-and-finding-work.mdx",
      "toc": [
       {
@@ -2120,7 +2120,7 @@
      "order": 2,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Create an account\n\nAccounts are created inside each product.\n\n## Where accounts live\n\nOpen the specialist platform to use its tools. Account, plan, and service conditions are managed there.\n\n## From goal to product\n\n1. **Describe your goal**\n   Use your own words: learning a skill, preparing for an interview, hiring talent, or helping your child learn.\n\n2. **Review a starting point**\n   The guide suggests a product based on your description. You can also browse every product directly.\n\n3. **Continue in the product**\n   Open the specialist platform to use its tools. Account, plan, and service conditions are managed there.\n\n## Sign-up steps per product\n\n> TODO (owner to fill): the sign-up steps and sign-up address for each product.\n",
+     "markdown": "# Create an account\n\nAccounts are created inside each product.\n\n## Where accounts live\n\nOpen the specialist platform to use its tools. Account, plan, and service conditions are managed there.\n\n## From goal to product\n\n1. **Describe your goal**\n   Use your own words: learning a skill, preparing for an interview, hiring talent, or helping your child learn.\n\n2. **Review a starting point**\n   The guide suggests a product based on your description. You can also browse every product directly.\n\n3. **Continue in the product**\n   Open the specialist platform to use its tools. Account, plan, and service conditions are managed there.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/create-an-account.mdx",
      "toc": [
       {
@@ -2341,7 +2341,7 @@
      "order": 2,
      "parent": "kids-and-families/kids-overview",
      "updated": "2026-12-10",
-     "markdown": "# Parent controls\n\nWhat parents can review and choose.\n\n## For parents\n\nReview the activities and product terms together. Choose learning that fits your child's interests and needs.\n\n## Controls in USAM Kids\n\n> TODO (owner to fill): the parent controls USAM Kids offers.\n",
+     "markdown": "# Parent controls\n\nWhat parents can review and choose.\n\n## For parents\n\nReview the activities and product terms together. Choose learning that fits your child's interests and needs.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/kids-and-families/parent-controls.mdx",
      "toc": [
       {
@@ -2561,7 +2561,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Dalel\n\nThe specialist guide in USAM Freelancing.\n\n## Where it works\n\nDalel is the specialist guide inside [USAM Freelancing](/docs/freelancing/freelancing-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Dalel.\n",
+     "markdown": "# Dalel\n\nThe specialist guide in USAM Freelancing.\n\n## Where it works\n\nDalel is the specialist guide inside [USAM Freelancing](/docs/freelancing/freelancing-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/dalel.mdx",
      "toc": [
       {
@@ -2639,7 +2639,7 @@
      "order": 3,
      "parent": "education/education-overview",
      "updated": "2026-12-10",
-     "markdown": "# AI coach\n\nAI feedback in USAM Education.\n\n## What it is\n\nUSAM Education describes AI feedback as part of its courses. Its specialist guide is [Masar](/docs/ai-guides/masar).\n\n## How to use it\n\n> TODO (owner to fill): how learners use the AI coach.\n\n## Your data\n\nSee [AI and data use](/docs/account-and-privacy/ai-and-data-use).\n",
+     "markdown": "# AI coach\n\nAI feedback in USAM Education.\n\n## What it is\n\nUSAM Education describes AI feedback as part of its courses. Its specialist guide is [Masar](/docs/ai-guides/masar).\n\n## Your data\n\nSee [AI and data use](/docs/account-and-privacy/ai-and-data-use).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/ai-coach.mdx",
      "toc": [
       {
@@ -3268,7 +3268,7 @@
      "order": 4,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Azouz\n\nThe specialist guide in USAM Kids.\n\n## Where it works\n\nAzouz is the specialist guide inside [USAM Kids](/docs/kids-and-families/kids-overview).\n\n## What it does\n\n> TODO (owner to fill): a description of Azouz.\n",
+     "markdown": "# Azouz\n\nThe specialist guide in USAM Kids.\n\n## Where it works\n\nAzouz is the specialist guide inside [USAM Kids](/docs/kids-and-families/kids-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/ai-guides/azouz.mdx",
      "toc": [
       {
@@ -3496,7 +3496,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# مسار\n\nالدليل المتخصص في يوزام للتعليم.\n\n## أين يعمل\n\nمسار هو الدليل المتخصص داخل [يوزام للتعليم](/docs/education/education-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف مسار.\n",
+     "markdown": "# مسار\n\nالدليل المتخصص في يوزام للتعليم.\n\n## أين يعمل\n\nمسار هو الدليل المتخصص داخل [يوزام للتعليم](/docs/education/education-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/masar.mdx",
      "toc": [
       {
@@ -4762,7 +4762,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# نظرة عامة على يوزام للغات\n\nليوزام للغات موقع خاص.\n\n## أين تجده\n\nيوزام للغات موجود على [languages.usamif.com](https://languages.usamif.com/).\n\n## ماذا يقدم\n\n> TODO (owner to fill): وصف يوزام للغات.\n",
+     "markdown": "# نظرة عامة على يوزام للغات\n\nليوزام للغات موقع خاص.\n\n## أين تجده\n\nيوزام للغات موجود على [languages.usamif.com](https://languages.usamif.com/).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/languages/languages-overview.mdx",
      "toc": [
       {
@@ -4996,7 +4996,7 @@
      "order": 2,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# رشيد\n\nالدليل المتخصص في يوزام للمسار المهني.\n\n## أين يعمل\n\nرشيد هو الدليل المتخصص داخل [يوزام للمسار المهني](/docs/career/career-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف رشيد.\n",
+     "markdown": "# رشيد\n\nالدليل المتخصص في يوزام للمسار المهني.\n\n## أين يعمل\n\nرشيد هو الدليل المتخصص داخل [يوزام للمسار المهني](/docs/career/career-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/rasheed.mdx",
      "toc": [
       {
@@ -5074,7 +5074,7 @@
      "order": 2,
      "parent": "career/career-overview",
      "updated": "2026-12-10",
-     "markdown": "# الملف الشخصي والتقديم\n\nسيرتك الذاتية وطلبات التوظيف في يوزام للمسار المهني.\n\n## سيرتك الذاتية\n\nالسيرة الذاتية وتدريب المقابلات من المزايا المذكورة ليوزام للمسار المهني.\n\n> TODO (owner to fill): طريقة إنشاء الملف الشخصي وتعديله.\n\n## التقديم على الوظائف\n\n> TODO (owner to fill): طريقة عمل التقديم.\n",
+     "markdown": "# الملف الشخصي والتقديم\n\nسيرتك الذاتية وطلبات التوظيف في يوزام للمسار المهني.\n\n## سيرتك الذاتية\n\nالسيرة الذاتية وتدريب المقابلات من المزايا المذكورة ليوزام للمسار المهني.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/career/profile-and-applications.mdx",
      "toc": [
       {
@@ -5147,7 +5147,7 @@
      "order": 2,
      "parent": "education/education-overview",
      "updated": "2026-12-10",
-     "markdown": "# الدورات\n\nالدورات في يوزام للتعليم.\n\n## عن الدورات\n\nالدورات من المزايا المذكورة ليوزام للتعليم، مع الممارسة والمحاكاة ومسارات التعلم والشهادات.\n\n## العثور على دورة\n\n> TODO (owner to fill): طريقة العثور على دورة وبدئها.\n\n## الشهادات\n\n> TODO (owner to fill): طريقة الحصول على الشهادات.\n",
+     "markdown": "# الدورات\n\nالدورات في يوزام للتعليم.\n\n## عن الدورات\n\nالدورات من المزايا المذكورة ليوزام للتعليم، مع الممارسة والمحاكاة ومسارات التعلم والشهادات.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/courses.mdx",
      "toc": [
       {
@@ -5385,7 +5385,7 @@
      "order": 2,
      "parent": "freelancing/freelancing-overview",
      "updated": "2026-12-10",
-     "markdown": "# نشر الأعمال والعثور عليها\n\nالأعمال والمواهب في يوزام للعمل الحر.\n\n## العثور على موهبة\n\nاعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها.\n\n> TODO (owner to fill): طريقة نشر مشروع.\n\n## العثور على عمل\n\n> TODO (owner to fill): طريقة عثور المستقلين على الأعمال وقبولها.\n",
+     "markdown": "# نشر الأعمال والعثور عليها\n\nالأعمال والمواهب في يوزام للعمل الحر.\n\n## العثور على موهبة\n\nاعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/freelancing/posting-and-finding-work.mdx",
      "toc": [
       {
@@ -5458,7 +5458,7 @@
      "order": 2,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# إنشاء حساب\n\nتُنشأ الحسابات داخل كل منتج.\n\n## أين توجد الحسابات\n\nافتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها.\n\n## من الهدف إلى المنتج\n\n1. **صف هدفك**\n   اكتب بكلماتك: تعلم مهارة، أو الاستعداد لمقابلة، أو توظيف موهبة، أو مساعدة طفلك على التعلم.\n\n2. **راجع نقطة البداية**\n   يقترح الدليل منتجًا بناءً على وصفك، ويمكنك أيضًا استعراض جميع المنتجات مباشرة.\n\n3. **أكمل داخل المنتج**\n   افتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها.\n\n## خطوات التسجيل لكل منتج\n\n> TODO (owner to fill): خطوات التسجيل ورابط التسجيل لكل منتج.\n",
+     "markdown": "# إنشاء حساب\n\nتُنشأ الحسابات داخل كل منتج.\n\n## أين توجد الحسابات\n\nافتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها.\n\n## من الهدف إلى المنتج\n\n1. **صف هدفك**\n   اكتب بكلماتك: تعلم مهارة، أو الاستعداد لمقابلة، أو توظيف موهبة، أو مساعدة طفلك على التعلم.\n\n2. **راجع نقطة البداية**\n   يقترح الدليل منتجًا بناءً على وصفك، ويمكنك أيضًا استعراض جميع المنتجات مباشرة.\n\n3. **أكمل داخل المنتج**\n   افتح المنصة المتخصصة لاستخدام أدواتها. تُدار الحسابات والخطط وشروط الخدمة داخلها.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/create-an-account.mdx",
      "toc": [
       {
@@ -5679,7 +5679,7 @@
      "order": 2,
      "parent": "kids-and-families/kids-overview",
      "updated": "2026-12-10",
-     "markdown": "# أدوات أولياء الأمور\n\nما يمكن لأولياء الأمور مراجعته واختياره.\n\n## لأولياء الأمور\n\nراجعوا الأنشطة وشروط المنتج معًا، واختاروا تعلمًا يناسب اهتمامات الطفل واحتياجاته.\n\n## الأدوات داخل يوزام للأطفال\n\n> TODO (owner to fill): أدوات أولياء الأمور التي يقدمها يوزام للأطفال.\n",
+     "markdown": "# أدوات أولياء الأمور\n\nما يمكن لأولياء الأمور مراجعته واختياره.\n\n## لأولياء الأمور\n\nراجعوا الأنشطة وشروط المنتج معًا، واختاروا تعلمًا يناسب اهتمامات الطفل واحتياجاته.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/kids-and-families/parent-controls.mdx",
      "toc": [
       {
@@ -5899,7 +5899,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# دليل\n\nالدليل المتخصص في يوزام للعمل الحر.\n\n## أين يعمل\n\nدليل هو الدليل المتخصص داخل [يوزام للعمل الحر](/docs/freelancing/freelancing-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف دليل.\n",
+     "markdown": "# دليل\n\nالدليل المتخصص في يوزام للعمل الحر.\n\n## أين يعمل\n\nدليل هو الدليل المتخصص داخل [يوزام للعمل الحر](/docs/freelancing/freelancing-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/dalel.mdx",
      "toc": [
       {
@@ -5977,7 +5977,7 @@
      "order": 3,
      "parent": "education/education-overview",
      "updated": "2026-12-10",
-     "markdown": "# المدرب الذكي\n\nالتغذية الراجعة بالذكاء الاصطناعي في يوزام للتعليم.\n\n## ما هو\n\nيذكر يوزام للتعليم التغذية الراجعة بالذكاء الاصطناعي ضمن دوراته. ودليله المتخصص هو [مسار](/docs/ai-guides/masar).\n\n## طريقة الاستخدام\n\n> TODO (owner to fill): طريقة استخدام المتعلمين للمدرب الذكي.\n\n## بياناتك\n\nراجع [الذكاء الاصطناعي واستخدام البيانات](/docs/account-and-privacy/ai-and-data-use).\n",
+     "markdown": "# المدرب الذكي\n\nالتغذية الراجعة بالذكاء الاصطناعي في يوزام للتعليم.\n\n## ما هو\n\nيذكر يوزام للتعليم التغذية الراجعة بالذكاء الاصطناعي ضمن دوراته. ودليله المتخصص هو [مسار](/docs/ai-guides/masar).\n\n## بياناتك\n\nراجع [الذكاء الاصطناعي واستخدام البيانات](/docs/account-and-privacy/ai-and-data-use).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/ai-coach.mdx",
      "toc": [
       {
@@ -6606,7 +6606,7 @@
      "order": 4,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# عزوز\n\nالدليل المتخصص في يوزام للأطفال.\n\n## أين يعمل\n\nعزوز هو الدليل المتخصص داخل [يوزام للأطفال](/docs/kids-and-families/kids-overview).\n\n## ماذا يفعل\n\n> TODO (owner to fill): وصف عزوز.\n",
+     "markdown": "# عزوز\n\nالدليل المتخصص في يوزام للأطفال.\n\n## أين يعمل\n\nعزوز هو الدليل المتخصص داخل [يوزام للأطفال](/docs/kids-and-families/kids-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/ai-guides/azouz.mdx",
      "toc": [
       {
