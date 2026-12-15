@@ -675,3 +675,23 @@ export const siteFlags = sqliteTable(
   },
   (table) => [uniqueIndex("site_flags_key_uq").on(table.key)],
 );
+
+/**
+ * R14c (migration 0013): editable page text. One row per key, language and
+ * state ("draft" or "published"). Today the only key is "faq". No published
+ * row = the built-in text in lib/copy is shown. Drafts are never public.
+ */
+export const contentEntries = sqliteTable(
+  "content_entries",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    locale: text("locale").notNull(),
+    state: text("state").notNull(),
+    // Serialized text: for "faq", [{ title, body }] in the built-in order.
+    content: text("content").notNull(),
+    updatedBy: text("updated_by"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("content_entries_key_locale_state_uq").on(table.key, table.locale, table.state)],
+);

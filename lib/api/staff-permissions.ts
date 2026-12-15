@@ -38,6 +38,11 @@ export const PERMISSIONS = [
   // changing one needs step-up and a reason (ADMIN.md s.5: a flag off for everyone).
   "flags:view",
   "flags:manage",
+  // R14c: editable page text (today the FAQ). Admin views and saves drafts;
+  // publishing (or resetting to the built-in text) is Super Admin only, with step-up.
+  "pages:view",
+  "pages:edit-draft",
+  "pages:publish",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -64,6 +69,8 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     "overview:view",
     "health:view",
     "leads:export",
+    "pages:view",
+    "pages:edit-draft",
   ],
   // ADMIN.md s.2: view, assign, change status of leads. Nothing else.
   lead_inbox_agent: ["leads:view", "leads:assign", "leads:update-status", "overview:view"],
@@ -81,7 +88,7 @@ export function mfaRequired(role: string): boolean {
  * STEP_UP_MS, enforced in authorizeAdmin(). Policy publish, staff changes and
  * the leads export are here; add key/flag changes when their routes land.
  */
-export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage", "leads:export", "flags:manage"];
+export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage", "leads:export", "flags:manage", "pages:publish"];
 export const STEP_UP_MS = 5 * 60_000;
 
 /**
@@ -89,7 +96,7 @@ export const STEP_UP_MS = 5 * 60_000;
  * after) BEFORE acting, via auditSensitive(): authorizeAdmin() then skips its
  * generic row and refuses at once when the log cannot be written. No step-up.
  */
-export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status", "leads:assign", "privacy_requests:answer", "outbox:retry", "policies:edit-draft"];
+export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status", "leads:assign", "privacy_requests:answer", "outbox:retry", "policies:edit-draft", "pages:edit-draft"];
 
 export function roleHas(role: string, permission: Permission): boolean {
   return (ROLE_PERMISSIONS as Record<string, readonly Permission[] | undefined>)[role]?.includes(permission) ?? false;
@@ -122,6 +129,11 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/audit": "audit:view",
   "GET /api/v1/admin/overview": "overview:view",
   "GET /api/v1/admin/health": "health:view",
+  // R14c: FAQ text (draft and publish).
+  "GET /api/v1/admin/content/faq": "pages:view",
+  "PUT /api/v1/admin/content/faq": "pages:edit-draft",
+  "DELETE /api/v1/admin/content/faq": "pages:edit-draft",
+  "POST /api/v1/admin/content/faq": "pages:publish",
   // R14a: site switches.
   "GET /api/v1/admin/flags": "flags:view",
   "PATCH /api/v1/admin/flags": "flags:manage",

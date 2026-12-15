@@ -26,6 +26,7 @@ import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
 import { AdminFlags } from "./admin-flags";
 import { AdminProducts } from "./admin-products";
+import { AdminFaqEditor } from "./admin-faq-editor";
 import { AdminStaff } from "./admin-staff";
 import { AdminDialog } from "./ui/admin-dialog";
 import { AdminButton } from "./ui/admin-button";
@@ -530,7 +531,10 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 : section === "outbox" && user.permissions.includes("outbox:view")
                 ? <AdminOutbox t={t} locale={locale} canRetry={user.permissions.includes("outbox:retry")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "policies" && user.permissions.includes("policies:view")
-                ? <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <>
+                  <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+                  {user.permissions.includes("pages:view") && <AdminFaqEditor t={t} locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
+                </>
                 : section === "health" && user.permissions.includes("health:view")
                 ? <>
                   <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />

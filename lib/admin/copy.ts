@@ -267,6 +267,9 @@ const en: AdminCopy = {
       "leads:export": "Leads exported to a CSV file",
       "flags:view": "Site switches viewed",
       "flags:manage": "Site switch changed",
+      "pages:view": "Page text viewed",
+      "pages:edit-draft": "Page text draft saved or discarded",
+      "pages:publish": "Page text published or reset",
     },
   },
   privacy: {
@@ -560,6 +563,9 @@ const en: AdminCopy = {
     "leads:export": "Export leads as a CSV file",
     "flags:view": "See the site switches",
     "flags:manage": "Change a site switch",
+    "pages:view": "See page text drafts",
+    "pages:edit-draft": "Edit page text as a draft",
+    "pages:publish": "Publish page text",
   },
 };
 
@@ -706,6 +712,9 @@ const ar: AdminCopy = {
       "leads:export": "تصدير العملاء المحتملين إلى ملف CSV",
       "flags:view": "عرض مفاتيح الموقع",
       "flags:manage": "تغيير مفتاح في الموقع",
+      "pages:view": "عرض نصوص الصفحات",
+      "pages:edit-draft": "حفظ مسودة نص صفحة أو حذفها",
+      "pages:publish": "نشر نص صفحة أو إعادته",
     },
   },
   privacy: {
@@ -999,6 +1008,9 @@ const ar: AdminCopy = {
     "leads:export": "تصدير العملاء المحتملين كملف CSV",
     "flags:view": "عرض مفاتيح الموقع",
     "flags:manage": "تغيير مفتاح في الموقع",
+    "pages:view": "عرض مسودات نصوص الصفحات",
+    "pages:edit-draft": "تعديل نصوص الصفحات كمسودة",
+    "pages:publish": "نشر نصوص الصفحات",
   },
 };
 

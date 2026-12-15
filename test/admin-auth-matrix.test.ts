@@ -49,6 +49,8 @@ import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
+import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import { siteCopy } from "@/lib/copy";
 import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
@@ -88,6 +90,10 @@ const CASES: Case[] = [
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "outbox/retry", method: "POST", handler: outboxRetryRoute.POST, body: () => ({ id: 501 }) },
   { route: "policies/draft", method: "GET", handler: policyDraftRoute.GET, url: "/api/v1/admin/policies/draft?type=terms&locale=en" },
+  { route: "content/faq", method: "GET", handler: faqContentRoute.GET, url: "/api/v1/admin/content/faq?locale=en" },
+  { route: "content/faq", method: "PUT", handler: faqContentRoute.PUT, body: () => ({ locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "matrix check" }) },
+  { route: "content/faq", method: "DELETE", handler: faqContentRoute.DELETE, body: () => ({ locale: "en", reason: "matrix check" }) },
+  { route: "content/faq", method: "POST", handler: faqContentRoute.POST, body: () => ({ locale: "en", action: "reset", reason: "matrix check" }) },
   { route: "flags", method: "GET", handler: flagsRoute.GET },
   { route: "flags", method: "PATCH", handler: flagsRoute.PATCH, body: () => ({ key: "pwa_install", enabled: false, reason: "matrix check" }) },
   {

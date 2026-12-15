@@ -713,3 +713,34 @@ test("admin: product registry lists every product with its check date; Admin has
   await noSerious(page, "product registry");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R14c: FAQ text editor (browser only, admin API mocked; routes in test/faq-content.test.ts).
+test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no serious axe", async ({ page }) => {
+  const builtIn = [{ title: "Where should I start?", body: "Choose Explore." }, { title: "Second?", body: "Answer two." }];
+  let draft = null;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["policies:view", "pages:view", "pages:edit-draft", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/content/faq" && req.method() === "GET") return json(200, { data: { locale: "en", builtIn, published: null, draft: draft ? { items: draft, updatedBy: "staff:2", updatedAt: "2026-12-15" } : null } });
+    if (p === "/api/v1/admin/content/faq" && req.method() === "PUT") { const b = req.postDataJSON(); sent.push(b); draft = b.items; return json(200, { data: { saved: true } }); }
+    if (p === "/api/v1/admin/policies") return json(200, { data: { policies: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Policies" }).first().click();
+  const ed = page.locator(".admin-faq-editor");
+  await expect(ed.getByLabel("Question 1")).toHaveValue("Where should I start?");
+  await ed.getByLabel("Answer 1").fill("Start with Explore, or ask the guide.");
+  await ed.getByLabel(/Reason for this change/).fill("clearer first answer");
+  await ed.getByRole("button", { name: "Save draft" }).click();
+  await expect(ed.locator(".admin-status")).toHaveText("Draft saved. It is not live.");
+  expect(sent).toEqual([{ locale: "en", items: [{ title: "Where should I start?", body: "Start with Explore, or ask the guide." }, builtIn[1]], reason: "clearer first answer" }]);
+  await expect(ed.getByText("Showing the saved draft. It is not live.")).toBeVisible();
+  await expect(ed.getByRole("button", { name: "Publish draft" })).toHaveCount(0);
+  await noSerious(page, "faq editor");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
