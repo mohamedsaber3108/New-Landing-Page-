@@ -1,0 +1,80 @@
+# PROGRESS (landing, usamif.com)
+
+Integration branch: `landing/chore-overnight-integration` (one PR to main; the owner merges it).
+Live on the server: PR 102 (checked 2026-12-15). Main: b6f173b (PR 103, not deployed yet).
+Sources: this chat, `docs/closeout/REMAINING.md` (R-items), `.usam-ops/plan/PRS.md` rows.
+
+Legend: ✅ done (merged or on the integration branch, build + lint + tests pass, checked) · 🟡 in progress · ❌ not started · ⛔ blocked (needs the owner or an outside party)
+
+## Overall
+
+- Tasks from this chat: see section A.
+- Backlog (REMAINING.md): see section B.
+- Overall % is recounted after every task (section C).
+
+## A. Tasks from this chat
+
+| # | Task | Status | Proof |
+|---|---|---|---|
+| C1 | X0 Linear docs and footer report | ✅ | report in chat |
+| C2 | F0 inventory and decisions | ✅ | chat |
+| C3 | Footer, PWA, USAM Languages (PR 96) | ✅ | live |
+| C4 | Social links LinkedIn, Facebook, Instagram | ✅ | live footer |
+| C5 | F2 corrections (spelling, 768 px, install button, offline, CSP proof) | ✅ | PR 96, live |
+| C6 | Remove crew folder, Arabic name | ✅ | PR 96 |
+| C7 | Arabic brand spelling يوزام everywhere | ✅ | 98 lines in 17 files, live |
+| C8 | D0 Docs report | ✅ | chat |
+| C9 | Docs shell (PR 97) | ✅ | live /docs |
+| C10 | D2 to D6: content build, pages, search, footer and sitemap, audit | ✅ | live |
+| C11 | M0 to M5 preview pages (PR 98) | ✅ | built, then removed by decision (C16) |
+| C12 | Hide TODO text outside dev (PR 99, 100) | ✅ | live, e2e no-todo |
+| C13 | Docs content v2, Communities, Daleel, prices (PR 101) | ✅ | live, 55 pages per language |
+| C14 | Docs Sign up and Learn links (PR 102) | ✅ | live |
+| C15 | Prices for Edu, Jobs, Kids | ✅ | no published prices: link to each pricing page (decision) |
+| C16 | Preview pages: final decision (removed, 404) | ✅ | live |
+| C17 | 16 audit docs under docs/ | ✅ | PR 102 |
+| C18 | SEO: metadata in head, own title per page | ✅ | live, Lighthouse SEO 100 |
+| C19 | CSP enforce | ✅ | live header is content-security-policy (not report-only) |
+| C20 | Arabic Docs mobile score 90 | 🟡 | PR 103 merged (font preloads removed, A/B mean 80.5 to 84.3); waits for deploy and a live re-measure |
+| C21 | Pricing page wording matches the price cards | 🟡 | PR 103 merged, waits for deploy |
+| C22 | Server reboot | ⛔ | only the owner can run it (steps in Deploy commands) |
+
+## B. Backlog from docs/closeout/REMAINING.md
+
+| # | Task | Status | Note |
+|---|---|---|---|
+| R3 | Owner browser checks (admin tabs, Super Admin MFA sign-in, canonicals) | ⛔ | owner check |
+| R4 | CSP enforce | ✅ | live |
+| R7 | Smoke and screenshot tests (PR 90) | ✅ | merged |
+| R8-R11 | Superseded branches | ✅ | content already in main, nothing left |
+| R12 | Leads: assignee | ❌ | next |
+| R13a | Privacy requests: write actions in the admin screen | ❌ | API exists (PATCH); screen is read-only |
+| R13b | Outbox: retry a failed or dead event | ❌ | |
+| R13c | Policy text editing | ❌ | |
+| R14 | Landing CMS, feature registry, product registry | ❌ | large |
+| R15 | MFA key rotation tool | ❌ | |
+| R16 | Second approver for sensitive actions | ⛔ | rule: only when staff count passes 3 |
+| R17 | vitest 2 to 5 (dev only); vinext beta.5 to 1.4 (runtime) | ❌ / ⛔ | runtime bump needs the owner (state-copy test first) |
+| R18 | Retire the shared admin token | ❌ | build a switch, owner picks the date |
+| R19 | Goal hand-off level and hours fields | ✅ | decision: not sent (owner may change) |
+| R20 | Review lows (og:url fixed in PR 102; others open) | 🟡 | |
+| R21 | Stale plan rows | ❌ | records only |
+| R22-R31, R33 | Runtime advisories, branch protection, backups and staging, off-server copies, legal sign-off, SSO, email provider, AI spend, product APIs, wallet, acceptance list | ⛔ | need access, money, counsel or other teams |
+| R34 | Account and pricing facts per product | 🟡 | Freelancing, Languages, Communities published; Edu, Jobs, Kids have none |
+| R35-R37, R39, R41-R45 | Owner decisions (AI label, waitlist, colours, claim numbers, copy email, nav 3b, roles, Daleel provider, domains) | ⛔ | defaults in place, listed under Needs from me |
+
+## C. Count
+
+Recounted after each task.
+
+## Needs from me
+
+(filled as tasks finish)
+
+## Decisions I made
+
+- Each task on its own `landing/<type>-<name>` branch, merged into `landing/chore-overnight-integration` after build, lint and tests pass. One PR from it to main; the owner merges it. Nothing is deployed by me.
+
+## Deploy commands
+
+(added when a milestone is finished)
