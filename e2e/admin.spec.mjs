@@ -209,7 +209,8 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   // Status change (audited write): received -> triaged, shown on the card and in the audit log.
   await card.getByLabel("Change status").selectOption("triaged");
   await card.getByRole("button", { name: "Save status" }).click();
-  await expect(card.locator(".admin-lead-note")).toContainText("status is now Triaged");
+  // Two forms per card since ADM-06 (status, assignee): read the status form's own line.
+  await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toContainText("status is now Triaged");
   await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
   // Read the log the way the admin page does (same-origin fetch with the session
   // cookie); the separate request context got a 401 in CI.
@@ -288,7 +289,12 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(prqCard).toContainText("Identity not checked yet");
   await prqCard.getByRole("button", { name: "Show message" }).click();
   await expect(prqCard.locator(".admin-lead-message")).toHaveText("Please show me my data (e2e).");
-  await expect(page.locator(".admin-privacy select")).toHaveCount(1);
+  // R13a: an admin can now work on a request: one filter menu plus the card's own form.
+  await expect(page.locator(".admin-privacy .admin-filters select")).toHaveCount(1);
+  await expect(prqCard.getByLabel("Move to")).toBeVisible();
+  await expect(prqCard.getByLabel("Identity checked")).not.toBeChecked();
+  const smallPrivacy = await page.evaluate(() => [...document.querySelectorAll(".admin-privacy button,.admin-privacy input,.admin-privacy select")].filter((el) => el.getBoundingClientRect().height < 24).length);
+  expect(smallPrivacy).toBe(0);
   expect(page.url()).not.toContain("e2e.privacy");
   await noSerious(page, "privacy requests");
 

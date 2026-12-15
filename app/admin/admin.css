@@ -142,3 +142,12 @@
 @keyframes admin-toast-in{from{transform:translateY(var(--usam-motion-distance-rise,8px))}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.admin-toast{animation:none}}
 @media (prefers-color-scheme:dark){.admin-app .admin-toast{box-shadow:none}.admin-app .admin-toast-error{border-inline-start-color:#ffb4a8}}
+
+/* R13a: privacy request work form. Controls use the same 44px height as the lead forms;
+   the identity checkbox is 24px (WCAG 2.5.8 target size). */
+.admin-privacy-work{margin-block-start:12px;padding-block-start:10px;border-block-start:1px solid var(--line)}
+.admin-privacy-work h4{margin:0 0 6px;font-size:.95rem}
+.admin-privacy-work label{font-weight:700}
+.admin-privacy-work select,.admin-privacy-work input[type="text"],.admin-privacy-work textarea{min-block-size:44px;padding-inline:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit;font-weight:400}
+.admin-privacy-work textarea{inline-size:min(100%,560px);padding-block:8px}
+.admin-privacy-work input[type="checkbox"]{inline-size:24px;block-size:24px;vertical-align:middle;accent-color:var(--accent)}
