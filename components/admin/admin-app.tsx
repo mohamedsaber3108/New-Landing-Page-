@@ -513,7 +513,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
               {section === "audit" && user.permissions.includes("audit:view")
                 ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "privacy" && user.permissions.includes("privacy_requests:view")
-                ? <AdminPrivacy t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminPrivacy t={t} locale={locale} canAnswer={user.permissions.includes("privacy_requests:answer")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "consent" && user.permissions.includes("consent:view")
                 ? <AdminConsent t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "outbox" && user.permissions.includes("outbox:view")

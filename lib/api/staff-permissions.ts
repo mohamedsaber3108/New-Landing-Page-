@@ -85,7 +85,7 @@ export const STEP_UP_MS = 5 * 60_000;
  * after) BEFORE acting, via auditSensitive(): authorizeAdmin() then skips its
  * generic row and refuses at once when the log cannot be written. No step-up.
  */
-export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status", "leads:assign"];
+export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status", "leads:assign", "privacy_requests:answer"];
 
 export function roleHas(role: string, permission: Permission): boolean {
   return (ROLE_PERMISSIONS as Record<string, readonly Permission[] | undefined>)[role]?.includes(permission) ?? false;
