@@ -5,9 +5,10 @@ import { DocsArticle } from "@/components/docs/docs-views";
 import { breadcrumb, docsTree, findPage, navTree } from "@/lib/docs/nav";
 import { docsMetadata } from "@/lib/docs/meta";
 import { requestLocale } from "@/lib/request-locale";
-import { DocsFontPreloads } from "@/lib/docs/fonts";
 import "@/components/docs/docs.css";
 
+// No Arabic font preloads: they downloaded 97 KB before the CSS and held back the first paint
+// (docs/SEO_AND_PERFORMANCE_AUDIT.md). Fonts still load from app/fonts.css with font-display: swap.
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string[] }> };
@@ -27,11 +28,8 @@ export default async function DocsArticlePage({ params }: Params) {
   const page = findPage(tree, slug.join("/"));
   if (!page) notFound();
   return (
-    <>
-    <DocsFontPreloads locale={locale} />
     <DocsShell locale={locale} tree={navTree(tree)} currentSlug={page.slug} crumbs={breadcrumb(tree, page)} markdown={page.markdown}>
       <DocsArticle locale={locale} tree={tree} page={page} />
     </DocsShell>
-    </>
   );
 }
