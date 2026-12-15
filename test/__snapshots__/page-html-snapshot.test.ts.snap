@@ -44,8 +44,8 @@ exports[`server HTML (ar) > /ecosystem 1`] = `
 
 exports[`server HTML (ar) > /explore 1`] = `
 {
-  "bytes": 37574,
-  "sha256": "37a5f3a0ec86ee957cee6da89b8ef28bf35841e19e43b3cf9455e8ed1d96ac84",
+  "bytes": 37590,
+  "sha256": "26142e82dc40e63afbdb6c2f29adbb3a37d74d78e54c330e3b0c1aa11d76cf6e",
 }
 `;
 
@@ -226,8 +226,8 @@ exports[`server HTML (en) > /ecosystem 1`] = `
 
 exports[`server HTML (en) > /explore 1`] = `
 {
-  "bytes": 37869,
-  "sha256": "1c21500ed194f310428f92be16a4b5c8b8fbeec566ea33c73b6f172dabcf3c05",
+  "bytes": 37885,
+  "sha256": "4cc8f1c98a9f568facdd3dd80408d3590697e881a681b9d63e65f4ff8c4d7182",
 }
 `;
 
