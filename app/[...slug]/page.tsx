@@ -5,6 +5,17 @@ import { notFound, redirect } from "next/navigation";
 import { requestLocale } from "@/lib/request-locale";
 import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
+import { builtInFaq, publicFaq } from "@/lib/content/faq";
+
+/** Published FAQ text per language, only where it differs from the built-in text. */
+async function publishedFaqOverride() {
+  const out: { en?: { title: string; body: string }[]; ar?: { title: string; body: string }[] } = {};
+  for (const l of ["en", "ar"] as const) {
+    const items = await publicFaq(l);
+    if (JSON.stringify(items) !== JSON.stringify(builtInFaq(l))) out[l] = items;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 // Rendered per request: <html lang dir> and the text depend on the locale cookie.
 export const dynamic = "force-dynamic";
@@ -23,5 +34,8 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   if (slug.length === 1 && slug[0] === "for-business") redirect("/for-enterprises");
   if (slug.length !== 1 || !Object.hasOwn(routes, slug[0])) notFound(); // own keys only, never constructor or __proto__
-  return <USAMSite kind="info" slug={slug[0]} initialLocale={await requestLocale()} />;
+  // R14c: the FAQ page shows the published text (both languages, so a language switch
+  // keeps it); without a published row the built-in text in lib/copy is used.
+  const faq = slug[0] === "faq" ? await publishedFaqOverride() : undefined;
+  return <USAMSite kind="info" slug={slug[0]} initialLocale={await requestLocale()} faq={faq} />;
 }

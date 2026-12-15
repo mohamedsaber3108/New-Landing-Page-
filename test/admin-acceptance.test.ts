@@ -43,6 +43,7 @@ import * as outboxProcessRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
+import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { ListStatus } from "@/components/admin/admin-state";
@@ -75,10 +76,11 @@ const READS: Read[] = [
   { name: "health", key: "GET /api/v1/admin/health", path: "/api/v1/admin/health", handler: healthRoute.GET },
   { name: "staff", key: "GET /api/v1/admin/staff", path: "/api/v1/admin/staff", handler: staffRoute.GET },
   { name: "flags", key: "GET /api/v1/admin/flags", path: "/api/v1/admin/flags", handler: flagsRoute.GET },
+  { name: "faq text", key: "GET /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq?locale=en", handler: faqContentRoute.GET },
 ];
 // Written out on purpose (independent of roleHas); S-01 also checks it against staff-permissions.
 const DENIED: Record<string, string[]> = {
-  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags"],
+  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text"],
   admin: ["staff", "flags"],
   super_admin: [],
 };
@@ -185,6 +187,9 @@ const WRITES: Write[] = [
   { name: "privacy PATCH", key: "PATCH /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", method: "PATCH", handler: privacyRoute.PATCH },
   { name: "outbox process", key: "POST /api/v1/admin/outbox/process", path: "/api/v1/admin/outbox/process", method: "POST", handler: outboxProcessRoute.POST },
   { name: "outbox retry", key: "POST /api/v1/admin/outbox/retry", path: "/api/v1/admin/outbox/retry", method: "POST", handler: outboxRetryRoute.POST },
+  { name: "faq save", key: "PUT /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "PUT", handler: faqContentRoute.PUT },
+  { name: "faq discard", key: "DELETE /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "DELETE", handler: faqContentRoute.DELETE },
+  { name: "faq publish", key: "POST /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "POST", handler: faqContentRoute.POST },
   { name: "flags change", key: "PATCH /api/v1/admin/flags", path: "/api/v1/admin/flags", method: "PATCH", handler: flagsRoute.PATCH },
   { name: "policy draft save", key: "PUT /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "PUT", handler: policyDraftRoute.PUT },
   { name: "policy draft discard", key: "DELETE /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "DELETE", handler: policyDraftRoute.DELETE },
