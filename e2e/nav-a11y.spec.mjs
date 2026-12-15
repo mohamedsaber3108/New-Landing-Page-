@@ -215,3 +215,28 @@ for (const locale of LOCALES) {
     });
   }
 }
+
+// R20 (PR 79 lows): the phone menu closes when focus leaves the header; the current
+// page link is marked visibly; the skip link lands main below the sticky header.
+test("phone menu closes on focus-out; current page is underlined; skip target clears the header", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(baseURL + "/about");
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".menu-button");
+      return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+    });
+    await page.locator(".menu-button").click();
+    await expect(page.locator("#mobile-nav")).toBeVisible();
+    await page.locator("#main-content a, #main-content button").first().focus();
+    await expect(page.locator("#mobile-nav")).toHaveCount(0);
+    await page.locator(".menu-button").click();
+    const current = page.locator('#mobile-nav a[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    expect(await current.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");
+    expect(await page.locator("#main-content").evaluate((el) => getComputedStyle(el).scrollMarginTop)).toBe("96px");
+  } finally {
+    await context.close();
+  }
+});
