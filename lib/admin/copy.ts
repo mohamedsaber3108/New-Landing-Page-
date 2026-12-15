@@ -47,6 +47,8 @@ export type AdminCopy = {
     empty: string; more: string; count: (n: number) => string; received: string; reference: string; type: string; from: string; email: string;
     related: string; language: string; message: string; showMessage: string; hideMessage: string;
     verified: string; notVerified: string; readOnly: string;
+    work: string; keepStatus: string; nextStatus: string; identityChecked: string; assignedTo: string; note: string;
+    save: string; saving: string; saved: (reference: string) => string; conflict: string; saveFailed: string; gate: string; noChange: string;
     statuses: Record<"received" | "identity_verification" | "in_review" | "action_in_progress" | "completed" | "rejected", string>;
     types: Record<"access" | "correction" | "deletion" | "withdraw-consent" | "question", string>;
     languages: Record<"en" | "ar", string>;
@@ -280,7 +282,20 @@ const en: AdminCopy = {
     hideMessage: "Hide message",
     verified: "Identity checked",
     notVerified: "Identity not checked yet",
-    readOnly: "Changing a request comes in a later step.",
+    readOnly: "Your role can read requests but not change them.",
+    work: "Work on this request",
+    keepStatus: "Keep the current status",
+    nextStatus: "Move to",
+    identityChecked: "Identity checked",
+    assignedTo: "Set who handles it (replaces the saved name; not shown in this list)",
+    note: "New staff note, replaces the saved one (not sent to the person, not shown in this list)",
+    save: "Save",
+    saving: "Saving…",
+    saved: (ref) => `${ref}: saved.`,
+    conflict: "This change is not allowed now, or someone changed the request meanwhile. Show the list again, then retry.",
+    saveFailed: "The change could not be saved.",
+    gate: "Access, correction and deletion requests need the identity check before they can be actioned or completed.",
+    noChange: "Nothing to save.",
     statuses: { received: "Received", identity_verification: "Checking identity", in_review: "In review", action_in_progress: "Action in progress", completed: "Completed", rejected: "Rejected" },
     types: { access: "See my data", correction: "Correct my data", deletion: "Delete my data", "withdraw-consent": "Withdraw consent", question: "Question" },
     languages: { en: "English", ar: "Arabic" },
@@ -665,7 +680,20 @@ const ar: AdminCopy = {
     hideMessage: "إخفاء الرسالة",
     verified: "تم التحقق من الهوية",
     notVerified: "لم يتم التحقق من الهوية بعد",
-    readOnly: "تعديل الطلب يأتي في خطوة لاحقة.",
+    readOnly: "يستطيع دورك قراءة الطلبات دون تعديلها.",
+    work: "العمل على هذا الطلب",
+    keepStatus: "إبقاء الحالة الحالية",
+    nextStatus: "النقل إلى",
+    identityChecked: "تم التحقق من الهوية",
+    assignedTo: "تحديد المسؤول (يحل محل الاسم المحفوظ ولا يظهر في هذه القائمة)",
+    note: "ملاحظة جديدة للفريق تحل محل المحفوظة (لا تُرسل إلى صاحب الطلب ولا تظهر في هذه القائمة)",
+    save: "حفظ",
+    saving: "جارٍ الحفظ…",
+    saved: (ref) => `${ref}: تم الحفظ.`,
+    conflict: "هذا التغيير غير مسموح الآن، أو غيّر شخص آخر الطلب في الوقت نفسه. اعرض القائمة من جديد ثم أعد المحاولة.",
+    saveFailed: "تعذّر حفظ التغيير.",
+    gate: "طلبات الاطلاع والتصحيح والحذف تحتاج إلى التحقق من الهوية قبل تنفيذها أو إكمالها.",
+    noChange: "لا يوجد ما يُحفظ.",
     statuses: { received: "مستلم", identity_verification: "جارٍ التحقق من الهوية", in_review: "قيد المراجعة", action_in_progress: "جارٍ التنفيذ", completed: "مكتمل", rejected: "مرفوض" },
     types: { access: "الاطلاع على بياناتي", correction: "تصحيح بياناتي", deletion: "حذف بياناتي", "withdraw-consent": "سحب الموافقة", question: "سؤال" },
     languages: { en: "الإنجليزية", ar: "العربية" },

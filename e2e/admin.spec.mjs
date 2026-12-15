@@ -527,3 +527,36 @@ test("admin: Leads screen shows the assignee and assigns a lead (agent role), no
   await noSerious(page, "leads assign");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R13a: privacy request actions (browser only: the admin API is mocked; the real
+// route is covered by test/admin-privacy-actions.test.ts).
+test("admin: Privacy screen offers only allowed moves, checks identity, saves; no serious axe", async ({ page }) => {
+  const row = { id: 1, reference: "PRQ-E2E001", createdAt: "2026-12-15 06:00:00", requestType: "deletion", status: "in_review", identityVerified: false, name: "E2E", email: "e2e@example.test", relatedReference: null, locale: "en", message: "delete" };
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["privacy_requests:view", "privacy_requests:answer", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/privacy-requests" && req.method() === "GET") return json(200, { data: { count: 1, requests: [row] }, meta: {} });
+    if (p === "/api/v1/admin/privacy-requests" && req.method() === "PATCH") { sent.push(req.postDataJSON()); return json(200, { data: { updated: true, changed: true } }); }
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Privacy requests" }).click();
+  const item = page.locator(".admin-lead").first();
+  const move = item.getByLabel("Move to");
+  // Unverified deletion: only "Rejected" is offered besides keeping the status.
+  await expect(move.locator("option")).toHaveCount(2);
+  await item.getByLabel("Identity checked").check();
+  await expect(move.locator("option")).toHaveCount(4);
+  await move.selectOption("action_in_progress");
+  await item.getByLabel(/Set who handles it/).fill("Amal");
+  await item.getByRole("button", { name: "Save" }).click();
+  await expect(item.getByRole("status").last()).toHaveText("PRQ-E2E001: saved.");
+  expect(sent).toEqual([{ reference: "PRQ-E2E001", status: "action_in_progress", identityVerified: true, assignedTo: "Amal" }]);
+  await expect(item.locator(".admin-tag").first()).not.toHaveText("In review");
+  await noSerious(page, "privacy actions");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

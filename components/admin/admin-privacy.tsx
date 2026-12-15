@@ -5,17 +5,117 @@
 // (permission privacy_requests:view; only the fields shown here, newest
 // first, every read audited by the route). Consent records are counts from
 // GET /api/v1/admin/consent (permission consent:view): no names, no per-person
-// rows. Changing a request (status, identity check, assignee, note) is a later
-// audited-write step. Nothing personal goes into the URL.
+// rows. Changing a request (status, identity check, assignee, note; R13a) goes
+// through the audited PATCH (permission privacy_requests:answer); the screen
+// offers only moves the workflow allows (lib/privacy-workflow.ts), the server
+// checks again. Nothing personal goes into the URL.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc, waited } from "./admin-leads";
 import { AdminState, AdminZone, ListStatus } from "./admin-state";
+import { SENSITIVE_TYPES, nextStatuses } from "@/lib/privacy-workflow";
 
 export type PrivacyRow = {
   id: number; reference: string; createdAt: string; requestType: string; status: string; identityVerified: boolean | number;
   name: string; email: string; relatedReference: string | null; locale: string; message: string | null;
 };
+
+type WorkBody = { reference: string; status?: string; identityVerified?: boolean; assignedTo?: string | null; staffNote?: string | null };
+
+/** Only the fields that differ from the row, so an unchanged form sends nothing. */
+export function workChanges(row: PrivacyRow, form: { status: string; verified: boolean; assignedTo: string; note: string }): WorkBody | null {
+  const body: WorkBody = { reference: row.reference };
+  const wasVerified = row.identityVerified === true || row.identityVerified === 1;
+  if (form.status && form.status !== row.status) body.status = form.status;
+  if (form.verified !== wasVerified) body.identityVerified = form.verified;
+  // Assignee and note are write-only (the list never returns them, judges PR #44):
+  // a filled field replaces the saved value, an empty one leaves it.
+  if (form.assignedTo.trim()) body.assignedTo = form.assignedTo.trim();
+  if (form.note.trim()) body.staffNote = form.note.trim();
+  return Object.keys(body).length > 1 ? body : null;
+}
+
+/** Change one request (PATCH /api/v1/admin/privacy-requests, audited write). */
+function PrivacyWorkForm({ row, P, onSaved, onSessionEnd }: {
+  row: PrivacyRow; P: AdminCopy["privacy"]; onSaved: (next: PrivacyRow) => void; onSessionEnd: () => void;
+}) {
+  const id = useId();
+  const wasVerified = row.identityVerified === true || row.identityVerified === 1;
+  const [status, setStatus] = useState("");
+  const [verified, setVerified] = useState(wasVerified);
+  const [assignedTo, setAssignedTo] = useState("");
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState("");
+  const options = nextStatuses(row.status, row.requestType, verified);
+  const gated = SENSITIVE_TYPES.has(row.requestType) && !verified;
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+    const body = workChanges(row, { status, verified, assignedTo, note });
+    if (!body) { setMsg(P.noChange); return; }
+    setSaving(true);
+    setMsg(P.saving);
+    try {
+      const res = await fetch("/api/v1/admin/privacy-requests", {
+        method: "PATCH", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      if (res.status === 401) { onSessionEnd(); return; }
+      if (res.status === 409) { setMsg(P.conflict); return; }
+      if (res.status === 422) { setMsg(P.gate); return; }
+      if (!res.ok) { setMsg(P.saveFailed); return; }
+      onSaved({ ...row, status: body.status ?? row.status, identityVerified: verified });
+      setStatus("");
+      setNote("");
+      setAssignedTo("");
+      setMsg(P.saved(row.reference));
+    } catch {
+      setMsg(P.saveFailed);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <form className="admin-privacy-work" onSubmit={save} aria-labelledby={`${id}-h`}>
+      <h4 id={`${id}-h`}>{P.work}</h4>
+      {options.length > 0 && (
+        <p>
+          <label htmlFor={`${id}-s`}>
+            {P.nextStatus}{" "}
+            <select id={`${id}-s`} value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="">{P.keepStatus}</option>
+              {options.map((s) => <option key={s} value={s}>{P.statuses[s as keyof typeof P.statuses] ?? s}</option>)}
+            </select>
+          </label>
+        </p>
+      )}
+      <p>
+        <label htmlFor={`${id}-v`}>
+          <input id={`${id}-v`} type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />{" "}
+          {P.identityChecked}
+        </label>
+      </p>
+      {gated && <p className="admin-hint">{P.gate}</p>}
+      <p>
+        <label htmlFor={`${id}-a`}>
+          {P.assignedTo}{" "}
+          <input id={`${id}-a`} type="text" maxLength={120} value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} dir="auto" />
+        </label>
+      </p>
+      <p>
+        <label htmlFor={`${id}-n`}>
+          {P.note}<br />
+          <textarea id={`${id}-n`} maxLength={2000} rows={3} value={note} onChange={(e) => setNote(e.target.value)} dir="auto" />
+        </label>
+      </p>
+      <p>
+        <button type="submit" className="admin-button secondary" aria-disabled={saving}>{P.save}</button>{" "}
+        <span className="admin-lead-note" role="status" aria-live="polite">{msg}</span>
+      </p>
+    </form>
+  );
+}
 type Req = { status: string; before: string | null };
 type Res = { kind: "ok"; rows: PrivacyRow[]; next: string | null } | { kind: "failed" } | { kind: "ended" };
 
@@ -43,7 +143,7 @@ function utc(value: string, locale: AdminLocale): string {
   }).format(d) + " UTC";
 }
 
-export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
+export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canAnswer?: boolean }) {
   const P = t.privacy;
   const L = t.leads;
   const ids = useId();
@@ -142,6 +242,15 @@ export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale
                     <p id={msgId} className="admin-lead-message" dir="auto" hidden={!isOpen}>{row.message}</p>
                   </>
                 )}
+                {canAnswer && (
+                  <PrivacyWorkForm
+                    key={row.id}
+                    row={row}
+                    P={P}
+                    onSessionEnd={() => ended.current()}
+                    onSaved={(nextRow) => setRows((old) => old.map((r) => (r.id === row.id ? nextRow : r)))}
+                  />
+                )}
               </li>
             );
           })}
@@ -152,7 +261,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd }: { t: AdminCopy; locale
           <button type="button" className="admin-button secondary" onClick={more} aria-disabled={busy}>{P.more}</button>
         </p>
       )}
-      <p className="admin-hint">{P.readOnly}</p>
+      {!canAnswer && <p className="admin-hint">{P.readOnly}</p>}
     </section>
   );
 }
