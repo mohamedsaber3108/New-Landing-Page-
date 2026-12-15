@@ -120,6 +120,7 @@ integrations produce a `not_configured` / disabled state and never fake success.
 | Variable | Effect |
 |----------|--------|
 | `USAM_ADMIN_TOKEN` | Required for every `/api/v1/admin/*` endpoint; unset = admin disabled (403). Random, 32+ characters, rotated when staff change. |
+| `USAM_BREAK_GLASS_UNTIL` | Optional (R18, SEC-06). `YYYY-MM-DD`: the shared `x-admin-token` works through that UTC day and is refused (403) from the next day; staff sign in with their own accounts. Unset = no change. A value that is not a real date counts as retired. |
 | `USAM_MFA_ENCRYPTION_KEY` | Staff MFA (TOTP secrets encrypted with AES-GCM, backup-code hashes). Random, 32+ characters. Unset = MFA set-up and MFA sign-in refused (503). Changing it voids all enrolments. |
 | `USAM_AUDIT_HMAC_KEY` | Admin audit log hash chain and signed daily export. Random, 32+ characters. Unset = no audit entries and sensitive admin actions refused (503). Do not change once rows exist. |
 | `USAM_LEAD_NOTIFY_WEBHOOK` | Optional. Enables webhook delivery of lead-notification outbox events. |
