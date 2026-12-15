@@ -121,8 +121,8 @@ exports[`server HTML (ar) > /payments 1`] = `
 
 exports[`server HTML (ar) > /pricing 1`] = `
 {
-  "bytes": 44441,
-  "sha256": "a0b8bc08eefa0903ba4cd76478afe7a6ac5b7e87b9b925929780e8062434ca19",
+  "bytes": 44458,
+  "sha256": "59683a0d03657bb2d6c1455d39010ab7cb06e8dda91935fd271636e5da1dca89",
 }
 `;
 
@@ -303,8 +303,8 @@ exports[`server HTML (en) > /payments 1`] = `
 
 exports[`server HTML (en) > /pricing 1`] = `
 {
-  "bytes": 45033,
-  "sha256": "b9703db21a26ff6997309e4e2c047c91785544fc81d7cc26c89143c1c97470e1",
+  "bytes": 45020,
+  "sha256": "b4251b9c9957401f8a5834a00ccce217313e8385a908119251b56d66d42e9341",
 }
 `;
 

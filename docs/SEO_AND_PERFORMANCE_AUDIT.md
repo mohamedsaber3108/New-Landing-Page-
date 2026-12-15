@@ -54,3 +54,24 @@ Other:
 | 86 | 85 | 85 | 94 | 94 |
 
 Host load was lower than in the earlier runs (8.5 against 14-18), so this rise is not credited to any change. Arabic is still under 90.
+
+## Live after PR 102 (2026-12-15, Lighthouse run from the build host against usamif.com)
+
+| ar `/docs` | ar what-is-usam | ar choose-your-platform | en `/docs` | en what-is-usam |
+|---|---|---|---|---|
+| 86 | 83 | 82 | 91 | 90 |
+
+Request order on live Arabic what-is-usam: the two preloaded Arabic fonts (48 KB and 49 KB) finished at 135 ms and 155 ms, before the CSS (222 ms); Lighthouse lists both CSS files as render blocking (920 ms and 470 ms). English pages have no font preloads.
+
+## Font preloads removed (branch landing/perf-ar-docs-no-font-preload)
+
+A/B on the local build, alternating builds, median of 3 per page, host load 13 to 22:
+
+| Round | A: preloads (main) ar `/docs` / what-is-usam | B: no preloads ar `/docs` / what-is-usam |
+|---|---|---|
+| 1 | 81 / 80 | 90 / 91 |
+| 2 | 82 / 80 | 80 / 75 |
+| 3 | 80 / 80 | 84 / 86 |
+| Mean | 80.5 | 84.3 |
+
+B won 2 of 3 rounds and its mean is 3.8 points higher. The spread is wide because the host was loaded, so the gain is likely, not proven. Fonts still load from `app/fonts.css` with `font-display: swap`, so text paints in the system Arabic font first.
