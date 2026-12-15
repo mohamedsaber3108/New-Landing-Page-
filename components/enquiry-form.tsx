@@ -1,5 +1,7 @@
 "use client";
 
+import { focusFirstProblem } from "./form-error";
+
 // Structured partnership/proposal enquiry forms for Enterprises and Government.
 // Reuses the exact submit/idempotency/success architecture of ContactLeadForm:
 //   - one Idempotency-Key per form instance (prevents duplicate submissions)
@@ -158,7 +160,7 @@ export function EnquiryForm({ locale, variant }: { locale: Locale; variant: Vari
   // keyboard user at the submit button sees it (the role=alert still announces it).
   const errorMessage = state.kind === "error" ? state.message : null;
   useEffect(() => {
-    if (errorMessage !== null) errorRef.current?.focus();
+    if (errorMessage !== null) focusFirstProblem(errorRef.current);
   }, [errorMessage, state]);
 
   // Per-field errors from the API: aria-invalid + aria-describedby on the field, message under it.

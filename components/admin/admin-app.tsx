@@ -30,7 +30,7 @@ import { AdminButton } from "./ui/admin-button";
 import { AdminToastProvider } from "./ui/admin-toast";
 import { AdminPalette } from "./admin-palette";
 import { AdminTour } from "./admin-tour";
-import { TOUR_KEY, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
+import { TOUR_KEY, ignoreMacCtrlK, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
 import { paletteCopy } from "@/lib/admin/palette-copy";
 import { UsamLogo } from "../usam-logo";
 
@@ -178,6 +178,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k") return;
       if (dialog !== null || document.querySelector("[data-reason-confirm]")) return;
+      // R20 (PR 71 low): on a Mac, Ctrl+K in a text field deletes to the end of the line; leave it (Cmd+K still opens).
+      if (ignoreMacCtrlK(event, typeof navigator === "undefined" ? "" : navigator.platform)) return;
       event.preventDefault();
       setPaletteOpen(true);
     };

@@ -30,7 +30,21 @@ export function toastReducer(state: ToastState, action: ToastAction): ToastState
   const text = action.text.trim();
   if (!text) return state;
   const kept = state.items.filter((t) => !(t.kind === action.kind && t.text === text));
-  return { next: state.next + 1, items: [...kept, { id: state.next, kind: action.kind, text }].slice(-TOAST_MAX) };
+  return { next: state.next + 1, items: capToasts([...kept, { id: state.next, kind: action.kind, text }]) };
+}
+
+/**
+ * At most TOAST_MAX toasts. R20 (PR 73 low): an error stays until it is closed, so
+ * newer toasts push out the oldest SUCCESS first; only when every toast is an
+ * error does the oldest error go.
+ */
+export function capToasts(items: Toast[]): Toast[] {
+  const out = [...items];
+  while (out.length > TOAST_MAX) {
+    const i = out.findIndex((t) => t.kind === "success");
+    out.splice(i >= 0 ? i : 0, 1);
+  }
+  return out;
 }
 
 /** Pure: an error, a hovered toast and a focused toast never close by themselves. */

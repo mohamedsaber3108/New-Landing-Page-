@@ -432,3 +432,5 @@
 @media (min-width: 1081px) and (max-width: 1279px) {
   .locale-ar .site-header .desktop-nav { font-size: .875rem; }
 }
+/* R20 (PR 75 low): the phone menu starts right under the header at every header height (was a fixed 74px). */
+.site-header > .mobile-nav{top:100%}

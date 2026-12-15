@@ -126,3 +126,8 @@
   .hero-reframe, .platform-chapter, .packages-section, .finish-section, .site-footer { animation: none; background-image: none; }
   .hero-reframe::after, .platform-chapter::after, .packages-section::after, .finish-section::after, .site-footer::after { display: none; }
 }
+/* R20 (PR 76 low): high-contrast (forced colors) users get plain sections: no gradient, no pattern layer. */
+@media (forced-colors: active) {
+  .hero-reframe, .platform-chapter, .packages-section, .finish-section, .site-footer { background-image: none; }
+  .hero-reframe::after, .platform-chapter::after, .packages-section::after, .finish-section::after, .site-footer::after { display: none; }
+}
