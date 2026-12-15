@@ -57,6 +57,7 @@ export type AdminCopy = {
     tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; count: (n: number) => string; created: string; reference: string; attempts: string; nextTry: string;
     delivered: string; lastError: string; readOnly: string; noChannel: string; noChannelHttp: string;
+    resend: string; retrying: string; retried: string; retryConflict: string; retryFailed: string; retryHint: string;
     statuses: Record<"pending" | "delivering" | "delivered" | "failed" | "dead_letter", string>;
     types: Record<string, string>;
   };
@@ -318,7 +319,13 @@ const en: AdminCopy = {
     nextTry: "Next try",
     delivered: "Delivered",
     lastError: "Last problem",
-    readOnly: "Retrying from this screen comes in a later step.",
+    readOnly: "Your role can read this list but not retry events.",
+    resend: "Try sending again",
+    retrying: "Putting it back in the queue…",
+    retried: "Back in the queue. It is sent on the next run.",
+    retryConflict: "This event is not waiting for a retry any more. Show the list again.",
+    retryFailed: "The event could not be put back in the queue.",
+    retryHint: "Try sending again puts an event that gave up back in the queue. Nothing is sent until the next run.",
     noChannel: "No delivery channel is set on the server, so messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
     noChannelHttp: "A webhook is set on the server, but it is not a valid https address, so it is ignored. It must start with https. Until then messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
     statuses: { pending: "Waiting", delivering: "Sending", delivered: "Delivered", failed: "Failed, will retry", dead_letter: "Gave up" },
@@ -716,7 +723,13 @@ const ar: AdminCopy = {
     nextTry: "المحاولة التالية",
     delivered: "وقت التسليم",
     lastError: "آخر مشكلة",
-    readOnly: "إعادة المحاولة من هذه الشاشة تأتي في خطوة لاحقة.",
+    readOnly: "يستطيع دورك قراءة هذه القائمة دون إعادة الإرسال.",
+    resend: "إعادة محاولة الإرسال",
+    retrying: "جارٍ إعادته إلى قائمة الانتظار…",
+    retried: "عاد إلى قائمة الانتظار، ويُرسل في التشغيل التالي.",
+    retryConflict: "لم يعد هذا الحدث ينتظر إعادة المحاولة. اعرض القائمة من جديد.",
+    retryFailed: "تعذّرت إعادة الحدث إلى قائمة الانتظار.",
+    retryHint: "زر إعادة محاولة الإرسال يعيد الحدث المتوقف إلى قائمة الانتظار، ولا يُرسل شيء قبل التشغيل التالي.",
     noChannel: "لم تُضبط قناة إرسال على الخادم، لذلك تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
     noChannelHttp: "تم ضبط رابط ويب هوك على الخادم، لكنه ليس عنوان https صالحًا، ولذلك يتم تجاهله. يجب أن يبدأ بـ https. حتى ذلك الحين تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
     statuses: { pending: "في الانتظار", delivering: "جارٍ الإرسال", delivered: "تم التسليم", failed: "فشل، ستتم إعادة المحاولة", dead_letter: "توقفت المحاولات" },

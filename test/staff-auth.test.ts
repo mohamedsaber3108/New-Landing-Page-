@@ -30,6 +30,7 @@ import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
@@ -283,6 +284,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "GET /api/v1/admin/consent": { handler: consentRoute.GET },
   "GET /api/v1/admin/outbox": { handler: outboxListRoute.GET },
   "POST /api/v1/admin/outbox/process": { handler: outboxRoute.POST },
+  "POST /api/v1/admin/outbox/retry": { handler: outboxRetryRoute.POST, body: { id: 999999 } },
   "GET /api/v1/admin/policies": { handler: policiesRoute.GET },
   "POST /api/v1/admin/policies": { handler: policiesRoute.POST, body: { policyType: "terms", locale: "en", version: "role-test" } },
   "GET /api/v1/admin/audit": { handler: auditRoute.GET },

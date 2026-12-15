@@ -48,6 +48,52 @@ export async function listOutboxForStaff(opts: { status?: string | null; limit: 
   }
 }
 
+// ---- R13b: retry one event that gave up -------------------------------------
+
+/** Statuses a staff retry may restart. Pending, delivering and delivered are left alone. */
+export const RETRYABLE_OUTBOX_STATUSES: readonly string[] = ["dead_letter", "failed"];
+
+/** Status and attempts of one event by id; null when there is no such event. */
+export async function readOutboxEvent(id: number): Promise<
+  | { ok: true; event: { id: number; status: string; attempts: number; eventType: string } | null }
+  | { ok: false; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .select({ id: outboxEvents.id, status: outboxEvents.status, attempts: outboxEvents.attempts, eventType: outboxEvents.eventType })
+      .from(outboxEvents)
+      .where(eq(outboxEvents.id, id))
+      .limit(1)) as Array<{ id: number; status: string; attempts: number; eventType: string }>;
+    return { ok: true, event: rows[0] ?? null };
+  } catch {
+    return { ok: false, error: { code: "dependency_unavailable", message: "Outbox store is unavailable. Apply the latest migration to D1." } };
+  }
+}
+
+/**
+ * Put one event back in the queue: pending, attempts 0, due now. Only applies
+ * when the status is still `from` (no double retry when two staff click at
+ * once). The last error stays until the next attempt replaces it. The event is
+ * then sent by the normal worker (processOutboxBatch), never from here.
+ */
+export async function requeueOutboxEvent(id: number, from: string): Promise<
+  | { ok: true; changed: boolean }
+  | { ok: false; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .update(outboxEvents)
+      .set({ status: "pending", attempts: 0, nextAttemptAt: new Date().toISOString() })
+      .where(and(eq(outboxEvents.id, id), eq(outboxEvents.status, from)))
+      .returning({ id: outboxEvents.id })) as Array<{ id: number }>;
+    return { ok: true, changed: rows.length === 1 };
+  } catch {
+    return { ok: false, error: { code: "dependency_unavailable", message: "Outbox store is unavailable. Apply the latest migration to D1." } };
+  }
+}
+
 /**
  * True only when messages are really sent: the same rule as processOutboxBatch
  * (an https webhook). An http webhook or an e-mail address alone sends nothing

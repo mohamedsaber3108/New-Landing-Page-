@@ -40,6 +40,7 @@ import * as assignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as outboxProcessRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { ListStatus } from "@/components/admin/admin-state";
@@ -179,6 +180,7 @@ type Write = { name: string; key: keyof typeof ROUTE_PERMISSIONS; path: string; 
 const WRITES: Write[] = [
   { name: "privacy PATCH", key: "PATCH /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", method: "PATCH", handler: privacyRoute.PATCH },
   { name: "outbox process", key: "POST /api/v1/admin/outbox/process", path: "/api/v1/admin/outbox/process", method: "POST", handler: outboxProcessRoute.POST },
+  { name: "outbox retry", key: "POST /api/v1/admin/outbox/retry", path: "/api/v1/admin/outbox/retry", method: "POST", handler: outboxRetryRoute.POST },
   { name: "policies publish", key: "POST /api/v1/admin/policies", path: "/api/v1/admin/policies", method: "POST", handler: policiesRoute.POST },
   { name: "staff PATCH", key: "PATCH /api/v1/admin/staff", path: "/api/v1/admin/staff", method: "PATCH", handler: staffRoute.PATCH },
   { name: "staff invite", key: "POST /api/v1/admin/staff/invite", path: "/api/v1/admin/staff/invite", method: "POST", handler: staffInviteRoute.POST },
