@@ -48,7 +48,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R7 | Smoke and screenshot tests (PR 90) | ✅ | merged |
 | R8-R11 | Superseded branches | ✅ | content already in main, nothing left |
 | R12 | Leads: assignee | ✅ | branch landing/feat-lead-assignee, on integration. Migration 0010 (column + index, down file). Audited `PATCH /api/v1/admin/leads/assign`, picker `GET` (active staff only), `?assignee=` filter on list and CSV export, screen form EN/AR. Checked: 1407 unit tests, new route test (14 cases), real SQLite up/down/up, live API on the local runtime (assign, filter, 422 for unknown staff, unassign, 401 without token, 2 audit rows), browser test with axe |
-| R13a | Privacy requests: write actions in the admin screen | ❌ | API exists (PATCH); screen is read-only |
+| R13a | Privacy requests: write actions in the admin screen | ✅ | branch landing/feat-privacy-actions, on integration. PATCH is now an audited write (entry first, race guard on status, 409 on a lost race); the workflow rules moved to `lib/privacy-workflow.ts` (server and screen share them); new guard: the identity check cannot be removed once a request is being actioned. Screen: move status (only allowed moves), identity check, set who handles it, staff note. Checked: 1420 unit tests, new route test (13 cases), live runtime (422 gate, 409 skip, list hides assignee and note, 2 audit entries, note text not in the log), browser test with axe |
 | R13b | Outbox: retry a failed or dead event | ❌ | |
 | R13c | Policy text editing | ❌ | |
 | R14 | Landing CMS, feature registry, product registry | ❌ | large |
@@ -75,6 +75,7 @@ Recounted after each task.
 
 - Each task on its own `landing/<type>-<name>` branch, merged into `landing/chore-overnight-integration` after build, lint and tests pass. One PR from it to main; the owner merges it. Nothing is deployed by me.
 - R12: the assignee is a staff id with no foreign key (SQLite cannot add one with ALTER TABLE); the route only accepts an active staff id. A Lead Inbox agent may assign (the role list already had `leads:assign`). The picker shows id and display name only, to anyone with `leads:view`. The CSV export gains an `assignedStaffId` column and follows the same filter as the screen.
+- R13a: an earlier review (PR 44) said the privacy list must not return the assignee or the staff note. I kept that rule, so on the screen both fields are write-only: a filled field replaces the saved value, an empty one leaves it. The audit entry records whether the note changed, never its text. All write actions use the one `privacy_requests:answer` permission (assign and close are held by exactly the same roles today, so splitting them would change nothing).
 
 ## Deploy commands
 
