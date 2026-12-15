@@ -9,7 +9,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { USAMSite } from "@/components/usam-site";
 import { routes } from "@/data/products";
-import { siteMetadata } from "@/lib/site-metadata";
+import { routeMetadata, siteMetadata } from "@/lib/site-metadata";
+import { siteCopy } from "@/lib/copy";
 import { ATTRS, leftoverLatin } from "../e2e/arabic-rule.mjs";
 
 function latinLeft(html: string): string[] {
@@ -65,15 +66,17 @@ describe("site metadata per locale", () => {
     expect(m.title).toBe("USAM — Learn, Grow, Earn");
     expect((m.openGraph as { locale?: string }).locale).toBe("en_US");
   });
-  it("info pages set no title of their own, so they use the layout title", async () => {
+  it("info pages set their own title in the visitor's language; unknown slugs set nothing", async () => {
     const mod = (await import("@/app/[...slug]/page")) as Record<string, unknown>;
     expect(mod.metadata).toBeUndefined();
-    // LM-FE-23: info pages set only their own canonical, never a title.
+    // LM-FE-23 (updated in landing/final-decisions): each info page has its own canonical, title and
+    // description from the locale copy (never an English title on an Arabic page). Per-page values are
+    // checked in test/route-metadata.test.ts; the Arabic one here.
+    const ar = routeMetadata("ar", "faq", siteCopy.ar.routes.faq);
+    expect(ar.title).toBe(`${siteCopy.ar.routes.faq.title.replace(/[.。]$/, "")} | يوزام`);
+    expect(ar.alternates?.canonical).toBe("/faq");
     const gen = mod.generateMetadata as (a: { params: Promise<{ slug: string[] }> }) => Promise<Record<string, unknown>>;
     expect(typeof gen).toBe("function");
-    const meta = await gen({ params: Promise.resolve({ slug: ["faq"] }) });
-    expect(meta).toEqual({ alternates: { canonical: "/faq" } });
-    expect(meta.title).toBeUndefined();
     expect(await gen({ params: Promise.resolve({ slug: ["no-such-page"] }) })).toEqual({});
     expect(await gen({ params: Promise.resolve({ slug: ["constructor"] }) })).toEqual({});
     expect(await gen({ params: Promise.resolve({ slug: ["__proto__"] }) })).toEqual({});

@@ -6,6 +6,21 @@ export type ChangelogEntry = { pr: number; date: string; en: { title: string; bo
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    pr: 101, date: "2026-12-15",
+    en: { title: "Full USAM Docs and USAM Communities", body: "55 Docs pages in English and Arabic, new Communities and Developers sections, USAM Communities in the footer and product bar, and published plans and prices from each product site." },
+    ar: { title: "توثيق يوزام كاملًا ويوزام للمجتمعات", body: "55 صفحة توثيق بالعربية والإنجليزية، وقسما المجتمعات وللمطورين، ويوزام للمجتمعات في التذييل وشريط المنتجات، والباقات والأسعار المنشورة من موقع كل منتج." },
+  },
+  {
+    pr: 97, date: "2026-12-12",
+    en: { title: "USAM Docs", body: "A Docs portal at /docs with search in English and Arabic, a table of contents on every page and a phone menu." },
+    ar: { title: "توثيق يوزام", body: "بوابة توثيق فيها بحث بالعربية والإنجليزية، وفهرس في كل صفحة، وقائمة للهاتف." },
+  },
+  {
+    pr: 96, date: "2026-12-12",
+    en: { title: "New footer and installable web app", body: "A clearer five-column footer with LinkedIn, Facebook and Instagram, USAM Languages in the product list, and an install button where the browser supports it." },
+    ar: { title: "تذييل جديد وتطبيق ويب قابل للتثبيت", body: "تذييل أوضح بخمسة أعمدة مع لينكدإن وفيسبوك وإنستغرام، ويوزام للغات في قائمة المنتجات، وزر تثبيت حيث يدعمه المتصفح." },
+  },
+  {
     pr: 86, date: "2026-12-04",
     en: { title: "Clearer enterprise and government enquiries", body: "The form explains how a request is reviewed, says plainly when saving fails, and gives you a reference afterwards." },
     ar: { title: "طلبات أوضح للمؤسسات والجهات الحكومية", body: "يشرح النموذج طريقة مراجعة الطلب، ويوضح بصراحة إذا فشل الحفظ، ويعطيك رقمًا مرجعيًا بعد الإرسال." },
@@ -33,6 +48,6 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     pr: 76, date: "2026-12-04",
     en: { title: "New section backgrounds", body: "Light patterns behind the main sections, drawn in CSS and SVG so pages stay fast." },
-    ar: { title: "خلفيات جديدة للأقسام", body: "أنماط خفيفة خلف الأقسام الرئيسية، مرسومة بـ CSS وSVG لتبقى الصفحات سريعة." },
+    ar: { title: "خلفيات جديدة للأقسام", body: "أنماط خفيفة خلف الأقسام الرئيسية، مرسومة بالكود دون صور ثقيلة لتبقى الصفحات سريعة." },
   },
 ];

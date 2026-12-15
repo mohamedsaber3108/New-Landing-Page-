@@ -49,7 +49,7 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
 
   it("Company and Resources hold the agreed pages; Legal keeps the policies and the Cookie Settings button", () => {
     expect(f.companyLinks.map((l) => l.href)).toEqual(["/about", "/trust", "/faq", "/contact"]);
-    expect(f.resourcesLinks.map((l) => l.href)).toEqual(["/how-it-works", "/pricing", "/guide", "/status", "/sitemap", "/privacy-requests", "/docs"]);
+    expect(f.resourcesLinks.map((l) => l.href)).toEqual(["/how-it-works", "/pricing", "/guide", "/status", "/changelog", "/sitemap", "/privacy-requests", "/docs"]);
     const resources = col("footer-resources");
     for (const href of ["/for-individuals", "/for-enterprises", "/government", "/kids", ...f.resourcesLinks.map((l) => l.href)]) expect(resources).toContain(`href="${href}"`);
     const legal = col("footer-legal");

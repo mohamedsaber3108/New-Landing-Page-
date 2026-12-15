@@ -416,3 +416,10 @@
 
 /* PRS 88: a field error under its field (components/field-error.tsx). */
 .lead-field-error { display: block; font-size: .76rem; font-weight: 600; color: var(--ink); margin-top: 4px; }
+/* Changelog page (real merged changes, lib/marketing/changelog.ts). */
+.changelog-list{list-style:none;margin:0;padding:0}
+.changelog-list>li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding-block:28px;border-top:1px solid var(--line)}
+.changelog-list time{color:var(--ink-soft);font-size:.875rem;padding-top:4px}
+.changelog-list h2{font-size:1.25rem;margin:0 0 6px;letter-spacing:-.02em}
+.changelog-list p{margin:0;color:var(--ink-soft);line-height:1.6}
+@media(max-width:720px){.changelog-list>li{grid-template-columns:1fr;gap:6px}}

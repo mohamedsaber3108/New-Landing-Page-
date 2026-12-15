@@ -14,6 +14,11 @@ export const USAM_LOGO_FILES = {
   nav: { src: "/brand/usam-navigation-logo.png", width: 1000, height: 559 },
 } as const;
 
+/** The same artwork scaled to 400px wide (no redraw): enough for an 86px header logo at 4x density, 20 KB instead of the full file. */
+const SMALL_FILES: Partial<Record<keyof typeof USAM_LOGO_FILES, { src: string; width: number }>> = {
+  nav: { src: "/brand/usam-navigation-logo-400.png", width: 400 },
+};
+
 /** What a site's own link component must accept (next/link and plain-anchor wrappers do). */
 export type UsamLogoLinkProps = { href: string; className?: string; "aria-label"?: string; children?: ReactNode };
 
@@ -49,7 +54,7 @@ export function UsamLogo({ variant = "full", height = 48, tone = "auto", classNa
     // Plain <img> on purpose: no image loader under vinext, and the PNG is small.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={file.src}
+      src={SMALL_FILES[variant]?.src ?? file.src}
       width={width}
       height={height}
       alt="USAM"

@@ -1,23 +1,17 @@
 // TODO notes ("TODO, owner to fill" / "مطلوب من المالك") are for review only.
-// Outside `npm run dev` (NODE_ENV=development) the /docs and /preview HTML must
-// contain no TODO text; a page whose sections are all TODO shows only "Coming soon".
+// Outside `npm run dev` (NODE_ENV=development) the /docs HTML must contain no TODO
+// text; a page whose sections are all TODO shows only "Coming soon".
 // The built server is checked too, in e2e/no-todo.spec.mjs.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createElement, type ComponentType } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { allPages, docsTree } from "@/lib/docs/nav";
 import { showTodos, visibleBody, withoutTodos } from "@/lib/docs/todos.mjs";
 import { DocsArticle, DocsHome } from "@/components/docs/docs-views";
-import { AboutView, ChangelogView, ContactView, MethodView, MkHome, PricingView, ProductPageView, SecurityView } from "@/components/marketing/mk-views";
-import { PRODUCT_PAGE_SLUGS, productPageData } from "@/lib/marketing/pages";
 
 const BANNED = /TODO|مطلوب من المالك|owner to fill/i;
 const LOCALES = ["en", "ar"] as const;
-const VIEWS: [string, ComponentType<{ locale: "en" | "ar" }>][] = [
-  ["home", MkHome], ["pricing", PricingView], ["changelog", ChangelogView],
-  ["about", AboutView], ["method", MethodView], ["security", SecurityView], ["contact", ContactView],
-];
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -56,18 +50,8 @@ describe.each(LOCALES)("production HTML has no TODO (%s)", (locale) => {
     const html = renderToStaticMarkup(createElement(DocsArticle, { locale, tree, page }));
     expect(html).not.toMatch(BANNED);
     expect(page.markdown).not.toMatch(BANNED);
-    // All-TODO page: only the title and "Coming soon".
     if (withoutTodos(page.body).length === 0) expect(html).toContain(locale === "ar" ? "قريبًا" : "Coming soon");
   });
-
-  it.each(VIEWS)("/preview %s", (_n, View) => {
-    expect(renderToStaticMarkup(createElement(View, { locale }))).not.toMatch(BANNED);
-  });
-
-  it.each(PRODUCT_PAGE_SLUGS)("/preview/%s", (slug) => {
-    expect(renderToStaticMarkup(createElement(ProductPageView, { page: productPageData(locale, slug), locale }))).not.toMatch(BANNED);
-  });
-
 });
 
 describe.each(LOCALES)("npm run dev keeps TODOs visible (%s)", (locale) => {

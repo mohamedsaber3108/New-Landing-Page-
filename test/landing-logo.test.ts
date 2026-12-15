@@ -13,7 +13,7 @@ describe.each(["en", "ar"] as const)("logo on every page (%s)", (locale) => {
     ...Object.keys(routes).sort().map((slug): [string, string] => [`/${slug}`, renderToStaticMarkup(createElement(USAMSite, { kind: "info", slug, initialLocale: locale }))]),
   ];
   it.each(pages)("%s: header (nav logo, home link) and footer (full logo)", (_page, html) => {
-    expect(html).toMatch(/<a href="\/" class="usam-logo usam-logo-nav brand" aria-label="[^"]+"><img src="\/brand\/usam-navigation-logo.png" width="86" height="48" alt="USAM"/);
+    expect(html).toMatch(/<a href="\/" class="usam-logo usam-logo-nav brand" aria-label="[^"]+"><img src="\/brand\/usam-navigation-logo-400.png" width="86" height="48" alt="USAM"/);
     expect(html).toMatch(/<span class="usam-logo usam-logo-full"><img src="\/brand\/usam-logo.png" width="81" height="44" alt="USAM"/);
     expect(html).not.toContain("usam-wordmark.png");
   });
