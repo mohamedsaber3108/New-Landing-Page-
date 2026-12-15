@@ -34,6 +34,9 @@ import { TOUR_KEY, ignoreMacCtrlK, sectionLabel, tourMarkSeen, tourSeen } from "
 import { paletteCopy } from "@/lib/admin/palette-copy";
 import { UsamLogo } from "../usam-logo";
 
+/** Staff who closed the tour in this tab (used when the browser blocks localStorage). */
+const TOUR_SEEN_THIS_TAB = new Set<string>();
+
 type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[] };
 type Mfa = { enabled: boolean; required: boolean; setupRequired: boolean };
 type Screen = "loading" | "signin" | "mfa" | "enrol" | "codes" | "home";
@@ -191,12 +194,16 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   }, [dialog]);
   useEffect(() => {
     if (!onHome) { setTourOpen(false); return; }
-    try {
-      if (!tourSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)) setTourOpen(true);
-    } catch { /* storage blocked: no tour */ }
+    // R20 (PR 71 low): with storage blocked, the tour shows once and is then
+    // remembered for this tab (TOUR_SEEN_THIS_TAB), not shown on every visit.
+    if (TOUR_SEEN_THIS_TAB.has(staffEmail)) return;
+    let seen = false;
+    try { seen = tourSeen(window.localStorage.getItem(TOUR_KEY), staffEmail); } catch { /* storage blocked: tab memory only */ }
+    if (!seen) setTourOpen(true);
   }, [onHome, staffEmail]);
   const closeTour = () => {
-    try { window.localStorage.setItem(TOUR_KEY, tourMarkSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)); } catch { /* not remembered */ }
+    TOUR_SEEN_THIS_TAB.add(staffEmail);
+    try { window.localStorage.setItem(TOUR_KEY, tourMarkSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)); } catch { /* not remembered across tabs */ }
     setTourOpen(false);
     window.setTimeout(() => tourButton.current?.focus(), 0);
   };

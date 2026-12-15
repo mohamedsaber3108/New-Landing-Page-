@@ -11,7 +11,7 @@
 // Without a provider (a screen rendered alone in a test) the hook does nothing.
 // shortcut: no focus move after close, no queue beyond TOAST_MAX; upgrade if
 // a screen needs an undo action in the toast.
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type FocusEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import type { AdminLocale } from "@/lib/admin/copy";
 import { toastCopy, type ToastCopy } from "@/lib/admin/toast-copy";
 
@@ -113,9 +113,12 @@ export function AdminToastView({ items, copy, onClose }: { items: Toast[]; copy:
 /** `active` is false while nobody is signed in: every toast is cleared when it turns false. */
 export function AdminToastProvider({ locale, active, children }: { locale: AdminLocale; active: boolean; children: ReactNode }) {
   const [state, dispatch] = useReducer(toastReducer, { next: 1, items: [] });
+  // R20 (PR 73 low): a request that finishes after sign-out must not show a toast.
+  const activeRef = useRef(active);
+  useEffect(() => { activeRef.current = active; }, [active]);
   const api = useMemo<Api>(() => ({
-    success: (text) => dispatch({ type: "show", kind: "success", text }),
-    error: (text) => dispatch({ type: "show", kind: "error", text }),
+    success: (text) => { if (activeRef.current) dispatch({ type: "show", kind: "success", text }); },
+    error: (text) => { if (activeRef.current) dispatch({ type: "show", kind: "error", text }); },
   }), []);
   const close = useCallback((id: number) => dispatch({ type: "close", id }), []);
   useEffect(() => {

@@ -633,3 +633,33 @@ test("admin: edit a policy text as a draft, then publish the draft (Super Admin)
   await noSerious(page, "policy editor");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R20 round 3 (PR 70 and PR 71 lows), browser only with the admin API mocked.
+test("admin: tour with blocked storage shows once per tab; Cancel on a staff confirm returns focus", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
+  });
+  const staff = [{ id: 2, displayName: "Badr", email: "badr@example.test", role: "admin", mfaEnabled: true, status: "active", lockedUntil: null, createdAt: "2026-12-01", lastSignInAt: null }];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["staff:view", "staff:manage", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/staff") return json(200, { data: { staff } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await expect(page.locator(".admin-tour")).toBeVisible();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".admin-tour")).toHaveCount(0);
+  await page.getByRole("button", { name: "Staff" }).first().click();
+  await page.getByRole("button", { name: "Overview" }).first().click();
+  await expect(page.locator(".admin-tour")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Staff" }).first().click();
+  const disable = page.getByRole("button", { name: "Disable account" });
+  await disable.click();
+  await page.locator("[data-reason-confirm]").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("button", { name: "Disable account" })).toBeFocused();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

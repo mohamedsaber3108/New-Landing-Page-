@@ -171,6 +171,7 @@ export function AdminStaff({
                   <button
                     type="button"
                     className="admin-button secondary"
+                    data-staff-opener={`${row.id}:${action}`}
                     onClick={() => { setPending({ id: row.id, action }); setNote(""); }}
                     disabled={saving}
                   >
@@ -182,6 +183,7 @@ export function AdminStaff({
                   <button
                     type="button"
                     className="admin-button secondary"
+                    data-staff-opener={`${row.id}:set_role`}
                     onClick={() => { setPending({ id: row.id, action: "set_role" }); setRole(row.role); setNote(""); }}
                     disabled={saving}
                   >
@@ -203,7 +205,7 @@ export function AdminStaff({
                       ? S.confirmRole(row.displayName, t.roles[row.role as keyof typeof t.roles] ?? row.role, t.roles[role as keyof typeof t.roles] ?? role)
                       : pending.action === "disable" ? S.confirmDisable(row.displayName) : S.confirmRestore(row.displayName)}
                     onConfirm={(why) => submit(row, why)}
-                    onCancel={() => { setPending(null); setNote(""); }}
+                    onCancel={() => { const key = `${row.id}:${pending.action}`; setPending(null); setNote(""); /* R20 (PR 70 low): focus back on the button that opened it (it is shown again after the confirm closes) */ window.setTimeout(() => document.querySelector<HTMLElement>(`[data-staff-opener="${key}"]`)?.focus(), 0); }}
                   >
                     {pending.action === "set_role" && (
                       <div className="admin-field">
