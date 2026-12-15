@@ -408,7 +408,7 @@ export async function createLead(args: {
     ]);
   } catch (error) {
     // A waitlist repeat (or a parallel twin) lost on the unique index: answer with the stored row.
-    if (input.kind === "waitlist" && input.product && isUniqueViolation(error)) {
+    if (input.kind === "waitlist" && input.product && isWaitlistDuplicate(error)) {
       const existing = await findWaitlist(db, input.email, input.product).catch(() => null);
       if (existing) {
         if (complete) await complete(201, JSON.stringify(existing.body)).catch(() => {});
@@ -431,10 +431,18 @@ export async function createLead(args: {
   return { ok: true, status: 201, body: { ...body } };
 }
 
-/** D1 and SQLite report a unique-index clash as "UNIQUE constraint failed". */
-function isUniqueViolation(error: unknown): boolean {
+/**
+ * A waitlist repeat lost on the waitlist index (migration 0009). D1 and SQLite
+ * report "UNIQUE constraint failed: index 'enquiries_waitlist_email_product_uq'".
+ * R20 (PR 84 low): a clash that names another constraint (for example
+ * "enquiries.reference") is NOT a repeat. A message with no detail is taken as one,
+ * and the caller still checks that the stored row exists.
+ */
+export function isWaitlistDuplicate(error: unknown): boolean {
   const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}` : String(error);
-  return /UNIQUE constraint failed/i.test(text);
+  if (!/UNIQUE constraint failed/i.test(text)) return false;
+  if (/enquiries_waitlist_email_product_uq/.test(text)) return true;
+  return !/UNIQUE constraint failed:\s*\S/i.test(text);
 }
 
 /**
