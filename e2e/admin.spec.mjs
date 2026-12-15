@@ -744,3 +744,38 @@ test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no ser
   await noSerious(page, "faq editor");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R20 round 4 (PR 71 and PR 73 lows): the palette names the opened section; closing a
+// toast moves focus to the next toast, never to nothing.
+test("admin: palette announces the opened section; toast Close keeps focus on the page", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["health:view", "flags:view", "flags:manage", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/flags" && route.request().method() === "PATCH") return json(200, { data: { key: "pwa_install", enabled: false, changed: true } });
+    if (p === "/api/v1/admin/flags") return json(200, { data: { flags: [{ key: "pwa_install", enabled: true, stored: false, updatedBy: null, updatedAt: null }] } });
+    if (p === "/api/v1/admin/health") return json(200, { data: { status: "ok", checks: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.addInitScript(() => { try { window.localStorage.setItem("usam-admin-tour-v1", JSON.stringify(["*"])); } catch {} });
+  await page.goto("/admin");
+  if (await page.locator(".admin-tour").count()) await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Search sections" }).click();
+  await page.keyboard.type("health");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-palette-note]")).toHaveText("Opened: System health.");
+
+  const card = page.locator(".admin-flags");
+  for (const why of ["first change reason", "second change reason"]) {
+    await card.getByRole("button", { name: /Turn off/ }).click();
+    await card.getByLabel("Reason", { exact: true }).fill(why);
+    await card.locator("[data-reason-confirm] button[type=submit]").click();
+    await expect(card.getByRole("button", { name: /Turn off/ })).toBeVisible();
+  }
+  const closes = page.locator(".admin-toast-close");
+  await expect(closes).toHaveCount(1);
+  await closes.first().click();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
