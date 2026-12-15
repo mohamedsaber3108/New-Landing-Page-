@@ -16,8 +16,8 @@ exports[`server HTML (ar) > /ai-use 1`] = `
 
 exports[`server HTML (ar) > /changelog 1`] = `
 {
-  "bytes": 36131,
-  "sha256": "ecbf9297af418695871d7bf0b3858136756e84de7e407519f5071d81b56c8a55",
+  "bytes": 36417,
+  "sha256": "6f05da56104fd91c0b5de30e44945f8fd38c718f2a1c6a6fbe51b3584558c8de",
 }
 `;
 
@@ -198,8 +198,8 @@ exports[`server HTML (en) > /ai-use 1`] = `
 
 exports[`server HTML (en) > /changelog 1`] = `
 {
-  "bytes": 36462,
-  "sha256": "90e893c45f90b0cea727e6ce5de6d5d4483e8f118c9849a75620971785e48a55",
+  "bytes": 36773,
+  "sha256": "6922616f8f7bd89b1580c4616869ef6f16b045bfe46a622a2fb96c356d9240ac",
 }
 `;
 

@@ -6,6 +6,11 @@ export type ChangelogEntry = { pr: number; date: string; en: { title: string; bo
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    pr: 102, date: "2026-12-15",
+    en: { title: "This changelog, prices on the pricing page, clearer page titles", body: "A changelog page, published price cards on the pricing page, Sign up and Learn links in the Docs, its own title and description for every page, and lighter logo files." },
+    ar: { title: "سجل التغييرات، والأسعار في صفحة الأسعار، وعناوين أوضح للصفحات", body: "صفحة لسجل التغييرات، وبطاقات الأسعار المنشورة في صفحة الأسعار، ورابطا إنشاء حساب وتعلّم في التوثيق، وعنوان ووصف خاصان لكل صفحة، وملفات شعار أخف." },
+  },
+  {
     pr: 101, date: "2026-12-15",
     en: { title: "Full USAM Docs and USAM Communities", body: "55 Docs pages in English and Arabic, new Communities and Developers sections, USAM Communities in the footer and product bar, and published plans and prices from each product site." },
     ar: { title: "توثيق يوزام كاملًا ويوزام للمجتمعات", body: "55 صفحة توثيق بالعربية والإنجليزية، وقسما المجتمعات وللمطورين، ويوزام للمجتمعات في التذييل وشريط المنتجات، والباقات والأسعار المنشورة من موقع كل منتج." },
