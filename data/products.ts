@@ -145,7 +145,7 @@ export const routes: Record<string, { title: string; label: string; intro: strin
   government: { title: "Explore the right USAM pathway for your institution.", label: "FOR GOVERNMENT", intro: "Discover available ecosystem pathways for learning, talent, innovation, and youth-focused programs. Some capabilities depend on a direct partnership scope." },
   "for-talent": { title: "Turn your expertise into momentum.", label: "FOR TALENT", intro: "Build proof of your work, find opportunities, and grow your independent path." },
   kids: { title: "Give curiosity somewhere to go.", label: "KIDS & PARENTS", intro: "A guided learning universe where children can explore, create, code, and build confidence." },
-  pricing: { title: "Plans live with the products that use them.", label: "PRICING", intro: "USAM Master helps you reach the relevant product pricing without duplicating product-level plan details." },
+  pricing: { title: "Plans and prices across USAM.", label: "PRICING", intro: "Published plans from each USAM product. Products without published prices link to their own pricing page." },
   contact: { title: "Start a conversation with USAM.", label: "CONTACT", intro: "For general questions, partnerships, or business needs, tell us what you are looking to achieve." },
   trust: { title: "Built with clear boundaries and care.", label: "TRUST CENTER", intro: "Explore how USAM approaches privacy, responsible AI, product boundaries, and child safety." },
   faq: { title: "Useful answers, without the jargon.", label: "FAQ", intro: "Questions about the ecosystem, products, AI guides, accounts, and where to start." },

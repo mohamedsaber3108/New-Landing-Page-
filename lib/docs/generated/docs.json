@@ -1,5 +1,5 @@
 {
- "hash": "29e1ee67bdc5d248",
+ "hash": "e0c5e82e4f338b50",
  "langs": {
   "en": {
    "sections": [
@@ -5538,7 +5538,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Plans\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n## Summary\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n### Choose the product first\n\nPlans and available features are managed by each platform. Open your destination and review its current offer before purchasing.\n\n### Currency and prices\n\nThe base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency.\n\n### For organizations\n\nSpecify the number of participants, required services, and delivery period when discussing a custom scope.\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email [support@usamif.com](mailto:support@usamif.com) (Masr El Gedida, Cairo, Egypt).\n\n## Full page\n\nRead [Plans live with the products that use them](/pricing).\n",
+     "markdown": "# Plans\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n## Summary\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n### Choose the product first\n\nPlans and available features are managed by each platform. Open your destination and review its current offer before purchasing.\n\n### Currency and prices\n\nThe base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency.\n\n### For organizations\n\nSpecify the number of participants, required services, and delivery period when discussing a custom scope.\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email [support@usamif.com](mailto:support@usamif.com) (Masr El Gedida, Cairo, Egypt).\n\n## Full page\n\nRead [Plans and prices across USAM](/pricing).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/payments-and-billing/plans.mdx",
      "toc": [
       {
@@ -5705,7 +5705,7 @@
          "c": [
           {
            "t": "text",
-           "v": "Plans live with the products that use them"
+           "v": "Plans and prices across USAM"
           }
          ]
         },
@@ -14013,7 +14013,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# الخطط\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n## ملخص\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n### اختر المنتج أولًا\n\nتدير كل منصة الخطط والمزايا المتاحة. افتح وجهتك وراجع عرضها الحالي قبل الشراء.\n\n### العملة والأسعار\n\nالعملة الأساسية لتسعير يوزام هي الجنيه المصري (EGP). ولا يبيع هذا الموقع ولا يستقبل مدفوعات ولا يخترع أسعارًا. وأي مبلغ بعملة أخرى هو تقدير وليس المبلغ النهائي — ويُعرض المبلغ النهائي وعملته والضرائب والرسوم على المنصة البائعة قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للمؤسسات\n\nحدّد عدد المشاركين والخدمات المطلوبة ومدة التنفيذ عند مناقشة نطاق مخصص.\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنصة التي دفعت فيها. ولأسئلة معلومات الأسعار على هذا الموقع، أو مشكلة دفع لم تُحل، راسلنا على [support@usamif.com](mailto:support@usamif.com) (مصر الجديدة، القاهرة، مصر).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط تعيش داخل المنتجات](/pricing).\n",
+     "markdown": "# الخطط\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n## ملخص\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n### اختر المنتج أولًا\n\nتدير كل منصة الخطط والمزايا المتاحة. افتح وجهتك وراجع عرضها الحالي قبل الشراء.\n\n### العملة والأسعار\n\nالعملة الأساسية لتسعير يوزام هي الجنيه المصري (EGP). ولا يبيع هذا الموقع ولا يستقبل مدفوعات ولا يخترع أسعارًا. وأي مبلغ بعملة أخرى هو تقدير وليس المبلغ النهائي — ويُعرض المبلغ النهائي وعملته والضرائب والرسوم على المنصة البائعة قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للمؤسسات\n\nحدّد عدد المشاركين والخدمات المطلوبة ومدة التنفيذ عند مناقشة نطاق مخصص.\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنصة التي دفعت فيها. ولأسئلة معلومات الأسعار على هذا الموقع، أو مشكلة دفع لم تُحل، راسلنا على [support@usamif.com](mailto:support@usamif.com) (مصر الجديدة، القاهرة، مصر).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط والأسعار في يوزام](/pricing).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/payments-and-billing/plans.mdx",
      "toc": [
       {
@@ -14180,7 +14180,7 @@
          "c": [
           {
            "t": "text",
-           "v": "الخطط تعيش داخل المنتجات"
+           "v": "الخطط والأسعار في يوزام"
           }
          ]
         },
