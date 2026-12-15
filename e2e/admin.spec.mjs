@@ -776,6 +776,7 @@ test("admin: palette announces the opened section; toast Close keeps focus on th
   const closes = page.locator(".admin-toast-close");
   await expect(closes).toHaveCount(1);
   await closes.first().click();
-  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
+  // Focus moves on the next tick (after the toast is removed), so wait for it.
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
