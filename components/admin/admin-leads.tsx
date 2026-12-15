@@ -5,8 +5,9 @@
 // filtered by status and type, with how long each has waited. Personal data
 // is shown only here, to a role with leads:view; every read is audited by the
 // route. Nothing personal goes into the URL. Status change (role with
-// leads:update-status) goes through the audited PATCH; assignment comes later
-// (it needs an assignee column).
+// leads:update-status) goes through the audited PATCH. Assignment (ADM-06,
+// role with leads:assign) goes through the audited PATCH /api/v1/admin/leads/assign;
+// the staff names come from GET on the same route (active staff only).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
@@ -17,14 +18,17 @@ import { useAdminToast } from "./ui/admin-toast";
 type Lead = {
   id: number; reference: string; createdAt: string; kind: string; status: string;
   name: string; email: string; organization: string | null; message: string;
+  assignedStaffId?: number | null;
 };
+type Staff = { id: number; displayName: string };
 type Page = { leads: Lead[]; next: string | null };
 type Result = { kind: "ok"; page: Page } | { kind: "failed" } | { kind: "ended" };
 
-async function load(status: string, kind: string, before: string | null): Promise<Result> {
+async function load(status: string, kind: string, before: string | null, assignee = ""): Promise<Result> {
   const q = new URLSearchParams({ limit: "25" });
   if (status) q.set("status", status);
   if (kind) q.set("kind", kind);
+  if (assignee) q.set("assignee", assignee);
   if (before) q.set("beforeId", before);
   try {
     const res = await fetch(`/api/v1/admin/leads?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
@@ -47,10 +51,11 @@ export function retryMinutes(header: string | null): number | undefined {
 }
 
 /** GET /api/v1/admin/leads/export with the filters the list shows (permission leads:export, step-up). */
-async function fetchExport(status: string, kind: string, reason: string): Promise<Exported> {
+async function fetchExport(status: string, kind: string, reason: string, assignee = ""): Promise<Exported> {
   const q = new URLSearchParams();
   if (status) q.set("status", status);
   if (kind) q.set("kind", kind);
+  if (assignee) q.set("assignee", assignee);
   try {
     // LM-ADM-13: the reason goes in a header (percent-encoded), never in the URL.
     const res = await fetch(`/api/v1/admin/leads/export?${q.toString()}`, {
@@ -136,13 +141,81 @@ function LeadStatusForm({ lead, L, onSaved, onSessionEnd }: {
   );
 }
 
-export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExport = false, onStepUp }: {
-  t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canUpdate?: boolean; canExport?: boolean; onStepUp?: (retry: () => void) => void;
+/** Active staff for the assignee picker; [] when the list cannot be read (assignment then stays hidden). */
+async function loadStaff(): Promise<Staff[] | "ended"> {
+  try {
+    const res = await fetch("/api/v1/admin/leads/assign", { credentials: "same-origin", cache: "no-store" });
+    if (res.status === 401) return "ended";
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: { staff?: Staff[] } };
+    return Array.isArray(json.data?.staff) ? json.data.staff : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Display name for a staff id, or the plain id when the person is no longer active. */
+export function staffName(id: number | null | undefined, staff: Staff[], nobody: string): string {
+  if (id == null) return nobody;
+  return staff.find((s) => s.id === id)?.displayName ?? `#${id}`;
+}
+
+/** Assign one lead (PATCH /api/v1/admin/leads/assign, audited write). */
+function LeadAssignForm({ lead, L, staff, onSaved, onSessionEnd }: {
+  lead: Lead; L: AdminCopy["leads"]; staff: Staff[]; onSaved: (assigneeId: number | null) => void; onSessionEnd: () => void;
+}) {
+  const id = useId();
+  const current = lead.assignedStaffId ?? null;
+  const [value, setValue] = useState(current === null ? "" : String(current));
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState("");
+  const chosen = value === "" ? null : Number(value);
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving || chosen === current) return;
+    setSaving(true);
+    setNote(L.saving);
+    try {
+      const res = await fetch("/api/v1/admin/leads/assign", {
+        method: "PATCH",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: lead.reference, assigneeId: chosen }),
+      });
+      if (res.status === 401) { onSessionEnd(); return; }
+      if (res.status === 409) { setNote(L.assignConflict); return; }
+      if (!res.ok) { setNote(L.assignFailed); return; }
+      onSaved(chosen);
+      setNote(L.assigned(lead.reference, staffName(chosen, staff, L.unassigned)));
+    } catch {
+      setNote(L.assignFailed);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <form className="admin-lead-status" onSubmit={save}>
+      <label htmlFor={`${id}-a`}>{L.assignee}</label>
+      <select id={`${id}-a`} value={value} onChange={(e) => setValue(e.target.value)}>
+        <option value="">{L.unassigned}</option>
+        {staff.map((s) => <option key={s.id} value={String(s.id)}>{s.displayName}</option>)}
+      </select>
+      <button type="submit" className="admin-button secondary" aria-disabled={saving || chosen === current}>{L.assign}</button>
+      <span className="admin-lead-note" role="status" aria-live="polite">{note}</span>
+    </form>
+  );
+}
+
+export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssign = false, canExport = false, onStepUp }: {
+  t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canUpdate?: boolean; canAssign?: boolean; canExport?: boolean; onStepUp?: (retry: () => void) => void;
 }) {
   const L = t.leads;
   const ids = useId();
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
+  const [assignee, setAssignee] = useState("");
+  const [staff, setStaff] = useState<Staff[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
@@ -157,7 +230,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState("");
   const toast = useAdminToast();
-  const [askExport, setAskExport] = useState<{ status: string; kind: string } | null>(null);
+  const [askExport, setAskExport] = useState<{ status: string; kind: string; assignee: string } | null>(null);
   const exportBtn = useRef<HTMLButtonElement>(null);
   const G = guardCopy[locale];
 
@@ -175,17 +248,22 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   useEffect(() => {
     let live = true;
     void load("", "", null).then((r) => { if (live) apply(r, false); });
+    void loadStaff().then((s) => {
+      if (!live) return;
+      if (s === "ended") { ended.current(); return; }
+      setStaff(s);
+    });
     return () => { live = false; };
   }, [apply]);
 
   // review-033: the list always belongs to ONE applied filter. "Show older"
   // and "Try again" reuse the request that made the list, never the menus.
-  type Req = { status: string; kind: string; before: string | null };
-  const applied = useRef<Req>({ status: "", kind: "", before: null });
+  type Req = { status: string; kind: string; assignee: string; before: string | null };
+  const applied = useRef<Req>({ status: "", kind: "", assignee: "", before: null });
   const lastFailed = useRef<Req | null>(null);
   const run = (req: Req) => {
     setBusy(true);
-    void load(req.status, req.kind, req.before).then((r) => {
+    void load(req.status, req.kind, req.before, req.assignee).then((r) => {
       lastFailed.current = r.kind === "failed" ? req : null;
       apply(r, req.before !== null);
     });
@@ -196,7 +274,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
     setOpen(null);
     setLeads([]);
     setNext(null);
-    applied.current = { status, kind, before: null };
+    applied.current = { status, kind, assignee, before: null };
     run(applied.current);
   };
   const retry = () => {
@@ -205,14 +283,14 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
   };
   const more = () => {
     if (busy || !next) return;
-    run({ status: applied.current.status, kind: applied.current.kind, before: next });
+    run({ ...applied.current, before: next });
   };
   // Export the list that is on screen (the applied filters). A fresh code is
   // asked for once; after it is accepted the export is sent once more.
   const doExport = async (why: string, retried: boolean): Promise<void> => {
     setExporting(true);
     setExportNote(L.exporting);
-    const r = await fetchExport(applied.current.status, applied.current.kind, why);
+    const r = await fetchExport(applied.current.status, applied.current.kind, why, applied.current.assignee);
     setExporting(false);
     if (r.kind === "ended") { ended.current(); return; }
     if (r.kind === "stepup" && !retried && stepUp.current) {
@@ -248,6 +326,12 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
           <option value="">{L.all}</option>
           {(Object.keys(L.kinds) as (keyof typeof L.kinds)[]).map((k) => <option key={k} value={k}>{L.kinds[k]}</option>)}
         </select>
+        <label htmlFor={`${ids}-assignee`}>{L.assignee}</label>
+        <select id={`${ids}-assignee`} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+          <option value="">{L.all}</option>
+          <option value="none">{L.unassigned}</option>
+          {staff.map((s) => <option key={s.id} value={String(s.id)}>{s.displayName}</option>)}
+        </select>
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{L.apply}</button>
       </form>
       {canExport && (
@@ -264,7 +348,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
           title={L.exportCsv}
           preview={[
             [G.file, G.exportWhat],
-            [G.filters, `${L.status}: ${askExport.status ? L.statuses[askExport.status as keyof typeof L.statuses] : G.all}; ${L.kind}: ${askExport.kind ? L.kinds[askExport.kind as keyof typeof L.kinds] : G.all}`],
+            [G.filters, `${L.status}: ${askExport.status ? L.statuses[askExport.status as keyof typeof L.statuses] : G.all}; ${L.kind}: ${askExport.kind ? L.kinds[askExport.kind as keyof typeof L.kinds] : G.all}; ${L.assignee}: ${askExport.assignee === "" ? G.all : askExport.assignee === "none" ? L.unassigned : staffName(Number(askExport.assignee), staff, L.unassigned)}`],
             [G.rows, G.exportRows],
           ]}
           onConfirm={(why) => { setAskExport(null); exportBtn.current?.focus(); void doExport(why, false); }}
@@ -293,6 +377,8 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
                   <dt>{L.email}</dt>
                   <dd dir="ltr">{lead.email}</dd>
                   {lead.organization && <><dt>{L.organization}</dt><dd dir="auto">{lead.organization}</dd></>}
+                  <dt>{L.assignee}</dt>
+                  <dd dir="auto">{staffName(lead.assignedStaffId, staff, L.unassigned)}</dd>
                 </dl>
                 <button type="button" className="admin-link-button" aria-expanded={isOpen} aria-controls={msgId} onClick={() => setOpen(isOpen ? null : lead.id)}>
                   {isOpen ? L.hideMessage : L.showMessage}
@@ -304,6 +390,15 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canExpo
                     L={L}
                     onSessionEnd={() => ended.current()}
                     onSaved={(st) => setLeads((old) => old.map((l) => (l.id === lead.id ? { ...l, status: st } : l)))}
+                  />
+                )}
+                {canAssign && (
+                  <LeadAssignForm
+                    lead={lead}
+                    L={L}
+                    staff={staff}
+                    onSessionEnd={() => ended.current()}
+                    onSaved={(a) => setLeads((old) => old.map((l) => (l.id === lead.id ? { ...l, assignedStaffId: a } : l)))}
                   />
                 )}
               </li>

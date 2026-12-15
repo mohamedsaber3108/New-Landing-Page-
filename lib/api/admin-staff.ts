@@ -74,6 +74,26 @@ export async function listStaffForAdmin(): Promise<
   }
 }
 
+// ---- ADM-06: who a lead can be assigned to -----------------------------------
+/** Active (not disabled) staff, id and display name only, for the lead assignee picker. */
+export async function listAssignableStaff(): Promise<
+  | { ok: true; staff: Array<{ id: number; displayName: string }> }
+  | { ok: false; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .select({ id: staffUsers.id, displayName: staffUsers.displayName })
+      .from(staffUsers)
+      .where(isNull(staffUsers.disabledAt))
+      .orderBy(asc(staffUsers.id))
+      .limit(200)) as Array<{ id: number; displayName: string }>;
+    return { ok: true, staff: rows };
+  } catch {
+    return { ok: false, error: { code: "dependency_unavailable", message: "Staff store is unavailable." } };
+  }
+}
+
 // ---- O19-L14b: disable / restore ------------------------------------------
 type Failure = { ok: false; error: { code: ApiErrorCode; message: string } };
 const UNAVAILABLE: Failure = { ok: false, error: { code: "dependency_unavailable", message: "Staff store is unavailable." } };
