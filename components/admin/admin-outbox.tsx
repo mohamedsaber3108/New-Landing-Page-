@@ -4,7 +4,8 @@
 // GET /api/v1/admin/outbox (permission outbox:view), newest first, with a
 // status filter. The list belongs to ONE applied filter: Show older and Try
 // again reuse it. last_error is safe text from the server; the payload is
-// never sent. Retrying from here comes later (outbox:retry).
+// never sent. R13b: a role with outbox:retry can put an event that gave up
+// (dead letter or failed) back in the queue; the next worker run sends it.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
@@ -42,7 +43,44 @@ function utc(value: string | null, locale: AdminLocale): string {
   }).format(d) + " UTC";
 }
 
-export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
+/** R13b: only events that gave up can be put back in the queue (the server checks again). */
+export function canRetryOutbox(status: string): boolean {
+  return status === "dead_letter" || status === "failed";
+}
+
+/** Put one event back in the queue (POST /api/v1/admin/outbox/retry, audited write). */
+function RetryButton({ row, O, onDone, onSessionEnd, setNote }: {
+  row: OutboxRow; O: AdminCopy["outbox"]; onDone: () => void; onSessionEnd: () => void; setNote: (text: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    if (busy) return;
+    setBusy(true);
+    setNote(O.retrying);
+    try {
+      const res = await fetch("/api/v1/admin/outbox/retry", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: row.id }),
+      });
+      if (res.status === 401) { onSessionEnd(); return; }
+      if (res.status === 409) { setNote(O.retryConflict); return; }
+      if (!res.ok) { setNote(O.retryFailed); return; }
+      setNote(O.retried);
+      onDone();
+    } catch {
+      setNote(O.retryFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <p>
+      <button type="button" className="admin-button secondary" onClick={() => void go()} aria-disabled={busy}>{O.resend}</button>
+    </p>
+  );
+}
+
+export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canRetry?: boolean }) {
   const O = t.outbox;
   const ids = useId();
   const [status, setStatus] = useState("");
@@ -52,6 +90,8 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
   const [failed, setFailed] = useState(false);
   const [channel, setChannel] = useState(true);
   const [channelState, setChannelState] = useState("webhook");
+  // One status line for retries: it stays after the row's button goes away.
+  const [retryNote, setRetryNote] = useState("");
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   const applied = useRef<Req>({ status: "", before: null });
@@ -106,6 +146,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{O.apply}</button>
       </form>
       <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={O.loading} failedText={O.failed} empty={O.empty} count={O.count(rows.length)} onRetry={retry} />
+      {canRetry && <p className="admin-lead-note" role="status" aria-live="polite">{retryNote}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.
         <ul className="admin-audit-list" role="list">
@@ -126,6 +167,15 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
                   : (row.status === "pending" || row.status === "failed") && <><dt>{O.nextTry}</dt><dd><time dateTime={row.nextAttemptAt}>{utc(row.nextAttemptAt, locale)}</time></dd></>}
                 {row.lastError && <><dt>{O.lastError}</dt><dd><bdi dir="ltr">{row.lastError}</bdi></dd></>}
               </dl>
+              {canRetry && canRetryOutbox(row.status) && (
+                <RetryButton
+                  row={row}
+                  O={O}
+                  onSessionEnd={() => ended.current()}
+                  setNote={setRetryNote}
+                  onDone={() => setRows((old) => old.map((r) => (r.id === row.id ? { ...r, status: "pending", attempts: 0 } : r)))}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -135,7 +185,7 @@ export function AdminOutbox({ t, locale, onSessionEnd }: { t: AdminCopy; locale:
           <button type="button" className="admin-button secondary" onClick={more} aria-disabled={busy}>{O.more}</button>
         </p>
       )}
-      <p className="admin-hint">{O.readOnly}</p>
+      <p className="admin-hint">{canRetry ? O.retryHint : O.readOnly}</p>
     </section>
   );
 }

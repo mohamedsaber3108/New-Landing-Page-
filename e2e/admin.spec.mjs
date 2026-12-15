@@ -560,3 +560,31 @@ test("admin: Privacy screen offers only allowed moves, checks identity, saves; n
   await noSerious(page, "privacy actions");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R13b: outbox retry (browser only: the admin API is mocked; the real route is
+// covered by test/admin-outbox-retry.test.ts).
+test("admin: Outbox shows Try sending again only for events that gave up; no serious axe", async ({ page }) => {
+  const base = { eventType: "lead.created", aggregateRef: "USAM-E2E001", attempts: 5, lastError: "Webhook answered 500.", nextAttemptAt: "2026-12-15T06:00:00.000Z", createdAt: "2026-12-15 06:00:00", deliveredAt: null };
+  const events = [{ id: 2, status: "dead_letter", ...base }, { id: 1, status: "delivered", ...base, deliveredAt: "2026-12-15 06:01:00" }];
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["outbox:view", "outbox:retry", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/outbox") return json(200, { data: { count: 2, events, channelConfigured: true, channelState: "webhook" }, meta: {} });
+    if (p === "/api/v1/admin/outbox/retry") { sent.push(req.postDataJSON()); return json(200, { data: { id: 2, status: "pending", queued: true } }); }
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Notifications" }).click();
+  const buttons = page.getByRole("button", { name: "Try sending again" });
+  await expect(buttons).toHaveCount(1);
+  await buttons.click();
+  await expect(page.getByRole("status").filter({ hasText: "Back in the queue" })).toBeVisible();
+  expect(sent).toEqual([{ id: 2 }]);
+  await expect(buttons).toHaveCount(0);
+  await noSerious(page, "outbox retry");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
