@@ -434,10 +434,11 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
           <UsamLogo variant="nav" height={36} className="admin-brand" priority />
           <button type="button" className="admin-link-button" onClick={toggleLanguage} lang={locale === "en" ? "ar" : "en"}>{t.language}</button>
         </header>
+        {/* Outside <main>, like the toast regions: <main> keeps a single status line. */}
+        <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
         <main id="main-content" className="admin-panel">
           {/* Always in the tree, so screen readers hear every change. */}
           <p className="admin-status" role="status" aria-live="polite">{status}</p>
-          <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
 
           {screen === "loading" && (
             <>
