@@ -25,6 +25,7 @@ import { AdminOutbox } from "./admin-outbox";
 import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
 import { AdminFlags } from "./admin-flags";
+import { AdminProducts } from "./admin-products";
 import { AdminStaff } from "./admin-staff";
 import { AdminDialog } from "./ui/admin-dialog";
 import { AdminButton } from "./ui/admin-button";
@@ -533,6 +534,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 : section === "health" && user.permissions.includes("health:view")
                 ? <>
                   <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                  <AdminProducts locale={locale} />
                   {user.permissions.includes("flags:view") && <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
                 </>
                 : section === "staff" && user.permissions.includes("staff:view")
