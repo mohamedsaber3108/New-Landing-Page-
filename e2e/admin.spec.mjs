@@ -594,3 +594,42 @@ test("admin: Outbox shows Try sending again only for events that gave up; no ser
   await noSerious(page, "outbox retry");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R13c: policy text editing (browser only: the admin API is mocked; the real routes
+// are covered by test/admin-policy-drafts.test.ts).
+test("admin: edit a policy text as a draft, then publish the draft (Super Admin); no serious axe", async ({ page }) => {
+  const row = { policyType: "terms", locale: "en", baselineVersion: "2026-11-01", baselineApproval: "draft", publishedVersion: "2026-11-01", publishedEffectiveAt: "2026-11-01", versionCount: 1 };
+  const text = { title: "Terms of use", scope: "Scope text", appliesTo: "Everyone", sections: [{ id: "intro", heading: "Intro", body: ["First paragraph.", "Second paragraph."] }] };
+  let draft = null;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["policies:view", "policies:edit-draft", "policies:publish", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/policies/draft" && req.method() === "GET") return json(200, { data: { policyType: "terms", locale: "en", source: draft ? "draft" : "current", text: draft ?? text, updatedBy: null, updatedAt: null } });
+    if (p === "/api/v1/admin/policies/draft" && req.method() === "PUT") { const b = req.postDataJSON(); sent.push(["PUT", b]); draft = b.text; return json(200, { data: { saved: true } }); }
+    if (p === "/api/v1/admin/policies" && req.method() === "POST") { sent.push(["POST", req.postDataJSON()]); return json(201, { data: { published: true, version: "2026-12-15-r1", fromDraft: true } }); }
+    if (p === "/api/v1/admin/policies") return json(200, { data: { policies: [row] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Policies" }).click();
+  await page.getByRole("button", { name: /Edit text/ }).first().click();
+  await expect(page.getByLabel("Title")).toHaveValue("Terms of use");
+  await expect(page.getByLabel("Section 1 text")).toHaveValue("First paragraph.\n\nSecond paragraph.");
+  await page.getByLabel("Title").fill("Terms of use (2027)");
+  await page.getByLabel(/Reason for this change/).fill("counsel edits round 1");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator(".admin-policy-editor .admin-status")).toHaveText("Draft saved. It is not live.");
+  expect(sent[0]).toEqual(["PUT", { policyType: "terms", locale: "en", text: { ...text, title: "Terms of use (2027)" }, reason: "counsel edits round 1" }]);
+  await page.getByRole("button", { name: "Publish draft" }).click();
+  await page.getByLabel("New version name").fill("2026-12-15-r1");
+  await page.getByLabel("Reason", { exact: true }).fill("counsel approved the text");
+  await page.locator("[data-reason-confirm] button[type=submit]").click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual(["POST", { policyType: "terms", locale: "en", version: "2026-12-15-r1", reason: "counsel approved the text", fromDraft: true }]);
+  await noSerious(page, "policy editor");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

@@ -14,7 +14,7 @@
 // code builds. This is enough to test idempotency races, replay, body-mismatch
 // conflicts, and the lead+outbox transactional write without native modules.
 
-import { adminAudit, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
+import { adminAudit, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
 
 type Row = Record<string, unknown>;
 
@@ -62,6 +62,7 @@ function ensureRegistry() {
   register("staff_backup_codes", staffBackupCodes as unknown as Record<string, unknown>);
   register("staff_invites", staffInvites as unknown as Record<string, unknown>);
   register("admin_audit", adminAudit as unknown as Record<string, unknown>);
+  register("policy_drafts", policyDrafts as unknown as Record<string, unknown>);
   registryBuilt = true;
 }
 
@@ -84,6 +85,7 @@ function tableKey(table: unknown): string {
   if (table === staffBackupCodes) return "staff_backup_codes";
   if (table === staffInvites) return "staff_invites";
   if (table === adminAudit) return "admin_audit";
+  if (table === policyDrafts) return "policy_drafts";
   throw new Error("Unknown table");
 }
 
@@ -104,7 +106,7 @@ function uniqueKey(table: string, row: Row): string | null {
 }
 
 export class FakeStore {
-  tables: Record<string, Row[]> = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_users: [], staff_sessions: [], staff_backup_codes: [], staff_invites: [], admin_audit: [] };
+  tables: Record<string, Row[]> = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_users: [], staff_sessions: [], staff_backup_codes: [], staff_invites: [], admin_audit: [], policy_drafts: [] };
   private seq: Record<string, number> = { enquiries: 0, outbox_events: 0, consent_events: 0, policy_publications: 0, privacy_requests: 0, staff_users: 0, staff_backup_codes: 0, staff_invites: 0, admin_audit: 0 };
 
   private matches(table: string, row: Row, pred: Pred): boolean {
@@ -342,6 +344,24 @@ export class FakeStore {
           },
         };
       },
+    };
+  }
+
+  /** `db.delete(table).where(pred)`: removes the matching rows when awaited (R13c). */
+  delete(table: unknown) {
+    const t = tableKey(table);
+    const matches = (r: Row, p: Pred) => this.matches(t, r, p);
+    return {
+      where: (pred: Pred) => ({
+        then: (resolve: (v: unknown) => void, reject?: (e: unknown) => void) => {
+          try {
+            this.tables[t] = (this.tables[t] ?? []).filter((row) => !matches(row, pred));
+          } catch (e) {
+            return reject?.(e);
+          }
+          return resolve(undefined);
+        },
+      }),
     };
   }
 

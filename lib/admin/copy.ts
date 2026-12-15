@@ -84,6 +84,13 @@ export type AdminCopy = {
       refused: string; failed: string;
       statuses: Record<string, string>;
     };
+    editor: {
+      edit: string; heading: string; loading: string; failed: string; fromDraft: string; fromCurrent: string;
+      title: string; scope: string; appliesTo: string; sectionHeading: (n: number) => string; sectionBody: (n: number) => string; bodyHint: string;
+      reason: string; save: string; saving: string; saved: string; discard: string; discarded: string; refused: string; saveFailed: string;
+      publishDraft: string; version: string; versionHint: string; confirm: (policy: string, language: string, version: string) => string;
+      confirmHint: string; published: (policy: string, language: string, version: string) => string; publishRefused: string; publishFailed: string;
+    };
     languages: Record<"en" | "ar", string>;
   };
   health: {
@@ -364,7 +371,7 @@ const en: AdminCopy = {
     notPublished: "Not published",
     effective: "Effective from",
     versions: "Versions kept",
-    readOnly: "Editing a policy comes in a later step. Publishing uses the built-in version only.",
+    readOnly: "Your role can read policies but not edit or publish them.",
     types: { privacy: "Privacy Policy", terms: "Terms of Use", cookies: "Cookie Policy", refunds: "Refund Policy", payments: "Payment Policy", "ai-use": "AI Use Policy", "privacy-requests": "Privacy Requests" },
     approvals: { draft: "Draft", in_review: "In review", published: "Published", retired: "Retired" },
     publish: {
@@ -391,6 +398,36 @@ const en: AdminCopy = {
       refused: "Not done. The server did not accept this version.",
       failed: "The policy could not be published.",
       statuses: { current: "Live", retired: "Retired" },
+    },
+    editor: {
+      edit: "Edit text",
+      heading: "Edit the text (draft)",
+      loading: "Loading the text…",
+      failed: "The text could not be loaded.",
+      fromDraft: "This is the saved draft. It is not live.",
+      fromCurrent: "This is the text in force now. Saving makes a draft; nothing goes live until a Super Admin publishes it.",
+      title: "Title",
+      scope: "Scope",
+      appliesTo: "Applies to",
+      sectionHeading: (n) => `Section ${n} heading`,
+      sectionBody: (n) => `Section ${n} text`,
+      bodyHint: "One paragraph per block; leave an empty line between paragraphs.",
+      reason: "Reason for this change (5 to 200 characters, kept in the audit log)",
+      save: "Save draft",
+      saving: "Saving…",
+      saved: "Draft saved. It is not live.",
+      discard: "Discard draft",
+      discarded: "Draft discarded.",
+      refused: "The draft was refused: every field needs text, within the limits, and a reason.",
+      saveFailed: "The draft could not be saved.",
+      publishDraft: "Publish draft",
+      version: "New version name",
+      versionHint: "For example 2026-12-15-r1. It must differ from the live version.",
+      confirm: (policy, language, version) => `Publish the draft text of ${policy} (${language}) as version ${version}?`,
+      confirmHint: "Publish only text that counsel has approved. The draft becomes the live text and is then removed.",
+      published: (policy, language, version) => `${policy} (${language}) version ${version} is live.`,
+      publishRefused: "Publishing was refused: check the version name, or save the draft again.",
+      publishFailed: "The draft could not be published.",
     },
     languages: { en: "English", ar: "Arabic" },
   },
@@ -769,7 +806,7 @@ const ar: AdminCopy = {
     notPublished: "غير منشورة",
     effective: "تسري من",
     versions: "الإصدارات المحفوظة",
-    readOnly: "تعديل السياسة يأتي في خطوة لاحقة. النشر يستخدم الإصدار المدمج فقط.",
+    readOnly: "يستطيع دورك قراءة السياسات دون تعديلها أو نشرها.",
     types: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام", cookies: "سياسة ملفات الارتباط", refunds: "سياسة الاسترداد", payments: "سياسة الدفع", "ai-use": "سياسة استخدام الذكاء الاصطناعي", "privacy-requests": "طلبات الخصوصية" },
     approvals: { draft: "مسودة", in_review: "قيد المراجعة", published: "منشورة", retired: "متقاعدة" },
     publish: {
@@ -796,6 +833,36 @@ const ar: AdminCopy = {
       refused: "لم يتم الإجراء. لم يقبل الخادم هذا الإصدار.",
       failed: "تعذّر نشر السياسة.",
       statuses: { current: "منشور حاليًا", retired: "متقاعد" },
+    },
+    editor: {
+      edit: "تعديل النص",
+      heading: "تعديل النص (مسودة)",
+      loading: "جارٍ تحميل النص…",
+      failed: "تعذّر تحميل النص.",
+      fromDraft: "هذه هي المسودة المحفوظة، وهي ليست منشورة.",
+      fromCurrent: "هذا هو النص المعمول به الآن. الحفظ ينشئ مسودة، ولا يُنشر شيء حتى ينشره المشرف العام.",
+      title: "العنوان",
+      scope: "النطاق",
+      appliesTo: "ينطبق على",
+      sectionHeading: (n) => `عنوان القسم ${n}`,
+      sectionBody: (n) => `نص القسم ${n}`,
+      bodyHint: "فقرة واحدة في كل جزء، واترك سطرًا فارغًا بين الفقرات.",
+      reason: "سبب هذا التغيير (من 5 إلى 200 حرف، ويُحفظ في سجل التدقيق)",
+      save: "حفظ المسودة",
+      saving: "جارٍ الحفظ…",
+      saved: "حُفظت المسودة، وهي ليست منشورة.",
+      discard: "حذف المسودة",
+      discarded: "حُذفت المسودة.",
+      refused: "رُفضت المسودة: يحتاج كل حقل إلى نص ضمن الحدود، مع ذكر السبب.",
+      saveFailed: "تعذّر حفظ المسودة.",
+      publishDraft: "نشر المسودة",
+      version: "اسم الإصدار الجديد",
+      versionHint: "مثال: 2026-12-15-r1. يجب أن يختلف عن الإصدار المنشور.",
+      confirm: (policy, language, version) => `هل تنشر نص مسودة ${policy} (${language}) بالإصدار ${version}؟`,
+      confirmHint: "لا تنشر إلا نصًا وافق عليه المستشار القانوني. تصبح المسودة هي النص المنشور ثم تُحذف.",
+      published: (policy, language, version) => `${policy} (${language}) الإصدار ${version} منشور الآن.`,
+      publishRefused: "رُفض النشر: تحقق من اسم الإصدار، أو احفظ المسودة من جديد.",
+      publishFailed: "تعذّر نشر المسودة.",
     },
     languages: { en: "الإنجليزية", ar: "العربية" },
   },

@@ -502,6 +502,27 @@ export const policyPublications = sqliteTable(
   ],
 );
 
+/**
+ * R13c (migration 0011): one working draft per policy and language. Staff with
+ * policies:edit-draft save it; only a Super Admin publishes it (after counsel),
+ * which copies it into policy_publications and removes the draft. Never shown
+ * to the public.
+ */
+export const policyDrafts = sqliteTable(
+  "policy_drafts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    policyType: text("policy_type").notNull(),
+    locale: text("locale").notNull(),
+    // Serialized draft text: { title, scope, appliesTo, sections: [{ id, heading, body[] }] }.
+    content: text("content").notNull(),
+    // Staff actor label ("staff:<id>" or "break_glass"); never a free name.
+    updatedBy: text("updated_by"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("policy_drafts_type_locale_uq").on(table.policyType, table.locale)],
+);
+
 export type PolicyPublication = typeof policyPublications.$inferSelect;
 export type NewPolicyPublication = typeof policyPublications.$inferInsert;
 

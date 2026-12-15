@@ -33,6 +33,7 @@ import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
+import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { POST as loginPOST } from "@/app/api/v1/admin/auth/login/route";
 import { POST as loginMfaPOST } from "@/app/api/v1/admin/auth/login/mfa/route";
@@ -287,6 +288,9 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "POST /api/v1/admin/outbox/retry": { handler: outboxRetryRoute.POST, body: { id: 999999 } },
   "GET /api/v1/admin/policies": { handler: policiesRoute.GET },
   "POST /api/v1/admin/policies": { handler: policiesRoute.POST, body: { policyType: "terms", locale: "en", version: "role-test" } },
+  "GET /api/v1/admin/policies/draft": { handler: policyDraftRoute.GET },
+  "PUT /api/v1/admin/policies/draft": { handler: policyDraftRoute.PUT, body: { policyType: "terms", locale: "en", text: { title: "T", scope: "S", appliesTo: "A", sections: [{ id: "x", heading: "H", body: ["B"] }] }, reason: "role test" } },
+  "DELETE /api/v1/admin/policies/draft": { handler: policyDraftRoute.DELETE, body: { policyType: "terms", locale: "en", reason: "role test" } },
   "GET /api/v1/admin/audit": { handler: auditRoute.GET },
   "GET /api/v1/admin/overview": { handler: overviewRoute.GET },
   "GET /api/v1/admin/health": { handler: healthRoute.GET },
@@ -305,7 +309,7 @@ describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
         const { cookie } = await signIn(email);
         const [method, path] = key.split(" ");
         const { handler, body } = ROUTES[key];
-        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : "";
+        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : path.endsWith("/policies/draft") && method === "GET" ? "?type=terms&locale=en" : "";
         const res = await handler(req(path + query, { method, cookie, body }));
         if (allowed) expect([401, 403]).not.toContain(res.status);
         else expect(res.status).toBe(403);
