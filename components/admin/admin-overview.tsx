@@ -35,6 +35,29 @@ function utc(iso: string, locale: AdminLocale): string {
   }).format(d) + " UTC";
 }
 
+/** The card list. Props in, markup out, so a test can render it. An unreadable card shows words, never 0. */
+export function OverviewCards({ cards, t, locale }: { cards: OverviewCard[]; t: AdminCopy; locale: AdminLocale }) {
+  const o = t.overview;
+  return (
+    <ul className="admin-cards" role="list">
+      {cards.map((card) => {
+        const c = o.cards[card.id];
+        let value: string;
+        if (!card.ok) value = o.unavailable;
+        else if (card.id === "last_audit") value = typeof card.value === "string" ? utc(card.value, locale) : o.noAudit;
+        else value = String(card.value);
+        return (
+          <li key={card.id} className={"admin-card" + (card.ok ? "" : " is-error")} data-card={card.id}>
+            <h3>{c.title}</h3>
+            <p className="admin-card-value" dir="auto">{value}</p>
+            <p className="admin-card-definition">{c.definition}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
   const o = t.overview;
   const [data, setData] = useState<Data | null>(null);
@@ -75,24 +98,7 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
         : <p className="admin-status">{said}</p>}>
         {failed && !data && !busy && <AdminState kind="error" t={t} locale={locale} message={o.failed} />}
       </AdminZone>
-      {data && data.cards.length > 0 && (
-        <ul className="admin-cards" role="list">
-          {data.cards.map((card) => {
-            const c = o.cards[card.id];
-            let value: string;
-            if (!card.ok) value = o.unavailable;
-            else if (card.id === "last_audit") value = typeof card.value === "string" ? utc(card.value, locale) : o.noAudit;
-            else value = String(card.value);
-            return (
-              <li key={card.id} className={"admin-card" + (card.ok ? "" : " is-error")} data-card={card.id}>
-                <h3>{c.title}</h3>
-                <p className="admin-card-value" dir="auto">{value}</p>
-                <p className="admin-card-definition">{c.definition}</p>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {data && data.cards.length > 0 && <OverviewCards cards={data.cards} t={t} locale={locale} />}
       <p className="admin-overview-asof">
         {data && <>{o.asOf}: <time dateTime={data.asOf}>{utc(data.asOf, locale)}</time>{" "}</>}
         <button type="button" className="admin-button secondary" onClick={refresh} aria-disabled={busy}>

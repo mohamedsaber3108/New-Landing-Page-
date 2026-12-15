@@ -2,7 +2,9 @@
 
 The original S-01..S-14 list from the input pack (B4-061) was not found in this repo,
 in `docs/`, in `.usam-ops/plan/` or in the status outputs. The numbering below is this
-repo's own subset, local numbering (LM-TST-04-S01 to S14); these are NOT the source IDs. Rename them if the owner supplies the source list.
+repo's own subset with local numbering; these are NOT the source IDs. The short IDs in
+the table and the test names (S-01 to S-14) stand for LM-TST-04-S01 to LM-TST-04-S14.
+Rename them if the owner supplies the source list.
 
 Run: `npx vitest run test/admin-acceptance.test.ts test/admin-acceptance-sql.test.ts`.
 Browser part (CI e2e job): `e2e/admin-acceptance.spec.mjs`.

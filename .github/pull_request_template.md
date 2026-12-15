@@ -32,11 +32,8 @@
 - Maintenance: last release, open issues, who maintains it:
 - Exit plan: how we replace or remove it:
 - Why this is better than building it, and why it is needed now:
+- [ ] Every line above is filled in (licence, advisories, telemetry, exit plan).
 - [ ] No runtime version change (wrangler, workerd, next, node) without telling the Server Manager first.
-- [ ] Licence checked and written above (MIT, Apache-2.0, BSD, ISC or OFL; nothing else without owner sign-off).
-- [ ] Open security advisories checked (npm audit) and written above.
-- [ ] Telemetry checked: it calls nothing home, or the PR says how it is turned off.
-- [ ] Exit plan written above: how we replace or remove it.
 
 ## Production hardening (LM-SEC-16)
 

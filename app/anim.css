@@ -1,11 +1,13 @@
 /* LM-FE-14: state animations (success mark, empty-state art). Decorative, plays once, under 1 s.
    Tokens: app/motion-tokens.css (chart-draw 600ms, standard easing). The final frame is the
    base style, so reduced motion shows it with no animation. Colours are theme variables.
-   The wrapper reserves the box so the lazy chunk causes no layout shift. */
+   The wrapper reserves the box so the lazy chunk causes no layout shift. A caller that
+   passes another size to the art sets the same size on the wrapper:
+   style={{ "--state-art-size": "48px" }} with <SuccessMark size={48} />. */
 .state-art {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: var(--state-art-size, 64px);
+  height: var(--state-art-size, 64px);
   margin-block-end: 12px;
   flex: none;
 }

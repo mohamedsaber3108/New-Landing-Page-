@@ -1,8 +1,6 @@
 // LM-TST-04: admin acceptance scenarios S-01..S-14 (list in docs/acceptance/admin-scenarios.md).
 // FakeStore tests through the real route handlers and real sessions (cookie rows in the store).
 // S-05 and the real-SQL half of S-04 are in test/admin-acceptance-sql.test.ts.
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -234,13 +232,12 @@ describe("S-02 unauthenticated", () => {
 });
 
 describe("S-04 self-escalation", () => {
-  it("S-04: an Admin and a Lead Inbox Agent get 403 when they try to make themselves Super Admin; the role does not change", async () => {
-    for (const role of ["admin", "lead_inbox_agent"]) {
-      const { id, cookie } = await login(role);
-      const res = await staffRoute.PATCH(req("/api/v1/admin/staff", { method: "PATCH", cookie, body: { id, action: "set_role", role: "super_admin", reason: "acceptance check" } }));
-      await expectRefusal(res, 403);
-      expect(roleOf(id)).toBe(role);
-    }
+  // One test per role, so each runs on its own fresh store (beforeEach) with only itself in it.
+  it.each(["admin", "lead_inbox_agent"])("S-04: a %s gets 403 when trying to become Super Admin; the role does not change", async (role) => {
+    const { id, cookie } = await login(role);
+    const res = await staffRoute.PATCH(req("/api/v1/admin/staff", { method: "PATCH", cookie, body: { id, action: "set_role", role: "super_admin", reason: "acceptance check" } }));
+    await expectRefusal(res, 403);
+    expect(roleOf(id)).toBe(role);
   });
 
   it("S-04: an Admin cannot invite a new Super Admin (403, nothing stored)", async () => {
@@ -319,6 +316,14 @@ describe("S-07 / S-08 an error is never shown as zero", () => {
     expect(cards.find((c) => c.id === "new_leads")).toMatchObject({ ok: true, value: 1 });
   });
 
+  it.each([["enquiries", "new_leads"], ["admin_audit", "last_audit"]] as const)("S-07: an unreadable %s table makes the %s card an error card, and only that card", async (table, id) => {
+    const restore = failing(table);
+    const { cards } = await readOverview({ type: "break_glass" });
+    restore();
+    expect(cards.find((c) => c.id === id)).toEqual({ id, ok: false, error: "unavailable" });
+    for (const c of cards.filter((c) => c.id !== id)) expect(c.ok, c.id).toBe(true);
+  });
+
   it("S-07: the overview route answers 200 with that card as an error, and no card says 0 for it", async () => {
     ENV.USAM_ADMIN_TOKEN = TOKEN;
     const restore = failing("privacy_requests");
@@ -361,8 +366,21 @@ describe("S-07 / S-08 an error is never shown as zero", () => {
       expect(o.unavailable).not.toMatch(/^[\d\u0660-\u0669\s]+$/);
       expect(o.failed).toBeTruthy();
     }
-    const src = readFileSync(path.resolve(__dirname, "../components/admin/admin-overview.tsx"), "utf8");
-    expect(src).toMatch(/if \(!card\.ok\) value = o\.unavailable/);
+  });
+
+  it("S-08: a 200 overview with one unreadable card renders that card as an error in words, never 0", async () => {
+    const { OverviewCards } = await import("@/components/admin/admin-overview");
+    for (const locale of ["en", "ar"] as const) {
+      const o = adminCopy[locale].overview;
+      const out = renderToStaticMarkup(createElement(OverviewCards, {
+        t: adminCopy[locale], locale,
+        cards: [{ id: "new_leads", ok: true, value: 3 }, { id: "failed_outbox", ok: false, error: "unavailable" }],
+      }));
+      const bad = out.match(/<li class="admin-card is-error" data-card="failed_outbox">.*?<\/li>/)?.[0] ?? "";
+      expect(bad).toContain(`<p class="admin-card-value" dir="auto">${o.unavailable}</p>`);
+      expect(bad).not.toMatch(/>\s*[0\u0660]\s*</);
+      expect(out).toMatch(/<li class="admin-card" data-card="new_leads">.*>3<\/p>/);
+    }
   });
 });
 

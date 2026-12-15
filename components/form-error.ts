@@ -14,8 +14,10 @@ const EN_CONFLICT_HINT =
 
 export function formErrorText(locale: "en" | "ar", status: number, serverMessage: string | undefined, fallback: string): string {
   if (locale !== "ar") {
-    const base = serverMessage ?? fallback;
-    return status === 409 ? `${base} ${EN_CONFLICT_HINT}` : base;
+    // 409: the plain hint only. The server text ("Idempotency-Key ... being processed")
+    // said the same thing twice in technical words (PR 88 review low).
+    if (status === 409) return EN_CONFLICT_HINT;
+    return serverMessage ?? fallback;
   }
   if (status === 409) return AR.conflict;
   if (status === 429) return AR.tooMany;
