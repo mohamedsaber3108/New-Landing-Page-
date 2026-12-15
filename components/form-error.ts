@@ -37,3 +37,17 @@ export function fieldErrorText(
   if (!Array.isArray(list) || list.length === 0) return null;
   return locale === "ar" ? AR.field : list.filter((m) => typeof m === "string").join(" ");
 }
+
+/**
+ * R20 (PR 88 low): after a failed send, move focus to the first field the server
+ * marked invalid (aria-invalid="true"), so the person lands where to fix it.
+ * With no field errors, focus goes to the error message at the top of the form
+ * (it has role=alert, so it is announced either way).
+ */
+export function focusFirstProblem(errorEl: HTMLElement | null): void {
+  if (!errorEl) return;
+  // The error sits inside the form, or just before it (contact and enquiry forms).
+  const form = errorEl.closest("form") ?? errorEl.parentElement?.querySelector("form") ?? null;
+  const bad = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  (bad ?? errorEl).focus();
+}

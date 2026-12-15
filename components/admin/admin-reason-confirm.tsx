@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { AdminLocale } from "@/lib/admin/copy";
 import { guardCopy } from "@/lib/admin/guard-copy";
-import { REASON_MAX, reasonOk } from "@/lib/admin/reason";
+import { REASON_MAX, cleanReason, reasonOk } from "@/lib/admin/reason";
 import { AdminButton } from "./ui/admin-button";
 
 export function ReasonConfirm({
@@ -26,7 +26,7 @@ export function ReasonConfirm({
   return (
     <form
       className="admin-form" role="group" aria-labelledby={`${id}-t`} noValidate data-reason-confirm=""
-      onSubmit={(e) => { e.preventDefault(); if (valid && !saving) onConfirm(reason.trim()); }}
+      onSubmit={(e) => { e.preventDefault(); if (valid && !saving) onConfirm(cleanReason(reason)); }}
       onKeyDown={(e) => { if (e.key === "Escape" && !saving) { e.preventDefault(); onCancel(); } }}
     >
       <p id={`${id}-t`}>{title}</p>
@@ -44,7 +44,7 @@ export function ReasonConfirm({
           id={`${id}-r`} name="reason" type="text" ref={box} value={reason} maxLength={REASON_MAX} required
           aria-describedby={`${id}-h ${id}-c`} onChange={(e) => setReason(e.target.value)}
         />
-        <p id={`${id}-c`} className="admin-hint">{G.count(reason.trim().length)}</p>
+        <p id={`${id}-c`} className="admin-hint">{G.count(cleanReason(reason).length)}</p>
       </div>
       <div className="admin-actions">
         <AdminButton type="submit" disabled={!valid || saving}>{saving ? savingLabel : confirmLabel}</AdminButton>

@@ -1,5 +1,7 @@
 "use client";
 
+import { focusFirstProblem } from "./form-error";
+
 // Same single-key submit loop as EnquiryForm: submitEnquiry owns the Idempotency-Key
 // (one per form, reused on a retry of the same body, new on a changed body or after our
 // API's 500 envelope). Success only on 200/201 with a reference; every error keeps the data.
@@ -80,7 +82,7 @@ export function ContactLeadForm({ locale }: { locale: Locale }) {
   // After a failed send, move focus to the error at the top of the form (role=alert still announces it).
   const errorMessage = state.kind === "error" ? state.message : null;
   useEffect(() => {
-    if (errorMessage !== null) errorRef.current?.focus();
+    if (errorMessage !== null) focusFirstProblem(errorRef.current);
   }, [errorMessage, state]);
 
   const fe = state.kind === "error" ? state.fieldErrors : undefined;
