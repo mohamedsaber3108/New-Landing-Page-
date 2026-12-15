@@ -58,7 +58,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R18 | Retire the shared admin token | ❌ | build a switch, owner picks the date |
 | R19 | Goal hand-off level and hours fields | ✅ | decision: not sent (owner may change) |
 | R20 | Review lows (og:url fixed in PR 102; others open) | 🟡 | |
-| R21 | Stale plan rows | ❌ | records only |
+| R21 | Stale plan rows | ✅ | 11 PRS rows (19, 25, 27, 28, 38, 40, 41, 42, 60, L-A2b, LND-UI-01b) marked merged, each with the file that proves it; DEPLOY_BATCH.md gets an "out of date" note above its old live lines (both are local plan files, not in git). `docs/closeout/REMAINING.md` now points here |
 | R22-R31, R33 | Runtime advisories, branch protection, backups and staging, off-server copies, legal sign-off, SSO, email provider, AI spend, product APIs, wallet, acceptance list | ⛔ | need access, money, counsel or other teams |
 | R34 | Account and pricing facts per product | 🟡 | Freelancing, Languages, Communities published; Edu, Jobs, Kids have none |
 | R35-R37, R39, R41-R45 | Owner decisions (AI label, waitlist, colours, claim numbers, copy email, nav 3b, roles, Daleel provider, domains) | ⛔ | defaults in place, listed under Needs from me |
