@@ -15,6 +15,7 @@ import { REASON_MESSAGE, reasonSchema } from "@/lib/api/reason";
 import { z } from "zod";
 import { listPolicyHistory, listPolicyOverview, publishPolicy, resolvePolicy } from "@/lib/legal/store";
 import { POLICY_TYPES, getPolicy, localizedPolicy, type Locale, type PolicyType } from "@/lib/legal/policies";
+import { checkDraftStructure, deleteDraft, draftToContent, readDraft, textFingerprint } from "@/lib/legal/drafts";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,8 @@ const publishSchema = z.object({
   effectiveAt: z.string().trim().max(40).nullish(),
   materialChange: z.boolean().optional(),
   content: z.record(z.string(), z.unknown()).optional(),
+  // R13c: publish the saved draft text for this policy and language (then the draft is removed).
+  fromDraft: z.boolean().optional(),
   // No publishedBy: the publisher is always the signed-in actor. zod drops unknown keys.
 });
 
@@ -83,9 +86,27 @@ export async function POST(request: Request) {
     return fail({ code: "validation_failed", message: badReason ? REASON_MESSAGE : "Invalid publish request.", requestId });
   }
 
+  // R13c: fromDraft takes the saved draft text (built-in sections kept, with their
+  // pending marks); it cannot be combined with a content body.
+  let draftContent: Record<string, unknown> | undefined;
+  let draftFingerprint: string | undefined;
+  if (parsed.data.fromDraft) {
+    if (parsed.data.content) return fail({ code: "validation_failed", message: "Send either content or fromDraft, not both.", requestId });
+    const saved = await readDraft(parsed.data.policyType as PolicyType, parsed.data.locale);
+    if (!saved.ok) return fail({ code: saved.error.code, message: saved.error.message, requestId });
+    if (!saved.draft) return fail({ code: "conflict", message: "There is no saved draft for this policy and language.", requestId });
+    const structure = checkDraftStructure(parsed.data.policyType as PolicyType, saved.draft.text);
+    if (structure) return fail({ code: "conflict", message: structure, requestId });
+    draftContent = draftToContent(parsed.data.policyType as PolicyType, parsed.data.locale, saved.draft.text);
+    draftFingerprint = await textFingerprint(saved.draft.text);
+  }
+
   // Sensitive action (L-A2): the audit entry is written first; no entry, no publish.
   const target = { action: "policies:publish" as const, targetType: "policy", targetId: `${parsed.data.policyType}:${parsed.data.locale}` };
-  const after = { version: parsed.data.version, materialChange: parsed.data.materialChange ?? false, effectiveAt: parsed.data.effectiveAt ?? null };
+  const after = {
+    version: parsed.data.version, materialChange: parsed.data.materialChange ?? false, effectiveAt: parsed.data.effectiveAt ?? null,
+    ...(draftFingerprint ? { fromDraft: draftFingerprint } : {}),
+  };
   const auditDenied = await auditSensitive(request, requestId, { ...target, after, reason: parsed.data.reason });
   if (auditDenied) return auditDenied;
 
@@ -95,7 +116,7 @@ export async function POST(request: Request) {
     version: parsed.data.version,
     effectiveAt: parsed.data.effectiveAt ?? null,
     materialChange: parsed.data.materialChange,
-    content: parsed.data.content as never,
+    content: (draftContent ?? parsed.data.content) as never,
     // Who published: always the signed-in actor, never a caller-supplied name (judges PR #63 low).
     publishedBy: publisherOf(request),
   });
@@ -103,7 +124,9 @@ export async function POST(request: Request) {
     await auditFailed(request, requestId, { ...target, after, reason: parsed.data.reason });
     return fail({ code: "internal_error", message: result.message, requestId });
   }
-  return ok({ published: true, version: result.version }, { status: 201, requestId, headers: NO_STORE });
+  // The draft is now the live text: remove it, so the editor starts from what is published.
+  if (draftContent) await deleteDraft(parsed.data.policyType as PolicyType, parsed.data.locale);
+  return ok({ published: true, version: result.version, ...(draftContent ? { fromDraft: true } : {}) }, { status: 201, requestId, headers: NO_STORE });
 }
 
 function publisherOf(request: Request): string | null {

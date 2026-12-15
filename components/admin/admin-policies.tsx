@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { AdminPolicyPublish } from "./admin-policy-publish";
+import { AdminPolicyEditor } from "./admin-policy-editor";
 import { ListStatus } from "./admin-state";
 
 export type PolicyRow = {
@@ -30,8 +31,8 @@ async function load(): Promise<Res> {
 }
 
 export function AdminPolicies({
-  t, locale, canPublish = false, onStepUp = () => {}, onSessionEnd,
-}: { t: AdminCopy; locale: AdminLocale; canPublish?: boolean; onStepUp?: (retry: () => void) => void; onSessionEnd: () => void }) {
+  t, locale, canPublish = false, canEdit = false, onStepUp = () => {}, onSessionEnd,
+}: { t: AdminCopy; locale: AdminLocale; canPublish?: boolean; canEdit?: boolean; onStepUp?: (retry: () => void) => void; onSessionEnd: () => void }) {
   const P = t.policies;
   const ids = useId();
   const [rows, setRows] = useState<PolicyRow[]>([]);
@@ -88,11 +89,14 @@ export function AdminPolicies({
               {canPublish && (
                 <AdminPolicyPublish t={t} locale={locale} row={row} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onPublished={() => void load().then(apply)} />
               )}
+              {canEdit && (
+                <AdminPolicyEditor t={t} locale={locale} row={row} canPublish={canPublish} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onPublished={() => void load().then(apply)} />
+              )}
             </li>
           ))}
         </ul>
       )}
-      <p className="admin-hint">{P.readOnly}</p>
+      {!canEdit && !canPublish && <p className="admin-hint">{P.readOnly}</p>}
     </section>
   );
 }

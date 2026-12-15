@@ -47,6 +47,8 @@ import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
+import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
+import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
@@ -66,7 +68,7 @@ const nextIp = () => `10.90.${Math.floor(++ip / 250)}.${(ip % 250) + 1}`;
 type Handler = (request: Request) => Promise<Response>;
 type Case = {
   route: string; // folder under app/api/v1/admin
-  method: "GET" | "POST" | "PATCH";
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   handler: Handler;
   url?: string;
   body?: () => unknown; // built at request time (PATCH needs the seeded reference)
@@ -84,6 +86,17 @@ const CASES: Case[] = [
   { route: "leads/assign", method: "PATCH", handler: leadsAssignRoute.PATCH, body: () => ({ reference: leadRef, assigneeId: 7 }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "outbox/retry", method: "POST", handler: outboxRetryRoute.POST, body: () => ({ id: 501 }) },
+  { route: "policies/draft", method: "GET", handler: policyDraftRoute.GET, url: "/api/v1/admin/policies/draft?type=terms&locale=en" },
+  {
+    route: "policies/draft",
+    method: "PUT",
+    handler: policyDraftRoute.PUT,
+    body: () => {
+      const p = localizedPolicy(getPolicy("terms")!, "en");
+      return { policyType: "terms", locale: "en", reason: "matrix check", text: { title: p.title, scope: p.scope, appliesTo: p.appliesTo, sections: p.sections.map((s) => ({ id: s.id, heading: s.heading, body: s.body })) } };
+    },
+  },
+  { route: "policies/draft", method: "DELETE", handler: policyDraftRoute.DELETE, body: () => ({ policyType: "terms", locale: "en", reason: "matrix check" }) },
   { route: "outbox", method: "GET", handler: outboxListRoute.GET },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },
   {

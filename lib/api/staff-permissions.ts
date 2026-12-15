@@ -85,7 +85,7 @@ export const STEP_UP_MS = 5 * 60_000;
  * after) BEFORE acting, via auditSensitive(): authorizeAdmin() then skips its
  * generic row and refuses at once when the log cannot be written. No step-up.
  */
-export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status", "leads:assign", "privacy_requests:answer", "outbox:retry"];
+export const AUDITED_WRITE_PERMISSIONS: readonly Permission[] = ["leads:update-status", "leads:assign", "privacy_requests:answer", "outbox:retry", "policies:edit-draft"];
 
 export function roleHas(role: string, permission: Permission): boolean {
   return (ROLE_PERMISSIONS as Record<string, readonly Permission[] | undefined>)[role]?.includes(permission) ?? false;
@@ -111,6 +111,10 @@ export const ROUTE_PERMISSIONS = {
   "POST /api/v1/admin/outbox/retry": "outbox:retry",
   "GET /api/v1/admin/policies": "policies:view",
   "POST /api/v1/admin/policies": "policies:publish",
+  // R13c: policy text drafts (read the text to edit; save or discard a draft).
+  "GET /api/v1/admin/policies/draft": "policies:view",
+  "PUT /api/v1/admin/policies/draft": "policies:edit-draft",
+  "DELETE /api/v1/admin/policies/draft": "policies:edit-draft",
   "GET /api/v1/admin/audit": "audit:view",
   "GET /api/v1/admin/overview": "overview:view",
   "GET /api/v1/admin/health": "health:view",
