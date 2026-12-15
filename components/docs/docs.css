@@ -44,6 +44,8 @@
 .docs-crumbs [aria-current="page"]{color:var(--ink);font-weight:500}
 .docs-crumbs a:hover{color:var(--ink)}
 
+.docs-signup{display:inline-flex;align-items:center;height:32px;padding-inline:14px;border-radius:999px;background:var(--ink);color:var(--surface)!important;font-size:.875rem;font-weight:600;white-space:nowrap;transition:filter var(--docs-hover) var(--docs-ease)}
+.docs-signup:hover{filter:brightness(1.15)}
 .docs-round{width:32px;height:32px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;transition:background-color var(--docs-hover) var(--docs-ease),color var(--docs-hover) var(--docs-ease)}
 .docs-round:hover{background:var(--surface-2);color:var(--ink)}
 

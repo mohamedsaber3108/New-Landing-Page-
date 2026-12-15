@@ -64,6 +64,7 @@ export const ar: SiteCopy = {
     "ai-use": { title: "الذكاء الاصطناعي واستخدام البيانات.", label: "قانوني", intro: "ما يفعله دليل «اسأل يوزام» بما تكتبه، وكيف يُفصح عن الذكاء الاصطناعي في المنصات." },
     "privacy-requests": { title: "طلبات الخصوصية والتواصل.", label: "قانوني", intro: "مارس حقوقك على البيانات التي يحتفظ بها هذا الموقع، مع التحقق من الهوية." },
     status: { title: "توافر المنتجات.", label: "الحالة", intro: "يحافظ كل منتج من منتجات يوزام على تجربته وحالته الخاصة." },
+    changelog: { title: "ما الذي تغيّر في هذا الموقع.", label: "سجل التغييرات", intro: "تغييرات حقيقية على usamif.com، الأحدث أولًا." },
     sitemap: { title: "خريطة الموقع.", label: "خريطة الموقع", intro: "دليل مقروء لكل صفحات موقع يوزام الرئيسي، مُجمّعة حسب القسم." },
   },
   footer: {
@@ -89,6 +90,7 @@ export const ar: SiteCopy = {
       { href: "/pricing", label: "الأسعار" },
       { href: "/guide", label: "الدليل" },
       { href: "/status", label: "حالة الخدمات" },
+      { href: "/changelog", label: "سجل التغييرات" },
       { href: "/sitemap", label: "خريطة الموقع" },
       { href: "/privacy-requests", label: "اختيارات الخصوصية" },
       { href: "/docs", label: "التوثيق" },
@@ -189,7 +191,7 @@ export const ar: SiteCopy = {
       { title: "أين الأسعار والاشتراكات؟", body: "افتح المنتج المناسب لمراجعة خططه وشروطه الحالية." },
       { title: "كيف يبدأ أولياء الأمور؟", body: "زوروا صفحة الأطفال وأولياء الأمور، وراجعوا الأنشطة، ثم انتقلوا إلى منصة الأطفال معًا." },
     ],
-    directoryLabels: { about: "عن يوزام", ecosystem: "المنظومة", explore: "استكشف", "how-it-works": "كيف تعمل يوزام", "for-individuals": "الأفراد", "for-enterprises": "المؤسسات", government: "الجهات الحكومية", "for-talent": "المواهب", kids: "الأطفال وأولياء الأمور", pricing: "الأسعار", contact: "التواصل", trust: "الثقة", faq: "الأسئلة الشائعة", guide: "دليل يوزام", privacy: "الخصوصية", terms: "الشروط", cookies: "ملفات الارتباط", status: "حالة الخدمات", legal: "المركز القانوني", refunds: "الاسترداد والإلغاء", payments: "أمان الدفع", "ai-use": "الذكاء الاصطناعي والبيانات", "privacy-requests": "طلبات الخصوصية", sitemap: "خريطة الموقع" },
+    directoryLabels: { about: "عن يوزام", ecosystem: "المنظومة", explore: "استكشف", "how-it-works": "كيف تعمل يوزام", "for-individuals": "الأفراد", "for-enterprises": "المؤسسات", government: "الجهات الحكومية", "for-talent": "المواهب", kids: "الأطفال وأولياء الأمور", pricing: "الأسعار", contact: "التواصل", trust: "الثقة", faq: "الأسئلة الشائعة", guide: "دليل يوزام", privacy: "الخصوصية", terms: "الشروط", cookies: "ملفات الارتباط", status: "حالة الخدمات", legal: "المركز القانوني", refunds: "الاسترداد والإلغاء", payments: "أمان الدفع", "ai-use": "الذكاء الاصطناعي والبيانات", "privacy-requests": "طلبات الخصوصية", sitemap: "خريطة الموقع", changelog: "سجل التغييرات" },
     directoryAria: "جميع الصفحات",
     directoryHeading: "جميع صفحات يوزام",
     sitemap: {
@@ -224,6 +226,7 @@ export const ar: SiteCopy = {
             { href: "/faq", label: "الأسئلة الشائعة" },
             { href: "/pricing", label: "الأسعار" },
             { href: "/status", label: "حالة الخدمات" },
+            { href: "/changelog", label: "سجل التغييرات" },
             { href: "/contact", label: "تواصل مع يوزام" },
           ],
         },

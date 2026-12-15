@@ -33,12 +33,28 @@ export function siteMetadata(locale: SiteLocale): Metadata {
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
       type: "website",
     },
+    twitter: { card: "summary", title: t.title, description: t.description },
     // PWA install (usam-pwa-kit). The worker is /pwa-sw.js with scope "/".
     manifest: "/pwa/manifest.webmanifest",
     icons: {
-      icon: "/favicon.svg?v=10",
-      shortcut: "/favicon.svg?v=10",
+      icon: "/favicon.svg?v=11",
+      shortcut: "/favicon.svg?v=11",
       apple: "/pwa/icons/apple-touch-icon.png",
     },
+  };
+}
+
+/** One info page (data/products.ts routes): its own heading and intro, in the visitor's language.
+ *  Without this every info page repeated the home page title and description. */
+export function routeMetadata(locale: SiteLocale, slug: string, page: { title: string; intro: string }): Metadata {
+  const brand = locale === "ar" ? "يوزام" : "USAM";
+  const title = `${page.title.replace(/[.。]$/, "")} | ${brand}`;
+  const path = `/${slug}`;
+  return {
+    title,
+    description: page.intro,
+    alternates: { canonical: path },
+    openGraph: { title, description: page.intro, url: `${siteUrl()}${path}`, siteName: brand, locale: text[locale].ogLocale, alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"], type: "website" },
+    twitter: { card: "summary", title, description: page.intro },
   };
 }

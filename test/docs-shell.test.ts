@@ -86,7 +86,8 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
     for (const html of [home, article]) {
       expect(html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
       expect(html).not.toMatch(/href="#"/);
-      expect(html).not.toMatch(/Sign up|>Learn</);
+      expect(html).toContain('href="/docs/getting-started/create-an-account" class="docs-signup"');
+      expect(html).toContain('href="https://edu.usamif.com/"');
       expect(html).toContain('href="/docs/developers/developers-overview"');
       for (const m of html.matchAll(/href="(\/docs[^"#]*)"/g)) expect(m[1] === "/docs" || !!findPage(tree, m[1].replace(/^\/docs\//, ""))).toBe(true);
     }

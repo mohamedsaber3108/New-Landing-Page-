@@ -48,6 +48,8 @@ export const DOCS_UI = {
     breadcrumb: "Breadcrumb",
     contactSupport: "Contact support",
     developers: "Developers",
+    learn: "Learn",
+    signUp: "Sign up",
     skip: "Skip to content",
   },
   ar: {
@@ -96,6 +98,8 @@ export const DOCS_UI = {
     breadcrumb: "مسار التنقل",
     contactSupport: "تواصل مع الدعم",
     developers: "للمطورين",
+    learn: "تعلّم",
+    signUp: "إنشاء حساب",
     skip: "انتقل إلى المحتوى",
   },
 } as const;

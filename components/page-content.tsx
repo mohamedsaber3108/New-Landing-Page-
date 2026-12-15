@@ -13,6 +13,8 @@ import { siteCopy } from "@/lib/copy";
 import { handoffUrl } from "@/lib/handoff";
 import { StatusHelp } from "./status-help";
 import { ProductFacts } from "./product-facts";
+import { PackageCards } from "./package-cards";
+import { CHANGELOG } from "@/lib/marketing/changelog";
 
 const LEGAL_SLUGS = new Set<string>(POLICY_TYPES);
 
@@ -75,6 +77,8 @@ export function PageContent({slug,locale,onGuide}:{slug:string;locale:Locale;onG
  if (slug==="legal") return <div className="page-details"><LegalCenter locale={locale}/></div>;
  if (LEGAL_SLUGS.has(slug)) return <div className="page-details"><LegalPolicy type={slug as PolicyType} locale={locale}/></div>;
  if (slug==="sitemap") return <div className="page-details"><HumanSitemap locale={locale}/></div>;
+ // Changelog: real changes to this website (lib/marketing/changelog.ts), newest first.
+ if (slug==="changelog") return <div className="page-details"><ol className="changelog-list">{CHANGELOG.map(e=><li key={e.pr}><time dateTime={e.date}>{e.date}</time><div><h2>{e[locale].title}</h2><p>{e[locale].body}</p></div></li>)}</ol></div>;
  const focused=products.filter(p=>slug==="kids"?p.id==="kids":slug==="for-talent"?["career","freelancing"].includes(p.id):true);
  const matches=focused.filter(p=>(ar?p.arabicName+" "+p.arabicFeatures.join(" "):p.name+" "+p.features.join(" ")).toLowerCase().includes(query.toLowerCase()));
  return <div className="page-details">
@@ -85,6 +89,8 @@ export function PageContent({slug,locale,onGuide}:{slug:string;locale:Locale;onG
  {slug==="ecosystem"&&<ConnectedJourney locale={locale}/>}
  {slug==="explore"&&<ExploreSearch locale={locale} onGuide={onGuide}/>}
  {slug==="status"&&<StatusHelp locale={locale}/>}
+ {/* Published plans and prices of every product, as written on each product's own pricing page. */}
+ {slug==="pricing"&&<PackageCards locale={locale}/>}
  {!["faq","cookies","status"].includes(slug)&&<section><h2>{c.chooseDestination}</h2><div className="page-product-grid">{matches.map(p=><article key={p.id}><h3>{ar?p.arabicName:p.name}</h3><p>{ar?p.arabicDescription:p.description}</p><ul>{(ar?p.arabicFeatures:p.features).map(f=><li key={f}>{f}</li>)}</ul><ProductFacts product={p} locale={locale}/><a className="product-link" href={handoffUrl(p.id, { lang: locale })} target="_blank" rel="noreferrer">{ar?p.arabicCta:p.cta}</a></article>)}</div>{matches.length===0&&<p role="status">{c.noMatches}</p>}</section>}
  {!["privacy","terms","cookies","status"].includes(slug)&&<section className="page-help"><h2>{c.needHelp}</h2><button className="primary-button" onClick={onGuide}>{c.openGuide}</button></section>}
  {slug==="for-enterprises"&&<div id="enquiry-form" className="enquiry-anchor"><EnquiryForm locale={locale} variant="enterprise"/></div>}

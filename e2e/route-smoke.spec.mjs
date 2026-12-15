@@ -35,6 +35,7 @@ const SELECTORS = {
   "ai-use": [".page-details h2"],
   "privacy-requests": [".page-details form"],
   "status": [".status-steps li"],
+  "changelog": [".changelog-list li"],
   "sitemap": ['.human-sitemap a[href^="/"]'],
 };
 

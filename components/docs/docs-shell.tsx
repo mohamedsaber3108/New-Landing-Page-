@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { Code2, FileText, LifeBuoy, Menu as MenuIcon, Moon, Search, Sun, X } from "lucide-react";
+import { Code2, FileText, GraduationCap, LifeBuoy, Menu as MenuIcon, Moon, Search, Sun, X } from "lucide-react";
 import { UsamLogo } from "@/components/usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { DOCS_UI } from "@/lib/docs/ui";
@@ -169,10 +169,11 @@ export function DocsShell({
             ) : searchButton}
           </div>
           <SidebarNav tree={tree} currentSlug={currentSlug} />
-          {/* Fixed bottom block. Learn has no real destination yet, so it stays hidden. */}
+          {/* Fixed bottom block. Learn opens USAM Education, the learning product. */}
           <ul className="docs-sidebar-foot">
             <li><Link href="/docs" className="docs-row" aria-current={currentSlug === null ? "page" : undefined}><FileText size={16} aria-hidden="true" /><span>{t.docs}</span></Link></li>
             <li><Link href="/docs/developers/developers-overview" className="docs-row" aria-current={currentSlug === "developers/developers-overview" ? "page" : undefined}><Code2 size={16} aria-hidden="true" /><span>{t.developers}</span></Link></li>
+            <li><a href="https://edu.usamif.com/" target="_blank" rel="noopener noreferrer" className="docs-row"><GraduationCap size={16} aria-hidden="true" /><span>{t.learn}</span><span className="sr-only">{t.opensNewTab}</span></a></li>
             <li><Link href="/contact" className="docs-row"><LifeBuoy size={16} aria-hidden="true" /><span>{t.contactSupport}</span></Link></li>
           </ul>
         </aside>
@@ -202,7 +203,8 @@ export function DocsShell({
                 {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
               </IconButton>
               {markdown && <DocsCopyPage markdown={markdown} labels={t} />}
-              {/* Sign up: hidden until the owner gives the real sign-up URL (TODO). */}
+              {/* Accounts live on each product, so Sign up opens the page that lists where to sign up. */}
+              <Link href="/docs/getting-started/create-an-account" className="docs-signup">{t.signUp}</Link>
             </div>
           </header>
           <main id="docs-content" tabIndex={-1} className="docs-content">{children}</main>
