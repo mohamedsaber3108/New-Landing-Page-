@@ -84,7 +84,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 ## C. Count (2026-12-15 morning)
 
 - This chat (C1 to C22): 19 ✅, 2 🟡 (C20, C21 wait for deploy), 1 ⛔ (C22 reboot). 86%.
-- Backlog buildable items (R12, R13a, R13b, R13c, R14, R15, R17 vitest, R18 switch, R19, R20, R21): 10 ✅, 1 🟡 (R20, a short list of lows left). 91% done, 91% counting R20's finished parts.
+- Backlog buildable items (R12, R13a, R13b, R13c, R14, R15, R17 vitest, R18 switch, R19, R20, R21): 10 ✅, 1 🟡 (R20, a short list of lows left). 91% done, about 96% counting the finished parts of R20.
 - Whole backlog list (all rows, including blocked and owner decisions): 20 ✅ of 42 rows; R20 🟡; the rest are ⛔ (owner, access, money or other teams).
 
 ## Needs from me
