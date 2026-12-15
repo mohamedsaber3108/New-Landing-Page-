@@ -1,5 +1,19 @@
 # PROGRESS (landing, usamif.com)
 
+## Morning summary (2026-12-15)
+
+**Done overnight** (each on its own branch, merged into `landing/chore-overnight-integration`, PR #104, not merged to main, nothing deployed):
+- R12 lead assignment (migration 0010), R13a privacy request actions, R13b outbox retry, R13c policy text drafts (migration 0011), R15 MFA key rotation tool, R18 admin token retirement switch, R17 vitest 5 (dev only), R21 records, and part of R20 (Explore search, waitlist, navigation, link and no-JS checks).
+- One CI-only regression from R12 (two status lines per lead card) was found in CI, reproduced locally with the full CI setup, and fixed.
+
+**Not done:** R14 (CMS, feature and product registry; large, not started), the rest of R20 (small test-quality lows), C20 (Arabic Docs score 90 needs a live re-measure after deploy).
+
+**Blocked on you:** see "Needs from me".
+
+**Checks on the integration branch:** unit tests 1491 passed (full run on the R13c branch; 345 targeted after the last merge because host memory was low), tsc 0, lint 0 errors, build ok. Local full e2e in the CI setup: 256 passed, 1 failed (the Arabic home CLS check, same on main, passes in CI). CI on PR #104 must be green before you merge.
+
+**Deploy:** merge PR #104, then run the block in "Deploy commands" (it applies migrations 0010 and 0011 after the state backup).
+
 Integration branch: `landing/chore-overnight-integration` (one PR to main; the owner merges it).
 Live on the server: PR 102 (checked 2026-12-15). Main: b6f173b (PR 103, not deployed yet).
 Sources: this chat, `docs/closeout/REMAINING.md` (R-items), `.usam-ops/plan/PRS.md` rows.
@@ -50,8 +64,8 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R12 | Leads: assignee | ✅ | branch landing/feat-lead-assignee, on integration. Migration 0010 (column + index, down file). Audited `PATCH /api/v1/admin/leads/assign`, picker `GET` (active staff only), `?assignee=` filter on list and CSV export, screen form EN/AR. Checked: 1407 unit tests, new route test (14 cases), real SQLite up/down/up, live API on the local runtime (assign, filter, 422 for unknown staff, unassign, 401 without token, 2 audit rows), browser test with axe |
 | R13a | Privacy requests: write actions in the admin screen | ✅ | branch landing/feat-privacy-actions, on integration. PATCH is now an audited write (entry first, race guard on status, 409 on a lost race); the workflow rules moved to `lib/privacy-workflow.ts` (server and screen share them); new guard: the identity check cannot be removed once a request is being actioned. Screen: move status (only allowed moves), identity check, set who handles it, staff note. Checked: 1420 unit tests, new route test (13 cases), live runtime (422 gate, 409 skip, list hides assignee and note, 2 audit entries, note text not in the log), browser test with axe |
 | R13b | Outbox: retry a failed or dead event | ✅ | branch landing/feat-outbox-retry, on integration. Audited `POST /api/v1/admin/outbox/retry {id}`: only dead_letter or failed events, back to pending with attempts 0, due now; race guard; the next worker run sends it. The batch run route now writes its own required audit entry. Screen: "Try sending again" button EN/AR. Checked: 1438 unit tests, new route test (9 cases), live runtime (200, then 409 twice, row pending/0 with the last error kept, 1 audit entry), browser test with axe |
-| R13c | Policy text editing | ❌ | |
-| R14 | Landing CMS, feature registry, product registry | ❌ | large |
+| R13c | Policy text editing | ✅ | branch landing/feat-policy-drafts, on integration. Migration 0011 `policy_drafts` (one draft per policy and language, down file). `GET/PUT/DELETE /api/v1/admin/policies/draft`: save and discard are audited writes (letters-only fingerprint in the log, never the text); the built-in sections must stay in order, only text changes. `POST /api/v1/admin/policies` with `fromDraft` (Super Admin, step-up) publishes the draft (pending marks kept) and removes it. Editor screen EN/AR. Checked: 1491 unit tests, new test (10 cases), real SQLite up/down/up, live runtime (draft private, then live after publish, draft removed, audit rows without text), browser test with axe |
+| R14 | Landing CMS, feature registry, product registry | ❌ | large (L). Not started tonight: it needs its own data model (new migration) and screens. Plan: data and API first, then screens, the same pattern as R13c |
 | R15 | MFA key rotation tool | ✅ | branch landing/feat-mfa-key-rotation, on integration. `scripts/rotate-mfa-key.mjs` (`--check` reads only; rotation asks to type "rotate"): re-encrypts every TOTP secret for `USAM_MFA_ENCRYPTION_KEY_NEXT`, all or nothing; deletes backup codes (one-way hashes); one audit row `staff:mfa-key-rotate`; keys only from the vars file or env. Runbook `docs/staff-mfa-key-rotation.md`. Checked: 1451 unit tests, new test on real SQLite (6 cases, including: app-made secrets decrypt with the new key and give the same TOTP codes, one bad secret changes nothing, wrong audit key changes nothing), full CLI run on a fresh database (check, refused confirm, rotate, check with new and old key, audit chain intact) |
 | R16 | Second approver for sensitive actions | ⛔ | rule: only when staff count passes 3 |
 | R17 | vitest 2 to 5 (dev only); vinext beta.5 to 1.4 (runtime) | ✅ vitest / ⛔ vinext | branch landing/chore-vitest-5, on integration. vitest 2.1.9 to 5.1.2 (released 2026-11-25, more than 7 days old, supports Vite 8). Lockfile check: wrangler 4.92.0, miniflare 4.20260515.0, workerd 1.20260515.1, vinext, vite 8.0.13, react 19.2.9, next 16.4.6 unchanged; only the old vitest tree (vite-node, its esbuild, rollup, webpack, tinypool) left. All 1455 tests pass on vitest 5, tsc 0, lint 0 errors, build ok. npm audit: 21 to 17 (critical 3 to 1, the last is cross-spawn, dev only); `npm audit --omit=dev` = 0. vinext stays: it is the runtime, needs the state-copy test (R22) |
@@ -63,11 +77,21 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R34 | Account and pricing facts per product | 🟡 | Freelancing, Languages, Communities published; Edu, Jobs, Kids have none |
 | R35-R37, R39, R41-R45 | Owner decisions (AI label, waitlist, colours, claim numbers, copy email, nav 3b, roles, Daleel provider, domains) | ⛔ | defaults in place, listed under Needs from me |
 
-## C. Count
+## C. Count (2026-12-15 morning)
 
-Recounted after each task.
+- This chat (C1 to C22): 19 ✅, 2 🟡 (C20, C21 wait for deploy), 1 ⛔ (C22 reboot). 86%.
+- Backlog buildable items (R12, R13a, R13b, R13c, R14, R15, R17 vitest, R18 switch, R19, R20, R21): 9 ✅, 1 🟡 (R20), 1 ❌ (R14). 82%.
+- Whole backlog list (all rows, including blocked and owner decisions): 18 ✅ of 42 rows; the rest are ⛔ (owner, access, money or other teams), R14 ❌, R20 🟡.
 
 ## Needs from me
+
+- Merge PR #104 (https://github.com/mohamedsaber3108/New-Landing-Page-/pull/104) once its CI is green, then run "Deploy commands".
+- C22: server reboot when convenient (steps in `docs/DEPLOYMENT_AND_ROLLBACK_GUIDE.md`, section 3).
+- C20: after the deploy, I re-measure the Arabic Docs score on live.
+- R13c: only publish policy text that counsel approved (R26). The editor saves drafts; publishing stays with the Super Admin.
+- R15: when you want to change the MFA key, follow `docs/staff-mfa-key-rotation.md`. Staff then make new backup codes.
+- Owner decisions still open (defaults in place): R35 AI label wording, R36 waitlist placement and retention period, R37 colours, R39 claim numbers, R41 copy e-mail and mail provider, R42 nav 3b, R43 extra roles, R44 Daleel provider, R45 product domains, R34 prices for Edu, Jobs, Kids.
+- Blocked on access or money: R22 runtime upgrades (state-copy test on x86_64), R23 branch protection, R24 to R31, R33.
 
 - Deploy: the integration PR adds database migration 0010. The deploy block applies it (after the state backup). Nothing else to set.
 - R18: pick the day the shared admin token stops working. Before that, make sure every person who uses the admin area has a staff account with MFA. Then add `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD` to `/home/ubuntu/.usam/dev.vars` and restart `usam`. Leave it out to keep the token. Note: CI e2e uses its own token and never reads this file.
@@ -82,4 +106,52 @@ Recounted after each task.
 
 ## Deploy commands
 
-(added when a milestone is finished)
+Where: the server (ssh as `ubuntu`). Before: an EBS snapshot in the EC2 console. After merging PR #104 on GitHub.
+
+New this time: migrations 0010 (lead assignee) and 0011 (policy drafts). No new secret is required. Optional: `USAM_BREAK_GLASS_UNTIL` (R18), only when you pick the date.
+
+```
+cd /home/ubuntu/usam
+git fetch origin
+NEW=$(git rev-parse origin/main)
+OLD=$(git rev-parse HEAD)
+echo "deploying $NEW (live now $OLD)"
+usam_check() {
+  F=0
+  for p in / /pricing /changelog /about /docs /docs/getting-started/what-is-usam /api/v1/status /robots.txt /sitemap.xml; do
+    c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$p"); [ "$c" = 200 ] || { echo "FAIL $p $c"; F=1; }
+  done
+  c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/v1/admin/leads/assign); [ "$c" = 401 ] || [ "$c" = 403 ] || { echo "FAIL admin assign route $c"; F=1; }
+  node scripts/smoke-workerd.mjs http://127.0.0.1:8787 50 > /tmp/usam-smoke.log 2>&1 || { echo "FAIL smoke"; tail -5 /tmp/usam-smoke.log; F=1; }
+  [ "$F" = 0 ]
+}
+usam_deploy() {
+  if ! systemctl is-active --quiet usam; then echo "STOP: service not running, nothing changed"; return 1; fi
+  sudo systemctl stop usam
+  B=/home/ubuntu/usam-state-backup-$(date +%Y%m%d-%H%M)
+  if ! { cp -a .wrangler/state "$B" && diff -rq .wrangler/state "$B"; }; then echo "STOP: state backup failed"; sudo systemctl start usam; return 1; fi
+  echo "BACKUP-OK $B"
+  git checkout --detach "$NEW" && rm -rf dist .vinext && npm ci && npm ls wrangler workerd && npm run build || { echo "BUILD FAILED"; git checkout --detach "$OLD"; rm -rf dist .vinext; npm ci; npm run build; sudo systemctl start usam; return 1; }
+  node scripts/apply-migration-local.mjs drizzle/0010_lead_assignee.sql && node scripts/apply-migration-local.mjs drizzle/0011_policy_drafts.sql || { echo "MIGRATION FAILED, restoring"; rm -rf .wrangler/state.failed; mv .wrangler/state .wrangler/state.failed; cp -a "$B" .wrangler/state; git checkout --detach "$OLD"; rm -rf dist .vinext; npm ci; npm run build; sudo systemctl start usam; return 1; }
+  sudo systemctl start usam && sleep 8
+  if usam_check; then echo "DEPLOY PASS $(git rev-parse --short HEAD) backup $B"; return 0; fi
+  echo "DEPLOY FAILED, rolling back to $OLD"
+  sudo systemctl stop usam
+  mv .wrangler/state ".wrangler/state.failed-$(date +%s)" && cp -a "$B" .wrangler/state && diff -rq "$B" .wrangler/state
+  git checkout --detach "$OLD" && rm -rf dist .vinext && npm ci && npm run build && sudo systemctl start usam && sleep 8
+  curl -s -o /dev/null -w 'after rollback: %{http_code}\n' http://127.0.0.1:8787/
+  return 1
+}
+usam_deploy
+```
+
+Check it is live (from anywhere):
+
+```
+curl -s -o /dev/null -w '%{http_code}\n' https://usamif.com/changelog
+curl -s -H 'Cookie: usam-locale=ar' https://usamif.com/docs | grep -c 'rel="preload" href="/fonts'
+```
+
+Expect `200`, then `0`. Then sign in at https://usamif.com/admin and open Leads (assignee), Privacy requests (work form), Notifications (retry button) and Policies (Edit text).
+
+Manual settings: none required. Optional, when you decide: `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD` in `/home/ubuntu/.usam/dev.vars`, then `sudo systemctl restart usam`. No new ports, security group or DNS changes.
