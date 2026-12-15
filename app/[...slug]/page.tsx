@@ -5,16 +5,24 @@ import { notFound, redirect } from "next/navigation";
 import { requestLocale } from "@/lib/request-locale";
 import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
-import { builtInFaq, publicFaq } from "@/lib/content/faq";
-
-/** Published FAQ text per language, only where it differs from the built-in text. */
+/**
+ * Published FAQ text per language, only where it differs from the built-in text.
+ * The store module is loaded lazily: it pulls in the Workers runtime ("cloudflare:"),
+ * which a plain Node server (the CI axe job) cannot load. A static import made every
+ * info page answer 500 there. Any load or read problem keeps the built-in text.
+ */
 async function publishedFaqOverride() {
-  const out: { en?: { title: string; body: string }[]; ar?: { title: string; body: string }[] } = {};
-  for (const l of ["en", "ar"] as const) {
-    const items = await publicFaq(l);
-    if (JSON.stringify(items) !== JSON.stringify(builtInFaq(l))) out[l] = items;
+  try {
+    const { builtInFaq, publicFaq } = await import("@/lib/content/faq");
+    const out: { en?: { title: string; body: string }[]; ar?: { title: string; body: string }[] } = {};
+    for (const l of ["en", "ar"] as const) {
+      const items = await publicFaq(l);
+      if (JSON.stringify(items) !== JSON.stringify(builtInFaq(l))) out[l] = items;
+    }
+    return Object.keys(out).length ? out : undefined;
+  } catch {
+    return undefined;
   }
-  return Object.keys(out).length ? out : undefined;
 }
 
 // Rendered per request: <html lang dir> and the text depend on the locale cookie.
