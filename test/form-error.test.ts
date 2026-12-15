@@ -14,9 +14,9 @@ describe("form error text (order 017 full Arabic)", () => {
     }
     expect(formErrorText("ar", 409, "A request with this Idempotency-Key is already being processed.", "x")).not.toMatch(/[A-Za-z]/);
   });
-  it("409 adds the wait-and-retry hint, in English and Arabic", () => {
+  it("409 shows only the wait-and-retry hint, in English and Arabic", () => {
     const en = formErrorText("en", 409, "A request with this Idempotency-Key is already being processed.", "fallback");
-    expect(en).toContain("A request with this Idempotency-Key is already being processed.");
+    expect(en).not.toContain("Idempotency-Key");
     expect(en).toContain("already sent or is still being saved");
     expect(en).toContain("if you changed the text, send it again");
     expect(formErrorText("ar", 409, "x", "y")).toContain("ما زال قيد الحفظ");

@@ -50,6 +50,14 @@ describe("AdminSelect", () => {
     expect(out).toContain('dir="rtl"');
     expect(out).toContain("disabled");
   });
+
+  it("keeps a caller's aria-describedby and adds the error id after it", () => {
+    const hint = html(createElement(AdminSelect, { id: "s", label: "Result", "aria-describedby": "s-hint", defaultValue: "" }));
+    expect(hint).toContain('aria-describedby="s-hint"');
+    const both = html(createElement(AdminSelect, { id: "s", label: "Result", "aria-describedby": "s-hint", error: "Pick one", defaultValue: "" }));
+    expect(both).toContain('aria-describedby="s-hint s-error"');
+    expect(both).toContain('aria-invalid="true"');
+  });
 });
 
 describe("AdminDialog", () => {

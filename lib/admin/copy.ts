@@ -28,7 +28,7 @@ export type AdminCopy = {
     tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
     reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
-    changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
+    changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string; noChange: string;
     assignee: string; unassigned: string; assign: string; assigned: (reference: string, who: string) => string; assignConflict: string; assignFailed: string;
     exportCsv: string; exporting: string; exportDone: string; exportTruncated: string; exportFailed: string; exportLimited: string; exportLimitedIn: (minutes: number) => string;
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
@@ -217,6 +217,7 @@ const en: AdminCopy = {
     saving: "Saving…",
     saved: (ref, st) => `${ref}: status is now ${st}.`,
     conflict: "Someone changed this lead meanwhile. Show the list again, then retry.",
+    noChange: "This is already the status. Nothing to save.",
     saveFailed: "The status could not be saved.",
     assignee: "Assigned to",
     unassigned: "Nobody",
@@ -659,8 +660,10 @@ const ar: AdminCopy = {
     changeStatus: "تغيير الحالة",
     save: "حفظ الحالة",
     saving: "جارٍ الحفظ…",
-    saved: (ref, st) => `${ref}: أصبحت الحالة ${st}.`,
+    // The Latin reference sits in a bidi isolate (FSI ... PDI), so it does not flip the line.
+    saved: (ref, st) => `\u2068${ref}\u2069: أصبحت الحالة ${st}.`,
     conflict: "غيّر شخص آخر هذا الطلب في الأثناء. اعرض القائمة من جديد ثم حاول مرة أخرى.",
+    noChange: "هذه هي الحالة الحالية، لا يوجد ما يُحفظ.",
     saveFailed: "تعذّر حفظ الحالة.",
     assignee: "المسؤول",
     unassigned: "لا أحد",

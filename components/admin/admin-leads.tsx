@@ -104,10 +104,15 @@ function LeadStatusForm({ lead, L, onSaved, onSessionEnd }: {
   const id = useId();
   const [value, setValue] = useState(lead.status);
   const [saving, setSaving] = useState(false);
+  // PR 34 L2: a ref, so a double click in one tick cannot send a second PATCH
+  // (state from the first click is not visible to the second one yet).
+  const inFlight = useRef(false);
   const [note, setNote] = useState("");
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (saving || value === lead.status) return;
+    if (inFlight.current) return;
+    if (value === lead.status) { setNote(L.noChange); return; } // PR 34 L6: say why nothing happened
+    inFlight.current = true;
     setSaving(true);
     setNote(L.saving);
     try {
@@ -126,6 +131,7 @@ function LeadStatusForm({ lead, L, onSaved, onSessionEnd }: {
     } catch {
       setNote(L.saveFailed);
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   };
@@ -135,7 +141,8 @@ function LeadStatusForm({ lead, L, onSaved, onSessionEnd }: {
       <select id={`${id}-s`} value={value} onChange={(e) => setValue(e.target.value)}>
         {(Object.keys(L.statuses) as (keyof typeof L.statuses)[]).map((s) => <option key={s} value={s}>{L.statuses[s]}</option>)}
       </select>
-      <button type="submit" className="admin-button secondary" aria-disabled={saving || value === lead.status}>{L.save}</button>
+      {/* Not aria-disabled on the same value: pressing it says why nothing is saved (L6). */}
+      <button type="submit" className="admin-button secondary" aria-disabled={saving}>{L.save}</button>
       <span className="admin-lead-note" role="status" aria-live="polite">{note}</span>
     </form>
   );

@@ -42,7 +42,7 @@ describe("state animation CSS (LM-FE-14)", () => {
   it("uses theme variables, no hard-coded colours, and reserves the box", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     for (const v of ["--accent", "--line", "--ink-soft"]) expect(css).toContain(`var(${v})`);
-    expect(css).toMatch(/\.state-art \{[^}]*width: 64px;[^}]*height: 64px;/);
+    expect(css).toMatch(/\.state-art \{[^}]*width: var\(--state-art-size, 64px\);[^}]*height: var\(--state-art-size, 64px\);/);
   });
   it("is loaded by the layout", () => {
     expect(read("app/layout.tsx")).toContain('import "./anim.css";');

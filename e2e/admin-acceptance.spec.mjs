@@ -38,7 +38,8 @@ test("S-03: an admin API URL opened with no session shows an error and no data",
   // The address bar: the browser shows the JSON error, not a page with data.
   const nav = await page.goto("/api/v1/admin/audit");
   expect([401, 403]).toContain(nav.status());
-  await expect(page.locator("body")).not.toContainText('"entries"');
+  // The body is the error object and nothing else (a stronger check than "no entries key").
+  expect(Object.keys(JSON.parse(await nav.text()))).toEqual(["error"]);
 });
 
 test("S-03: a Lead Inbox Agent sees no Audit, Staff or Privacy tab and the palette finds none", async ({ page }) => {

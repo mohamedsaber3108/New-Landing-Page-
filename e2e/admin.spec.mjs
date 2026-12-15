@@ -212,6 +212,14 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   // Two forms per card since ADM-06 (status, assignee): read the status form's own line.
   await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toContainText("status is now Triaged");
   await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
+  // PR 34 L6: Save on the same status says so, and sends nothing.
+  let samePatch = 0;
+  const countPatch = (r) => { if (r.method() === "PATCH" && new URL(r.url()).pathname === "/api/v1/admin/leads") samePatch++; };
+  page.on("request", countPatch);
+  await card.getByRole("button", { name: "Save status" }).click();
+  await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toHaveText("This is already the status. Nothing to save.");
+  page.off("request", countPatch);
+  expect(samePatch).toBe(0);
   // Read the log the way the admin page does (same-origin fetch with the session
   // cookie); the separate request context got a 401 in CI.
   const audit = await page.evaluate(async () => {
