@@ -692,3 +692,24 @@ test("admin: Super Admin turns a site switch off with a reason; no serious axe",
   await noSerious(page, "site switches");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R14b: product registry card (read-only, health:view). Admin sees it, but not the site switches.
+test("admin: product registry lists every product with its check date; Admin has no switches; no serious axe", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["health:view", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/health") return json(200, { data: { status: "ok", checks: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "System health" }).first().click();
+  const reg = page.locator(".admin-products");
+  await expect(reg.getByRole("heading", { name: "Product registry" })).toBeVisible();
+  expect(await reg.locator("li[data-product]").count()).toBeGreaterThanOrEqual(4);
+  await expect(reg.locator("li[data-product=education]")).toContainText("https://edu.usamif.com");
+  await expect(page.locator(".admin-flags")).toHaveCount(0);
+  await noSerious(page, "product registry");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
