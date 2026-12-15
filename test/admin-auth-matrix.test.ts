@@ -48,6 +48,7 @@ import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
+import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
@@ -87,6 +88,8 @@ const CASES: Case[] = [
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "outbox/retry", method: "POST", handler: outboxRetryRoute.POST, body: () => ({ id: 501 }) },
   { route: "policies/draft", method: "GET", handler: policyDraftRoute.GET, url: "/api/v1/admin/policies/draft?type=terms&locale=en" },
+  { route: "flags", method: "GET", handler: flagsRoute.GET },
+  { route: "flags", method: "PATCH", handler: flagsRoute.PATCH, body: () => ({ key: "pwa_install", enabled: false, reason: "matrix check" }) },
   {
     route: "policies/draft",
     method: "PUT",

@@ -9,6 +9,7 @@
 // footer button below, which is hidden until installing can really work.
 
 import { useEffect, useState } from "react";
+import { FLAGS, type FlagKey } from "@/lib/flags";
 
 type PwaState = { ready?: boolean; mode?: string; installed?: boolean; nativePromptAvailable?: boolean; serviceWorker?: string; secure?: boolean };
 type PwaApi = { init: (o?: object) => Promise<unknown>; getState: () => PwaState; install: () => Promise<{ outcome: string }> };
@@ -46,6 +47,12 @@ export function installAvailable(state: PwaState | null): boolean {
   return !!state?.ready && !!state.secure && !state.installed && !BLOCKED_WORKER.includes(state.serviceWorker ?? "") && USEFUL_MODES.includes(state.mode ?? "");
 }
 
+/** A switch value from GET /api/v1/flags, or its built-in default when missing or not a boolean. */
+export function flagValue(flags: Record<string, unknown> | undefined, key: FlagKey): boolean {
+  const v = flags?.[key];
+  return typeof v === "boolean" ? v : FLAGS[key].default;
+}
+
 /** Loads the kit once per page and reports whether an install control may be shown. */
 export function usePwaInstall() {
   const [state, setState] = useState<PwaState | null>(null);
@@ -61,7 +68,21 @@ export function usePwaInstall() {
     names.forEach((n) => window.addEventListener(n, refresh));
     return () => { alive = false; names.forEach((n) => window.removeEventListener(n, refresh)); };
   }, []);
-  const available = installAvailable(state);
+  // R14a: the "pwa_install" site switch. Asked only once the browser can really
+  // install (most visitors never make this request); hidden until the answer, so
+  // a switched-off button never flashes. A failed read uses the built-in default.
+  const [switchOn, setSwitchOn] = useState<boolean | null>(null);
+  const installable = installAvailable(state);
+  useEffect(() => {
+    if (!installable || switchOn !== null) return;
+    let alive = true;
+    void fetch("/api/v1/flags")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: unknown) => { if (alive) setSwitchOn(flagValue((j as { data?: { flags?: Record<string, unknown> } } | null)?.data?.flags, "pwa_install")); })
+      .catch(() => { if (alive) setSwitchOn(FLAGS.pwa_install.default); });
+    return () => { alive = false; };
+  }, [installable, switchOn]);
+  const available = installable && switchOn === true;
   const install = async () => {
     await window.USAMPWA?.install();
     if (window.USAMPWA) setState({ ...window.USAMPWA.getState() });

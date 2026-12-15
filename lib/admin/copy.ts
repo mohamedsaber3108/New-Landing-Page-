@@ -265,6 +265,8 @@ const en: AdminCopy = {
       "staff:mfa-key-rotate": "Two-step sign-in key changed (server tool)",
       "staff:manage": "Staff account disabled or restored",
       "leads:export": "Leads exported to a CSV file",
+      "flags:view": "Site switches viewed",
+      "flags:manage": "Site switch changed",
     },
   },
   privacy: {
@@ -556,6 +558,8 @@ const en: AdminCopy = {
     "staff:view": "See staff accounts",
     "staff:manage": "Disable, restore and change the role of staff accounts",
     "leads:export": "Export leads as a CSV file",
+    "flags:view": "See the site switches",
+    "flags:manage": "Change a site switch",
   },
 };
 
@@ -700,6 +704,8 @@ const ar: AdminCopy = {
       "staff:mfa-key-rotate": "تغيير مفتاح الدخول بخطوتين (أداة الخادم)",
       "staff:manage": "تعطيل حساب موظف أو استعادته",
       "leads:export": "تصدير العملاء المحتملين إلى ملف CSV",
+      "flags:view": "عرض مفاتيح الموقع",
+      "flags:manage": "تغيير مفتاح في الموقع",
     },
   },
   privacy: {
@@ -991,6 +997,8 @@ const ar: AdminCopy = {
     "staff:view": "عرض حسابات الموظفين",
     "staff:manage": "تعطيل حسابات الموظفين واستعادتها وتغيير أدوارها",
     "leads:export": "تصدير العملاء المحتملين كملف CSV",
+    "flags:view": "عرض مفاتيح الموقع",
+    "flags:manage": "تغيير مفتاح في الموقع",
   },
 };
 
