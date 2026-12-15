@@ -47,7 +47,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R4 | CSP enforce | ✅ | live |
 | R7 | Smoke and screenshot tests (PR 90) | ✅ | merged |
 | R8-R11 | Superseded branches | ✅ | content already in main, nothing left |
-| R12 | Leads: assignee | ❌ | next |
+| R12 | Leads: assignee | ✅ | branch landing/feat-lead-assignee, on integration. Migration 0010 (column + index, down file). Audited `PATCH /api/v1/admin/leads/assign`, picker `GET` (active staff only), `?assignee=` filter on list and CSV export, screen form EN/AR. Checked: 1407 unit tests, new route test (14 cases), real SQLite up/down/up, live API on the local runtime (assign, filter, 422 for unknown staff, unassign, 401 without token, 2 audit rows), browser test with axe |
 | R13a | Privacy requests: write actions in the admin screen | ❌ | API exists (PATCH); screen is read-only |
 | R13b | Outbox: retry a failed or dead event | ❌ | |
 | R13c | Policy text editing | ❌ | |
@@ -69,11 +69,12 @@ Recounted after each task.
 
 ## Needs from me
 
-(filled as tasks finish)
+- Deploy: the integration PR adds database migration 0010. The deploy block applies it (after the state backup). Nothing else to set.
 
 ## Decisions I made
 
 - Each task on its own `landing/<type>-<name>` branch, merged into `landing/chore-overnight-integration` after build, lint and tests pass. One PR from it to main; the owner merges it. Nothing is deployed by me.
+- R12: the assignee is a staff id with no foreign key (SQLite cannot add one with ALTER TABLE); the route only accepts an active staff id. A Lead Inbox agent may assign (the role list already had `leads:assign`). The picker shows id and display name only, to anyone with `leads:view`. The CSV export gains an `assignedStaffId` column and follows the same filter as the screen.
 
 ## Deploy commands
 
