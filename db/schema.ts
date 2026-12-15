@@ -657,3 +657,21 @@ export type AdminAuditRow = typeof adminAudit.$inferSelect;
 export type StaffUser = typeof staffUsers.$inferSelect;
 export type StaffSession = typeof staffSessions.$inferSelect;
 export type StaffBackupCode = typeof staffBackupCodes.$inferSelect;
+
+/**
+ * R14a (migration 0012): site switches. Only keys listed in lib/flags.ts exist;
+ * a key with no row uses its built-in default. Changed only by a Super Admin
+ * (flags:manage, step-up, reason, audit).
+ */
+export const siteFlags = sqliteTable(
+  "site_flags",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull(),
+    // Staff actor label ("staff:<id>" or "break_glass"); never a free name.
+    updatedBy: text("updated_by"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("site_flags_key_uq").on(table.key)],
+);

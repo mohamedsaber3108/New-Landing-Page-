@@ -663,3 +663,32 @@ test("admin: tour with blocked storage shows once per tab; Cancel on a staff con
   await expect(page.getByRole("button", { name: "Disable account" })).toBeFocused();
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// R14a: site switches card (browser only: the admin API is mocked; routes are
+// covered by test/site-flags.test.ts).
+test("admin: Super Admin turns a site switch off with a reason; no serious axe", async ({ page }) => {
+  let enabled = true;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["health:view", "flags:view", "flags:manage", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/flags" && req.method() === "GET") return json(200, { data: { flags: [{ key: "pwa_install", enabled, stored: !enabled, updatedBy: enabled ? null : "staff:1", updatedAt: enabled ? null : "2026-12-15T08:00:00Z" }] } });
+    if (p === "/api/v1/admin/flags" && req.method() === "PATCH") { const b = req.postDataJSON(); sent.push(b); enabled = b.enabled; return json(200, { data: { key: b.key, enabled: b.enabled, changed: true } }); }
+    if (p === "/api/v1/admin/health") return json(200, { data: { status: "ok", checks: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "System health" }).first().click();
+  const card = page.locator(".admin-flags");
+  await expect(card.locator("[data-flag=pwa_install] .admin-tag")).toHaveText("On");
+  await card.getByRole("button", { name: /Turn off/ }).click();
+  await card.getByLabel("Reason", { exact: true }).fill("install prompt issue");
+  await card.locator("[data-reason-confirm] button[type=submit]").click();
+  await expect(card.locator("[data-flag=pwa_install] .admin-tag")).toHaveText("Off");
+  expect(sent).toEqual([{ key: "pwa_install", enabled: false, reason: "install prompt issue" }]);
+  await noSerious(page, "site switches");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

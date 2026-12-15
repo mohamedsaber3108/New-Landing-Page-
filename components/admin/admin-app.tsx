@@ -24,6 +24,7 @@ import { AdminConsent, AdminPrivacy } from "./admin-privacy";
 import { AdminOutbox } from "./admin-outbox";
 import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
+import { AdminFlags } from "./admin-flags";
 import { AdminStaff } from "./admin-staff";
 import { AdminDialog } from "./ui/admin-dialog";
 import { AdminButton } from "./ui/admin-button";
@@ -530,7 +531,10 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
                 : section === "policies" && user.permissions.includes("policies:view")
                 ? <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "health" && user.permissions.includes("health:view")
-                ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <>
+                  <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                  {user.permissions.includes("flags:view") && <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
+                </>
                 : section === "staff" && user.permissions.includes("staff:view")
                 ? <AdminStaff t={t} locale={locale} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "leads" && user.permissions.includes("leads:view")

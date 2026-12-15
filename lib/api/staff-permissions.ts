@@ -34,6 +34,10 @@ export const PERMISSIONS = [
   "staff:manage",
   // O19-L09: export the filtered leads as CSV (Super Admin and Admin; step-up).
   "leads:export",
+  // R14a: site switches (lib/flags.ts). Super Admin only (not in the admin list);
+  // changing one needs step-up and a reason (ADMIN.md s.5: a flag off for everyone).
+  "flags:view",
+  "flags:manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -77,7 +81,7 @@ export function mfaRequired(role: string): boolean {
  * STEP_UP_MS, enforced in authorizeAdmin(). Policy publish, staff changes and
  * the leads export are here; add key/flag changes when their routes land.
  */
-export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage", "leads:export"];
+export const STEP_UP_PERMISSIONS: readonly Permission[] = ["policies:publish", "staff:manage", "leads:export", "flags:manage"];
 export const STEP_UP_MS = 5 * 60_000;
 
 /**
@@ -118,6 +122,9 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/audit": "audit:view",
   "GET /api/v1/admin/overview": "overview:view",
   "GET /api/v1/admin/health": "health:view",
+  // R14a: site switches.
+  "GET /api/v1/admin/flags": "flags:view",
+  "PATCH /api/v1/admin/flags": "flags:manage",
   "GET /api/v1/admin/staff": "staff:view",
   "PATCH /api/v1/admin/staff": "staff:manage",
   "POST /api/v1/admin/staff/invite": "staff:manage",
