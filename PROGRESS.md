@@ -3,6 +3,7 @@
 ## Morning summary (2026-12-15)
 
 **Done overnight** (each on its own branch, merged into `landing/chore-overnight-integration`, PR #104, not merged to main, nothing deployed):
+- `DEPLOY.md` at the repo root: every deploy step in order, copy-paste ready, with backup, migrations, checks, automatic rollback and undo.
 - R12 lead assignment (migration 0010), R13a privacy request actions, R13b outbox retry, R13c policy text drafts (migration 0011), R15 MFA key rotation tool, R18 admin token retirement switch, R21 records, and part of R20 (Explore search, waitlist, navigation, link and no-JS checks).
 - R17 vitest 5 was built and tested, but its lockfile (made on this arm64 host) failed `npm ci` in x64 CI, so I reverted it. Package files now match main exactly.
 - One CI-only regression from R12 (two status lines per lead card) was found in CI, reproduced locally with the full CI setup, and fixed.
@@ -11,7 +12,7 @@
 
 **Blocked on you:** see "Needs from me".
 
-**Checks on the integration branch:** unit tests 1491 passed (full run on the R13c branch; 345 targeted after the last merge because host memory was low), tsc 0, lint 0 errors, build ok. Local full e2e in the CI setup: 256 passed, 1 failed (the Arabic home CLS check, same on main, passes in CI). CI on PR #104 at aa67d4a: all 6 checks green (install/lint/types/tests/build, e2e, secret scan, dependency scan, axe, Lighthouse).
+**Checks on the integration branch:** unit tests 1497 passed (full run), tsc 0, lint 0 errors, build ok. CI on PR #104 at ee914f7: all 6 checks green (install/lint/types/tests/build, e2e, secret scan, dependency scan, axe, Lighthouse). Later commits change PROGRESS.md only.
 
 **Deploy:** merge PR #104, then follow `DEPLOY.md` at the repo root (connect, env check, one deploy block with backup, migrations 0010 and 0011, checks and automatic rollback, live check, undo, owner-only steps).
 
