@@ -151,6 +151,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
   const [section, setSection] = useState<AdminSection>("overview");
+  // R20 (PR 71 low): one hidden line that names the section opened from the palette.
+  const [paletteNote, setPaletteNote] = useState("");
   const t = adminCopy[locale];
   const pc = paletteCopy[locale];
   const tabLabels: Record<AdminSection, string> = {
@@ -435,6 +437,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
         <main id="main-content" className="admin-panel">
           {/* Always in the tree, so screen readers hear every change. */}
           <p className="admin-status" role="status" aria-live="polite">{status}</p>
+          <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
 
           {screen === "loading" && (
             <>
@@ -571,7 +574,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
         <AdminPalette
           copy={pc} onClose={() => setPaletteOpen(false)}
           items={adminNavGroups(user.permissions).flatMap((g) => g.sections.map((s) => ({ section: s, label: sectionLabel(locale, s), group: t.tabs.groups[g.id] })))}
-          onPick={(s) => { setSection(s); setPaletteOpen(false); }}
+          onPick={(s) => { setSection(s); setPaletteOpen(false); setPaletteNote(pc.opened(sectionLabel(locale, s))); }}
         />
       )}
 

@@ -68,6 +68,21 @@ export function useAdminToast(): Api {
   return useContext(ToastContext);
 }
 
+/**
+ * R20 (PR 73 low): where focus goes after a toast is closed with its button (the
+ * button itself disappears): the next toast's close button, else the previous
+ * one, else the page's main area. Never left on a removed element.
+ */
+export function focusAfterClose(button: HTMLElement): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>(".admin-toast-close"));
+  const i = all.indexOf(button);
+  const other = all[i + 1] ?? all[i - 1];
+  if (other) return other;
+  const main = document.querySelector<HTMLElement>("main");
+  if (main && !main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+  return main;
+}
+
 function ToastItem({ toast, copy, onClose }: { toast: Toast; copy: ToastCopy; onClose: (id: number) => void }) {
   const { id, kind, text } = toast;
   const [hover, setHover] = useState(false);
@@ -88,7 +103,7 @@ function ToastItem({ toast, copy, onClose }: { toast: Toast; copy: ToastCopy; on
         <span className="admin-toast-kind">{error ? copy.problem : copy.done}</span>
         <p className="admin-toast-text">{text}</p>
       </div>
-      <button type="button" className="admin-toast-close" aria-label={copy.close} onClick={() => onClose(id)}>
+      <button type="button" className="admin-toast-close" aria-label={copy.close} onClick={(e) => { const next = focusAfterClose(e.currentTarget); onClose(id); if (next) window.setTimeout(() => next.focus(), 0); }}>
         <span aria-hidden="true">×</span>
       </button>
     </div>
