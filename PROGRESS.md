@@ -3,7 +3,8 @@
 ## Morning summary (2026-12-15)
 
 **Done overnight** (each on its own branch, merged into `landing/chore-overnight-integration`, PR #104, not merged to main, nothing deployed):
-- R12 lead assignment (migration 0010), R13a privacy request actions, R13b outbox retry, R13c policy text drafts (migration 0011), R15 MFA key rotation tool, R18 admin token retirement switch, R17 vitest 5 (dev only), R21 records, and part of R20 (Explore search, waitlist, navigation, link and no-JS checks).
+- R12 lead assignment (migration 0010), R13a privacy request actions, R13b outbox retry, R13c policy text drafts (migration 0011), R15 MFA key rotation tool, R18 admin token retirement switch, R21 records, and part of R20 (Explore search, waitlist, navigation, link and no-JS checks).
+- R17 vitest 5 was built and tested, but its lockfile (made on this arm64 host) failed `npm ci` in x64 CI, so I reverted it. Package files now match main exactly.
 - One CI-only regression from R12 (two status lines per lead card) was found in CI, reproduced locally with the full CI setup, and fixed.
 
 **Not done:** R14 (CMS, feature and product registry; large, not started), the rest of R20 (small test-quality lows), C20 (Arabic Docs score 90 needs a live re-measure after deploy).
@@ -68,7 +69,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R14 | Landing CMS, feature registry, product registry | ❌ | large (L). Not started tonight: it needs its own data model (new migration) and screens. Plan: data and API first, then screens, the same pattern as R13c |
 | R15 | MFA key rotation tool | ✅ | branch landing/feat-mfa-key-rotation, on integration. `scripts/rotate-mfa-key.mjs` (`--check` reads only; rotation asks to type "rotate"): re-encrypts every TOTP secret for `USAM_MFA_ENCRYPTION_KEY_NEXT`, all or nothing; deletes backup codes (one-way hashes); one audit row `staff:mfa-key-rotate`; keys only from the vars file or env. Runbook `docs/staff-mfa-key-rotation.md`. Checked: 1451 unit tests, new test on real SQLite (6 cases, including: app-made secrets decrypt with the new key and give the same TOTP codes, one bad secret changes nothing, wrong audit key changes nothing), full CLI run on a fresh database (check, refused confirm, rotate, check with new and old key, audit chain intact) |
 | R16 | Second approver for sensitive actions | ⛔ | rule: only when staff count passes 3 |
-| R17 | vitest 2 to 5 (dev only); vinext beta.5 to 1.4 (runtime) | ✅ vitest / ⛔ vinext | branch landing/chore-vitest-5, on integration. vitest 2.1.9 to 5.1.2 (released 2026-11-25, more than 7 days old, supports Vite 8). Lockfile check: wrangler 4.92.0, miniflare 4.20260515.0, workerd 1.20260515.1, vinext, vite 8.0.13, react 19.2.9, next 16.4.6 unchanged; only the old vitest tree (vite-node, its esbuild, rollup, webpack, tinypool) left. All 1455 tests pass on vitest 5, tsc 0, lint 0 errors, build ok. npm audit: 21 to 17 (critical 3 to 1, the last is cross-spawn, dev only); `npm audit --omit=dev` = 0. vinext stays: it is the runtime, needs the state-copy test (R22) |
+| R17 | vitest 2 to 5 (dev only); vinext beta.5 to 1.4 (runtime) | ⛔ | vitest 5.1.2 worked here (all 1455 tests, audit 21 to 17, prod 0) but the lockfile made on this arm64 host fails `npm ci` on the x64 CI runner ("Missing: webpack from lock file", a peer of react-server-dom-webpack); a clean x64 `npm ci` here passes, so it cannot be fixed from this host. Reverted: package.json and package-lock.json are again identical to main. To finish: run `npm install -D vitest@5.1.2` on an x64 machine (or a CI job) and commit that lockfile. vinext stays: runtime, needs the state-copy test (R22) |
 | R18 | Retire the shared admin token | ✅ (switch) / ⛔ (date) | branch landing/feat-retire-admin-token, on integration. `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD`: token works through that UTC day, refused (403, logged as token_retired) from the next; unset = unchanged; a bad value counts as retired. Documented in README and .env.example. Checked: 1445 unit tests, new test (7 cases), live runtime (2020-01-01 gives 403, unset gives 200). The date itself is the owner's choice (Needs from me) |
 | R19 | Goal hand-off level and hours fields | ✅ | decision: not sent (owner may change) |
 | R20 | Review lows (plan rows 70, 72 to 90) | 🟡 | Done on branch landing/test-review-lows (on integration). Row 84: og:url per page (PR 102); the link check now needs an h1 and no error text; the no-JS check needs description and canonical in head; noindex on 404 and the sitemap/robots checks were already in place. Row 85 (Explore search): stale answers dropped (abort + sequence), result count announced, 2-letter minimum, 100-character cap on box and API. Row 86 (waitlist): only the waitlist index clash counts as a repeat; tests prove non-ASCII e-mails never reach storage, so the lookup and index cannot disagree. Row 81 (nav): phone menu closes on focus-out, current page underlined, skip target clears the header, Arabic nav 14px at 1081 to 1279 px (no overflow measured). Each has a test. Still open: the smaller lows in rows 70, 72 to 80, 82, 83, 87, 89, 90 (mostly test-quality items) |
@@ -80,7 +81,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 ## C. Count (2026-12-15 morning)
 
 - This chat (C1 to C22): 19 ✅, 2 🟡 (C20, C21 wait for deploy), 1 ⛔ (C22 reboot). 86%.
-- Backlog buildable items (R12, R13a, R13b, R13c, R14, R15, R17 vitest, R18 switch, R19, R20, R21): 9 ✅, 1 🟡 (R20), 1 ❌ (R14). 82%.
+- Backlog buildable items (R12, R13a, R13b, R13c, R14, R15, R17 vitest, R18 switch, R19, R20, R21): 8 ✅, 1 🟡 (R20), 1 ⛔ (R17, needs an x64 lockfile), 1 ❌ (R14). 73%.
 - Whole backlog list (all rows, including blocked and owner decisions): 18 ✅ of 42 rows; the rest are ⛔ (owner, access, money or other teams), R14 ❌, R20 🟡.
 
 ## Needs from me
@@ -91,6 +92,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 - R13c: only publish policy text that counsel approved (R26). The editor saves drafts; publishing stays with the Super Admin.
 - R15: when you want to change the MFA key, follow `docs/staff-mfa-key-rotation.md`. Staff then make new backup codes.
 - Owner decisions still open (defaults in place): R35 AI label wording, R36 waitlist placement and retention period, R37 colours, R39 claim numbers, R41 copy e-mail and mail provider, R42 nav 3b, R43 extra roles, R44 Daleel provider, R45 product domains, R34 prices for Edu, Jobs, Kids.
+- R17: regenerate the vitest 5 lockfile on an x64 machine (`npm install -D vitest@5.1.2`), or let me add a CI job that does it.
 - Blocked on access or money: R22 runtime upgrades (state-copy test on x86_64), R23 branch protection, R24 to R31, R33.
 
 - Deploy: the integration PR adds database migration 0010. The deploy block applies it (after the state backup). Nothing else to set.
