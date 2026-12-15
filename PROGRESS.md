@@ -55,7 +55,7 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | R15 | MFA key rotation tool | ❌ | |
 | R16 | Second approver for sensitive actions | ⛔ | rule: only when staff count passes 3 |
 | R17 | vitest 2 to 5 (dev only); vinext beta.5 to 1.4 (runtime) | ❌ / ⛔ | runtime bump needs the owner (state-copy test first) |
-| R18 | Retire the shared admin token | ❌ | build a switch, owner picks the date |
+| R18 | Retire the shared admin token | ✅ (switch) / ⛔ (date) | branch landing/feat-retire-admin-token, on integration. `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD`: token works through that UTC day, refused (403, logged as token_retired) from the next; unset = unchanged; a bad value counts as retired. Documented in README and .env.example. Checked: 1445 unit tests, new test (7 cases), live runtime (2020-01-01 gives 403, unset gives 200). The date itself is the owner's choice (Needs from me) |
 | R19 | Goal hand-off level and hours fields | ✅ | decision: not sent (owner may change) |
 | R20 | Review lows (og:url fixed in PR 102; others open) | 🟡 | |
 | R21 | Stale plan rows | ✅ | 11 PRS rows (19, 25, 27, 28, 38, 40, 41, 42, 60, L-A2b, LND-UI-01b) marked merged, each with the file that proves it; DEPLOY_BATCH.md gets an "out of date" note above its old live lines (both are local plan files, not in git). `docs/closeout/REMAINING.md` now points here |
@@ -70,6 +70,7 @@ Recounted after each task.
 ## Needs from me
 
 - Deploy: the integration PR adds database migration 0010. The deploy block applies it (after the state backup). Nothing else to set.
+- R18: pick the day the shared admin token stops working. Before that, make sure every person who uses the admin area has a staff account with MFA. Then add `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD` to `/home/ubuntu/.usam/dev.vars` and restart `usam`. Leave it out to keep the token. Note: CI e2e uses its own token and never reads this file.
 
 ## Decisions I made
 
