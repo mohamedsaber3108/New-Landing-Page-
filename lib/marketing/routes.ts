@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { PRODUCT_PAGE_SLUGS } from "./pages";
 
-export const PREVIEW_SINGLE = ["pricing", "customers", "changelog", "about", "careers", "method", "security", "contact"] as const;
+export const PREVIEW_SINGLE = ["pricing", "changelog", "about", "method", "security", "contact"] as const;
 export type PreviewSingle = (typeof PREVIEW_SINGLE)[number];
 export const PREVIEW_SLUGS = [...PRODUCT_PAGE_SLUGS, ...PREVIEW_SINGLE] as const;
 

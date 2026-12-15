@@ -1,7 +1,6 @@
 // Changelog entries: real changes to this website, taken from merged pull
 // requests in mohamedsaber3108/New-Landing-Page- (PR number and merge date).
-// Written for visitors. Add new entries at the top. No media yet (TODO: owner
-// may add screenshots or clips per entry).
+// Written for visitors. Add new entries at the top.
 
 export type ChangelogEntry = { pr: number; date: string; en: { title: string; body: string }; ar: { title: string; body: string } };
 

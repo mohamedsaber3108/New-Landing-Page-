@@ -2,11 +2,11 @@
 
 // Interactive parts of the preview pages (M4, M5 and /design-check).
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { m, LazyMotion, domAnimation } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { Check, Info, X } from "lucide-react";
+import { X } from "lucide-react";
 import { GlowCard as GlowCardClient } from "./mk-hooks";
 import { HeroGlow } from "./hero-glow";
 
@@ -17,11 +17,19 @@ export function ThemedHeroGlow({ label }: { label: string }) {
   return <HeroGlow label={label} dark={useContext(MkThemeContext) === "dark"} />;
 }
 
-export type PlanCard = { id: string; name: string; task: string; features: readonly string[]; href: string };
+export type PlanCard = {
+  id: string; name: string; task: string; href: string; lang?: "en" | "ar";
+  plans: { name: string; price: string; period?: string; note?: string }[];
+  yearly?: { name: string; price: string; period?: string; note?: string }[];
+};
 
-/** M4: monthly / yearly toggle with an animated pill, and the plan cards it controls. */
-export function BillingPlans({ labels, plans }: { labels: { monthly: string; yearly: string; period: string; open: string; todo?: string; priceMonthly?: string; priceYearly?: string; opensNewTab: string }; plans: PlanCard[] }) {
-  const [period, setPeriod] = useState<"monthly" | "yearly">("yearly");
+/**
+ * M4: monthly / yearly toggle with an animated pill, and one card per product.
+ * Prices are copied exactly from each product's own pricing page (lib/marketing/prices.ts);
+ * a product that publishes none shows only the link to its pricing page.
+ */
+export function BillingPlans({ labels, plans }: { labels: { monthly: string; yearly: string; period: string; seePrices: string; seePricing: string; opensNewTab: string }; plans: PlanCard[] }) {
+  const [period, setPeriod] = useState<"monthly" | "yearly">("monthly");
   return (
     <LazyMotion features={domAnimation} strict>
       <div className="mk-toggle" role="radiogroup" aria-label={labels.period}>
@@ -33,37 +41,30 @@ export function BillingPlans({ labels, plans }: { labels: { monthly: string; yea
         ))}
       </div>
       <div className="mk-plans">
-        {plans.map((p) => (
-          <GlowCardClient key={p.id} className="mk-plan">
-            <h2>{p.name}</h2>
-            <p className="mk-muted">{p.task}</p>
-            {/* No prices on this site yet: the owner supplies them (shown as TODO, never invented). */}
-            {labels.todo && <p className="mk-todo"><Info size={16} aria-hidden="true" /><span><strong>{labels.todo}</strong> {period === "monthly" ? labels.priceMonthly : labels.priceYearly}</span></p>}
-            <ul className="mk-ticks">{p.features.map((f) => <li key={f}><Check size={14} aria-hidden="true" />{f}</li>)}</ul>
-            <a className="mk-btn mk-btn-ghost" href={p.href} target="_blank" rel="noopener noreferrer">{labels.open}<span className="sr-only">{labels.opensNewTab}</span></a>
-          </GlowCardClient>
-        ))}
+        {plans.map((p) => {
+          // Yearly prices replace the monthly ones only where the product publishes them.
+          const shown = period === "yearly" && p.yearly?.length ? p.plans.map((pl) => p.yearly!.find((y) => y.name === pl.name) ?? pl) : p.plans;
+          return (
+            <GlowCardClient key={p.id} className="mk-plan">
+              <h2>{p.name}</h2>
+              <p className="mk-muted">{p.task}</p>
+              {shown.length > 0 && (
+                <ul className="mk-price-list" lang={p.lang} dir={p.lang === "ar" ? "rtl" : p.lang === "en" ? "ltr" : undefined}>
+                  {shown.map((pl) => (
+                    <li key={pl.name}>
+                      <span className="mk-price-name">{pl.name}</span>
+                      <span className="mk-price"><b>{pl.price}</b>{pl.period && <span> {pl.period}</span>}</span>
+                      {pl.note && <small className="mk-muted">{pl.note}</small>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <a className="mk-btn mk-btn-ghost" href={p.href} target="_blank" rel="noopener noreferrer">{shown.length ? labels.seePrices : labels.seePricing}<span className="sr-only">{labels.opensNewTab}</span></a>
+            </GlowCardClient>
+          );
+        })}
       </div>
     </LazyMotion>
-  );
-}
-
-/** M4: customer card; a muted clip plays only while the card is hovered or focused. */
-export function StoryCard({ title, body, video, poster, todo }: { title: string; body: string; video?: string; poster?: string; todo?: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const play = () => { if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) void ref.current?.play().catch(() => {}); };
-  const stop = () => { const v = ref.current; if (v) { v.pause(); v.currentTime = 0; } };
-  return (
-    // Hover and focus only start a muted preview clip; there is no action to take.
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <article className="mk-card mk-story" onPointerEnter={play} onPointerLeave={stop} onFocus={play} onBlur={stop}>
-      <div className="mk-story-media">
-        {video ? <video ref={ref} src={video} poster={poster} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" /> : <span aria-hidden="true" />}
-      </div>
-      <h3>{title}</h3>
-      <p className="mk-muted">{body}</p>
-      {todo && <p className="mk-todo"><strong>TODO</strong> {todo}</p>}
-    </article>
   );
 }
 

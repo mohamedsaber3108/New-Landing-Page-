@@ -1,4 +1,4 @@
-import { Baby, Blocks, BookOpen, Bot, BriefcaseBusiness, Building2, Compass, CreditCard, Languages, LifeBuoy, Rocket, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Baby, Blocks, BookOpen, Bot, BriefcaseBusiness, Building2, Compass, CreditCard, Languages, LifeBuoy, Rocket, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import type { DocsIcon } from "@/lib/docs/types";
 
 const ICONS: Record<DocsIcon, LucideIcon> = {
@@ -14,6 +14,7 @@ const ICONS: Record<DocsIcon, LucideIcon> = {
   building: Building2,
   "life-buoy": LifeBuoy,
   compass: Compass,
+  users: Users,
 };
 
 export function DocsIconView({ name, size = 16 }: { name: DocsIcon; size?: number }) {

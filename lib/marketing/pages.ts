@@ -30,10 +30,10 @@ export const PRODUCT_PAGE_SLUGS = ["individuals", "enterprises", "government", "
 export type ProductPageSlug = (typeof PRODUCT_PAGE_SLUGS)[number];
 
 const L = {
-  en: { open: (n: string) => `Open ${n}`, guide: "Ask the guide", contact: "Contact USAM", features: "What you will find", yourGuide: "Your specialist guide", guideBody: (a: string, n: string) => `${a} is the specialist guide inside ${n}.`, start: "How to start", plans: "Accounts and plans", next: "Where to go next", mediaTodo: "Product screenshot or short clip (muted, looping) from the owner." },
-  ar: { open: (n: string) => `افتح ${n}`, guide: "اسأل الدليل", contact: "تواصل مع يوزام", features: "ما الذي ستجده", yourGuide: "دليلك المتخصص", guideBody: (a: string, n: string) => `${a} هو الدليل المتخصص داخل ${n}.`, start: "كيف تبدأ", plans: "الحسابات والخطط", next: "إلى أين بعد ذلك", mediaTodo: "صورة للمنتج أو مقطع قصير صامت متكرر من المالك." },
+  en: { open: (n: string) => `Open ${n}`, guide: "Ask the guide", contact: "Contact USAM", features: "What you will find", yourGuide: "Your specialist guide", guideBody: (a: string, n: string) => `${a} is the specialist guide inside ${n}.`, start: "How to start", plans: "Accounts and plans", next: "Where to go next" },
+  ar: { open: (n: string) => `افتح ${n}`, guide: "اسأل الدليل", contact: "تواصل مع يوزام", features: "ما الذي ستجده", yourGuide: "دليلك المتخصص", guideBody: (a: string, n: string) => `${a} هو الدليل المتخصص داخل ${n}.`, start: "كيف تبدأ", plans: "الحسابات والخطط", next: "إلى أين بعد ذلك" },
 };
-const AGENT_AR: Record<string, string> = { Masar: "مسار", Rasheed: "رشيد", Dalel: "دليل", Azouz: "عزوز" };
+const AGENT_AR: Record<string, string> = { Masar: "مسار", Rasheed: "رشيد", Daleel: "دليل", Azouz: "عزوز" };
 
 /** Split a title at its middle word so it reads as two lines. */
 function twoLines(s: string): [string, string] {
@@ -80,7 +80,7 @@ function productPage(locale: SiteLocale, slug: ProductPageSlug, id: ProductId): 
     secondary: { label: l.guide, href: "/guide" },
     media: { kind: "demo", demo: "features", items: features },
     sections: [
-      { title: l.features, body: ar ? p.arabicTask : p.task, bullets: features, media: { kind: "todo", note: l.mediaTodo } },
+      { title: l.features, body: ar ? p.arabicTask : p.task, bullets: features },
       { title: l.yourGuide, body: l.guideBody(ar ? AGENT_AR[p.agent] ?? p.agent : p.agent, name), media: { kind: "demo", demo: "audience", items: [ar ? AGENT_AR[p.agent] ?? p.agent : p.agent] } },
       ...route.map((s) => ({ title: s.title, body: s.body })),
       { title: l.start, body: c.routes["how-it-works"].intro, bullets: (c.page.sections["how-it-works"] ?? []).map((s) => s.title), media: { kind: "demo", demo: "steps", items: (c.page.sections["how-it-works"] ?? []).map((s) => s.title) } },

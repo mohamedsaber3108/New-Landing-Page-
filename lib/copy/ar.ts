@@ -71,6 +71,7 @@ export const ar: SiteCopy = {
     navLabel: "روابط التذييل",
     platformsHeading: "المنصات",
     languagesName: "يوزام للغات",
+    communitiesName: "يوزام للمجتمعات",
     connectHeading: "تواصل معنا",
     installLabel: "ثبّت تطبيق يوزام",
     installHint: "يضيف يوزام إلى الشاشة الرئيسية أو سطح المكتب",

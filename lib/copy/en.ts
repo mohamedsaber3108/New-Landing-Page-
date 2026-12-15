@@ -48,6 +48,7 @@ export const en: SiteCopy = {
     navLabel: "Footer",
     platformsHeading: "Platforms",
     languagesName: "USAM Languages",
+    communitiesName: "USAM Communities",
     connectHeading: "Connect",
     installLabel: "Install the USAM web app",
     installHint: "Adds USAM to your home screen or desktop",

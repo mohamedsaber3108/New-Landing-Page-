@@ -13,7 +13,7 @@ import { DocsIconView } from "./docs-icons";
 import { DocsToc } from "./docs-toc";
 import { DocsCodeCopy, DocsHelpful, DocsTabs, DocsVideo } from "./docs-islands";
 
-const ICONS = new Set<DocsIcon>(["rocket", "book", "briefcase", "blocks", "baby", "languages", "bot", "card", "shield", "building", "life-buoy", "compass"]);
+const ICONS = new Set<DocsIcon>(["rocket", "book", "briefcase", "blocks", "baby", "languages", "bot", "card", "shield", "building", "life-buoy", "compass", "users"]);
 const icon = (name: string): DocsIcon => (ICONS.has(name as DocsIcon) ? (name as DocsIcon) : "book");
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 

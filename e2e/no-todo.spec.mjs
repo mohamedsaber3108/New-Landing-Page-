@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 
 const BANNED = /TODO|مطلوب من المالك|owner to fill/i;
 const docs = JSON.parse(readFileSync(new URL("../lib/docs/generated/docs.json", import.meta.url), "utf8"));
-const PREVIEW = ["/preview", "/preview/individuals", "/preview/enterprises", "/preview/government", "/preview/kids", "/preview/education", "/preview/career", "/preview/freelancing", "/preview/pricing", "/preview/customers", "/preview/customers/story", "/preview/changelog", "/preview/about", "/preview/careers", "/preview/method", "/preview/security", "/preview/contact", ...["privacy", "terms", "cookies", "refunds", "payments", "ai-use", "privacy-requests"].map((t) => `/preview/legal/${t}`), "/design-check"];
+const PREVIEW = ["/preview", "/preview/individuals", "/preview/enterprises", "/preview/government", "/preview/kids", "/preview/education", "/preview/career", "/preview/freelancing", "/preview/pricing", "/preview/changelog", "/preview/about", "/preview/method", "/preview/security", "/preview/contact", ...["privacy", "terms", "cookies", "refunds", "payments", "ai-use", "privacy-requests"].map((t) => `/preview/legal/${t}`), "/design-check"];
 
 for (const locale of ["en", "ar"]) {
   test(`built /docs, /preview and /design-check HTML has no TODO text (${locale})`, async ({ request }) => {

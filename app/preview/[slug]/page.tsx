@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MkShell } from "@/components/marketing/mk-shell";
-import { AboutView, CareersView, ChangelogView, ContactView, CustomersView, MethodView, PricingView, ProductPageView, SecurityView } from "@/components/marketing/mk-views";
+import { AboutView, ChangelogView, ContactView, MethodView, PricingView, ProductPageView, SecurityView } from "@/components/marketing/mk-views";
 import { PRODUCT_PAGE_SLUGS, productPageData, type ProductPageSlug } from "@/lib/marketing/pages";
 import { MK_PAGES } from "@/lib/marketing/page-labels";
 import { PREVIEW_SINGLE, previewMetadata, type PreviewSingle } from "@/lib/marketing/routes";
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {};
 }
 
-const VIEWS = { pricing: PricingView, customers: CustomersView, changelog: ChangelogView, about: AboutView, careers: CareersView, method: MethodView, security: SecurityView, contact: ContactView };
+const VIEWS = { pricing: PricingView, changelog: ChangelogView, about: AboutView, method: MethodView, security: SecurityView, contact: ContactView };
 
 export default async function PreviewPage({ params }: Params) {
   const { slug } = await params;

@@ -7,7 +7,8 @@ import { PRODUCT_PAGE_SLUGS, productPageData } from "@/lib/marketing/pages";
 import { previewMetadata, PREVIEW_SLUGS } from "@/lib/marketing/routes";
 import { CHANGELOG } from "@/lib/marketing/changelog";
 import { distanceField, HERO_GLOW_CONFIG } from "@/components/marketing/hero-glow";
-import { MkHome, PricingView, ProductPageView, ChangelogView, AboutView, CareersView, MethodView, SecurityView, StoryView, CustomersView } from "@/components/marketing/mk-views";
+import { MkHome, PricingView, ProductPageView, ChangelogView, AboutView, MethodView, SecurityView } from "@/components/marketing/mk-views";
+import { PRODUCT_PRICING } from "@/lib/marketing/prices";
 import { siteCopy } from "@/lib/copy";
 import { products } from "@/data/products";
 import robots from "@/app/robots";
@@ -58,26 +59,21 @@ describe.each(["en", "ar"] as const)("M3 product pages (%s)", (locale) => {
 
 describe.each(["en", "ar"] as const)("preview pages render (%s)", (locale) => {
   it.each([
-    ["home", MkHome], ["pricing", PricingView], ["changelog", ChangelogView], ["about", AboutView], ["careers", CareersView], ["method", MethodView], ["security", SecurityView], ["story", StoryView], ["customers", CustomersView],
-  ] as const)("%s: no dead links, gaps shown as TODO", (_n, View) => {
+    ["home", MkHome], ["pricing", PricingView], ["changelog", ChangelogView], ["about", AboutView], ["method", MethodView], ["security", SecurityView],
+  ] as const)("%s: no dead links, no team, careers or customer-story sections", (_n, View) => {
     const html = renderToStaticMarkup(createElement(View, { locale }));
     expect(html).not.toMatch(/href="#"/);
-    expect(html).not.toMatch(/\$\d|EGP \d|\d+ ?جنيه/); // no invented prices
+    expect(html).not.toMatch(/mk-story|mk-stats|\/preview\/careers|\/preview\/customers|>Team<|>Backers<|>الفريق<|>الداعمون</);
   });
   // Outside `npm run dev` TODO notes render nothing (test/no-todo.test.ts covers dev).
-  it("pricing shows no price TODO and the comparison table only lists real features", () => {
+  it("pricing shows only prices published on each product page, with a link to that page", () => {
     const html = renderToStaticMarkup(createElement(PricingView, { locale }));
     expect(html).not.toContain("mk-todo");
-    for (const p of products) for (const f of locale === "ar" ? p.arabicFeatures : p.features) expect(html).toContain(f);
-  });
-  it("customer stories and the story template show only Coming soon, never invented stories", () => {
-    const soon = locale === "ar" ? "قريبًا" : "Coming soon";
-    for (const V of [CustomersView, StoryView]) {
-      const html = renderToStaticMarkup(createElement(V, { locale }));
-      expect(html).toContain(soon);
-      expect(html).not.toContain("mk-story");
-      expect(html).not.toContain("mk-stats");
+    for (const pp of PRODUCT_PRICING) {
+      expect(html).toContain(`href="${pp.url}"`);
+      for (const pl of pp.plans) expect(html).toContain(pl.price);
     }
+    for (const p of products) for (const f of locale === "ar" ? p.arabicFeatures : p.features) expect(html).toContain(f);
   });
 });
 

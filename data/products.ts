@@ -88,7 +88,7 @@ export const products: Product[] = [
     domain: "https://freelancing-platform.usamif.com",
     cta: "Explore Freelancing",
     tone: "amber",
-    agent: "Dalel",
+    agent: "Daleel",
     features: ["Talent", "Services", "Solutions", "Teams", "Experts"],
     arabicTitle: "حوّل هدفك إلى عمل يُنجَز.",
     arabicDescription: "اعثر على الموهبة أو الخدمة أو الفريق أو الخبير المناسب للنتيجة التي تريد الوصول إليها.",
