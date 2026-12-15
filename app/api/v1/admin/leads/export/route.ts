@@ -11,7 +11,7 @@ import { adminActor, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth
 import { limitKey, releaseHit } from "@/lib/api/rate-limit";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import { REASON_MESSAGE, exportReason } from "@/lib/api/reason";
-import { EXPORT_MAX_ROWS, listAllLeads } from "@/lib/api/leads";
+import { EXPORT_MAX_ROWS, listAllLeads, parseAssigneeParam } from "@/lib/api/leads";
 import { leadsToCsv } from "@/lib/api/leads-export";
 import { ENQUIRY_KINDS, LEAD_STATUSES } from "@/db/schema";
 
@@ -32,6 +32,9 @@ export async function GET(request: Request) {
   if (status && !(LEAD_STATUSES as readonly string[]).includes(status)) {
     return fail({ code: "validation_failed", message: "Unknown status.", requestId });
   }
+  // ADM-06: the same assignee filter as the list, so the file matches the screen.
+  const assignee = parseAssigneeParam(url.searchParams.get("assignee"));
+  if (assignee === undefined) return fail({ code: "validation_failed", message: "assignee must be a staff id or none.", requestId });
   // LM-ADM-13: every export carries a reason (header x-export-reason, 5 to 200
   // characters). Checked before the cap slot is taken, after auth and step-up.
   const reason = exportReason(request);
@@ -47,7 +50,7 @@ export async function GET(request: Request) {
   if (limited) return limited;
 
   // One extra row tells whether the cap cut the list.
-  const result = await listAllLeads({ kind, status, limit: EXPORT_MAX_ROWS + 1 });
+  const result = await listAllLeads({ kind, status, assignee, limit: EXPORT_MAX_ROWS + 1 });
   if (!result.ok) {
     releaseHit("leadsExport", capKey);
     return fail({ code: result.error.code, message: result.error.message, requestId });
@@ -59,7 +62,7 @@ export async function GET(request: Request) {
     action: "leads:export",
     targetType: "leads",
     reason,
-    after: { count: leads.length, truncated, ...(kind ? { kind } : {}), ...(status ? { status } : {}) },
+    after: { count: leads.length, truncated, ...(kind ? { kind } : {}), ...(status ? { status } : {}), ...(assignee !== null ? { assignee } : {}) },
   });
   if (auditDenied) {
     releaseHit("leadsExport", capKey);

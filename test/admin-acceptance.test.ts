@@ -36,6 +36,7 @@ import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as exportRoute from "@/app/api/v1/admin/leads/export/route";
+import * as assignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as outboxProcessRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -60,6 +61,7 @@ type Read = { name: string; key: keyof typeof ROUTE_PERMISSIONS; path: string; h
 const READS: Read[] = [
   { name: "leads", key: "GET /api/v1/admin/leads", path: "/api/v1/admin/leads", handler: leadsRoute.GET },
   { name: "export", key: "GET /api/v1/admin/leads/export", path: "/api/v1/admin/leads/export", handler: exportRoute.GET },
+  { name: "assignees", key: "GET /api/v1/admin/leads/assign", path: "/api/v1/admin/leads/assign", handler: assignRoute.GET },
   { name: "privacy", key: "GET /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", handler: privacyRoute.GET },
   { name: "consent", key: "GET /api/v1/admin/consent", path: "/api/v1/admin/consent", handler: consentRoute.GET },
   { name: "outbox", key: "GET /api/v1/admin/outbox", path: "/api/v1/admin/outbox", handler: outboxListRoute.GET },
@@ -183,7 +185,8 @@ const WRITES: Write[] = [
   { name: "staff invite reissue", key: "POST /api/v1/admin/staff/invite/reissue", path: "/api/v1/admin/staff/invite/reissue", method: "POST", handler: staffReissueRoute.POST },
 ];
 // Writes a Lead Inbox Agent may do (its own job), covered by S-11 instead.
-const AGENT_WRITES = ["PATCH /api/v1/admin/leads"];
+// Writes the Lead Inbox agent IS allowed (status change, ADM-06 assignment); covered in their own tests.
+const AGENT_WRITES = ["PATCH /api/v1/admin/leads", "PATCH /api/v1/admin/leads/assign"];
 
 describe("S-01 coverage and denied writes", () => {
   it("S-01: every admin route in ROUTE_PERMISSIONS is covered by a read, a write or the agent-write list", () => {

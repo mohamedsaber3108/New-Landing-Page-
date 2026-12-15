@@ -11,13 +11,13 @@
 // an `x-admin-token` header from a trusted internal tool — never from the
 // public website, a URL, or a frontend bundle.
 //
-// Query params: ?kind=<ENQUIRY_KINDS>  &status=<LEAD_STATUSES>  &limit=1..200  &beforeId=<id>
+// Query params: ?kind=<ENQUIRY_KINDS>  &status=<LEAD_STATUSES>  &assignee=<staff id>|none  &limit=1..200  &beforeId=<id>
 // (beforeId enables simple descending-id pagination).
 
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
 import { auditFailed, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
-import { listAllLeads, readLeadStatus, updateLeadStatus, updateLeadStatusSchema } from "@/lib/api/leads";
+import { listAllLeads, parseAssigneeParam, readLeadStatus, updateLeadStatus, updateLeadStatusSchema } from "@/lib/api/leads";
 import { ENQUIRY_KINDS, LEAD_STATUSES } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,9 @@ export async function GET(request: Request) {
   if (status && !(LEAD_STATUSES as readonly string[]).includes(status)) {
     return fail({ code: "validation_failed", message: "Unknown status.", requestId });
   }
+  // ADM-06: ?assignee=<staff id> or ?assignee=none (unassigned).
+  const assignee = parseAssigneeParam(url.searchParams.get("assignee"));
+  if (assignee === undefined) return fail({ code: "validation_failed", message: "assignee must be a staff id or none.", requestId });
   const limitParam = url.searchParams.get("limit");
   const beforeIdParam = url.searchParams.get("beforeId");
 
@@ -51,7 +54,7 @@ export async function GET(request: Request) {
   }
 
   // One extra row tells whether an older page exists, so the last page is never empty.
-  const result = await listAllLeads({ kind, status, limit: limit + 1, beforeId });
+  const result = await listAllLeads({ kind, status, assignee, limit: limit + 1, beforeId });
   if (!result.ok) {
     return fail({ code: result.error.code, message: result.error.message, requestId });
   }

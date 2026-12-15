@@ -29,6 +29,7 @@ export type AdminCopy = {
     empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
     reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
     changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
+    assignee: string; unassigned: string; assign: string; assigned: (reference: string, who: string) => string; assignConflict: string; assignFailed: string;
     exportCsv: string; exporting: string; exportDone: string; exportTruncated: string; exportFailed: string; exportLimited: string; exportLimitedIn: (minutes: number) => string;
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
     kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise" | "waitlist", string>;
@@ -207,6 +208,12 @@ const en: AdminCopy = {
     saved: (ref, st) => `${ref}: status is now ${st}.`,
     conflict: "Someone changed this lead meanwhile. Show the list again, then retry.",
     saveFailed: "The status could not be saved.",
+    assignee: "Assigned to",
+    unassigned: "Nobody",
+    assign: "Assign",
+    assigned: (ref, who) => `${ref}: assigned to ${who}.`,
+    assignConflict: "Someone changed the assignee meanwhile. Show the list again, then retry.",
+    assignFailed: "The assignee could not be saved.",
     exportCsv: "Export CSV",
     exporting: "Preparing the file…",
     exportDone: "The file was downloaded. It holds the newest leads for the filters shown, up to 5,000. Cells that start with = + - or @ get a leading apostrophe so a spreadsheet does not run them.",
@@ -585,6 +592,12 @@ const ar: AdminCopy = {
     saved: (ref, st) => `${ref}: أصبحت الحالة ${st}.`,
     conflict: "غيّر شخص آخر هذا الطلب في الأثناء. اعرض القائمة من جديد ثم حاول مرة أخرى.",
     saveFailed: "تعذّر حفظ الحالة.",
+    assignee: "المسؤول",
+    unassigned: "لا أحد",
+    assign: "تعيين",
+    assigned: (ref, who) => `${ref}: صار المسؤول ${who}.`,
+    assignConflict: "غيّر شخص آخر المسؤول في الوقت نفسه. اعرض القائمة من جديد ثم أعد المحاولة.",
+    assignFailed: "تعذّر حفظ المسؤول.",
     exportCsv: "تصدير CSV",
     exporting: "جارٍ تجهيز الملف…",
     exportDone: "تم تنزيل الملف. يحتوي على أحدث العملاء المحتملين بحسب الفلاتر المعروضة، بحد أقصى 5000. الخلايا التي تبدأ بـ = أو + أو - أو @ تُسبق بفاصلة عليا حتى لا ينفذها برنامج الجداول.",

@@ -497,3 +497,33 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await noSerious(page, "tour");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
+
+// ADM-06: lead assignment on the Leads screen (browser only: the admin API is mocked,
+// the real routes are covered by test/admin-lead-assign.test.ts).
+test("admin: Leads screen shows the assignee and assigns a lead (agent role), no serious axe", async ({ page }) => {
+  const lead = { id: 1, reference: "USAM-E2E001", createdAt: "2026-12-15 06:00:00", kind: "general", status: "received", name: "E2E", email: "e2e@example.test", organization: null, message: "m", assignedStaffId: null };
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.agent@example.test", displayName: "E2E", role: "lead_inbox_agent", permissions: ["leads:view", "leads:assign", "leads:update-status", "overview:view"] }, mfa: { enabled: true, required: false, setupRequired: false } } });
+    if (p === "/api/v1/admin/leads/assign" && req.method() === "GET") return json(200, { data: { staff: [{ id: 5, displayName: "Badr" }] } });
+    if (p === "/api/v1/admin/leads/assign" && req.method() === "PATCH") { sent.push(req.postDataJSON()); return json(200, { data: { reference: lead.reference, assigneeId: 5, changed: true } }); }
+    if (p === "/api/v1/admin/leads") return json(200, { data: { count: 1, leads: [lead] }, meta: {} });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Leads" }).click();
+  const item = page.locator(".admin-lead").first();
+  await expect(item.locator("dd").last()).toHaveText("Nobody");
+  const picker = item.getByLabel("Assigned to");
+  await picker.selectOption({ label: "Badr" });
+  await item.getByRole("button", { name: "Assign" }).click();
+  await expect(item.getByRole("status").last()).toHaveText("USAM-E2E001: assigned to Badr.");
+  await expect(item.locator("dd").last()).toHaveText("Badr");
+  expect(sent).toEqual([{ reference: "USAM-E2E001", assigneeId: 5 }]);
+  await noSerious(page, "leads assign");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});

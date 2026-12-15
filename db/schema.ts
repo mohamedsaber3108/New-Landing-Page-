@@ -128,6 +128,10 @@ export const enquiries = sqliteTable(
       .default(false),
     // One of LEAD_STATUSES — triage state.
     status: text("status").notNull().default("received"),
+    // ADM-06 (migration 0010): staff_users.id of the staff member handling the
+    // lead; null = unassigned. No foreign key (SQLite ALTER TABLE cannot add
+    // one); the admin route only accepts an active staff id.
+    assignedStaffId: integer("assigned_staff_id"),
 
     // --- Structured enterprise/government enquiry fields (all nullable so
     // existing rows and the Contact form remain valid). Added in migration
@@ -156,6 +160,7 @@ export const enquiries = sqliteTable(
     index("enquiries_created_at_idx").on(table.createdAt),
     index("enquiries_user_id_idx").on(table.userId),
     index("enquiries_status_idx").on(table.status),
+    index("enquiries_assigned_staff_idx").on(table.assignedStaffId),
     // LM-NF-10: one waitlist row per normalised email + product, even for parallel
     // sign-ups (migration 0009). Only waitlist rows; other kinds may repeat.
     uniqueIndex("enquiries_waitlist_email_product_uq")
