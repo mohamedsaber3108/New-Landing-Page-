@@ -11,7 +11,7 @@
 
 **Blocked on you:** see "Needs from me".
 
-**Checks on the integration branch:** unit tests 1491 passed (full run on the R13c branch; 345 targeted after the last merge because host memory was low), tsc 0, lint 0 errors, build ok. Local full e2e in the CI setup: 256 passed, 1 failed (the Arabic home CLS check, same on main, passes in CI). CI on PR #104 must be green before you merge.
+**Checks on the integration branch:** unit tests 1491 passed (full run on the R13c branch; 345 targeted after the last merge because host memory was low), tsc 0, lint 0 errors, build ok. Local full e2e in the CI setup: 256 passed, 1 failed (the Arabic home CLS check, same on main, passes in CI). CI on PR #104 at aa67d4a: all 6 checks green (install/lint/types/tests/build, e2e, secret scan, dependency scan, axe, Lighthouse).
 
 **Deploy:** merge PR #104, then run the block in "Deploy commands" (it applies migrations 0010 and 0011 after the state backup).
 
