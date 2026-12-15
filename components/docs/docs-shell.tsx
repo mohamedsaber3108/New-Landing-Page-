@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { FileText, LifeBuoy, Menu as MenuIcon, Moon, Search, Sun, X } from "lucide-react";
+import { Code2, FileText, LifeBuoy, Menu as MenuIcon, Moon, Search, Sun, X } from "lucide-react";
 import { UsamLogo } from "@/components/usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { DOCS_UI } from "@/lib/docs/ui";
@@ -169,9 +169,10 @@ export function DocsShell({
             ) : searchButton}
           </div>
           <SidebarNav tree={tree} currentSlug={currentSlug} />
-          {/* Fixed bottom block. Only real destinations: Developers and Learn have none yet (TODO, hidden). */}
+          {/* Fixed bottom block. Learn has no real destination yet, so it stays hidden. */}
           <ul className="docs-sidebar-foot">
             <li><Link href="/docs" className="docs-row" aria-current={currentSlug === null ? "page" : undefined}><FileText size={16} aria-hidden="true" /><span>{t.docs}</span></Link></li>
+            <li><Link href="/docs/developers/developers-overview" className="docs-row" aria-current={currentSlug === "developers/developers-overview" ? "page" : undefined}><Code2 size={16} aria-hidden="true" /><span>{t.developers}</span></Link></li>
             <li><Link href="/contact" className="docs-row"><LifeBuoy size={16} aria-hidden="true" /><span>{t.contactSupport}</span></Link></li>
           </ul>
         </aside>

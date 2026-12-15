@@ -56,6 +56,7 @@ export type SiteCopy = {
     navLabel: string;
     platformsHeading: string;
     languagesName: string;
+    communitiesName: string;
     connectHeading: string;
     installLabel: string;
     installHint: string;

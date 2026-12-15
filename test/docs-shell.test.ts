@@ -15,7 +15,7 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
   const pages = allPages(tree);
 
   it("every page has a title, a summary, a known section and a unique slug", () => {
-    expect(pages.length).toBe(28);
+    expect(pages.length).toBe(55);
     for (const p of pages) {
       expect(p.title.trim()).not.toBe("");
       expect(p.summary.trim()).not.toBe("");
@@ -25,13 +25,13 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
     expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length);
   });
 
-  it("sections are the D3 list, without Communities", () => {
-    expect(tree.sections.map((s) => s.id)).toEqual(["getting-started", "education", "career", "freelancing", "languages", "kids-and-families", "ai-guides", "payments-and-billing", "account-and-privacy", "enterprises-and-government", "help"]);
+  it("sections follow _meta.json: Communities after Kids, Developers after Enterprises", () => {
+    expect(tree.sections.map((s) => s.id)).toEqual(["getting-started", "education", "career", "freelancing", "languages", "kids-and-families", "communities", "ai-guides", "payments-and-billing", "account-and-privacy", "enterprises-and-government", "developers", "help"]);
     expect(POPULAR_SECTIONS).toEqual(["getting-started", "education", "career", "freelancing"]);
   });
 
-  it("AI guides use the code spelling (decision A)", () => {
-    expect(tree.sections.find((s) => s.id === "ai-guides")!.pages.map((p) => p.slug.split("/")[1])).toEqual(["masar", "rasheed", "dalel", "azouz"]);
+  it("AI guides: overview, the four guides (Masar, Rasheed, Daleel, Azouz), bring your own key", () => {
+    expect(tree.sections.find((s) => s.id === "ai-guides")!.pages.map((p) => p.slug.split("/")[1])).toEqual(["ai-guides-overview", "masar", "rasheed", "daleel", "azouz", "bring-your-own-key"]);
   });
 
   it("child pages point at a real parent in the same section", () => {
@@ -80,13 +80,14 @@ describe.each(["en", "ar"] as const)("docs (%s)", (locale) => {
     expect(m.openGraph).toMatchObject({ title: m.title, description: page.summary, locale: locale === "ar" ? "ar_AR" : "en_US" });
   });
 
-  it("server HTML: direction, no dead links, no Sign up, edit link, feedback buttons", () => {
+  it("server HTML: direction, no dead links, no Sign up or Learn, Developers link, edit link, feedback buttons", () => {
     const home = renderToStaticMarkup(createElement(DocsShell, { locale, tree: navTree(tree), currentSlug: null, crumbs: [{ label: "x" }], markdown: null }, createElement(DocsHome, { locale, tree })));
     const article = renderToStaticMarkup(createElement(DocsShell, { locale, tree: navTree(tree), currentSlug: pages[0].slug, crumbs: breadcrumb(tree, pages[0]), markdown: pages[0].markdown }, createElement(DocsArticle, { locale, tree, page: pages[0] })));
     for (const html of [home, article]) {
       expect(html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
       expect(html).not.toMatch(/href="#"/);
-      expect(html).not.toMatch(/Sign up|Developers|>Learn</);
+      expect(html).not.toMatch(/Sign up|>Learn</);
+      expect(html).toContain('href="/docs/developers/developers-overview"');
       for (const m of html.matchAll(/href="(\/docs[^"#]*)"/g)) expect(m[1] === "/docs" || !!findPage(tree, m[1].replace(/^\/docs\//, ""))).toBe(true);
     }
     expect(article).toContain('aria-current="page"');

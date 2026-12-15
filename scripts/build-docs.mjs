@@ -23,7 +23,7 @@ const CONTENT = join(ROOT, "content/docs");
 const OUT = join(ROOT, "lib/docs/generated/docs.json");
 const SEARCH_DIR = join(ROOT, "public/docs-search");
 const LANGS = ["en", "ar"];
-const ICONS = ["rocket", "book", "briefcase", "blocks", "baby", "languages", "bot", "card", "shield", "building", "life-buoy", "compass"];
+const ICONS = ["rocket", "book", "briefcase", "blocks", "baby", "languages", "bot", "card", "shield", "building", "life-buoy", "compass", "users"];
 export const EDIT_BASE = "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/";
 
 function walk(dir) {

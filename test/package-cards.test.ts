@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PackageCards } from "@/components/package-cards";
 import { products } from "@/data/products";
 import { checkoutUrl, packageCards } from "@/lib/packages";
+import { PRODUCT_PRICING } from "@/lib/marketing/prices";
 
 describe("package cards (owner order 017)", () => {
   it("has one card per product", () => {
@@ -48,7 +49,8 @@ describe("package cards (owner order 017)", () => {
   it.each(["en", "ar"] as const)("renders new-tab links whose name starts with the visible text (%s)", (locale) => {
     const html = renderToStaticMarkup(createElement(PackageCards, { locale }));
     const links = [...html.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
-    expect(links).toHaveLength(packageCards.length);
+    // One card per product with a pricing page: the four hand-off products plus Languages and Communities.
+    expect(links).toHaveLength(PRODUCT_PRICING.length);
     const visible = locale === "ar" ? "عرض الباقات" : "See packages";
     for (const a of links) {
       expect(a).toMatch(/ target="_blank"/);
@@ -61,5 +63,12 @@ describe("package cards (owner order 017)", () => {
 
   it("invents no prices: no card has a price until the owner sets one", () => {
     for (const card of packageCards) expect(card.price).toBeUndefined();
+  });
+
+  it.each(["en", "ar"] as const)("shows published prices exactly as written on each product page, never invented (%s)", (locale) => {
+    const html = renderToStaticMarkup(createElement(PackageCards, { locale }));
+    for (const pp of PRODUCT_PRICING) for (const pl of pp.plans) { expect(html).toContain(pl.name); expect(html).toContain(pl.price); }
+    expect(html).toContain('href="https://languages.usamif.com/#pricing"');
+    expect(html).toContain('href="https://communities.usamif.com/pricing"');
   });
 });

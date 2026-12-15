@@ -15,7 +15,7 @@ import { USAMSite } from "@/components/usam-site";
 import { products } from "@/data/products";
 import { handoffUrl } from "@/lib/handoff";
 import { siteCopy } from "@/lib/copy";
-import { LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links";
+import { COMMUNITIES_URL, LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links";
 
 const footerOf = (locale: "en" | "ar") =>
   /<footer class="site-footer[\s\S]*?<\/footer>/.exec(renderToStaticMarkup(createElement(USAMSite, { initialLocale: locale })))![0];
@@ -40,10 +40,11 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
     for (const id of IDS) expect(html).toContain(`<ul id="${id}-list" aria-labelledby="${id}">`);
   });
 
-  it("Platforms lists the products, then USAM Languages with its own direct link", () => {
+  it("Platforms lists the products, then USAM Languages and USAM Communities with direct links", () => {
     const hrefs = [...col("footer-product").matchAll(/<a href="([^"]+)" target="_blank" rel="noreferrer">/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-    expect(hrefs).toEqual([...products.map((p) => handoffUrl(p.id, { lang: locale })), LANGUAGES_URL]);
+    expect(hrefs).toEqual([...products.map((p) => handoffUrl(p.id, { lang: locale })), LANGUAGES_URL, COMMUNITIES_URL]);
     expect(LANGUAGES_URL).not.toContain("from=usam");
+    expect(COMMUNITIES_URL).toBe("https://communities.usamif.com/");
   });
 
   it("Company and Resources hold the agreed pages; Legal keeps the policies and the Cookie Settings button", () => {
@@ -73,7 +74,7 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
     // D5: /docs is live, so Docs is in Resources, right after Your Privacy Choices.
     const resources = col("footer-resources");
     expect(resources.indexOf('href="/docs"')).toBeGreaterThan(resources.indexOf('href="/privacy-requests"'));
-    expect(html).not.toMatch(/Masar|Rasheed|Dalel|Daleel|Azouz|Simulations/);
+    expect(html).not.toMatch(/Masar|Rasheed|Daleel|Azouz|Simulations/);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     // Owner-approved pairs (v2 task file, F2 step 1 and 2): Privacy Requests (Legal) with Your Privacy Choices
     // (Resources), and Contact (Company) with Contact us (Connect). Each pair shares one destination.

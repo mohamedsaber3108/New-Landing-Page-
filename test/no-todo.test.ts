@@ -9,14 +9,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { allPages, docsTree } from "@/lib/docs/nav";
 import { showTodos, visibleBody, withoutTodos } from "@/lib/docs/todos.mjs";
 import { DocsArticle, DocsHome } from "@/components/docs/docs-views";
-import { AboutView, CareersView, ChangelogView, ContactView, CustomersView, MethodView, MkHome, PricingView, ProductPageView, SecurityView, StoryView } from "@/components/marketing/mk-views";
+import { AboutView, ChangelogView, ContactView, MethodView, MkHome, PricingView, ProductPageView, SecurityView } from "@/components/marketing/mk-views";
 import { PRODUCT_PAGE_SLUGS, productPageData } from "@/lib/marketing/pages";
 
 const BANNED = /TODO|مطلوب من المالك|owner to fill/i;
 const LOCALES = ["en", "ar"] as const;
 const VIEWS: [string, ComponentType<{ locale: "en" | "ar" }>][] = [
-  ["home", MkHome], ["pricing", PricingView], ["customers", CustomersView], ["story", StoryView], ["changelog", ChangelogView],
-  ["about", AboutView], ["careers", CareersView], ["method", MethodView], ["security", SecurityView], ["contact", ContactView],
+  ["home", MkHome], ["pricing", PricingView], ["changelog", ChangelogView],
+  ["about", AboutView], ["method", MethodView], ["security", SecurityView], ["contact", ContactView],
 ];
 
 afterEach(() => vi.unstubAllEnvs());
@@ -68,20 +68,20 @@ describe.each(LOCALES)("production HTML has no TODO (%s)", (locale) => {
     expect(renderToStaticMarkup(createElement(ProductPageView, { page: productPageData(locale, slug), locale }))).not.toMatch(BANNED);
   });
 
-  it("all-TODO preview pages show only Coming soon", () => {
-    const soon = locale === "ar" ? "قريبًا" : "Coming soon";
-    for (const V of [CustomersView, StoryView, CareersView]) expect(renderToStaticMarkup(createElement(V, { locale }))).toContain(soon);
-  });
 });
 
 describe.each(LOCALES)("npm run dev keeps TODOs visible (%s)", (locale) => {
-  it("docs and preview show the TODO notes", () => {
-    vi.stubEnv("NODE_ENV", "development");
+  it("a docs TODO note shows in dev and disappears in production", () => {
     const tree = docsTree(locale);
+    const base = allPages(tree)[0];
+    // The current content has no TODO notes, so add one to a copy of a real page.
+    const page = { ...base, body: [...base.body, { t: "h2" as const, id: "todo-check", c: [{ t: "text" as const, v: "Check" }] }, { t: "todo" as const, c: [{ t: "text" as const, v: "owner text" }] }] };
     const label = locale === "ar" ? "مطلوب من المالك" : "TODO, owner to fill";
-    const withTodo = allPages(tree).find((p) => p.body.some((b) => b.t === "todo"))!;
-    expect(renderToStaticMarkup(createElement(DocsArticle, { locale, tree, page: withTodo }))).toContain(label);
-    expect(renderToStaticMarkup(createElement(PricingView, { locale }))).toContain(label);
-    expect(renderToStaticMarkup(createElement(CustomersView, { locale }))).toContain("mk-todo");
+    vi.stubEnv("NODE_ENV", "development");
+    expect(renderToStaticMarkup(createElement(DocsArticle, { locale, tree, page }))).toContain(label);
+    vi.stubEnv("NODE_ENV", "production");
+    const prod = renderToStaticMarkup(createElement(DocsArticle, { locale, tree, page }));
+    expect(prod).not.toMatch(BANNED);
+    expect(prod).not.toContain('id="todo-check"');
   });
 });

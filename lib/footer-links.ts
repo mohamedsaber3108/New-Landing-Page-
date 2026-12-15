@@ -5,6 +5,9 @@
 /** USAM Languages. A stand-alone product site, so it is NOT sent through the ?from=usam hand-off. */
 export const LANGUAGES_URL = "https://languages.usamif.com/";
 
+/** USAM Communities, the sixth live product. Direct link, no ?from=usam hand-off. */
+export const COMMUNITIES_URL = "https://communities.usamif.com/";
+
 export type SocialLink = { id: "linkedin" | "facebook" | "instagram"; label: string; href: string };
 
 /** Owner decision: LinkedIn, Facebook and Instagram only (no X, YouTube, GitHub or Community). */

@@ -116,7 +116,6 @@
 /* TODO placeholder: a clearly marked gap the owner must fill */
 .mk-todo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px dashed var(--mk-border-3);border-radius:var(--mk-r8);background:var(--mk-bg-2);color:var(--mk-text-1);font-size:.9375rem}
 .mk-todo strong{white-space:nowrap}
-.mk-coming-soon{margin:0;font-size:1.125rem;color:var(--mk-text-2)}
 
 @media (prefers-reduced-motion:reduce){
   .mk *,.mk *::before,.mk *::after,.mk-dialog,.mk-dialog-backdrop,.mk-tooltip,.mk-drawer{transition:none!important;animation:none!important}
@@ -204,7 +203,7 @@
 .mk-toggle button.is-on{color:var(--mk-text-1);font-weight:var(--mk-w-medium)}
 .mk-toggle button span{position:relative;z-index:1}
 .mk-toggle-pill{position:absolute;inset:0;border-radius:var(--mk-pill);background:var(--mk-bg-3);box-shadow:inset 0 0 0 1px var(--mk-border-2)}
-.mk-plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mk-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .mk-plan{display:flex;flex-direction:column;gap:8px}
 .mk-plan h2{font-size:1.125rem}
 .mk-plan .mk-btn{margin-block-start:auto}
@@ -277,3 +276,10 @@
   .mk-home-hero{padding-block:48px 24px}
   .mk-hero{padding-block:48px 24px}
 }
+
+/* Published prices, copied from each product's own pricing page (lib/marketing/prices.ts). */
+.mk-price-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}
+.mk-price-list li{display:grid;gap:2px;padding-block-end:10px;border-block-end:1px solid var(--mk-border-1)}
+.mk-price-name{font-size:.8125rem;color:var(--mk-text-2)}
+.mk-price b{font-size:1.25rem;font-weight:var(--mk-w-medium)}
+.mk-price span{font-size:.8125rem;color:var(--mk-text-2)}

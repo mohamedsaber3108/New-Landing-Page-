@@ -5,7 +5,7 @@
 export type DocsLocale = "en" | "ar";
 
 /** Lucide icon names the shell knows how to draw (components/docs/docs-icons.tsx). */
-export type DocsIcon = "rocket" | "book" | "briefcase" | "blocks" | "baby" | "languages" | "bot" | "card" | "shield" | "building" | "life-buoy" | "compass";
+export type DocsIcon = "rocket" | "book" | "briefcase" | "blocks" | "baby" | "languages" | "bot" | "card" | "shield" | "building" | "life-buoy" | "compass" | "users";
 
 export type DocsInline =
   | { t: "text"; v: string }

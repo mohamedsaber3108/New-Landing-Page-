@@ -9,6 +9,7 @@ import { normalizeSearch, processTerm, tokenize } from "@/lib/docs/normalize.mjs
 import { snippet } from "@/components/docs/docs-search";
 import { allPages, docsHash, docsTree, findPage } from "@/lib/docs/nav";
 import { SITE_CONTACT } from "@/lib/site-contact";
+import { SOCIAL_LINKS } from "@/lib/footer-links";
 import { routes } from "@/data/products";
 
 const hl = (code: string) => `<pre>${code}</pre>`;
@@ -88,7 +89,7 @@ describe.each(["en", "ar"] as const)("content rules (%s)", (locale) => {
 
   it("every link goes to a real page", () => {
     const internalSite = new Set(Object.keys(routes).map((r) => `/${r}`));
-    const external = new Set(["https://edu.usamif.com", "https://jobs.usamif.com", "https://freelancing-platform.usamif.com", "https://kids.usamif.com", "https://languages.usamif.com/"]);
+    const external = new Set(["https://edu.usamif.com", "https://jobs.usamif.com", "https://freelancing-platform.usamif.com", "https://kids.usamif.com", "https://languages.usamif.com/", "https://communities.usamif.com/", "https://edu.usamif.com/ai-coach", ...SOCIAL_LINKS.map((l) => l.href)]);
     for (const p of pages) {
       for (const h of links(p.body)) {
         if (h.startsWith("/docs/")) expect(findPage(tree, h.slice(6)), `${p.slug} -> ${h}`).toBeTruthy();
@@ -105,10 +106,9 @@ describe.each(["en", "ar"] as const)("content rules (%s)", (locale) => {
       expect(n, p.slug).toBeLessThanOrEqual(4);
     }
   });
-  it("no Communities section and no invented guide names", () => {
+  it("guide names use the agreed spelling (Masar, Rasheed, Daleel, Azouz)", () => {
     const all = JSON.stringify(pages);
-    expect(all).not.toMatch(/Communit|مجتمع/);
-    expect(all).not.toMatch(/Rashid|Daleel|Dalil|Azzouz/);
+    expect(all).not.toMatch(/Rashid|Dalel|Dalil|Azzouz/);
   });
 });
 
