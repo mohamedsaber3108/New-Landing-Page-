@@ -43,7 +43,7 @@ OLD=$(git rev-parse HEAD)
 echo "deploying $NEW (live now $OLD)"
 usam_check() {
   F=0
-  for p in / /pricing /changelog /about /docs /docs/getting-started/what-is-usam /api/v1/status /robots.txt /sitemap.xml; do
+  for p in / /pricing /changelog /about /faq /docs /docs/getting-started/what-is-usam /api/v1/status /api/v1/flags /api/v1/faqs /robots.txt /sitemap.xml; do
     c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$p"); [ "$c" = 200 ] || { echo "FAIL $p $c"; F=1; }
   done
   c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/v1/admin/leads/assign); [ "$c" = 401 ] || [ "$c" = 403 ] || { echo "FAIL admin route $c"; F=1; }
@@ -81,7 +81,7 @@ usam_deploy
 Expect a line `DEPLOY PASS <commit> backup <folder>`. Keep the backup folder name.
 
 Notes:
-- The migration step applies only the migrations added after the last deploy (0010 lead assignee, 0011 policy drafts, and any newer one). The helper skips objects that already exist, so running it twice is safe.
+- The migration step applies only the migrations added after the last deploy (0010 lead assignee, 0011 policy drafts, 0012 site switches, 0013 page text, and any newer one up to 0014). The helper skips objects that already exist, so running it twice is safe.
 - The runtime packages (wrangler 4.92.0, workerd 1.20260515.1) do not change in this deploy; `npm ls wrangler workerd` prints them.
 
 ## 4. Check the site is live
@@ -97,7 +97,7 @@ curl -sI https://usamif.com/ | grep -i '^content-security-policy:' | cut -c1-40
 
 Expect `200`, `200`, `0`, and a `content-security-policy:` line.
 
-Then in a browser: https://usamif.com/admin, sign in, and open Leads (assignee), Privacy requests (work form), Notifications (Try sending again) and Policies (Edit text). The console must show no red errors.
+Then in a browser: https://usamif.com/admin, sign in, and open Leads (assignee), Privacy requests (work form), Notifications (Try sending again), Policies (Edit text, and the FAQ text card) and System health (product registry; Super Admin also sees Site switches). The console must show no red errors.
 
 ## 5. Undo later (if a problem shows after the deploy)
 
@@ -130,6 +130,8 @@ Expect `after undo: 200`. If the old commit does not start, restore the EBS snap
 | Retire the shared admin token (R18) | when every admin has a staff account with MFA | add `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD` to `/home/ubuntu/.usam/dev.vars`, then `sudo systemctl restart usam` |
 | Change the MFA key (R15) | if it leaked, or yearly | `docs/staff-mfa-key-rotation.md` |
 | Publish edited policy text (R13c) | only after counsel approved the draft | Super Admin, Policies, Edit text, Publish draft |
+| Publish edited FAQ text (R14c) | when you approve the draft an Admin saved | Super Admin, Policies, FAQ text card, Publish draft |
+| Turn the Install app button off or on (R14a) | if you want it hidden | Super Admin, System health, Site switches |
 | Open decisions and blocked items | any time | `PROGRESS.md`, section "Needs from me" |
 
 No new ports, security group rules or DNS records are needed.
