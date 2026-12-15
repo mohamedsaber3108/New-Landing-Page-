@@ -84,6 +84,8 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide, currentPath }: { loc
       setOpenMenu(null); setOpen(false); setMobileExpanded(null);
     };
     const onFocus = (e: FocusEvent) => {
+      // R20 (PR 79 low): the phone menu closes when focus moves out of the header (Tab past its end).
+      if (open && !headerRef.current?.contains(e.target as Node)) { setOpen(false); setMobileExpanded(null); }
       if (!openMenu) return;
       const current = headerRef.current?.querySelector('.nav-menu[data-open="true"]');
       if (!current?.contains(e.target as Node)) setOpenMenu(null);

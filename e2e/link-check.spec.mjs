@@ -10,6 +10,8 @@ test.use({ reducedMotion: "reduce" });
 
 const LOCALES = ["en", "ar"];
 const PAGES = ["/", "/about"];
+// Same framework error texts as e2e/route-smoke.spec.mjs.
+const ERROR_TEXT = /This page could not be found|Application error|Internal Server Error|Unhandled Runtime Error|Something went wrong|Server Error/i;
 const VIEWPORTS = [
   { name: "desktop", size: { width: 1280, height: 900 } },
   { name: "phone", size: { width: 390, height: 844 } },
@@ -99,7 +101,13 @@ for (const locale of LOCALES) {
 
           for (const [href, source] of internal) {
             const res = await page.request.get(href, { maxRedirects: 5, failOnStatusCode: false });
-            if (res.status() !== 200) problems.push(`${res.status()} for ${href}, from ${source}`);
+            if (res.status() !== 200) { problems.push(`${res.status()} for ${href}, from ${source}`); continue; }
+            // R20 (PR 82 review low): a 200 is not enough. An HTML page must have a
+            // heading with text and must not be an error shell (same texts as route-smoke).
+            if (!(res.headers()["content-type"] ?? "").includes("text/html")) continue;
+            const html = await res.text();
+            if (!/<h1[^>]*>\s*(?:<[^>]+>\s*)*[^<\s]/i.test(html)) problems.push(`no h1 with text on ${href}, from ${source}`);
+            if (ERROR_TEXT.test(html.replace(/<script[\s\S]*?<\/script>/gi, ""))) problems.push(`error text on ${href}, from ${source}`);
           }
 
           console.log(`link-check ${path} [${locale} ${vp.name}]: ${internal.size} internal URLs fetched, ${externalCount} mailto/tel/external checked, ${found.length} links seen`);

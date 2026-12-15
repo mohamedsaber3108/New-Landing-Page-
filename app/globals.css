@@ -423,3 +423,12 @@
 .changelog-list h2{font-size:1.25rem;margin:0 0 6px;letter-spacing:-.02em}
 .changelog-list p{margin:0;color:var(--ink-soft);line-height:1.6}
 @media(max-width:720px){.changelog-list>li{grid-template-columns:1fr;gap:6px}}
+
+/* R20 (PR 79 lows): the skip link lands main below the sticky header; the page being shown is
+   marked visibly, not only for screen readers (aria-current="page"); Arabic nav text at the tight
+   desktop widths is 14px, not 12.8px. */
+#main-content{scroll-margin-top:96px}
+:is(.site-header,.mobile-nav,footer) a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .locale-ar .site-header .desktop-nav { font-size: .875rem; }
+}

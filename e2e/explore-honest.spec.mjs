@@ -60,3 +60,33 @@ for (const locale of LOCALES) {
     await expect(page).toHaveURL(/\/contact$/);
   });
 }
+
+// R20 (PR 83 lows): a slow older answer never replaces a newer one; the result
+// count is announced; one letter does not search; the box caps the length.
+test("search: newest answer wins, count is announced, one letter waits, length is capped (en)", async ({ page, context, baseURL }) => {
+  await page.route("**/api/v1/search?**", async (route) => {
+    const q = new URL(route.request().url()).searchParams.get("q");
+    const result = (title) => ({ id: title, type: "product", productId: "edu", title, summary: "s", destination: "https://edu.usamif.com/" });
+    if (q === "slow") await new Promise((r) => setTimeout(r, 1500));
+    const results = q === "slow" ? [result("Old answer")] : [result("New answer A"), result("New answer B")];
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: { query: q, count: results.length, results } }) });
+  });
+  await openExplore(page, context, baseURL, "en");
+  const box = page.locator(".explore-search input");
+  await box.fill("s");
+  await expect(page.locator(".explore-search").getByRole("status")).toHaveText("Type at least 2 letters.");
+  await box.fill("slow");
+  await page.waitForTimeout(400); // the slow request is now on its way
+  await box.fill("fast");
+  await expect(page.locator(".explore-result h3")).toHaveText(["New answer A", "New answer B"]);
+  await expect(page.locator(".explore-search").getByRole("status")).toHaveText("2 results");
+  await page.waitForTimeout(1600); // the old answer would have arrived by now
+  await expect(page.locator(".explore-result h3")).toHaveText(["New answer A", "New answer B"]);
+  expect(await box.getAttribute("maxlength")).toBe("100");
+});
+
+test("search API refuses a query over 100 characters", async ({ request }) => {
+  const res = await request.get(`/api/v1/search?q=${"a".repeat(101)}`);
+  expect(res.status()).toBe(422);
+  expect((await request.get(`/api/v1/search?q=${"a".repeat(100)}`)).status()).toBe(200);
+});
