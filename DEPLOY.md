@@ -8,8 +8,9 @@ Written for the owner. The agent never deploys. Every block below is copy-paste 
 
 ## 0. Before anything: on GitHub and in the AWS console
 
-1. Merge the open pull request into `main` on GitHub after its checks are green: [PR #104](https://github.com/mohamedsaber3108/New-Landing-Page-/pull/104) (and any later one named in `PROGRESS.md`).
-2. EC2 console, Volumes: select the server's volume, Create snapshot. Wait until it says `completed`.
+1. **Deploy source.** The only branch to deploy is `main`, after [PR #104](https://github.com/mohamedsaber3108/New-Landing-Page-/pull/104) (`landing/chore-overnight-integration`) is merged into it. PR #105 (vitest 5, dev only) is already merged into that integration branch, so it needs no separate merge. The block in step 3 deploys `origin/main` exactly as merged; do not deploy the integration branch or any `landing/*` branch directly.
+2. Merge PR #104 on GitHub after its checks are green.
+3. EC2 console, Volumes: select the server's volume, Create snapshot. Wait until it says `completed`.
 
 ## 1. Connect
 
@@ -30,6 +31,15 @@ for k in USAM_ADMIN_TOKEN USAM_MFA_ENCRYPTION_KEY USAM_AUDIT_HMAC_KEY CSP_MODE; 
 Expect `ok` for all four (`CSP_MODE=enforce` is on since the last deploy). If one is missing, add it as one `NAME=value` line with `nano /home/ubuntu/.usam/dev.vars`. Make random values with `openssl rand -hex 32`. Never change `USAM_AUDIT_HMAC_KEY` or `USAM_MFA_ENCRYPTION_KEY` once they are set (see section 6 for the MFA key).
 
 Optional, only when you decide (R18): retire the shared admin token after a date. Add `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD` to the same file. Leave it out to keep the token working.
+
+| Setting | Needed for | If missing |
+|---|---|---|
+| `USAM_ADMIN_TOKEN` | shared admin token sign-in (break glass) | Admin sign-in with that token fails closed |
+| `USAM_MFA_ENCRYPTION_KEY` | encrypt staff TOTP secrets | Staff MFA does not work; rotate only with `docs/staff-mfa-key-rotation.md` |
+| `USAM_AUDIT_HMAC_KEY` | sign audit rows | audited writes refuse (fail closed) |
+| `CSP_MODE` | `enforce` keeps the enforcing CSP | set `enforce`; do not leave blank |
+
+Ports and network: the app listens on `127.0.0.1:8787` behind nginx, which serves 80/443. **No new security-group rule, port or DNS record is needed.** If the host is new, allow only SSH 22 from your IP and HTTP/HTTPS 80/443 from the internet, as the current server already does.
 
 ## 3. Pull, install, build, migrate, restart, check (one block)
 
