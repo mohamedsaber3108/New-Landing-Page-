@@ -40,22 +40,30 @@ export function ProductFacts({ product, locale }: { product: Product; locale: Lo
   }[product.account];
   // Only a page on a trusted product host is linked; anything else falls back to "check inside the product".
   const pricing = product.pricingUrl && isHttps(product.pricingUrl) && trustedDomain(product.pricingUrl) !== "/" ? product.pricingUrl : null;
+  // PR 85 low: when both facts are unknown, say it once, not twice on the card.
+  const bothUnknown = product.account === "unknown" && !pricing;
   return (
     <dl className="product-facts">
       <div><dt>{ar ? "المهمة" : "Task"}</dt><dd>{ar ? product.arabicTask : product.task}</dd></div>
-      <div><dt>{ar ? "الحساب" : "Account"}</dt><dd>{account}</dd></div>
-      <div>
-        <dt>{ar ? "الأسعار" : "Pricing"}</dt>
-        <dd>
-          {pricing ? (
-            <a href={pricing} target="_blank" rel="noopener noreferrer">
-              {ar ? "صفحة الأسعار على موقع المنتج" : "Pricing on the product site"}
-              <ExternalLink size={14} aria-hidden="true" />
-              <small className="new-tab-note">{ar ? "(يفتح في تبويب جديد)" : "(opens in a new tab)"}</small>
-            </a>
-          ) : unsure}
-        </dd>
-      </div>
+      {bothUnknown ? (
+        <div><dt>{ar ? "الحساب والأسعار" : "Account and pricing"}</dt><dd>{unsure}</dd></div>
+      ) : (
+        <>
+          <div><dt>{ar ? "الحساب" : "Account"}</dt><dd>{account}</dd></div>
+          <div>
+            <dt>{ar ? "الأسعار" : "Pricing"}</dt>
+            <dd>
+              {pricing ? (
+                <a href={pricing} target="_blank" rel="noopener noreferrer">
+                  {ar ? "صفحة الأسعار على موقع المنتج" : "Pricing on the product site"}
+                  <ExternalLink size={14} aria-hidden="true" />
+                  <small className="new-tab-note">{ar ? "(يفتح في تبويب جديد)" : "(opens in a new tab)"}</small>
+                </a>
+              ) : unsure}
+            </dd>
+          </div>
+        </>
+      )}
       <div>
         <dt>{ar ? "آخر تحقق من سجلات يوزام" : "Checked against USAM records"}</dt>
         <dd><time dateTime={product.reviewedAt}>{formatReviewed(product.reviewedAt, locale)}</time></dd>

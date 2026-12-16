@@ -4,6 +4,8 @@
 // No prerender is applied here; this spec only checks what the server already sends.
 // shortcut: the canonical origin comes from USAM_SITE_URL (default https://usamif.com, same as lib/site.ts);
 // run the spec with the same value the server uses.
+// The X-Real-IP header only avoids the app's rate limits on a server that trusts it
+// (our nginx sets it, and the app reads it). It is not proof of a client address.
 import { test, expect } from "@playwright/test";
 
 const PAGES = ["/", "/for-individuals", "/for-enterprises", "/government", "/explore", "/how-it-works", "/faq", "/trust", "/about", "/contact"];
