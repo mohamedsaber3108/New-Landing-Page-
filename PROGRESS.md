@@ -14,7 +14,7 @@
 
 **Blocked on you:** see "Needs from me".
 
-**Checks on the integration branch:** unit tests 1591 passed (full run, vitest 5), tsc 0, lint 0 errors, build ok. CI on PR #104: last fully green run at ee914f7 (all 6 checks). At 5b3e0c3 the axe job failed (the R14c regression above); at f8fa5ca axe was green but one admin e2e failed (round 4 put a second status line inside `<main>`; fixed on branch landing/fix-palette-note-outside-main). Locally with the full CI setup: all admin e2e pass; the only local failure left is the known Arabic home CLS at 360 px, which passes in CI. The CI result for the head commit is read live from PR #104.
+**Checks on the integration branch:** unit tests 1591 passed (full run, vitest 5), tsc 0, lint 0 errors, build ok. CI on PR #104: all 6 checks green at 241b40c (read live 2026-12-15). At 5b3e0c3 the axe job failed (the R14c regression above); at f8fa5ca axe was green but one admin e2e failed (round 4 put a second status line inside `<main>`; fixed on branch landing/fix-palette-note-outside-main). Locally with the full CI setup: all admin e2e pass; the only local failure left is the known Arabic home CLS at 360 px, which passes in CI. The CI result for the head commit is read live from PR #104.
 
 **Deploy:** merge PR #104, then follow `DEPLOY.md` at the repo root (connect, env check, one deploy block with backup, migrations 0010 to 0013, checks and automatic rollback, live check, undo, owner-only steps).
 
