@@ -19,7 +19,7 @@
 **Deploy:** merge PR #104, then follow `DEPLOY.md` at the repo root (connect, env check, one deploy block with backup, migrations 0010 to 0013, checks and automatic rollback, live check, undo, owner-only steps).
 
 Integration branch: `landing/chore-overnight-integration` (one PR to main; the owner merges it).
-Live on the server: PR 102 (checked 2026-12-15). Main: b6f173b (PR 103, not deployed yet).
+Live on the server: 3686f1a (PR #104, deployed by the owner 2026-12-16 16:56 UTC; migrations 0010 to 0013 applied; deploy check passed; backup `/home/ubuntu/usam-state-backup-20261216-1656`). Main: 3686f1a.
 Sources: this chat, `docs/closeout/REMAINING.md` (R-items), `.usam-ops/plan/PRS.md` rows.
 
 Legend: ✅ done (merged or on the integration branch, build + lint + tests pass, checked) · 🟡 in progress · ❌ not started · ⛔ blocked (needs the owner or an outside party)
@@ -53,8 +53,8 @@ Legend: ✅ done (merged or on the integration branch, build + lint + tests pass
 | C17 | 16 audit docs under docs/ | ✅ | PR 102 |
 | C18 | SEO: metadata in head, own title per page | ✅ | live, Lighthouse SEO 100 |
 | C19 | CSP enforce | ✅ | live header is content-security-policy (not report-only) |
-| C20 | Arabic Docs mobile score 90 | 🟡 | PR 103 merged (font preloads removed, A/B mean 80.5 to 84.3); waits for deploy and a live re-measure |
-| C21 | Pricing page wording matches the price cards | 🟡 | PR 103 merged, waits for deploy |
+| C20 | Arabic Docs mobile score 90 | 🟡 | Live Lighthouse (mobile, 3 runs, 2026-12-16, after deploy): Arabic /docs 87, 89, 92 (median 89); English /docs median 97. The target 90 is not met on every run: close, not done. Needs another speed pass on the Arabic page |
+| C21 | Pricing page wording matches the price cards | ✅ | live since the 2026-12-16 deploy (`/pricing` answers 200) |
 | C22 | Server reboot | ⛔ | only the owner can run it (steps in Deploy commands) |
 
 ## B. Backlog from docs/closeout/REMAINING.md
