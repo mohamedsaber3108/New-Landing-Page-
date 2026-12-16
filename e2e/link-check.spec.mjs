@@ -2,6 +2,8 @@
 // Pages "/" and "/about", English and Arabic, desktop 1280 and phone 390 (phone menu opened and expanded).
 // Internal links (same origin or starting with "/"): de-duplicated, #fragment removed, requested with the
 // page's request context (redirects followed), status 200 expected; each failure names its source.
+// The X-Real-IP header only avoids the app's rate limits on a server that trusts it
+// (our nginx sets it); it is not proof of a client address.
 // mailto:, tel: and external links are not fetched: only checked to be well-formed, and target=_blank
 // links must carry rel noopener (rel noreferrer also counts, it implies noopener in browsers).
 import { test, expect } from "@playwright/test";
