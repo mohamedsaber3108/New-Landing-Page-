@@ -3,7 +3,7 @@
 // here guarantees both paths behave identically (handoff: no divergent copies).
 
 import { z } from "zod";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, isNull, lt } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   BUDGET_RANGES,
@@ -408,7 +408,7 @@ export async function createLead(args: {
     ]);
   } catch (error) {
     // A waitlist repeat (or a parallel twin) lost on the unique index: answer with the stored row.
-    if (input.kind === "waitlist" && input.product && isUniqueViolation(error)) {
+    if (input.kind === "waitlist" && input.product && isWaitlistDuplicate(error)) {
       const existing = await findWaitlist(db, input.email, input.product).catch(() => null);
       if (existing) {
         if (complete) await complete(201, JSON.stringify(existing.body)).catch(() => {});
@@ -431,10 +431,18 @@ export async function createLead(args: {
   return { ok: true, status: 201, body: { ...body } };
 }
 
-/** D1 and SQLite report a unique-index clash as "UNIQUE constraint failed". */
-function isUniqueViolation(error: unknown): boolean {
+/**
+ * A waitlist repeat lost on the waitlist index (migration 0009). D1 and SQLite
+ * report "UNIQUE constraint failed: index 'enquiries_waitlist_email_product_uq'".
+ * R20 (PR 84 low): a clash that names another constraint (for example
+ * "enquiries.reference") is NOT a repeat. A message with no detail is taken as one,
+ * and the caller still checks that the stored row exists.
+ */
+export function isWaitlistDuplicate(error: unknown): boolean {
   const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}` : String(error);
-  return /UNIQUE constraint failed/i.test(text);
+  if (!/UNIQUE constraint failed/i.test(text)) return false;
+  if (/enquiries_waitlist_email_product_uq/.test(text)) return true;
+  return !/UNIQUE constraint failed:\s*\S/i.test(text);
 }
 
 /**
@@ -515,11 +523,13 @@ export async function listOwnLeads(): Promise<
 /** O19-L09: the CSV export stops at this many rows (newest first). */
 export const EXPORT_MAX_ROWS = 5000;
 
-export const STAFF_LIST_FIELDS = ["id", "reference", "createdAt", "kind", "status", "name", "email", "organization", "message"] as const;
+export const STAFF_LIST_FIELDS = ["id", "reference", "createdAt", "kind", "status", "name", "email", "organization", "message", "assignedStaffId"] as const;
 
 export async function listAllLeads(opts: {
   kind?: string | null;
   status?: string | null;
+  /** ADM-06: a staff id, or "none" for unassigned leads. */
+  assignee?: number | "none" | null;
   limit?: number;
   beforeId?: number | null;
 }): Promise<
@@ -542,12 +552,15 @@ export async function listAllLeads(opts: {
         email: enquiries.email,
         organization: enquiries.organization,
         message: enquiries.message,
+        assignedStaffId: enquiries.assignedStaffId,
       })
       .from(enquiries);
 
     const conditions = [];
     if (opts.kind) conditions.push(eq(enquiries.kind, opts.kind));
     if (opts.status) conditions.push(eq(enquiries.status, opts.status));
+    if (opts.assignee === "none") conditions.push(isNull(enquiries.assignedStaffId));
+    else if (typeof opts.assignee === "number") conditions.push(eq(enquiries.assignedStaffId, opts.assignee));
     if (opts.beforeId != null) conditions.push(lt(enquiries.id, opts.beforeId));
 
     const rows = await (conditions.length
@@ -637,6 +650,69 @@ export async function updateLeadStatus(reference: string, from: string, to: stri
       .update(enquiries)
       .set({ status: to })
       .where(and(eq(enquiries.reference, reference), eq(enquiries.status, from)))
+      .returning({ id: enquiries.id })) as { id: number }[];
+    return { ok: true, changed: rows.length === 1 };
+  } catch (error) {
+    const d = dependencyError(error);
+    return { ok: false, status: d.status, error: d.error };
+  }
+}
+
+// ---- staff: assign a lead (ADM-06, migration 0010) ---------------------------
+
+/**
+ * The ?assignee= list filter: absent -> null (all), "none" -> unassigned, a
+ * positive staff id -> that person. Anything else is invalid (undefined), so a
+ * typo never looks like an empty inbox.
+ */
+export function parseAssigneeParam(value: string | null): number | "none" | null | undefined {
+  if (value === null || value === "") return null;
+  if (value === "none") return "none";
+  return /^[1-9]\d{0,9}$/.test(value) ? Number(value) : undefined;
+}
+
+/** assigneeId null = unassign. The route checks the id is an active staff member. */
+export const assignLeadSchema = z.object({
+  reference: z.string().trim().min(4).max(40),
+  assigneeId: z.number().int().positive().nullable(),
+});
+export type AssignLeadInput = z.infer<typeof assignLeadSchema>;
+
+/** Current assignee by reference: found=false when there is no such lead. */
+export async function readLeadAssignee(reference: string): Promise<
+  | { ok: true; found: boolean; assigneeId: number | null }
+  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const rows = (await db
+      .select({ assignedStaffId: enquiries.assignedStaffId })
+      .from(enquiries)
+      .where(eq(enquiries.reference, reference))
+      .limit(1)) as { assignedStaffId: number | null }[];
+    return { ok: true, found: rows.length === 1, assigneeId: rows[0]?.assignedStaffId ?? null };
+  } catch (error) {
+    const d = dependencyError(error);
+    return { ok: false, status: d.status, error: d.error };
+  }
+}
+
+/**
+ * Set the assignee only if it is still `from` (no lost update when two staff
+ * act at once). changed=false when the row moved on meanwhile.
+ * Call only after authorizeAdmin and the required audit entry.
+ */
+export async function updateLeadAssignee(reference: string, from: number | null, to: number | null): Promise<
+  | { ok: true; changed: boolean }
+  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+> {
+  try {
+    const db = getDb() as unknown as Db;
+    const still = from === null ? isNull(enquiries.assignedStaffId) : eq(enquiries.assignedStaffId, from);
+    const rows = (await db
+      .update(enquiries)
+      .set({ assignedStaffId: to })
+      .where(and(eq(enquiries.reference, reference), still))
       .returning({ id: enquiries.id })) as { id: number }[];
     return { ok: true, changed: rows.length === 1 };
   } catch (error) {

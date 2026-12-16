@@ -17,7 +17,7 @@ describe("palette filter", () => {
     expect(filterSections(all, "سجل التَدقيق")).toEqual(["audit"]);
     expect(filterSections(all, "")).toEqual(all);
     expect(filterSections(all, "zzzz")).toEqual([]);
-    expect(normalizeQuery("  إدارة  ")).toBe("ادارة");
+    expect(normalizeQuery("  إدارة  ")).toBe("اداره") // ta marbuta folds to ha (R20, PR 71 low);
   });
   it("never lists a hidden section for a Lead Inbox Agent", () => {
     const agent = allowed("lead_inbox_agent");

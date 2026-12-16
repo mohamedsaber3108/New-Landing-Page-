@@ -4,6 +4,8 @@
 // No prerender is applied here; this spec only checks what the server already sends.
 // shortcut: the canonical origin comes from USAM_SITE_URL (default https://usamif.com, same as lib/site.ts);
 // run the spec with the same value the server uses.
+// The X-Real-IP header only avoids the app's rate limits on a server that trusts it
+// (our nginx sets it, and the app reads it). It is not proof of a client address.
 import { test, expect } from "@playwright/test";
 
 const PAGES = ["/", "/for-individuals", "/for-enterprises", "/government", "/explore", "/how-it-works", "/faq", "/trust", "/about", "/contact"];
@@ -45,6 +47,11 @@ for (const locale of LOCALES) {
         const url = new URL(canonical);
         expect(url.origin, `${path} canonical is on the site origin`).toBe(SITE_ORIGIN);
         expect(url.pathname, `${path} canonical points at its own page`).toBe(path);
+
+        // PR 102 SEO fix: description and canonical are in <head> (not streamed into <body>).
+        const description = await page.locator('head meta[name="description"]').first().getAttribute("content");
+        expect((description ?? "").trim().length, `${path} has a description in head`).toBeGreaterThan(0);
+        await expect(page.locator('head link[rel="canonical"]'), `${path} canonical is in head`).toHaveCount(1);
       } finally {
         await context.close();
       }

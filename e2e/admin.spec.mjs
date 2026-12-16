@@ -209,8 +209,17 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   // Status change (audited write): received -> triaged, shown on the card and in the audit log.
   await card.getByLabel("Change status").selectOption("triaged");
   await card.getByRole("button", { name: "Save status" }).click();
-  await expect(card.locator(".admin-lead-note")).toContainText("status is now Triaged");
+  // Two forms per card since ADM-06 (status, assignee): read the status form's own line.
+  await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toContainText("status is now Triaged");
   await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
+  // PR 34 L6: Save on the same status says so, and sends nothing.
+  let samePatch = 0;
+  const countPatch = (r) => { if (r.method() === "PATCH" && new URL(r.url()).pathname === "/api/v1/admin/leads") samePatch++; };
+  page.on("request", countPatch);
+  await card.getByRole("button", { name: "Save status" }).click();
+  await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toHaveText("This is already the status. Nothing to save.");
+  page.off("request", countPatch);
+  expect(samePatch).toBe(0);
   // Read the log the way the admin page does (same-origin fetch with the session
   // cookie); the separate request context got a 401 in CI.
   const audit = await page.evaluate(async () => {
@@ -288,7 +297,12 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(prqCard).toContainText("Identity not checked yet");
   await prqCard.getByRole("button", { name: "Show message" }).click();
   await expect(prqCard.locator(".admin-lead-message")).toHaveText("Please show me my data (e2e).");
-  await expect(page.locator(".admin-privacy select")).toHaveCount(1);
+  // R13a: an admin can now work on a request: one filter menu plus the card's own form.
+  await expect(page.locator(".admin-privacy .admin-filters select")).toHaveCount(1);
+  await expect(prqCard.getByLabel("Move to")).toBeVisible();
+  await expect(prqCard.getByLabel("Identity checked")).not.toBeChecked();
+  const smallPrivacy = await page.evaluate(() => [...document.querySelectorAll(".admin-privacy button,.admin-privacy input,.admin-privacy select")].filter((el) => el.getBoundingClientRect().height < 24).length);
+  expect(smallPrivacy).toBe(0);
   expect(page.url()).not.toContain("e2e.privacy");
   await noSerious(page, "privacy requests");
 
@@ -495,5 +509,282 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await page.getByRole("button", { name: "Show tour again" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "The menu groups" })).toBeFocused();
   await noSerious(page, "tour");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// ADM-06: lead assignment on the Leads screen (browser only: the admin API is mocked,
+// the real routes are covered by test/admin-lead-assign.test.ts).
+test("admin: Leads screen shows the assignee and assigns a lead (agent role), no serious axe", async ({ page }) => {
+  const lead = { id: 1, reference: "USAM-E2E001", createdAt: "2026-12-15 06:00:00", kind: "general", status: "received", name: "E2E", email: "e2e@example.test", organization: null, message: "m", assignedStaffId: null };
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.agent@example.test", displayName: "E2E", role: "lead_inbox_agent", permissions: ["leads:view", "leads:assign", "leads:update-status", "overview:view"] }, mfa: { enabled: true, required: false, setupRequired: false } } });
+    if (p === "/api/v1/admin/leads/assign" && req.method() === "GET") return json(200, { data: { staff: [{ id: 5, displayName: "Badr" }] } });
+    if (p === "/api/v1/admin/leads/assign" && req.method() === "PATCH") { sent.push(req.postDataJSON()); return json(200, { data: { reference: lead.reference, assigneeId: 5, changed: true } }); }
+    if (p === "/api/v1/admin/leads") return json(200, { data: { count: 1, leads: [lead] }, meta: {} });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Leads" }).click();
+  const item = page.locator(".admin-lead").first();
+  await expect(item.locator("dd").last()).toHaveText("Nobody");
+  const picker = item.getByLabel("Assigned to");
+  await picker.selectOption({ label: "Badr" });
+  await item.getByRole("button", { name: "Assign" }).click();
+  await expect(item.getByRole("status").last()).toHaveText("USAM-E2E001: assigned to Badr.");
+  await expect(item.locator("dd").last()).toHaveText("Badr");
+  expect(sent).toEqual([{ reference: "USAM-E2E001", assigneeId: 5 }]);
+  await noSerious(page, "leads assign");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R13a: privacy request actions (browser only: the admin API is mocked; the real
+// route is covered by test/admin-privacy-actions.test.ts).
+test("admin: Privacy screen offers only allowed moves, checks identity, saves; no serious axe", async ({ page }) => {
+  const row = { id: 1, reference: "PRQ-E2E001", createdAt: "2026-12-15 06:00:00", requestType: "deletion", status: "in_review", identityVerified: false, name: "E2E", email: "e2e@example.test", relatedReference: null, locale: "en", message: "delete" };
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["privacy_requests:view", "privacy_requests:answer", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/privacy-requests" && req.method() === "GET") return json(200, { data: { count: 1, requests: [row] }, meta: {} });
+    if (p === "/api/v1/admin/privacy-requests" && req.method() === "PATCH") { sent.push(req.postDataJSON()); return json(200, { data: { updated: true, changed: true } }); }
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Privacy requests" }).click();
+  const item = page.locator(".admin-lead").first();
+  const move = item.getByLabel("Move to");
+  // Unverified deletion: only "Rejected" is offered besides keeping the status.
+  await expect(move.locator("option")).toHaveCount(2);
+  await item.getByLabel("Identity checked").check();
+  await expect(move.locator("option")).toHaveCount(4);
+  await move.selectOption("action_in_progress");
+  await item.getByLabel(/Set who handles it/).fill("Amal");
+  await item.getByRole("button", { name: "Save" }).click();
+  await expect(item.getByRole("status").last()).toHaveText("PRQ-E2E001: saved.");
+  expect(sent).toEqual([{ reference: "PRQ-E2E001", status: "action_in_progress", identityVerified: true, assignedTo: "Amal" }]);
+  await expect(item.locator(".admin-tag").first()).not.toHaveText("In review");
+  await noSerious(page, "privacy actions");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R13b: outbox retry (browser only: the admin API is mocked; the real route is
+// covered by test/admin-outbox-retry.test.ts).
+test("admin: Outbox shows Try sending again only for events that gave up; no serious axe", async ({ page }) => {
+  const base = { eventType: "lead.created", aggregateRef: "USAM-E2E001", attempts: 5, lastError: "Webhook answered 500.", nextAttemptAt: "2026-12-15T06:00:00.000Z", createdAt: "2026-12-15 06:00:00", deliveredAt: null };
+  const events = [{ id: 2, status: "dead_letter", ...base }, { id: 1, status: "delivered", ...base, deliveredAt: "2026-12-15 06:01:00" }];
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["outbox:view", "outbox:retry", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/outbox") return json(200, { data: { count: 2, events, channelConfigured: true, channelState: "webhook" }, meta: {} });
+    if (p === "/api/v1/admin/outbox/retry") { sent.push(req.postDataJSON()); return json(200, { data: { id: 2, status: "pending", queued: true } }); }
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Notifications" }).click();
+  const buttons = page.getByRole("button", { name: "Try sending again" });
+  await expect(buttons).toHaveCount(1);
+  await buttons.click();
+  await expect(page.getByRole("status").filter({ hasText: "Back in the queue" })).toBeVisible();
+  expect(sent).toEqual([{ id: 2 }]);
+  await expect(buttons).toHaveCount(0);
+  await noSerious(page, "outbox retry");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R13c: policy text editing (browser only: the admin API is mocked; the real routes
+// are covered by test/admin-policy-drafts.test.ts).
+test("admin: edit a policy text as a draft, then publish the draft (Super Admin); no serious axe", async ({ page }) => {
+  const row = { policyType: "terms", locale: "en", baselineVersion: "2026-11-01", baselineApproval: "draft", publishedVersion: "2026-11-01", publishedEffectiveAt: "2026-11-01", versionCount: 1 };
+  const text = { title: "Terms of use", scope: "Scope text", appliesTo: "Everyone", sections: [{ id: "intro", heading: "Intro", body: ["First paragraph.", "Second paragraph."] }] };
+  let draft = null;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["policies:view", "policies:edit-draft", "policies:publish", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/policies/draft" && req.method() === "GET") return json(200, { data: { policyType: "terms", locale: "en", source: draft ? "draft" : "current", text: draft ?? text, updatedBy: null, updatedAt: null } });
+    if (p === "/api/v1/admin/policies/draft" && req.method() === "PUT") { const b = req.postDataJSON(); sent.push(["PUT", b]); draft = b.text; return json(200, { data: { saved: true } }); }
+    if (p === "/api/v1/admin/policies" && req.method() === "POST") { sent.push(["POST", req.postDataJSON()]); return json(201, { data: { published: true, version: "2026-12-15-r1", fromDraft: true } }); }
+    if (p === "/api/v1/admin/policies") return json(200, { data: { policies: [row] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Policies" }).click();
+  await page.getByRole("button", { name: /Edit text/ }).first().click();
+  await expect(page.getByLabel("Title")).toHaveValue("Terms of use");
+  await expect(page.getByLabel("Section 1 text")).toHaveValue("First paragraph.\n\nSecond paragraph.");
+  await page.getByLabel("Title").fill("Terms of use (2027)");
+  await page.getByLabel(/Reason for this change/).fill("counsel edits round 1");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.locator(".admin-policy-editor .admin-status")).toHaveText("Draft saved. It is not live.");
+  expect(sent[0]).toEqual(["PUT", { policyType: "terms", locale: "en", text: { ...text, title: "Terms of use (2027)" }, reason: "counsel edits round 1" }]);
+  await page.getByRole("button", { name: "Publish draft" }).click();
+  await page.getByLabel("New version name").fill("2026-12-15-r1");
+  await page.getByLabel("Reason", { exact: true }).fill("counsel approved the text");
+  await page.locator("[data-reason-confirm] button[type=submit]").click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual(["POST", { policyType: "terms", locale: "en", version: "2026-12-15-r1", reason: "counsel approved the text", fromDraft: true }]);
+  await noSerious(page, "policy editor");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R20 round 3 (PR 70 and PR 71 lows), browser only with the admin API mocked.
+test("admin: tour with blocked storage shows once per tab; Cancel on a staff confirm returns focus", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
+  });
+  const staff = [{ id: 2, displayName: "Badr", email: "badr@example.test", role: "admin", mfaEnabled: true, status: "active", lockedUntil: null, createdAt: "2026-12-01", lastSignInAt: null }];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["staff:view", "staff:manage", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/staff") return json(200, { data: { staff } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await expect(page.locator(".admin-tour")).toBeVisible();
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".admin-tour")).toHaveCount(0);
+  await page.getByRole("button", { name: "Staff" }).first().click();
+  await page.getByRole("button", { name: "Overview" }).first().click();
+  await expect(page.locator(".admin-tour")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Staff" }).first().click();
+  const disable = page.getByRole("button", { name: "Disable account" });
+  await disable.click();
+  await page.locator("[data-reason-confirm]").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("button", { name: "Disable account" })).toBeFocused();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R14a: site switches card (browser only: the admin API is mocked; routes are
+// covered by test/site-flags.test.ts).
+test("admin: Super Admin turns a site switch off with a reason; no serious axe", async ({ page }) => {
+  let enabled = true;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["health:view", "flags:view", "flags:manage", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/flags" && req.method() === "GET") return json(200, { data: { flags: [{ key: "pwa_install", enabled, stored: !enabled, updatedBy: enabled ? null : "staff:1", updatedAt: enabled ? null : "2026-12-15T08:00:00Z" }] } });
+    if (p === "/api/v1/admin/flags" && req.method() === "PATCH") { const b = req.postDataJSON(); sent.push(b); enabled = b.enabled; return json(200, { data: { key: b.key, enabled: b.enabled, changed: true } }); }
+    if (p === "/api/v1/admin/health") return json(200, { data: { status: "ok", checks: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "System health" }).first().click();
+  const card = page.locator(".admin-flags");
+  await expect(card.locator("[data-flag=pwa_install] .admin-tag")).toHaveText("On");
+  await card.getByRole("button", { name: /Turn off/ }).click();
+  await card.getByLabel("Reason", { exact: true }).fill("install prompt issue");
+  await card.locator("[data-reason-confirm] button[type=submit]").click();
+  await expect(card.locator("[data-flag=pwa_install] .admin-tag")).toHaveText("Off");
+  expect(sent).toEqual([{ key: "pwa_install", enabled: false, reason: "install prompt issue" }]);
+  await noSerious(page, "site switches");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R14b: product registry card (read-only, health:view). Admin sees it, but not the site switches.
+test("admin: product registry lists every product with its check date; Admin has no switches; no serious axe", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["health:view", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/health") return json(200, { data: { status: "ok", checks: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "System health" }).first().click();
+  const reg = page.locator(".admin-products");
+  await expect(reg.getByRole("heading", { name: "Product registry" })).toBeVisible();
+  expect(await reg.locator("li[data-product]").count()).toBeGreaterThanOrEqual(4);
+  await expect(reg.locator("li[data-product=education]")).toContainText("https://edu.usamif.com");
+  await expect(page.locator(".admin-flags")).toHaveCount(0);
+  await noSerious(page, "product registry");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R14c: FAQ text editor (browser only, admin API mocked; routes in test/faq-content.test.ts).
+test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no serious axe", async ({ page }) => {
+  const builtIn = [{ title: "Where should I start?", body: "Choose Explore." }, { title: "Second?", body: "Answer two." }];
+  let draft = null;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["policies:view", "pages:view", "pages:edit-draft", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/content/faq" && req.method() === "GET") return json(200, { data: { locale: "en", builtIn, published: null, draft: draft ? { items: draft, updatedBy: "staff:2", updatedAt: "2026-12-15" } : null } });
+    if (p === "/api/v1/admin/content/faq" && req.method() === "PUT") { const b = req.postDataJSON(); sent.push(b); draft = b.items; return json(200, { data: { saved: true } }); }
+    if (p === "/api/v1/admin/policies") return json(200, { data: { policies: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Policies" }).first().click();
+  const ed = page.locator(".admin-faq-editor");
+  await expect(ed.getByLabel("Question 1")).toHaveValue("Where should I start?");
+  await ed.getByLabel("Answer 1").fill("Start with Explore, or ask the guide.");
+  await ed.getByLabel(/Reason for this change/).fill("clearer first answer");
+  await ed.getByRole("button", { name: "Save draft" }).click();
+  await expect(ed.locator(".admin-status")).toHaveText("Draft saved. It is not live.");
+  expect(sent).toEqual([{ locale: "en", items: [{ title: "Where should I start?", body: "Start with Explore, or ask the guide." }, builtIn[1]], reason: "clearer first answer" }]);
+  await expect(ed.getByText("Showing the saved draft. It is not live.")).toBeVisible();
+  await expect(ed.getByRole("button", { name: "Publish draft" })).toHaveCount(0);
+  await noSerious(page, "faq editor");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// R20 round 4 (PR 71 and PR 73 lows): the palette names the opened section; closing a
+// toast moves focus to the next toast, never to nothing.
+test("admin: palette announces the opened section; toast Close keeps focus on the page", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const p = new URL(route.request().url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: ["health:view", "flags:view", "flags:manage", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/flags" && route.request().method() === "PATCH") return json(200, { data: { key: "pwa_install", enabled: false, changed: true } });
+    if (p === "/api/v1/admin/flags") return json(200, { data: { flags: [{ key: "pwa_install", enabled: true, stored: false, updatedBy: null, updatedAt: null }] } });
+    if (p === "/api/v1/admin/health") return json(200, { data: { status: "ok", checks: [] } });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.addInitScript(() => { try { window.localStorage.setItem("usam-admin-tour-v1", JSON.stringify(["*"])); } catch {} });
+  await page.goto("/admin");
+  if (await page.locator(".admin-tour").count()) await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Search sections" }).click();
+  await page.keyboard.type("health");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-palette-note]")).toHaveText("Opened: System health.");
+
+  const card = page.locator(".admin-flags");
+  for (const why of ["first change reason", "second change reason"]) {
+    await card.getByRole("button", { name: /Turn off/ }).click();
+    await card.getByLabel("Reason", { exact: true }).fill(why);
+    await card.locator("[data-reason-confirm] button[type=submit]").click();
+    await expect(card.getByRole("button", { name: /Turn off/ })).toBeVisible();
+  }
+  const closes = page.locator(".admin-toast-close");
+  await expect(closes).toHaveCount(1);
+  await closes.first().click();
+  // Focus moves on the next tick (after the toast is removed), so wait for it.
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });

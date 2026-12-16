@@ -71,6 +71,34 @@
       "when": 1796390731806,
       "tag": "0009_waitlist_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797314769973,
+      "tag": "0010_lead_assignee",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797319319103,
+      "tag": "0011_policy_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797323512230,
+      "tag": "0012_site_flags",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797324114090,
+      "tag": "0013_content_entries",
+      "breakpoints": true
     }
   ]
 }

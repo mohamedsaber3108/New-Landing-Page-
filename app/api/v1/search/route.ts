@@ -12,6 +12,8 @@ import {
 } from "@/lib/api/content";
 import { products } from "@/data/products";
 
+const SEARCH_MAX_CHARS = 100; // same as components/explore-search.tsx
+
 const AUDIENCES: SearchAudience[] = ["individual", "enterprise", "government", "talent", "kids"];
 const PRODUCT_IDS = new Set(products.map((p) => p.id));
 
@@ -20,6 +22,10 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
 
   const q = url.searchParams.get("q") ?? "";
+  // R20 (PR 83 low): a cap on the query length (the search box allows the same).
+  if (q.length > SEARCH_MAX_CHARS) {
+    return fail({ code: "validation_failed", message: `q must be at most ${SEARCH_MAX_CHARS} characters.`, requestId });
+  }
   const locale: Locale = url.searchParams.get("locale") === "ar" ? "ar" : "en";
 
   // Validate filters against allowlists; reject unknown values explicitly.

@@ -40,6 +40,18 @@ async function load(req: Req): Promise<Res> {
   }
 }
 
+/**
+ * A write that loses a race leaves a success row (the permission check, and often
+ * the first write) and a failed row with the same request id. Show that try once,
+ * as the failed row it ended as (PR #34 low L3). Successes of other requests and
+ * of a request with no failure stay as they are; paging only groups within the
+ * rows on screen.
+ */
+export function auditRowsForDisplay(rows: AuditRow[]): AuditRow[] {
+  const failed = new Set(rows.filter((r) => r.result === "failed" && r.requestId).map((r) => r.requestId));
+  return failed.size === 0 ? rows : rows.filter((r) => r.result === "failed" || !r.requestId || !failed.has(r.requestId));
+}
+
 /** One short line for a before/after pair, e.g. "status: received -> triaged". */
 export function changeText(beforeJson: string | null, afterJson: string | null): string {
   const parse = (v: string | null): Record<string, unknown> | null => {
@@ -122,6 +134,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
     return row.actorId != null ? `${kind} #${row.actorId}${role}` : `${kind}${role}`;
   };
 
+  const shown = auditRowsForDisplay(rows);
   return (
     <section className="admin-audit" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{A.heading}</h2>
@@ -138,10 +151,10 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
         <AdminButton type="submit" variant="secondary" aria-disabled={busy}>{A.apply}</AdminButton>
         {dateError && <p id={`${ids}-de`} className="admin-field-error" role="alert">{A.badDates}</p>}
       </form>
-      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={A.loading} failedText={A.failed} empty={A.empty} count={A.count(rows.length)} onRetry={retry} />
-      {rows.length > 0 && (
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={shown.length} loading={A.loading} failedText={A.failed} empty={A.empty} count={A.count(shown.length)} onRetry={retry} />
+      {shown.length > 0 && (
         <ul className="admin-audit-list" role="list">
-          {rows.map((row) => {
+          {shown.map((row) => {
             const change = changeText(row.beforeJson, row.afterJson);
             return (
               <li key={row.id} className={"admin-audit-row result-" + row.result} data-action={row.action}>

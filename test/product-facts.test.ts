@@ -35,14 +35,16 @@ describe("product facts card", () => {
 
   it("unknown account and no pricing page say check inside the product (EN)", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "en");
-    expect(html.match(/check inside the product/g)).toHaveLength(2);
+    expect(html.match(/check inside the product/g)).toHaveLength(1);
+    expect(html).toContain("Account and pricing");
     expect(html).toContain("Checked against USAM records");
     expect(html).toContain("<time dateTime=\"2026-12-04\">4 December 2026</time>");
   });
 
   it("unknown account and no pricing page say check inside the product (AR)", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "ar");
-    expect(html.match(/تحقق من داخل المنتج/g)).toHaveLength(2);
+    expect(html.match(/تحقق من داخل المنتج/g)).toHaveLength(1);
+    expect(html).toContain("الحساب والأسعار");
     expect(html).toContain("4 ديسمبر 2026");
   });
 
@@ -62,7 +64,8 @@ describe("product facts card", () => {
   it("never links a pricing URL on an untrusted host", () => {
     const html = render({ ...products[0], pricingUrl: "https://evil.example/pricing" }, "en");
     expect(html).not.toContain("evil.example");
-    expect(html.match(/check inside the product/g)).toHaveLength(2);
+    expect(html.match(/check inside the product/g)).toHaveLength(1);
+    expect(html).toContain("Account and pricing");
   });
 
   it("Arabic card has no English left", () => {

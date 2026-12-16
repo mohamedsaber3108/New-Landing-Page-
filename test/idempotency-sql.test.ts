@@ -2,10 +2,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import * as schema from "@/db/schema";
-import { reserveIdempotencyKey, type Db } from "@/lib/api/idempotency";
+import { reserveIdempotencyKey, STALE_PROCESSING_MS, type Db } from "@/lib/api/idempotency";
 
 const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as { DatabaseSync: typeof DatabaseSyncType };
 
@@ -123,3 +123,100 @@ describe("idempotency: stale reservations", () => {
 
 // Note: the sqlite-proxy driver here runs each statement synchronously, so the "at once"
 // tests prove the SQL guard (compare-and-swap on status + expiresAt), not real D1 timing.
+
+const statusOf = (key = "k1") =>
+  state.sqlite.prepare("SELECT status, request_hash AS h, response_body AS b FROM idempotency_keys WHERE key = ?").get(key) as
+    | { status: string; h: string; b: string | null }
+    | undefined;
+const ageReservation = (ms: number) => setExpiry(Date.now() + TTL - ms);
+
+describe("idempotency: review lows (R89)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("the stale window is 60 s: a write running 59 s is still in flight, one past 60 s is taken over", async () => {
+    expect(STALE_PROCESSING_MS).toBe(60_000);
+    await reserve();
+    ageReservation(STALE_PROCESSING_MS - 1000);
+    expect(await reserve()).toEqual({ outcome: "conflict", reason: "in_flight" });
+    ageReservation(STALE_PROCESSING_MS + 1000);
+    expect((await reserve()).outcome).toBe("proceed");
+  });
+
+  it("a slow original with the SAME body that finishes after a takeover cannot overwrite the taker", async () => {
+    const original = await reserve("h1");
+    ageReservation(120_000);
+    // A real takeover happens > 60 s later, so the taker's expiresAt differs from the original's.
+    const realNow = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(realNow + 120_000);
+    const taker = await reserve("h1");
+    expect(taker.outcome).toBe("proceed");
+    if (original.outcome === "proceed") await original.complete(201, '{"data":{"reference":"USAM-OLD111"}}');
+    expect(statusOf()).toMatchObject({ status: "processing", b: null });
+    expect(await reserve("h1")).toEqual({ outcome: "conflict", reason: "in_flight" });
+    if (taker.outcome === "proceed") await taker.complete(201, '{"data":{"reference":"USAM-NEW222"}}');
+    const replay = await reserve("h1");
+    expect(replay.outcome).toBe("replay");
+    if (replay.outcome === "replay") expect(replay.responseBody).toContain("USAM-NEW222");
+  });
+
+  // Wrap the db so the first N update() calls throw, to exercise complete()'s retry.
+  const failingUpdates = (n: number) => {
+    let left = n;
+    let calls = 0;
+    const wrapped = new Proxy(db as object, {
+      get(target, prop, receiver) {
+        if (prop === "update") {
+          return (...args: unknown[]) => {
+            calls++;
+            if (left > 0) {
+              left--;
+              throw new Error("d1 unavailable");
+            }
+            return (target as { update: (...a: unknown[]) => unknown }).update(...args);
+          };
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    }) as unknown as Db;
+    return { wrapped, calls: () => calls };
+  };
+
+  it("complete() retries once when the first write throws, and the response is stored", async () => {
+    const { wrapped, calls } = failingUpdates(1);
+    const r = await reserveIdempotencyKey(wrapped, { key: "k1", scope, actor: "anonymous", requestHash: "h1" });
+    if (r.outcome !== "proceed") throw new Error("expected proceed");
+    await r.complete(201, "{}");
+    expect(calls()).toBe(2);
+    expect(statusOf()?.status).toBe("completed");
+  });
+
+  it("complete() rejects after the second failure and leaves the row processing", async () => {
+    const { wrapped, calls } = failingUpdates(2);
+    const r = await reserveIdempotencyKey(wrapped, { key: "k1", scope, actor: "anonymous", requestHash: "h1" });
+    if (r.outcome !== "proceed") throw new Error("expected proceed");
+    await expect(r.complete(201, "{}")).rejects.toThrow("d1 unavailable");
+    expect(calls()).toBe(2);
+    expect(statusOf()?.status).toBe("processing");
+  });
+
+  it("complete() that updates 0 rows does not throw and logs nothing (no personal data)", async () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+    const original = await reserve("h1");
+    ageReservation(120_000);
+    await reserve("h2");
+    if (original.outcome !== "proceed") throw new Error("expected proceed");
+    await expect(original.complete(201, '{"data":{"email":"a@b.test"}}')).resolves.toBeUndefined();
+    for (const s of spies) expect(s).not.toHaveBeenCalled();
+  });
+
+  it("an unreadable expiresAt stays stuck: never taken over, never replayed", async () => {
+    const first = await reserve();
+    state.sqlite.prepare("UPDATE idempotency_keys SET expires_at = ? WHERE key = ?").run("not-a-date", "k1");
+    expect(await reserve()).toEqual({ outcome: "conflict", reason: "in_flight" });
+    expect(await reserve("other")).toEqual({ outcome: "conflict", reason: "body_mismatch" });
+    expect(statusOf()).toMatchObject({ status: "processing", h: "h1" });
+    // Even a completed-looking row with a bad date is not treated as fresh for a different body.
+    if (first.outcome === "proceed") await first.complete(201, "{}");
+    expect(rows()).toBe(1);
+  });
+});

@@ -49,7 +49,7 @@ describe("shared confirm step", () => {
 
   it("confirm is disabled until the reason is valid; focus moves in; Escape cancels", () => {
     expect(shared).toContain("disabled={!valid || saving}");
-    expect(shared).toContain("onConfirm(reason.trim())");
+    expect(shared).toContain("onConfirm(cleanReason(reason))");
     expect(shared).toContain("box.current?.focus()");
     expect(shared).toContain('e.key === "Escape"');
   });

@@ -188,6 +188,30 @@ describe("createLead", () => {
   });
 });
 
+describe("no public lead-by-reference route (PR 84 low)", () => {
+  it("public API routes never read a lead or waitlist row by reference", async () => {
+    const { readdirSync, readFileSync, statSync } = await import("node:fs");
+    const path = await import("node:path");
+    const root = path.resolve(__dirname, "../app/api/v1");
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        if (name === "admin") continue;
+        const p = path.join(dir, name);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (name === "route.ts") files.push(p);
+      }
+    };
+    walk(root);
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      const src = readFileSync(f, "utf8");
+      expect(src, f).not.toMatch(/searchParams[\s\S]{0,40}reference/);
+      expect(src, f).not.toMatch(/\[reference\]/);
+    }
+  });
+});
+
 describe("listOwnLeads", () => {
   beforeEach(() => {
     store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [] };

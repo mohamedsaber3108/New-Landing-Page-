@@ -128,6 +128,10 @@ export const enquiries = sqliteTable(
       .default(false),
     // One of LEAD_STATUSES — triage state.
     status: text("status").notNull().default("received"),
+    // ADM-06 (migration 0010): staff_users.id of the staff member handling the
+    // lead; null = unassigned. No foreign key (SQLite ALTER TABLE cannot add
+    // one); the admin route only accepts an active staff id.
+    assignedStaffId: integer("assigned_staff_id"),
 
     // --- Structured enterprise/government enquiry fields (all nullable so
     // existing rows and the Contact form remain valid). Added in migration
@@ -156,6 +160,7 @@ export const enquiries = sqliteTable(
     index("enquiries_created_at_idx").on(table.createdAt),
     index("enquiries_user_id_idx").on(table.userId),
     index("enquiries_status_idx").on(table.status),
+    index("enquiries_assigned_staff_idx").on(table.assignedStaffId),
     // LM-NF-10: one waitlist row per normalised email + product, even for parallel
     // sign-ups (migration 0009). Only waitlist rows; other kinds may repeat.
     uniqueIndex("enquiries_waitlist_email_product_uq")
@@ -497,6 +502,27 @@ export const policyPublications = sqliteTable(
   ],
 );
 
+/**
+ * R13c (migration 0011): one working draft per policy and language. Staff with
+ * policies:edit-draft save it; only a Super Admin publishes it (after counsel),
+ * which copies it into policy_publications and removes the draft. Never shown
+ * to the public.
+ */
+export const policyDrafts = sqliteTable(
+  "policy_drafts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    policyType: text("policy_type").notNull(),
+    locale: text("locale").notNull(),
+    // Serialized draft text: { title, scope, appliesTo, sections: [{ id, heading, body[] }] }.
+    content: text("content").notNull(),
+    // Staff actor label ("staff:<id>" or "break_glass"); never a free name.
+    updatedBy: text("updated_by"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("policy_drafts_type_locale_uq").on(table.policyType, table.locale)],
+);
+
 export type PolicyPublication = typeof policyPublications.$inferSelect;
 export type NewPolicyPublication = typeof policyPublications.$inferInsert;
 
@@ -631,3 +657,41 @@ export type AdminAuditRow = typeof adminAudit.$inferSelect;
 export type StaffUser = typeof staffUsers.$inferSelect;
 export type StaffSession = typeof staffSessions.$inferSelect;
 export type StaffBackupCode = typeof staffBackupCodes.$inferSelect;
+
+/**
+ * R14a (migration 0012): site switches. Only keys listed in lib/flags.ts exist;
+ * a key with no row uses its built-in default. Changed only by a Super Admin
+ * (flags:manage, step-up, reason, audit).
+ */
+export const siteFlags = sqliteTable(
+  "site_flags",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull(),
+    // Staff actor label ("staff:<id>" or "break_glass"); never a free name.
+    updatedBy: text("updated_by"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("site_flags_key_uq").on(table.key)],
+);
+
+/**
+ * R14c (migration 0013): editable page text. One row per key, language and
+ * state ("draft" or "published"). Today the only key is "faq". No published
+ * row = the built-in text in lib/copy is shown. Drafts are never public.
+ */
+export const contentEntries = sqliteTable(
+  "content_entries",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    locale: text("locale").notNull(),
+    state: text("state").notNull(),
+    // Serialized text: for "faq", [{ title, body }] in the built-in order.
+    content: text("content").notNull(),
+    updatedBy: text("updated_by"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("content_entries_key_locale_state_uq").on(table.key, table.locale, table.state)],
+);

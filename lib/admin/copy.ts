@@ -28,7 +28,8 @@ export type AdminCopy = {
     tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; showMessage: string; hideMessage: string; received: string; age: (days: number, hours: number) => string;
     reference: string; from: string; email: string; organization: string; message: string; count: (n: number) => string;
-    changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string;
+    changeStatus: string; save: string; saving: string; saved: (reference: string, status: string) => string; conflict: string; saveFailed: string; noChange: string;
+    assignee: string; unassigned: string; assign: string; assigned: (reference: string, who: string) => string; assignConflict: string; assignFailed: string;
     exportCsv: string; exporting: string; exportDone: string; exportTruncated: string; exportFailed: string; exportLimited: string; exportLimitedIn: (minutes: number) => string;
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
     kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise" | "waitlist", string>;
@@ -46,6 +47,8 @@ export type AdminCopy = {
     empty: string; more: string; count: (n: number) => string; received: string; reference: string; type: string; from: string; email: string;
     related: string; language: string; message: string; showMessage: string; hideMessage: string;
     verified: string; notVerified: string; readOnly: string;
+    work: string; keepStatus: string; nextStatus: string; identityChecked: string; assignedTo: string; note: string;
+    save: string; saving: string; saved: (reference: string) => string; conflict: string; saveFailed: string; gate: string; noChange: string;
     statuses: Record<"received" | "identity_verification" | "in_review" | "action_in_progress" | "completed" | "rejected", string>;
     types: Record<"access" | "correction" | "deletion" | "withdraw-consent" | "question", string>;
     languages: Record<"en" | "ar", string>;
@@ -54,6 +57,7 @@ export type AdminCopy = {
     tab: string; heading: string; intro: string; status: string; all: string; apply: string; loading: string; failed: string;
     empty: string; more: string; count: (n: number) => string; created: string; reference: string; attempts: string; nextTry: string;
     delivered: string; lastError: string; readOnly: string; noChannel: string; noChannelHttp: string;
+    resend: string; retrying: string; retried: string; retryConflict: string; retryFailed: string; retryHint: string;
     statuses: Record<"pending" | "delivering" | "delivered" | "failed" | "dead_letter", string>;
     types: Record<string, string>;
   };
@@ -79,6 +83,13 @@ export type AdminCopy = {
       done: (policy: string, language: string, version: string) => string;
       refused: string; failed: string;
       statuses: Record<string, string>;
+    };
+    editor: {
+      edit: string; heading: string; loading: string; failed: string; fromDraft: string; fromCurrent: string;
+      title: string; scope: string; appliesTo: string; sectionHeading: (n: number) => string; sectionBody: (n: number) => string; bodyHint: string;
+      reason: string; save: string; saving: string; saved: string; discard: string; discarded: string; refused: string; saveFailed: string;
+      publishDraft: string; version: string; versionHint: string; confirm: (policy: string, language: string, version: string) => string;
+      confirmHint: string; published: (policy: string, language: string, version: string) => string; publishRefused: string; publishFailed: string;
     };
     languages: Record<"en" | "ar", string>;
   };
@@ -206,7 +217,14 @@ const en: AdminCopy = {
     saving: "Saving…",
     saved: (ref, st) => `${ref}: status is now ${st}.`,
     conflict: "Someone changed this lead meanwhile. Show the list again, then retry.",
+    noChange: "This is already the status. Nothing to save.",
     saveFailed: "The status could not be saved.",
+    assignee: "Assigned to",
+    unassigned: "Nobody",
+    assign: "Assign",
+    assigned: (ref, who) => `${ref}: assigned to ${who}.`,
+    assignConflict: "Someone changed the assignee meanwhile. Show the list again, then retry.",
+    assignFailed: "The assignee could not be saved.",
     exportCsv: "Export CSV",
     exporting: "Preparing the file…",
     exportDone: "The file was downloaded. It holds the newest leads for the filters shown, up to 5,000. Cells that start with = + - or @ get a leading apostrophe so a spreadsheet does not run them.",
@@ -245,8 +263,14 @@ const en: AdminCopy = {
       "auth:mfa-step-up": "Code check for a sensitive action", "auth:mfa-backup-codes": "New backup codes", "auth:setup": "Set up an account from an invite link",
       "staff:create": "Staff account created",
       "staff:mfa-reset": "Two-step sign-in reset (server tool)",
+      "staff:mfa-key-rotate": "Two-step sign-in key changed (server tool)",
       "staff:manage": "Staff account disabled or restored",
       "leads:export": "Leads exported to a CSV file",
+      "flags:view": "Site switches viewed",
+      "flags:manage": "Site switch changed",
+      "pages:view": "Page text viewed",
+      "pages:edit-draft": "Page text draft saved or discarded",
+      "pages:publish": "Page text published or reset",
     },
   },
   privacy: {
@@ -273,7 +297,20 @@ const en: AdminCopy = {
     hideMessage: "Hide message",
     verified: "Identity checked",
     notVerified: "Identity not checked yet",
-    readOnly: "Changing a request comes in a later step.",
+    readOnly: "Your role can read requests but not change them.",
+    work: "Work on this request",
+    keepStatus: "Keep the current status",
+    nextStatus: "Move to",
+    identityChecked: "Identity checked",
+    assignedTo: "Set who handles it (replaces the saved name; not shown in this list)",
+    note: "New staff note, replaces the saved one (not sent to the person, not shown in this list)",
+    save: "Save",
+    saving: "Saving…",
+    saved: (ref) => `${ref}: saved.`,
+    conflict: "This change is not allowed now, or someone changed the request meanwhile. Show the list again, then retry.",
+    saveFailed: "The change could not be saved.",
+    gate: "Access, correction and deletion requests need the identity check before they can be actioned or completed.",
+    noChange: "Nothing to save.",
     statuses: { received: "Received", identity_verification: "Checking identity", in_review: "In review", action_in_progress: "Action in progress", completed: "Completed", rejected: "Rejected" },
     types: { access: "See my data", correction: "Correct my data", deletion: "Delete my data", "withdraw-consent": "Withdraw consent", question: "Question" },
     languages: { en: "English", ar: "Arabic" },
@@ -296,7 +333,13 @@ const en: AdminCopy = {
     nextTry: "Next try",
     delivered: "Delivered",
     lastError: "Last problem",
-    readOnly: "Retrying from this screen comes in a later step.",
+    readOnly: "Your role can read this list but not retry events.",
+    resend: "Try sending again",
+    retrying: "Putting it back in the queue…",
+    retried: "Back in the queue. It is sent on the next run.",
+    retryConflict: "This event is not waiting for a retry any more. Show the list again.",
+    retryFailed: "The event could not be put back in the queue.",
+    retryHint: "Try sending again puts an event that gave up back in the queue. Nothing is sent until the next run.",
     noChannel: "No delivery channel is set on the server, so messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
     noChannelHttp: "A webhook is set on the server, but it is not a valid https address, so it is ignored. It must start with https. Until then messages stay Waiting and nothing is sent. The leads and requests are stored either way.",
     statuses: { pending: "Waiting", delivering: "Sending", delivered: "Delivered", failed: "Failed, will retry", dead_letter: "Gave up" },
@@ -334,7 +377,7 @@ const en: AdminCopy = {
     notPublished: "Not published",
     effective: "Effective from",
     versions: "Versions kept",
-    readOnly: "Editing a policy comes in a later step. Publishing uses the built-in version only.",
+    readOnly: "Your role can read policies but not edit or publish them.",
     types: { privacy: "Privacy Policy", terms: "Terms of Use", cookies: "Cookie Policy", refunds: "Refund Policy", payments: "Payment Policy", "ai-use": "AI Use Policy", "privacy-requests": "Privacy Requests" },
     approvals: { draft: "Draft", in_review: "In review", published: "Published", retired: "Retired" },
     publish: {
@@ -361,6 +404,36 @@ const en: AdminCopy = {
       refused: "Not done. The server did not accept this version.",
       failed: "The policy could not be published.",
       statuses: { current: "Live", retired: "Retired" },
+    },
+    editor: {
+      edit: "Edit text",
+      heading: "Edit the text (draft)",
+      loading: "Loading the text…",
+      failed: "The text could not be loaded.",
+      fromDraft: "This is the saved draft. It is not live.",
+      fromCurrent: "This is the text in force now. Saving makes a draft; nothing goes live until a Super Admin publishes it.",
+      title: "Title",
+      scope: "Scope",
+      appliesTo: "Applies to",
+      sectionHeading: (n) => `Section ${n} heading`,
+      sectionBody: (n) => `Section ${n} text`,
+      bodyHint: "One paragraph per block; leave an empty line between paragraphs.",
+      reason: "Reason for this change (5 to 200 characters, kept in the audit log)",
+      save: "Save draft",
+      saving: "Saving…",
+      saved: "Draft saved. It is not live.",
+      discard: "Discard draft",
+      discarded: "Draft discarded.",
+      refused: "The draft was refused: every field needs text, within the limits, and a reason.",
+      saveFailed: "The draft could not be saved.",
+      publishDraft: "Publish draft",
+      version: "New version name",
+      versionHint: "For example 2026-12-15-r1. It must differ from the live version.",
+      confirm: (policy, language, version) => `Publish the draft text of ${policy} (${language}) as version ${version}?`,
+      confirmHint: "Publish only text that counsel has approved. The draft becomes the live text and is then removed.",
+      published: (policy, language, version) => `${policy} (${language}) version ${version} is live.`,
+      publishRefused: "Publishing was refused: check the version name, or save the draft again.",
+      publishFailed: "The draft could not be published.",
     },
     languages: { en: "English", ar: "Arabic" },
   },
@@ -489,6 +562,11 @@ const en: AdminCopy = {
     "staff:view": "See staff accounts",
     "staff:manage": "Disable, restore and change the role of staff accounts",
     "leads:export": "Export leads as a CSV file",
+    "flags:view": "See the site switches",
+    "flags:manage": "Change a site switch",
+    "pages:view": "See page text drafts",
+    "pages:edit-draft": "Edit page text as a draft",
+    "pages:publish": "Publish page text",
   },
 };
 
@@ -582,9 +660,17 @@ const ar: AdminCopy = {
     changeStatus: "تغيير الحالة",
     save: "حفظ الحالة",
     saving: "جارٍ الحفظ…",
-    saved: (ref, st) => `${ref}: أصبحت الحالة ${st}.`,
+    // The Latin reference sits in a bidi isolate (FSI ... PDI), so it does not flip the line.
+    saved: (ref, st) => `\u2068${ref}\u2069: أصبحت الحالة ${st}.`,
     conflict: "غيّر شخص آخر هذا الطلب في الأثناء. اعرض القائمة من جديد ثم حاول مرة أخرى.",
+    noChange: "هذه هي الحالة الحالية، لا يوجد ما يُحفظ.",
     saveFailed: "تعذّر حفظ الحالة.",
+    assignee: "المسؤول",
+    unassigned: "لا أحد",
+    assign: "تعيين",
+    assigned: (ref, who) => `${ref}: صار المسؤول ${who}.`,
+    assignConflict: "غيّر شخص آخر المسؤول في الوقت نفسه. اعرض القائمة من جديد ثم أعد المحاولة.",
+    assignFailed: "تعذّر حفظ المسؤول.",
     exportCsv: "تصدير CSV",
     exporting: "جارٍ تجهيز الملف…",
     exportDone: "تم تنزيل الملف. يحتوي على أحدث العملاء المحتملين بحسب الفلاتر المعروضة، بحد أقصى 5000. الخلايا التي تبدأ بـ = أو + أو - أو @ تُسبق بفاصلة عليا حتى لا ينفذها برنامج الجداول.",
@@ -624,8 +710,14 @@ const ar: AdminCopy = {
       "auth:mfa-step-up": "تحقق برمز لإجراء حساس", "auth:mfa-backup-codes": "رموز احتياطية جديدة", "auth:setup": "إعداد حساب من رابط دعوة",
       "staff:create": "إنشاء حساب موظف",
       "staff:mfa-reset": "إعادة ضبط الدخول بخطوتين (أداة الخادم)",
+      "staff:mfa-key-rotate": "تغيير مفتاح الدخول بخطوتين (أداة الخادم)",
       "staff:manage": "تعطيل حساب موظف أو استعادته",
       "leads:export": "تصدير العملاء المحتملين إلى ملف CSV",
+      "flags:view": "عرض مفاتيح الموقع",
+      "flags:manage": "تغيير مفتاح في الموقع",
+      "pages:view": "عرض نصوص الصفحات",
+      "pages:edit-draft": "حفظ مسودة نص صفحة أو حذفها",
+      "pages:publish": "نشر نص صفحة أو إعادته",
     },
   },
   privacy: {
@@ -652,7 +744,20 @@ const ar: AdminCopy = {
     hideMessage: "إخفاء الرسالة",
     verified: "تم التحقق من الهوية",
     notVerified: "لم يتم التحقق من الهوية بعد",
-    readOnly: "تعديل الطلب يأتي في خطوة لاحقة.",
+    readOnly: "يستطيع دورك قراءة الطلبات دون تعديلها.",
+    work: "العمل على هذا الطلب",
+    keepStatus: "إبقاء الحالة الحالية",
+    nextStatus: "النقل إلى",
+    identityChecked: "تم التحقق من الهوية",
+    assignedTo: "تحديد المسؤول (يحل محل الاسم المحفوظ ولا يظهر في هذه القائمة)",
+    note: "ملاحظة جديدة للفريق تحل محل المحفوظة (لا تُرسل إلى صاحب الطلب ولا تظهر في هذه القائمة)",
+    save: "حفظ",
+    saving: "جارٍ الحفظ…",
+    saved: (ref) => `${ref}: تم الحفظ.`,
+    conflict: "هذا التغيير غير مسموح الآن، أو غيّر شخص آخر الطلب في الوقت نفسه. اعرض القائمة من جديد ثم أعد المحاولة.",
+    saveFailed: "تعذّر حفظ التغيير.",
+    gate: "طلبات الاطلاع والتصحيح والحذف تحتاج إلى التحقق من الهوية قبل تنفيذها أو إكمالها.",
+    noChange: "لا يوجد ما يُحفظ.",
     statuses: { received: "مستلم", identity_verification: "جارٍ التحقق من الهوية", in_review: "قيد المراجعة", action_in_progress: "جارٍ التنفيذ", completed: "مكتمل", rejected: "مرفوض" },
     types: { access: "الاطلاع على بياناتي", correction: "تصحيح بياناتي", deletion: "حذف بياناتي", "withdraw-consent": "سحب الموافقة", question: "سؤال" },
     languages: { en: "الإنجليزية", ar: "العربية" },
@@ -675,7 +780,13 @@ const ar: AdminCopy = {
     nextTry: "المحاولة التالية",
     delivered: "وقت التسليم",
     lastError: "آخر مشكلة",
-    readOnly: "إعادة المحاولة من هذه الشاشة تأتي في خطوة لاحقة.",
+    readOnly: "يستطيع دورك قراءة هذه القائمة دون إعادة الإرسال.",
+    resend: "إعادة محاولة الإرسال",
+    retrying: "جارٍ إعادته إلى قائمة الانتظار…",
+    retried: "عاد إلى قائمة الانتظار، ويُرسل في التشغيل التالي.",
+    retryConflict: "لم يعد هذا الحدث ينتظر إعادة المحاولة. اعرض القائمة من جديد.",
+    retryFailed: "تعذّرت إعادة الحدث إلى قائمة الانتظار.",
+    retryHint: "زر إعادة محاولة الإرسال يعيد الحدث المتوقف إلى قائمة الانتظار، ولا يُرسل شيء قبل التشغيل التالي.",
     noChannel: "لم تُضبط قناة إرسال على الخادم، لذلك تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
     noChannelHttp: "تم ضبط رابط ويب هوك على الخادم، لكنه ليس عنوان https صالحًا، ولذلك يتم تجاهله. يجب أن يبدأ بـ https. حتى ذلك الحين تبقى الرسائل في الانتظار ولا يُرسل شيء. العملاء والطلبات محفوظة في كل الأحوال.",
     statuses: { pending: "في الانتظار", delivering: "جارٍ الإرسال", delivered: "تم التسليم", failed: "فشل، ستتم إعادة المحاولة", dead_letter: "توقفت المحاولات" },
@@ -713,7 +824,7 @@ const ar: AdminCopy = {
     notPublished: "غير منشورة",
     effective: "تسري من",
     versions: "الإصدارات المحفوظة",
-    readOnly: "تعديل السياسة يأتي في خطوة لاحقة. النشر يستخدم الإصدار المدمج فقط.",
+    readOnly: "يستطيع دورك قراءة السياسات دون تعديلها أو نشرها.",
     types: { privacy: "سياسة الخصوصية", terms: "شروط الاستخدام", cookies: "سياسة ملفات الارتباط", refunds: "سياسة الاسترداد", payments: "سياسة الدفع", "ai-use": "سياسة استخدام الذكاء الاصطناعي", "privacy-requests": "طلبات الخصوصية" },
     approvals: { draft: "مسودة", in_review: "قيد المراجعة", published: "منشورة", retired: "متقاعدة" },
     publish: {
@@ -740,6 +851,36 @@ const ar: AdminCopy = {
       refused: "لم يتم الإجراء. لم يقبل الخادم هذا الإصدار.",
       failed: "تعذّر نشر السياسة.",
       statuses: { current: "منشور حاليًا", retired: "متقاعد" },
+    },
+    editor: {
+      edit: "تعديل النص",
+      heading: "تعديل النص (مسودة)",
+      loading: "جارٍ تحميل النص…",
+      failed: "تعذّر تحميل النص.",
+      fromDraft: "هذه هي المسودة المحفوظة، وهي ليست منشورة.",
+      fromCurrent: "هذا هو النص المعمول به الآن. الحفظ ينشئ مسودة، ولا يُنشر شيء حتى ينشره المشرف العام.",
+      title: "العنوان",
+      scope: "النطاق",
+      appliesTo: "ينطبق على",
+      sectionHeading: (n) => `عنوان القسم ${n}`,
+      sectionBody: (n) => `نص القسم ${n}`,
+      bodyHint: "فقرة واحدة في كل جزء، واترك سطرًا فارغًا بين الفقرات.",
+      reason: "سبب هذا التغيير (من 5 إلى 200 حرف، ويُحفظ في سجل التدقيق)",
+      save: "حفظ المسودة",
+      saving: "جارٍ الحفظ…",
+      saved: "حُفظت المسودة، وهي ليست منشورة.",
+      discard: "حذف المسودة",
+      discarded: "حُذفت المسودة.",
+      refused: "رُفضت المسودة: يحتاج كل حقل إلى نص ضمن الحدود، مع ذكر السبب.",
+      saveFailed: "تعذّر حفظ المسودة.",
+      publishDraft: "نشر المسودة",
+      version: "اسم الإصدار الجديد",
+      versionHint: "مثال: 2026-12-15-r1. يجب أن يختلف عن الإصدار المنشور.",
+      confirm: (policy, language, version) => `هل تنشر نص مسودة ${policy} (${language}) بالإصدار ${version}؟`,
+      confirmHint: "لا تنشر إلا نصًا وافق عليه المستشار القانوني. تصبح المسودة هي النص المنشور ثم تُحذف.",
+      published: (policy, language, version) => `${policy} (${language}) الإصدار ${version} منشور الآن.`,
+      publishRefused: "رُفض النشر: تحقق من اسم الإصدار، أو احفظ المسودة من جديد.",
+      publishFailed: "تعذّر نشر المسودة.",
     },
     languages: { en: "الإنجليزية", ar: "العربية" },
   },
@@ -868,6 +1009,11 @@ const ar: AdminCopy = {
     "staff:view": "عرض حسابات الموظفين",
     "staff:manage": "تعطيل حسابات الموظفين واستعادتها وتغيير أدوارها",
     "leads:export": "تصدير العملاء المحتملين كملف CSV",
+    "flags:view": "عرض مفاتيح الموقع",
+    "flags:manage": "تغيير مفتاح في الموقع",
+    "pages:view": "عرض مسودات نصوص الصفحات",
+    "pages:edit-draft": "تعديل نصوص الصفحات كمسودة",
+    "pages:publish": "نشر نصوص الصفحات",
   },
 };
 

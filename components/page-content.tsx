@@ -68,7 +68,7 @@ function HumanSitemap({ locale }: { locale: Locale }) {
   );
 }
 
-export function PageContent({slug,locale,onGuide}:{slug:string;locale:Locale;onGuide:()=>void}) {
+export function PageContent({slug,locale,onGuide,faq}:{slug:string;locale:Locale;onGuide:()=>void;faq?:{title:string;body:string}[]}) {
  const ar=locale==="ar"; const [query,setQuery]=useState("");
  const c = siteCopy[locale].page;
  // Legal Center + policy pages render their own structured content (ToC,
@@ -82,7 +82,7 @@ export function PageContent({slug,locale,onGuide}:{slug:string;locale:Locale;onG
  const focused=products.filter(p=>slug==="kids"?p.id==="kids":slug==="for-talent"?["career","freelancing"].includes(p.id):true);
  const matches=focused.filter(p=>(ar?p.arabicName+" "+p.arabicFeatures.join(" "):p.name+" "+p.features.join(" ")).toLowerCase().includes(query.toLowerCase()));
  return <div className="page-details">
- {slug==="faq"?<div className="faq-list">{c.faq.map((q,i)=><details key={i}><summary>{q.title}</summary><p>{q.body}</p></details>)}</div>:<div className="editorial-sections">{(c.sections[slug]??[]).map((s,i)=><article key={i}><span>{String(i+1).padStart(2,"0")}</span><h2>{s.title}</h2><p>{s.body}</p></article>)}</div>}
+ {slug==="faq"?<div className="faq-list">{(faq??c.faq).map((q,i)=><details key={i}><summary>{q.title}</summary><p>{q.body}</p></details>)}</div>:<div className="editorial-sections">{(c.sections[slug]??[]).map((s,i)=><article key={i}><span>{String(i+1).padStart(2,"0")}</span><h2>{s.title}</h2><p>{s.body}</p></article>)}</div>}
  {(slug==="for-enterprises"||slug==="government")&&<p className="enquiry-cta"><a className="primary-button" href="#enquiry-form">{slug==="government"?c.governmentCta:c.enterpriseCta}</a></p>}
  {slug==="contact"&&<section className="contact-card" id="contact-details" aria-labelledby="contact-details-h"><h2 id="contact-details-h" className="contact-card-title">{c.contactCardTitle}</h2><p className="contact-card-note">{c.contactCardNote}</p><ContactInfo locale={locale} variant="page"/></section>}
  {slug==="contact"&&<ContactLeadForm locale={locale}/>}

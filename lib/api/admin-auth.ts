@@ -55,6 +55,24 @@ export function adminConfigured(): boolean {
 }
 
 /**
+ * R18 (SEC-06): retire the shared break-glass token on a date the owner picks.
+ * USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD: the token works through that UTC day and
+ * is refused from the next day. Unset: no change (the token keeps working).
+ * A value that is not a real date counts as retired (fail closed); staff
+ * sign-in is not affected either way.
+ */
+export function breakGlassRetired(now: Date = new Date()): { retired: boolean; until: string | null } {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+  const raw = env.USAM_BREAK_GLASS_UNTIL?.trim();
+  if (!raw) return { retired: false, until: null };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  const end = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1) : NaN;
+  const valid = m !== null && !Number.isNaN(end) && new Date(end - 1).toISOString().slice(0, 10) === raw;
+  if (!valid) return { retired: true, until: raw };
+  return { retired: now.getTime() >= end, until: raw };
+}
+
+/**
  * Authorize an admin request for `permission`. On failure returns an error
  * Response to return directly; on success returns null (proceed).
  */
@@ -169,6 +187,15 @@ async function check(request: Request, requestId: string, permission: Permission
 
 function checkToken(request: Request, requestId: string, ctx: CheckContext): Response | null {
   ctx.actor = request.headers.has("x-admin-token") ? { type: "break_glass" } : { type: "anonymous" };
+  const retired = breakGlassRetired();
+  if (retired.retired) {
+    if (request.headers.has("x-admin-token")) {
+      ctx.why = "token_retired";
+      return fail({ code: "forbidden", message: "The shared admin token is retired. Sign in with your staff account.", requestId });
+    }
+    ctx.why = "no_credentials";
+    return fail({ code: "unauthenticated", message: "Sign in with your staff account.", requestId });
+  }
   const token = configuredToken();
   if (!token) {
     ctx.why = "admin_disabled";

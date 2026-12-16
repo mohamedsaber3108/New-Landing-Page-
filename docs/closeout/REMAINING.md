@@ -1,5 +1,8 @@
 # Landing (usamif.com) remaining work, 2026-12-05
 
+> Status 2026-12-15: this list is from 2026-12-05. The current state of every row (done, in progress, blocked) is in `PROGRESS.md` at the repo root. Rows R4, R7 to R12, R13a, R13b, R19 and R21 are done there.
+
+
 Main: 97fb9a2 (fdf10ed + docs/closeout). Live: 97fb9a2982f71cc76c733109f46dd87a16cb5ee6, confirmed on the server 2026-12-05 (before: f41e530). Nothing here is built by this closeout.
 Sources: .usam-ops/plan/PRS.md, DEPLOY_BATCH.md, outputs/landing/ matrix files, DEPLOY_AUDIT_2026-12-04.md, OWNER_DECISIONS.md, chat-3 facts of 2026-12-05.
 Size: S under 1 hour, M a few hours, L a day or more.

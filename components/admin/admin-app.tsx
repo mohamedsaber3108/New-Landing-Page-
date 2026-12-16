@@ -24,15 +24,21 @@ import { AdminConsent, AdminPrivacy } from "./admin-privacy";
 import { AdminOutbox } from "./admin-outbox";
 import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
+import { AdminFlags } from "./admin-flags";
+import { AdminProducts } from "./admin-products";
+import { AdminFaqEditor } from "./admin-faq-editor";
 import { AdminStaff } from "./admin-staff";
 import { AdminDialog } from "./ui/admin-dialog";
 import { AdminButton } from "./ui/admin-button";
 import { AdminToastProvider } from "./ui/admin-toast";
 import { AdminPalette } from "./admin-palette";
 import { AdminTour } from "./admin-tour";
-import { TOUR_KEY, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
+import { TOUR_KEY, ignoreMacCtrlK, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
 import { paletteCopy } from "@/lib/admin/palette-copy";
 import { UsamLogo } from "../usam-logo";
+
+/** Staff who closed the tour in this tab (used when the browser blocks localStorage). */
+const TOUR_SEEN_THIS_TAB = new Set<string>();
 
 type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[] };
 type Mfa = { enabled: boolean; required: boolean; setupRequired: boolean };
@@ -145,6 +151,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
   // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
   const [section, setSection] = useState<AdminSection>("overview");
+  // R20 (PR 71 low): one hidden line that names the section opened from the palette.
+  const [paletteNote, setPaletteNote] = useState("");
   const t = adminCopy[locale];
   const pc = paletteCopy[locale];
   const tabLabels: Record<AdminSection, string> = {
@@ -178,6 +186,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     const onKey = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k") return;
       if (dialog !== null || document.querySelector("[data-reason-confirm]")) return;
+      // R20 (PR 71 low): on a Mac, Ctrl+K in a text field deletes to the end of the line; leave it (Cmd+K still opens).
+      if (ignoreMacCtrlK(event, typeof navigator === "undefined" ? "" : navigator.platform)) return;
       event.preventDefault();
       setPaletteOpen(true);
     };
@@ -189,12 +199,16 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
   }, [dialog]);
   useEffect(() => {
     if (!onHome) { setTourOpen(false); return; }
-    try {
-      if (!tourSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)) setTourOpen(true);
-    } catch { /* storage blocked: no tour */ }
+    // R20 (PR 71 low): with storage blocked, the tour shows once and is then
+    // remembered for this tab (TOUR_SEEN_THIS_TAB), not shown on every visit.
+    if (TOUR_SEEN_THIS_TAB.has(staffEmail)) return;
+    let seen = false;
+    try { seen = tourSeen(window.localStorage.getItem(TOUR_KEY), staffEmail); } catch { /* storage blocked: tab memory only */ }
+    if (!seen) setTourOpen(true);
   }, [onHome, staffEmail]);
   const closeTour = () => {
-    try { window.localStorage.setItem(TOUR_KEY, tourMarkSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)); } catch { /* not remembered */ }
+    TOUR_SEEN_THIS_TAB.add(staffEmail);
+    try { window.localStorage.setItem(TOUR_KEY, tourMarkSeen(window.localStorage.getItem(TOUR_KEY), staffEmail)); } catch { /* not remembered across tabs */ }
     setTourOpen(false);
     window.setTimeout(() => tourButton.current?.focus(), 0);
   };
@@ -420,6 +434,8 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
           <UsamLogo variant="nav" height={36} className="admin-brand" priority />
           <button type="button" className="admin-link-button" onClick={toggleLanguage} lang={locale === "en" ? "ar" : "en"}>{t.language}</button>
         </header>
+        {/* Outside <main>, like the toast regions: <main> keeps a single status line. */}
+        <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
         <main id="main-content" className="admin-panel">
           {/* Always in the tree, so screen readers hear every change. */}
           <p className="admin-status" role="status" aria-live="polite">{status}</p>
@@ -513,19 +529,26 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
               {section === "audit" && user.permissions.includes("audit:view")
                 ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "privacy" && user.permissions.includes("privacy_requests:view")
-                ? <AdminPrivacy t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminPrivacy t={t} locale={locale} canAnswer={user.permissions.includes("privacy_requests:answer")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "consent" && user.permissions.includes("consent:view")
                 ? <AdminConsent t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "outbox" && user.permissions.includes("outbox:view")
-                ? <AdminOutbox t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminOutbox t={t} locale={locale} canRetry={user.permissions.includes("outbox:retry")} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "policies" && user.permissions.includes("policies:view")
-                ? <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <>
+                  <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+                  {user.permissions.includes("pages:view") && <AdminFaqEditor t={t} locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
+                </>
                 : section === "health" && user.permissions.includes("health:view")
-                ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <>
+                  <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+                  <AdminProducts locale={locale} />
+                  {user.permissions.includes("flags:view") && <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
+                </>
                 : section === "staff" && user.permissions.includes("staff:view")
                 ? <AdminStaff t={t} locale={locale} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : section === "leads" && user.permissions.includes("leads:view")
-                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} canExport={user.permissions.includes("leads:export")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} canAssign={user.permissions.includes("leads:assign")} canExport={user.permissions.includes("leads:export")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
                 : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
               <h2>{t.home.canDo}</h2>
               <ul className="admin-perms">
@@ -552,7 +575,7 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
         <AdminPalette
           copy={pc} onClose={() => setPaletteOpen(false)}
           items={adminNavGroups(user.permissions).flatMap((g) => g.sections.map((s) => ({ section: s, label: sectionLabel(locale, s), group: t.tabs.groups[g.id] })))}
-          onPick={(s) => { setSection(s); setPaletteOpen(false); }}
+          onPick={(s) => { setSection(s); setPaletteOpen(false); setPaletteNote(pc.opened(sectionLabel(locale, s))); }}
         />
       )}
 

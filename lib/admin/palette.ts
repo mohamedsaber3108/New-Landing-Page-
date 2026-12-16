@@ -4,13 +4,32 @@ import { adminCopy, type AdminLocale, type AdminSection } from "./copy";
 /** The one localStorage key for the tour (a JSON list of short staff tags that saw it, never e-mails). */
 export const TOUR_KEY = "usam-admin-tour-v1";
 
-/** Lower case, no Arabic marks or tatweel, one alef form, single spaces. */
+/**
+ * True when Ctrl+K (not Cmd+K) is pressed in a text field on a Mac: there it
+ * is the system "delete to end of line", so the palette must not take it.
+ */
+export function ignoreMacCtrlK(event: { ctrlKey: boolean; metaKey: boolean; target: EventTarget | null }, platform: string): boolean {
+  if (!event.ctrlKey || event.metaKey || !/mac/i.test(platform)) return false;
+  const el = event.target as { tagName?: string; isContentEditable?: boolean; type?: string } | null;
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  const tag = (el.tagName ?? "").toLowerCase();
+  return tag === "textarea" || (tag === "input" && !["checkbox", "radio", "button", "submit"].includes((el.type ?? "text").toLowerCase()));
+}
+
+/**
+ * Lower case, no Arabic marks or tatweel, one alef form, single spaces.
+ * R20 (PR 71 low): alef maqsura and ya, and ta marbuta and ha, also match
+ * (people type them either way).
+ */
 export function normalizeQuery(text: string): string {
   return text
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[\u0640\u064b-\u065f\u0670]/g, "")
     .replace(/[\u0622\u0623\u0625]/g, "\u0627")
+    .replace(/\u0649/g, "\u064a")
+    .replace(/\u0629/g, "\u0647")
     .replace(/\s+/g, " ")
     .trim();
 }

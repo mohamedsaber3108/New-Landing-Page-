@@ -23,14 +23,20 @@ import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
+import * as flagsRoute from "@/app/api/v1/admin/flags/route";
+import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import { siteCopy } from "@/lib/copy";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
+import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
+import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { POST as loginPOST } from "@/app/api/v1/admin/auth/login/route";
 import { POST as loginMfaPOST } from "@/app/api/v1/admin/auth/login/mfa/route";
@@ -275,16 +281,28 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "GET /api/v1/admin/leads": { handler: leadsRoute.GET },
   "PATCH /api/v1/admin/leads": { handler: leadsRoute.PATCH, body: { reference: "USAM-NONE00", status: "triaged" } },
   "GET /api/v1/admin/leads/export": { handler: leadsExportRoute.GET },
+  "GET /api/v1/admin/leads/assign": { handler: leadsAssignRoute.GET },
+  "PATCH /api/v1/admin/leads/assign": { handler: leadsAssignRoute.PATCH, body: { reference: "USAM-NONE00", assigneeId: null } },
   "GET /api/v1/admin/privacy-requests": { handler: privacyRoute.GET },
   "PATCH /api/v1/admin/privacy-requests": { handler: privacyRoute.PATCH, body: { reference: "PRQ-NONE00", assignedTo: "x" } },
   "GET /api/v1/admin/consent": { handler: consentRoute.GET },
   "GET /api/v1/admin/outbox": { handler: outboxListRoute.GET },
   "POST /api/v1/admin/outbox/process": { handler: outboxRoute.POST },
+  "POST /api/v1/admin/outbox/retry": { handler: outboxRetryRoute.POST, body: { id: 999999 } },
   "GET /api/v1/admin/policies": { handler: policiesRoute.GET },
   "POST /api/v1/admin/policies": { handler: policiesRoute.POST, body: { policyType: "terms", locale: "en", version: "role-test" } },
+  "GET /api/v1/admin/policies/draft": { handler: policyDraftRoute.GET },
+  "PUT /api/v1/admin/policies/draft": { handler: policyDraftRoute.PUT, body: { policyType: "terms", locale: "en", text: { title: "T", scope: "S", appliesTo: "A", sections: [{ id: "x", heading: "H", body: ["B"] }] }, reason: "role test" } },
+  "DELETE /api/v1/admin/policies/draft": { handler: policyDraftRoute.DELETE, body: { policyType: "terms", locale: "en", reason: "role test" } },
   "GET /api/v1/admin/audit": { handler: auditRoute.GET },
   "GET /api/v1/admin/overview": { handler: overviewRoute.GET },
   "GET /api/v1/admin/health": { handler: healthRoute.GET },
+  "GET /api/v1/admin/content/faq": { handler: faqContentRoute.GET },
+  "PUT /api/v1/admin/content/faq": { handler: faqContentRoute.PUT, body: { locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "role test" } },
+  "DELETE /api/v1/admin/content/faq": { handler: faqContentRoute.DELETE, body: { locale: "en", reason: "role test" } },
+  "POST /api/v1/admin/content/faq": { handler: faqContentRoute.POST, body: { locale: "en", action: "reset", reason: "role test" } },
+  "GET /api/v1/admin/flags": { handler: flagsRoute.GET },
+  "PATCH /api/v1/admin/flags": { handler: flagsRoute.PATCH, body: { key: "pwa_install", enabled: false, reason: "role test" } },
   "GET /api/v1/admin/staff": { handler: staffRoute.GET },
   "PATCH /api/v1/admin/staff": { handler: staffRoute.PATCH, body: { id: 9999, action: "disable", reason: "role test" } },
   "POST /api/v1/admin/staff/invite": { handler: staffInviteRoute.POST, body: { email: "role-test@example.test", displayName: "Role Test", role: "admin", reason: "role test" } },
@@ -300,7 +318,7 @@ describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
         const { cookie } = await signIn(email);
         const [method, path] = key.split(" ");
         const { handler, body } = ROUTES[key];
-        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : "";
+        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : path.endsWith("/policies/draft") && method === "GET" ? "?type=terms&locale=en" : path.endsWith("/content/faq") && method === "GET" ? "?locale=en" : "";
         const res = await handler(req(path + query, { method, cookie, body }));
         if (allowed) expect([401, 403]).not.toContain(res.status);
         else expect(res.status).toBe(403);

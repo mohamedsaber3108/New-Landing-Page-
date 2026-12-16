@@ -29,7 +29,7 @@ describe("state animation components (LM-FE-14)", () => {
 
 describe("state animation CSS (LM-FE-14)", () => {
   it("turns the animation off under prefers-reduced-motion: reduce", () => {
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.state-anim \* \{ animation: none; \}/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.state-anim \*\s*\{\s*animation:\s*none;?\s*\}/);
   });
   it("animates only inside no-preference, with kit tokens, once", () => {
     const block = css.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/)?.[0] ?? "";
@@ -42,31 +42,68 @@ describe("state animation CSS (LM-FE-14)", () => {
   it("uses theme variables, no hard-coded colours, and reserves the box", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     for (const v of ["--accent", "--line", "--ink-soft"]) expect(css).toContain(`var(${v})`);
-    expect(css).toMatch(/\.state-art \{[^}]*width: 64px;[^}]*height: 64px;/);
+    expect(css).toMatch(/\.state-art\s*\{[^}]*width:\s*var\(--state-art-size,\s*64px\);[^}]*height:\s*var\(--state-art-size,\s*64px\);/);
   });
   it("is loaded by the layout", () => {
     expect(read("app/layout.tsx")).toContain('import "./anim.css";');
   });
 });
 
-describe("wiring (LM-FE-14)", () => {
+describe("rendered behaviour (LM-FE-14)", () => {
+  it("EmptyStateArt draws a lens, a dash and a handle, with the empty modifier class", () => {
+    const html = renderToStaticMarkup(createElement(EmptyStateArt, {}));
+    expect(html).toContain("state-anim state-anim-empty");
+    for (const part of ["sa-lens", "sa-dash", "sa-handle"]) expect(html).toContain(part);
+  });
+  it("SuccessMark uses the state-anim class and its own modifier", () => {
+    const html = renderToStaticMarkup(createElement(SuccessMark, {}));
+    expect(html).toContain("state-anim");
+    expect(html).not.toContain("state-anim-empty");
+  });
+  it("defaults to 64 and keeps the viewBox when resized", () => {
+    for (const Comp of [SuccessMark, EmptyStateArt]) {
+      const dflt = renderToStaticMarkup(createElement(Comp, {}));
+      const big = renderToStaticMarkup(createElement(Comp, { size: 96 }));
+      expect(dflt).toContain('width="64"');
+      expect(big).toContain('width="96"');
+      expect(big.match(/viewBox="[^"]*"/)?.[0]).toBe(dflt.match(/viewBox="[^"]*"/)?.[0]);
+    }
+  });
+  it("the forms render no success art or status region before submit", async () => {
+    const { ContactLeadForm } = await import("@/components/contact-lead-form");
+    const { EnquiryForm } = await import("@/components/enquiry-form");
+    for (const locale of ["en", "ar"] as const) {
+      const htmls = [
+        renderToStaticMarkup(createElement(ContactLeadForm, { locale })),
+        renderToStaticMarkup(createElement(EnquiryForm, { locale, variant: "enterprise" })),
+      ];
+      for (const html of htmls) {
+        expect(html).toContain("<form");
+        expect(html).not.toContain("state-art");
+        expect(html).not.toContain("lead-form-success");
+      }
+    }
+  });
+});
+
+describe("wiring (LM-FE-14): lazy chunks that SSR cannot reach (state is client-only)", () => {
   const cases: [string, string, string][] = [
     ["components/contact-lead-form.tsx", "success-mark", "SuccessMark"],
     ["components/enquiry-form.tsx", "success-mark", "SuccessMark"],
     ["components/explore-search.tsx", "empty-state-art", "EmptyStateArt"],
   ];
-  it.each(cases)("%s loads %s lazily", (file, mod, name) => {
-    const src = read(file);
-    expect(src).toMatch(new RegExp(`const ${name} = lazy(<[^>]*>>)?\\(\\(\\) =>\\s*import\\("\\./anim/${mod}"\\)`));
-    expect(src, "a failed chunk renders nothing").toMatch(/\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)/);
-    expect(src).not.toMatch(/^import .*anim\//m);
-    expect(src).toContain("<Suspense fallback={null}>");
-    expect(src).toContain('<span className="state-art" aria-hidden="true">');
+  it.each(cases)("%s loads %s lazily, tolerates a failed chunk, and hides the art", (file, mod, name) => {
+    const src = read(file).replace(/\s+/g, " ");
+    expect(src).toMatch(new RegExp(`const ${name} = lazy\\b[^;]*import\\("\\./anim/${mod}"\\)`));
+    expect(src).toMatch(/\.catch\(\(\) => \(\{ default: \(\) => null \}\)\)/);
+    expect(src).not.toMatch(new RegExp(`^import [^;]*anim/${mod}`, "m"));
+    expect(src).toMatch(/<span className="state-art" aria-hidden="true"> ?<Suspense fallback=\{null\}>/);
   });
-  it("keeps the live regions and texts", () => {
-    expect(read("components/contact-lead-form.tsx")).toContain('role="status" aria-live="polite"');
-    expect(read("components/enquiry-form.tsx")).toContain('role="status" aria-live="polite"');
-    expect(read("components/explore-search.tsx")).toContain('<p className="explore-status" role="status">{L.empty}</p>');
+  it("keeps the live regions", () => {
+    for (const f of ["components/contact-lead-form.tsx", "components/enquiry-form.tsx"]) {
+      expect(read(f).replace(/\s+/g, " ")).toMatch(/role="status" aria-live="polite"/);
+    }
+    expect(read("components/explore-search.tsx")).toMatch(/className="explore-status" role="status"/);
   });
   it("adds no lottie package", () => {
     expect(read("package.json")).not.toMatch(/lottie/i);

@@ -7,11 +7,13 @@
 // `processOutboxBatch()` without this HTTP gate.
 
 import { newRequestId, ok } from "@/lib/api/envelope";
-import { authorizeAdmin } from "@/lib/api/admin-auth";
+import { auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import { processOutboxBatch } from "@/lib/api/outbox-worker";
 
 export const dynamic = "force-dynamic";
+
+const BATCH = 50;
 
 export async function POST(request: Request) {
   const requestId = newRequestId();
@@ -19,6 +21,11 @@ export async function POST(request: Request) {
   const denied = await authorizeAdmin(request, requestId, ROUTE_PERMISSIONS["POST /api/v1/admin/outbox/process"]);
   if (denied) return denied;
 
-  const result = await processOutboxBatch({ limit: 50 });
+  // outbox:retry is an audited write (R13b): this route writes its own required
+  // entry before sending anything. No entry, no run.
+  const auditDenied = await auditSensitive(request, requestId, { action: "outbox:retry", targetType: "outbox", after: { run: "batch", limit: BATCH } });
+  if (auditDenied) return auditDenied;
+
+  const result = await processOutboxBatch({ limit: BATCH });
   return ok(result, { requestId });
 }

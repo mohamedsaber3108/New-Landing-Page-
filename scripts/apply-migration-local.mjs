@@ -37,8 +37,9 @@ for (const stmt of statements) {
     db.exec(stmt);
     applied++;
   } catch (e) {
-    // Ignore "already exists" so re-running is safe (idempotent for local use).
-    if (/already exists/i.test(String(e.message))) {
+    // Ignore "already exists" (tables, indexes) and "duplicate column name" (ALTER TABLE ADD,
+    // e.g. migration 0010) so re-running is safe (idempotent for local use).
+    if (/already exists|duplicate column name/i.test(String(e.message))) {
       console.log("skip (exists):", stmt.split("\n")[0]);
     } else {
       console.error("FAILED:", stmt.split("\n")[0], "\n ", e.message);

@@ -126,7 +126,8 @@ describe("toast markup", () => {
   it("closes by keyboard: a real button (Enter, Space), and the reducer removes the toast", () => {
     const src = read("components/admin/ui/admin-toast.tsx");
     expect(src).toContain('<button type="button" className="admin-toast-close"');
-    expect(src).toContain("onClick={() => onClose(id)}");
+    expect(src).toContain("onClose(id);");
+    expect(src).toContain("focusAfterClose(e.currentTarget)"); // R20 (PR 73 low): focus is moved, never lost
     const s = toastReducer(show(base, "success", "A"), { type: "close", id: 1 });
     expect(s.items).toHaveLength(0);
   });

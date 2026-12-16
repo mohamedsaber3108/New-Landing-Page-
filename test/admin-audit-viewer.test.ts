@@ -23,7 +23,7 @@ import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import { AUTH_ACTIONS, CLI_ACTIONS, AUDIT_RESULTS } from "@/lib/api/audit";
 import { PERMISSIONS } from "@/lib/api/staff-permissions";
 import { adminCopy } from "@/lib/admin/copy";
-import { changeText } from "@/components/admin/admin-audit";
+import { auditRowsForDisplay, changeText, type AuditRow } from "@/components/admin/admin-audit";
 import { resetRateLimits } from "@/lib/api/rate-limit";
 
 const ENV = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process!.env!;
@@ -46,6 +46,18 @@ describe("audit viewer (O19-L13)", () => {
     expect(changeText(null, "{\"version\":\"v2\"}")).toBe("version: v2");
     expect(changeText("{\"a\":1}", null)).toBe("a: 1 -> (none)");
     expect(changeText("not json", null)).toBe("");
+  });
+
+  it("shows a lost race as one failed try, not a success beside it (PR 34 L3)", () => {
+    const base = { ts: "2026-11-30T10:00:00.000Z", actorType: "staff", actorId: 2, role: "admin", action: "leads:update-status", targetType: "lead", targetId: "USAM-1", beforeJson: null, afterJson: null } as const;
+    const rows: AuditRow[] = [
+      { ...base, id: 3, result: "failed", requestId: "r1" },
+      { ...base, id: 2, result: "success", requestId: "r1" },
+      { ...base, id: 1, result: "success", requestId: "r1" },
+      { ...base, id: 4, result: "success", requestId: "r2" },
+      { ...base, id: 5, result: "denied", requestId: null },
+    ];
+    expect(auditRowsForDisplay(rows).map((r) => r.id)).toEqual([3, 4, 5]);
   });
 
   it("has a label for every action, actor and result in both languages", () => {

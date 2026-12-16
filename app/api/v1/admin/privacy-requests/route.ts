@@ -7,16 +7,20 @@
 // email address alone.
 
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
-import { authorizeAdmin } from "@/lib/api/admin-auth";
+import { auditFailed, auditSensitive, authorizeAdmin } from "@/lib/api/admin-auth";
 import { ROUTE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import {
+  applyPrivacyUpdate,
   listPrivacyRequests,
-  updatePrivacyRequest,
+  planPrivacyUpdate,
   updatePrivacyRequestSchema,
+  type PrivacyWorkflow,
 } from "@/lib/api/privacy-requests";
 import { PRIVACY_REQUEST_STATUSES } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(request: Request) {
   const requestId = newRequestId();
@@ -68,12 +72,38 @@ export async function PATCH(request: Request) {
     return fail({ code: "validation_failed", message: "Invalid update.", requestId });
   }
 
-  const result = await updatePrivacyRequest(parsed.data);
+  const plan = await planPrivacyUpdate(parsed.data);
+  if (!plan.ok) return fail({ code: plan.error.code, message: plan.error.message, requestId });
+  if (!plan.found) return fail({ code: "not_found", message: "No request with that reference.", requestId });
+  if (Object.keys(plan.patch).length === 0) {
+    return ok({ updated: true, changed: false }, { requestId, headers: NO_STORE });
+  }
+
+  // R13a: audited write, like the lead writes. The entry (target, before, after)
+  // is written FIRST: no entry, no change. The note text is personal working
+  // data, so the entry records only whether it changed.
+  const view = (w: PrivacyWorkflow, noteChanged: boolean) => ({
+    status: w.status, identityVerified: w.identityVerified, assignedTo: w.assignedTo, ...(noteChanged ? { noteSet: w.staffNote !== null } : {}),
+  });
+  const noteChanged = "staffNote" in plan.patch;
+  const target = {
+    action: "privacy_requests:answer" as const,
+    targetType: "privacy_request",
+    targetId: parsed.data.reference,
+    before: view(plan.before, noteChanged),
+    after: view(plan.after, noteChanged),
+  };
+  const auditDenied = await auditSensitive(request, requestId, target);
+  if (auditDenied) return auditDenied;
+
+  const result = await applyPrivacyUpdate(parsed.data.reference, plan.before.status, plan.patch);
   if (!result.ok) {
+    await auditFailed(request, requestId, target);
     return fail({ code: result.error.code, message: result.error.message, requestId });
   }
-  if (!result.updated) {
-    return fail({ code: "not_found", message: "No request with that reference.", requestId });
+  if (!result.changed) {
+    await auditFailed(request, requestId, target);
+    return fail({ code: "conflict", message: "The request changed meanwhile. Reload and try again.", requestId });
   }
-  return ok({ updated: true }, { requestId });
+  return ok({ updated: true, changed: true }, { requestId, headers: NO_STORE });
 }

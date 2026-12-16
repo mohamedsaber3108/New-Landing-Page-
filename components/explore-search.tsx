@@ -9,6 +9,10 @@ const EmptyStateArt = lazy<ComponentType<{ size?: number }>>(() => import("./ani
 
 type Locale = "en" | "ar";
 
+/** R20 (PR 83 lows): the server refuses longer queries; one letter matches almost everything in Arabic. */
+export const SEARCH_MAX_CHARS = 100;
+export const SEARCH_MIN_CHARS = 2;
+
 type SearchResult = {
   id: string;
   type: "product" | "capability";
@@ -33,6 +37,8 @@ const t = {
     error: "Search is unavailable right now. Please try again.",
     open: "Open",
     results: "Results",
+    count: (n: number) => (n === 1 ? "1 result" : `${n} results`),
+    tooShort: "Type at least 2 letters.",
   },
   ar: {
     label: "ابحث بالهدف أو المنتج أو المهارة",
@@ -42,6 +48,8 @@ const t = {
     error: "البحث غير متاح الآن. حاول مرة أخرى.",
     open: "افتح",
     results: "النتائج",
+    count: (n: number) => `عدد النتائج: ${n}`,
+    tooShort: "اكتب حرفين على الأقل.",
   },
 } as const;
 
@@ -55,25 +63,35 @@ export function ExploreSearch({ locale, onGuide }: { locale: Locale; onGuide?: (
   const [query, setQuery] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // R20 (PR 83 low): only the newest request may set the results; an older,
+  // slower answer is dropped (and its fetch aborted).
+  const latest = useRef(0);
+  const inflight = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (debounce.current) clearTimeout(debounce.current);
     const q = query.trim();
-    if (!q) return;
+    if (q.length < SEARCH_MIN_CHARS) return;
     debounce.current = setTimeout(async () => {
+      const seq = ++latest.current;
+      inflight.current?.abort();
+      const ctrl = new AbortController();
+      inflight.current = ctrl;
       setState({ kind: "loading" });
       try {
         const params = new URLSearchParams({ q, locale, limit: "12" });
-        const res = await fetch(`/api/v1/search?${params.toString()}`);
+        const res = await fetch(`/api/v1/search?${params.toString()}`, { signal: ctrl.signal });
         const json = (await res.json().catch(() => null)) as
           | { data?: { results: SearchResult[] }; error?: { message: string } }
           | null;
+        if (seq !== latest.current) return;
         if (res.ok && json?.data) {
           setState({ kind: "ready", results: json.data.results, query: q });
         } else {
           setState({ kind: "error", message: formErrorText(locale, res.status, json?.error?.message, L.error) });
         }
       } catch {
+        if (seq !== latest.current) return;
         setState({ kind: "error", message: L.error });
       }
     }, 250);
@@ -90,15 +108,24 @@ export function ExploreSearch({ locale, onGuide }: { locale: Locale; onGuide?: (
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
-            // Clearing the box resets to idle here (event handler), not in the effect.
-            if (!e.target.value.trim()) setState({ kind: "idle" });
+            // Clearing or shortening the box resets to idle here (event handler), not in
+            // the effect; a request still on its way is dropped.
+            if (e.target.value.trim().length < SEARCH_MIN_CHARS) {
+              latest.current += 1;
+              inflight.current?.abort();
+              setState({ kind: "idle" });
+            }
           }}
+          maxLength={SEARCH_MAX_CHARS}
           placeholder={L.placeholder}
           type="search"
           aria-label={L.label}
         />
       </label>
 
+      {state.kind === "idle" && query.trim().length === 1 && (
+        <p className="explore-status" role="status">{L.tooShort}</p>
+      )}
       {state.kind === "loading" && (
         <p className="explore-status" role="status">{L.searching}</p>
       )}
@@ -116,6 +143,7 @@ export function ExploreSearch({ locale, onGuide }: { locale: Locale; onGuide?: (
       )}
       {state.kind === "ready" && state.results.length > 0 && (
         <section aria-label={L.results}>
+          <p className="explore-status" role="status">{L.count(state.results.length)}</p>
           <div className="explore-results">
             {state.results.map((r) => (
               <article key={r.id} className="explore-result">

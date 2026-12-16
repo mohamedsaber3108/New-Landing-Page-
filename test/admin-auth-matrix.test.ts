@@ -44,7 +44,14 @@ import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/rout
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
+import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
+import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
+import * as flagsRoute from "@/app/api/v1/admin/flags/route";
+import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import { siteCopy } from "@/lib/copy";
+import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
@@ -64,7 +71,7 @@ const nextIp = () => `10.90.${Math.floor(++ip / 250)}.${(ip % 250) + 1}`;
 type Handler = (request: Request) => Promise<Response>;
 type Case = {
   route: string; // folder under app/api/v1/admin
-  method: "GET" | "POST" | "PATCH";
+  method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   handler: Handler;
   url?: string;
   body?: () => unknown; // built at request time (PATCH needs the seeded reference)
@@ -78,7 +85,27 @@ const CASES: Case[] = [
   { route: "leads", method: "GET", handler: leadsRoute.GET },
   { route: "leads", method: "PATCH", handler: leadsRoute.PATCH, body: () => ({ reference: leadRef, status: "triaged" }) },
   { route: "leads/export", method: "GET", handler: leadsExportRoute.GET, headers: { "x-export-reason": "matrix%20check" } },
+  { route: "leads/assign", method: "GET", handler: leadsAssignRoute.GET },
+  { route: "leads/assign", method: "PATCH", handler: leadsAssignRoute.PATCH, body: () => ({ reference: leadRef, assigneeId: 7 }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
+  { route: "outbox/retry", method: "POST", handler: outboxRetryRoute.POST, body: () => ({ id: 501 }) },
+  { route: "policies/draft", method: "GET", handler: policyDraftRoute.GET, url: "/api/v1/admin/policies/draft?type=terms&locale=en" },
+  { route: "content/faq", method: "GET", handler: faqContentRoute.GET, url: "/api/v1/admin/content/faq?locale=en" },
+  { route: "content/faq", method: "PUT", handler: faqContentRoute.PUT, body: () => ({ locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "matrix check" }) },
+  { route: "content/faq", method: "DELETE", handler: faqContentRoute.DELETE, body: () => ({ locale: "en", reason: "matrix check" }) },
+  { route: "content/faq", method: "POST", handler: faqContentRoute.POST, body: () => ({ locale: "en", action: "reset", reason: "matrix check" }) },
+  { route: "flags", method: "GET", handler: flagsRoute.GET },
+  { route: "flags", method: "PATCH", handler: flagsRoute.PATCH, body: () => ({ key: "pwa_install", enabled: false, reason: "matrix check" }) },
+  {
+    route: "policies/draft",
+    method: "PUT",
+    handler: policyDraftRoute.PUT,
+    body: () => {
+      const p = localizedPolicy(getPolicy("terms")!, "en");
+      return { policyType: "terms", locale: "en", reason: "matrix check", text: { title: p.title, scope: p.scope, appliesTo: p.appliesTo, sections: p.sections.map((s) => ({ id: s.id, heading: s.heading, body: s.body })) } };
+    },
+  },
+  { route: "policies/draft", method: "DELETE", handler: policyDraftRoute.DELETE, body: () => ({ policyType: "terms", locale: "en", reason: "matrix check" }) },
   { route: "outbox", method: "GET", handler: outboxListRoute.GET },
   { route: "policies", method: "GET", handler: policiesRoute.GET, url: "/api/v1/admin/policies?type=terms" },
   {
@@ -124,7 +151,7 @@ async function expectDeniedBody(res: Response) {
 }
 
 async function seed() {
-  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [],
+  store.tables = { enquiries: [], idempotency_keys: [], outbox_events: [{ id: 501, eventId: "evt-matrix-501", eventType: "lead.created", schemaVersion: 1, aggregateRef: "USAM-MATRIX", payload: "{}", status: "dead_letter", attempts: 5, lastError: "matrix", nextAttemptAt: "2026-12-01T00:00:00.000Z", createdAt: "2026-12-01 00:00:00", deliveredAt: null }], consent_events: [], policy_publications: [], privacy_requests: [], staff_sessions: [],
     // account 8 is invited and not set up yet, for the re-issue case
     staff_invites: [{ id: 1, userId: 8, tokenHash: "a".repeat(64), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3_600_000).toISOString(), usedAt: null }],
     // one Admin account for the staff PATCH case (disable needs a real target)

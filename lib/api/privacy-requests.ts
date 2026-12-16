@@ -18,6 +18,7 @@ import {
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { cryptoRandomId, newReference, type ApiErrorCode, type FieldErrors } from "./envelope";
 import { hashBody, reserveIdempotencyKey, type Db } from "./idempotency";
+import { ALLOWED_TRANSITIONS, FULFILMENT_STATUSES, SENSITIVE_TYPES } from "@/lib/privacy-workflow";
 
 export const PRIVACY_REQUEST_SCOPE = "POST /api/v1/privacy-requests";
 
@@ -167,6 +168,8 @@ export async function listPrivacyRequests(opts: {
         relatedReference: privacyRequests.relatedReference,
         locale: privacyRequests.locale,
         message: privacyRequests.message,
+        // R13a: assignee and staff note stay out of the list (judges, PR #44):
+        // on the screen both are write-only.
       })
       .from(privacyRequests);
     const conditions = [];
@@ -192,30 +195,22 @@ export const updatePrivacyRequestSchema = z.object({
 
 export type UpdatePrivacyRequestInput = z.infer<typeof updatePrivacyRequestSchema>;
 
+// Workflow rules live in lib/privacy-workflow.ts (shared with the admin screen).
+
+/** The workflow fields staff can change, as they are before and after a change. */
+export type PrivacyWorkflow = { status: string; identityVerified: boolean; assignedTo: string | null; staffNote: string | null };
+
+type PlanFailure = { ok: false; status: number; error: { code: ApiErrorCode; message: string } };
+
 /**
- * Allowed status transitions (ref 02 §10 workflow). Terminal states
- * (completed, rejected) accept no further transition. A request may be rejected
- * from any non-terminal state. Normal progression moves forward through the
- * lifecycle; it may not skip straight to a fulfilment/terminal state.
+ * Staff, step 1: read the current row and check the change against the state
+ * machine and the fulfilment gate. Writes nothing. found=false when there is
+ * no such request. `patch` holds only the fields that really change.
  */
-const ALLOWED_TRANSITIONS: Record<string, string[]> = {
-  received: ["identity_verification", "in_review", "rejected"],
-  identity_verification: ["in_review", "rejected"],
-  in_review: ["action_in_progress", "completed", "rejected"],
-  action_in_progress: ["completed", "rejected"],
-  completed: [],
-  rejected: [],
-};
-
-/** Statuses at which a disclosure/deletion action actually happens. */
-const FULFILMENT_STATUSES = new Set(["action_in_progress", "completed"]);
-/** Request types whose fulfilment discloses or deletes personal data. */
-const SENSITIVE_TYPES = new Set(["access", "correction", "deletion"]);
-
-/** Staff: update a request's workflow fields, enforcing the state machine. */
-export async function updatePrivacyRequest(input: UpdatePrivacyRequestInput): Promise<
-  | { ok: true; updated: boolean }
-  | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
+export async function planPrivacyUpdate(input: UpdatePrivacyRequestInput): Promise<
+  | { ok: true; found: false }
+  | { ok: true; found: true; before: PrivacyWorkflow; after: PrivacyWorkflow; patch: Record<string, unknown> }
+  | PlanFailure
 > {
   let db: Db;
   try {
@@ -238,11 +233,16 @@ export async function updatePrivacyRequest(input: UpdatePrivacyRequestInput): Pr
     const d = dependencyError(error);
     return { ok: false, status: d.status, error: d.error };
   }
-  if (!current) return { ok: true, updated: false };
+  if (!current) return { ok: true, found: false };
 
+  const before: PrivacyWorkflow = {
+    status: current.status,
+    identityVerified: Boolean(current.identityVerified),
+    assignedTo: current.assignedTo ?? null,
+    staffNote: current.staffNote ?? null,
+  };
   // Resolve what identity-verification will be after this patch.
-  const verifiedAfter =
-    input.identityVerified !== undefined ? input.identityVerified : current.identityVerified;
+  const verifiedAfter = input.identityVerified !== undefined ? input.identityVerified : before.identityVerified;
 
   if (input.status !== undefined && input.status !== current.status) {
     const allowed = ALLOWED_TRANSITIONS[current.status] ?? [];
@@ -275,24 +275,66 @@ export async function updatePrivacyRequest(input: UpdatePrivacyRequestInput): Pr
       };
     }
   }
+  // Un-verifying is refused once the request is being actioned or done: the
+  // record must keep showing that identity was checked before data was touched.
+  if (input.identityVerified === false && before.identityVerified && FULFILMENT_STATUSES.has(input.status ?? current.status)) {
+    return {
+      ok: false,
+      status: 422,
+      error: { code: "validation_failed", message: "Identity verification cannot be removed once the request is being actioned or completed." },
+    };
+  }
 
+  const after: PrivacyWorkflow = {
+    status: input.status ?? before.status,
+    identityVerified: verifiedAfter,
+    assignedTo: input.assignedTo !== undefined ? (input.assignedTo || null) : before.assignedTo,
+    staffNote: input.staffNote !== undefined ? (input.staffNote || null) : before.staffNote,
+  };
+  const patch: Record<string, unknown> = {};
+  if (after.status !== before.status) patch.status = after.status;
+  if (after.identityVerified !== before.identityVerified) patch.identityVerified = after.identityVerified;
+  if (after.assignedTo !== before.assignedTo) patch.assignedTo = after.assignedTo;
+  if (after.staffNote !== before.staffNote) patch.staffNote = after.staffNote;
+  return { ok: true, found: true, before, after, patch };
+}
+
+/**
+ * Staff, step 2: write the planned fields only if the status is still the one
+ * the plan read (no lost update when two staff act at once). changed=false
+ * when the row moved on meanwhile. Call only after authorizeAdmin and the
+ * required audit entry.
+ */
+export async function applyPrivacyUpdate(reference: string, fromStatus: string, patch: Record<string, unknown>): Promise<
+  | { ok: true; changed: boolean }
+  | PlanFailure
+> {
   try {
-    const patch: Record<string, unknown> = { updatedAt: new Date().toISOString() };
-    if (input.status !== undefined) patch.status = input.status;
-    if (input.identityVerified !== undefined) patch.identityVerified = input.identityVerified;
-    if (input.assignedTo !== undefined) patch.assignedTo = input.assignedTo ?? null;
-    if (input.staffNote !== undefined) patch.staffNote = input.staffNote ?? null;
-
+    const db = getDb() as unknown as Db;
     const res = await db
       .update(privacyRequests)
-      .set(patch)
-      .where(eq(privacyRequests.reference, input.reference))
+      .set({ ...patch, updatedAt: new Date().toISOString() })
+      .where(and(eq(privacyRequests.reference, reference), eq(privacyRequests.status, fromStatus)))
       .returning({ reference: privacyRequests.reference });
-    return { ok: true, updated: res.length > 0 };
+    return { ok: true, changed: res.length > 0 };
   } catch (error) {
     const d = dependencyError(error);
     return { ok: false, status: d.status, error: d.error };
   }
+}
+
+/** Staff: plan and apply in one call (no audit entry; the admin route audits). */
+export async function updatePrivacyRequest(input: UpdatePrivacyRequestInput): Promise<
+  | { ok: true; updated: boolean }
+  | PlanFailure
+> {
+  const plan = await planPrivacyUpdate(input);
+  if (!plan.ok) return plan;
+  if (!plan.found) return { ok: true, updated: false };
+  if (Object.keys(plan.patch).length === 0) return { ok: true, updated: true };
+  const res = await applyPrivacyUpdate(input.reference, plan.before.status, plan.patch);
+  if (!res.ok) return res;
+  return { ok: true, updated: res.changed };
 }
 
 function dependencyError(error: unknown): Extract<PrivacyRequestResult, { ok: false }> {

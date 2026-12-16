@@ -136,7 +136,7 @@ for (const variant of ["enterprise", "government"]) {
     // The staff list returns only the shown fields (PR #33 judges): no phone,
     // role, country or structured fields leave the server here. Their storage
     // is checked by test/leads.test.ts.
-    expect(Object.keys(lead).sort()).toEqual(["createdAt", "email", "id", "kind", "message", "name", "organization", "reference", "status"]);
+    expect(Object.keys(lead).sort()).toEqual(["assignedStaffId", "createdAt", "email", "id", "kind", "message", "name", "organization", "reference", "status"]);
     expect(JSON.stringify(lead)).not.toContain("+20 100 000 0000");
   });
 }

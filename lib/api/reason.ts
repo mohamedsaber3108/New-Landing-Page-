@@ -1,8 +1,9 @@
 // LM-ADM-13: server side of the reason rule (same limits as lib/admin/reason.ts).
 import { z } from "zod";
-import { REASON_MAX, REASON_MIN } from "@/lib/admin/reason";
+import { REASON_MAX, REASON_MIN, cleanReason } from "@/lib/admin/reason";
 
-export const reasonSchema = z.string().trim().min(REASON_MIN).max(REASON_MAX);
+// Control characters become a space before the length check (R20, PR 70 low).
+export const reasonSchema = z.string().transform(cleanReason).pipe(z.string().min(REASON_MIN).max(REASON_MAX));
 export const REASON_MESSAGE = `A reason of ${REASON_MIN} to ${REASON_MAX} characters is required.`;
 
 /**

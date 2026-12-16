@@ -1,8 +1,6 @@
 // LM-TST-04: admin acceptance scenarios S-01..S-14 (list in docs/acceptance/admin-scenarios.md).
 // FakeStore tests through the real route handlers and real sessions (cookie rows in the store).
 // S-05 and the real-SQL half of S-04 are in test/admin-acceptance-sql.test.ts.
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,9 +34,14 @@ import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as exportRoute from "@/app/api/v1/admin/leads/export/route";
+import * as assignRoute from "@/app/api/v1/admin/leads/assign/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as outboxProcessRoute from "@/app/api/v1/admin/outbox/process/route";
+import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
+import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
+import * as flagsRoute from "@/app/api/v1/admin/flags/route";
+import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { ListStatus } from "@/components/admin/admin-state";
@@ -60,19 +63,23 @@ type Read = { name: string; key: keyof typeof ROUTE_PERMISSIONS; path: string; h
 const READS: Read[] = [
   { name: "leads", key: "GET /api/v1/admin/leads", path: "/api/v1/admin/leads", handler: leadsRoute.GET },
   { name: "export", key: "GET /api/v1/admin/leads/export", path: "/api/v1/admin/leads/export", handler: exportRoute.GET },
+  { name: "assignees", key: "GET /api/v1/admin/leads/assign", path: "/api/v1/admin/leads/assign", handler: assignRoute.GET },
   { name: "privacy", key: "GET /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", handler: privacyRoute.GET },
   { name: "consent", key: "GET /api/v1/admin/consent", path: "/api/v1/admin/consent", handler: consentRoute.GET },
   { name: "outbox", key: "GET /api/v1/admin/outbox", path: "/api/v1/admin/outbox", handler: outboxListRoute.GET },
   { name: "policies", key: "GET /api/v1/admin/policies", path: "/api/v1/admin/policies?type=terms", handler: policiesRoute.GET },
+  { name: "policy draft", key: "GET /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft?type=terms&locale=en", handler: policyDraftRoute.GET },
   { name: "audit", key: "GET /api/v1/admin/audit", path: "/api/v1/admin/audit", handler: auditRoute.GET },
   { name: "overview", key: "GET /api/v1/admin/overview", path: "/api/v1/admin/overview", handler: overviewRoute.GET },
   { name: "health", key: "GET /api/v1/admin/health", path: "/api/v1/admin/health", handler: healthRoute.GET },
   { name: "staff", key: "GET /api/v1/admin/staff", path: "/api/v1/admin/staff", handler: staffRoute.GET },
+  { name: "flags", key: "GET /api/v1/admin/flags", path: "/api/v1/admin/flags", handler: flagsRoute.GET },
+  { name: "faq text", key: "GET /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq?locale=en", handler: faqContentRoute.GET },
 ];
 // Written out on purpose (independent of roleHas); S-01 also checks it against staff-permissions.
 const DENIED: Record<string, string[]> = {
-  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "audit", "health", "staff"],
-  admin: ["staff"],
+  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text"],
+  admin: ["staff", "flags"],
   super_admin: [],
 };
 const CONTROLS = ["leads", "overview"]; // allowed reads proven to answer 200 on FakeStore
@@ -177,13 +184,21 @@ type Write = { name: string; key: keyof typeof ROUTE_PERMISSIONS; path: string; 
 const WRITES: Write[] = [
   { name: "privacy PATCH", key: "PATCH /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", method: "PATCH", handler: privacyRoute.PATCH },
   { name: "outbox process", key: "POST /api/v1/admin/outbox/process", path: "/api/v1/admin/outbox/process", method: "POST", handler: outboxProcessRoute.POST },
+  { name: "outbox retry", key: "POST /api/v1/admin/outbox/retry", path: "/api/v1/admin/outbox/retry", method: "POST", handler: outboxRetryRoute.POST },
+  { name: "faq save", key: "PUT /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "PUT", handler: faqContentRoute.PUT },
+  { name: "faq discard", key: "DELETE /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "DELETE", handler: faqContentRoute.DELETE },
+  { name: "faq publish", key: "POST /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "POST", handler: faqContentRoute.POST },
+  { name: "flags change", key: "PATCH /api/v1/admin/flags", path: "/api/v1/admin/flags", method: "PATCH", handler: flagsRoute.PATCH },
+  { name: "policy draft save", key: "PUT /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "PUT", handler: policyDraftRoute.PUT },
+  { name: "policy draft discard", key: "DELETE /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "DELETE", handler: policyDraftRoute.DELETE },
   { name: "policies publish", key: "POST /api/v1/admin/policies", path: "/api/v1/admin/policies", method: "POST", handler: policiesRoute.POST },
   { name: "staff PATCH", key: "PATCH /api/v1/admin/staff", path: "/api/v1/admin/staff", method: "PATCH", handler: staffRoute.PATCH },
   { name: "staff invite", key: "POST /api/v1/admin/staff/invite", path: "/api/v1/admin/staff/invite", method: "POST", handler: staffInviteRoute.POST },
   { name: "staff invite reissue", key: "POST /api/v1/admin/staff/invite/reissue", path: "/api/v1/admin/staff/invite/reissue", method: "POST", handler: staffReissueRoute.POST },
 ];
 // Writes a Lead Inbox Agent may do (its own job), covered by S-11 instead.
-const AGENT_WRITES = ["PATCH /api/v1/admin/leads"];
+// Writes the Lead Inbox agent IS allowed (status change, ADM-06 assignment); covered in their own tests.
+const AGENT_WRITES = ["PATCH /api/v1/admin/leads", "PATCH /api/v1/admin/leads/assign"];
 
 describe("S-01 coverage and denied writes", () => {
   it("S-01: every admin route in ROUTE_PERMISSIONS is covered by a read, a write or the agent-write list", () => {
@@ -217,13 +232,12 @@ describe("S-02 unauthenticated", () => {
 });
 
 describe("S-04 self-escalation", () => {
-  it("S-04: an Admin and a Lead Inbox Agent get 403 when they try to make themselves Super Admin; the role does not change", async () => {
-    for (const role of ["admin", "lead_inbox_agent"]) {
-      const { id, cookie } = await login(role);
-      const res = await staffRoute.PATCH(req("/api/v1/admin/staff", { method: "PATCH", cookie, body: { id, action: "set_role", role: "super_admin", reason: "acceptance check" } }));
-      await expectRefusal(res, 403);
-      expect(roleOf(id)).toBe(role);
-    }
+  // One test per role, so each runs on its own fresh store (beforeEach) with only itself in it.
+  it.each(["admin", "lead_inbox_agent"])("S-04: a %s gets 403 when trying to become Super Admin; the role does not change", async (role) => {
+    const { id, cookie } = await login(role);
+    const res = await staffRoute.PATCH(req("/api/v1/admin/staff", { method: "PATCH", cookie, body: { id, action: "set_role", role: "super_admin", reason: "acceptance check" } }));
+    await expectRefusal(res, 403);
+    expect(roleOf(id)).toBe(role);
   });
 
   it("S-04: an Admin cannot invite a new Super Admin (403, nothing stored)", async () => {
@@ -302,6 +316,14 @@ describe("S-07 / S-08 an error is never shown as zero", () => {
     expect(cards.find((c) => c.id === "new_leads")).toMatchObject({ ok: true, value: 1 });
   });
 
+  it.each([["enquiries", "new_leads"], ["admin_audit", "last_audit"]] as const)("S-07: an unreadable %s table makes the %s card an error card, and only that card", async (table, id) => {
+    const restore = failing(table);
+    const { cards } = await readOverview({ type: "break_glass" });
+    restore();
+    expect(cards.find((c) => c.id === id)).toEqual({ id, ok: false, error: "unavailable" });
+    for (const c of cards.filter((c) => c.id !== id)) expect(c.ok, c.id).toBe(true);
+  });
+
   it("S-07: the overview route answers 200 with that card as an error, and no card says 0 for it", async () => {
     ENV.USAM_ADMIN_TOKEN = TOKEN;
     const restore = failing("privacy_requests");
@@ -344,8 +366,21 @@ describe("S-07 / S-08 an error is never shown as zero", () => {
       expect(o.unavailable).not.toMatch(/^[\d\u0660-\u0669\s]+$/);
       expect(o.failed).toBeTruthy();
     }
-    const src = readFileSync(path.resolve(__dirname, "../components/admin/admin-overview.tsx"), "utf8");
-    expect(src).toMatch(/if \(!card\.ok\) value = o\.unavailable/);
+  });
+
+  it("S-08: a 200 overview with one unreadable card renders that card as an error in words, never 0", async () => {
+    const { OverviewCards } = await import("@/components/admin/admin-overview");
+    for (const locale of ["en", "ar"] as const) {
+      const o = adminCopy[locale].overview;
+      const out = renderToStaticMarkup(createElement(OverviewCards, {
+        t: adminCopy[locale], locale,
+        cards: [{ id: "new_leads", ok: true, value: 3 }, { id: "failed_outbox", ok: false, error: "unavailable" }],
+      }));
+      const bad = out.match(/<li class="admin-card is-error" data-card="failed_outbox">.*?<\/li>/)?.[0] ?? "";
+      expect(bad).toContain(`<p class="admin-card-value" dir="auto">${o.unavailable}</p>`);
+      expect(bad).not.toMatch(/>\s*[0\u0660]\s*</);
+      expect(out).toMatch(/<li class="admin-card" data-card="new_leads">.*>3<\/p>/);
+    }
   });
 });
 
