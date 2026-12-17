@@ -115,7 +115,7 @@ export type AdminCopy = {
   };
   tabs: { label: string; overview: string; groups: Record<"work" | "people" | "system", string> };
   env: { product: string; label: string; names: Record<"production" | "development" | "test", string> };
-  states: { loading: string; empty: string; error: string; forbidden: string; stale: string; retry: string; lastUpdated: string };
+  states: { loading: string; empty: string; error: string; forbidden: string; stale: string; retry: string; lastUpdated: string; filtersPending: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
   timeout: { heading: string; body: (minutes: number) => string; stay: string; signOut: string };
   errors: { network: string; tooMany: string; unavailable: string; generic: string; signOutFailed: string };
@@ -517,6 +517,7 @@ const en: AdminCopy = {
     stale: "This information may be out of date. The last refresh did not work.",
     retry: "Try again",
     lastUpdated: "Last updated",
+    filtersPending: "You changed a filter. Press Show to apply it. The list below is the old one.",
   },
   stepUp: {
     heading: "Confirm it is you",
@@ -964,6 +965,7 @@ const ar: AdminCopy = {
     stale: "قد تكون هذه المعلومات قديمة. لم ينجح آخر تحديث.",
     retry: "حاول مرة أخرى",
     lastUpdated: "آخر تحديث",
+    filtersPending: "غيّرت فلترًا. اضغط عرض لتطبيقه. القائمة أدناه هي القديمة.",
   },
   stepUp: {
     heading: "أكّد أنك أنت",
