@@ -22,7 +22,7 @@ type Lead = {
 };
 type Staff = { id: number; displayName: string };
 type Page = { leads: Lead[]; next: string | null };
-type Result = { kind: "ok"; page: Page } | { kind: "failed" } | { kind: "ended" };
+type Result = { kind: "ok"; page: Page } | { kind: "failed" } | { kind: "forbidden" } | { kind: "ended" };
 
 async function load(status: string, kind: string, before: string | null, assignee = ""): Promise<Result> {
   const q = new URLSearchParams({ limit: "25" });
@@ -33,6 +33,7 @@ async function load(status: string, kind: string, before: string | null, assigne
   try {
     const res = await fetch(`/api/v1/admin/leads?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
+    if (res.status === 403) return { kind: "forbidden" };
     if (!res.ok) return { kind: "failed" };
     const json = (await res.json()) as { data?: { leads?: Lead[] }; meta?: { nextCursor?: string } };
     if (!Array.isArray(json.data?.leads)) return { kind: "failed" };
@@ -227,6 +228,9 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
+  // The filters of the list on screen, as state (not read from a ref in render).
+  const [appliedKey, setAppliedKey] = useState("||");
   const [updated, setUpdated] = useState<number | undefined>();
   const [open, setOpen] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -241,11 +245,17 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
   const exportBtn = useRef<HTMLButtonElement>(null);
   const G = guardCopy[locale];
 
+  // PR 35 low: a late answer after the screen is gone does nothing (no state change, no late session end).
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const apply = useCallback((r: Result, append: boolean) => {
+    if (!alive.current) return;
     setBusy(false);
     setNow(Date.now());
     if (r.kind === "ended") { ended.current(); return; }
-    if (r.kind === "failed") { setFailed(true); return; }
+    if (r.kind === "forbidden") { setForbidden(true); setFailed(true); return; }
+    if (r.kind === "failed") { setForbidden(false); setFailed(true); return; }
+    setForbidden(false);
     setFailed(false);
     setUpdated(Date.now());
     setLeads((old) => (append ? [...old, ...r.page.leads] : r.page.leads));
@@ -282,6 +292,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
     setLeads([]);
     setNext(null);
     applied.current = { status, kind, assignee, before: null };
+    setAppliedKey(`${status}|${kind}|${assignee}`);
     run(applied.current);
   };
   const retry = () => {
@@ -319,6 +330,8 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
     toast.success(r.truncated ? L.exportTruncated : L.exportDone);
   };
 
+  // PR 35 low: a filter menu that differs from the applied list says so.
+  const pending = `${status}|${kind}|${assignee}` !== appliedKey;
   return (
     <section className="admin-leads" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{L.heading}</h2>
@@ -362,7 +375,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
           onCancel={() => { setAskExport(null); exportBtn.current?.focus(); }}
         />
       )}
-      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={leads.length} loading={L.loading} failedText={L.failed} empty={L.empty} count={L.count(leads.length)} onRetry={retry} updatedAt={updated} />
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={leads.length} loading={L.loading} failedText={L.failed} empty={L.empty} count={L.count(leads.length)} onRetry={retry} updatedAt={updated} forbidden={forbidden} note={pending ? t.states.filtersPending : undefined} />
       {leads.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {leads.map((lead) => {
