@@ -44,8 +44,9 @@ describe("state animation CSS (LM-FE-14)", () => {
     for (const v of ["--accent", "--line", "--ink-soft"]) expect(css).toContain(`var(${v})`);
     expect(css).toMatch(/\.state-art\s*\{[^}]*width:\s*var\(--state-art-size,\s*64px\);[^}]*height:\s*var\(--state-art-size,\s*64px\);/);
   });
-  it("is loaded by the layout", () => {
-    expect(read("app/layout.tsx")).toContain('import "./anim.css";');
+  it("is loaded by the marketing site component, not by the root layout (C20)", () => {
+    expect(read("components/usam-site.tsx")).toContain('import "../app/anim.css";');
+    expect(read("app/layout.tsx")).not.toContain("anim.css");
   });
 });
 
