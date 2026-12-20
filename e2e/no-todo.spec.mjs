@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 
 const BANNED = /TODO|مطلوب من المالك|owner to fill/i;
 const docs = JSON.parse(readFileSync(new URL("../lib/docs/generated/docs.json", import.meta.url), "utf8"));
-const PUBLIC = ["/", "/pricing", "/changelog", "/about", "/contact", "/status", "/sitemap"];
+const PUBLIC = ["/", "/pricing", "/about", "/contact", "/status", "/sitemap"];
 
 for (const locale of ["en", "ar"]) {
   test(`built /docs and public HTML has no TODO text (${locale})`, async ({ request }) => {

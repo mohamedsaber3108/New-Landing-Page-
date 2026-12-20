@@ -35,7 +35,6 @@ const SELECTORS = {
   "ai-use": [".page-details h2"],
   "privacy-requests": [".page-details form"],
   "status": [".status-steps li"],
-  "changelog": [".changelog-list li"],
   "sitemap": ['.human-sitemap a[href^="/"]'],
 };
 
@@ -55,6 +54,24 @@ test("every slug in data/products.ts has a smoke selector, and no entry is stale
   expect(SLUGS.length, "slugs were read from data/products.ts").toBeGreaterThan(20);
   expect(SLUGS.filter((s) => !SELECTORS[s]), "slugs without a selector entry").toEqual([]);
   expect(Object.keys(SELECTORS).filter((s) => !SLUGS.includes(s)), "selector entries for slugs that no longer exist").toEqual([]);
+});
+
+test("/changelog is gone: 404 in both languages, and not linked from the home page footer", async ({ browser, baseURL }) => {
+  ipSeq += 1;
+  const context = await browser.newContext({ extraHTTPHeaders: { "X-Real-IP": `10.89.0.${ipSeq}` } });
+  try {
+    for (const locale of ["en", "ar"]) {
+      await context.addCookies([{ name: "usam-locale", value: locale, url: baseURL }]);
+      const res = await context.request.get(baseURL + "/changelog", { failOnStatusCode: false });
+      expect(res.status(), `/changelog (${locale})`).toBe(404);
+    }
+    const home = await (await context.request.get(baseURL + "/")).text();
+    expect(home).not.toContain('href="/changelog"');
+    const sitemap = await (await context.request.get(baseURL + "/sitemap.xml")).text();
+    expect(sitemap).not.toContain("/changelog");
+  } finally {
+    await context.close();
+  }
 });
 
 test("an unknown path is a real 404, so the error check can fail", async ({ browser, baseURL }) => {

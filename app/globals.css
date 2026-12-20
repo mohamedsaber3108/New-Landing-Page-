@@ -419,14 +419,6 @@
 /* PRS 88 low: a sign that is not colour alone (text stays --ink for contrast). */
 .lead-field-error::before { content: "!"; display: inline-grid; place-items: center; width: 1.2em; height: 1.2em; margin-inline-end: 6px; border-radius: 50%; background: color-mix(in srgb,#c23b3b 80%,var(--ink)); color: var(--paper); font-size: .9em; line-height: 1; }
 @media (forced-colors: active) { .lead-field-error { border-inline-start-color: CanvasText; } .lead-field-error::before { background: CanvasText; color: Canvas; } }
-/* Changelog page (real merged changes, lib/marketing/changelog.ts). */
-.changelog-list{list-style:none;margin:0;padding:0}
-.changelog-list>li{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding-block:28px;border-top:1px solid var(--line)}
-.changelog-list time{color:var(--ink-soft);font-size:.875rem;padding-top:4px}
-.changelog-list h2{font-size:1.25rem;margin:0 0 6px;letter-spacing:-.02em}
-.changelog-list p{margin:0;color:var(--ink-soft);line-height:1.6}
-@media(max-width:720px){.changelog-list>li{grid-template-columns:1fr;gap:6px}}
-
 /* R20 (PR 79 lows): the skip link lands main below the sticky header; the page being shown is
    marked visibly, not only for screen readers (aria-current="page"); Arabic nav text at the tight
    desktop widths is 14px, not 12.8px. */

@@ -53,7 +53,7 @@ OLD=$(git rev-parse HEAD)
 echo "deploying $NEW (live now $OLD)"
 usam_check() {
   F=0
-  for p in / /pricing /changelog /about /faq /docs /docs/getting-started/what-is-usam /api/v1/status /api/v1/flags /api/v1/faqs /robots.txt /sitemap.xml; do
+  for p in / /pricing /about /faq /docs /docs/getting-started/what-is-usam /api/v1/status /api/v1/flags /api/v1/faqs /robots.txt /sitemap.xml; do
     c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$p"); [ "$c" = 200 ] || { echo "FAIL $p $c"; F=1; }
   done
   c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/v1/admin/leads/assign); [ "$c" = 401 ] || [ "$c" = 403 ] || { echo "FAIL admin route $c"; F=1; }
@@ -100,12 +100,12 @@ From anywhere (your computer or the server):
 
 ```
 curl -s -o /dev/null -w '%{http_code}\n' https://usamif.com/
-curl -s -o /dev/null -w '%{http_code}\n' https://usamif.com/changelog
+curl -s -o /dev/null -w '%{http_code}\n' https://usamif.com/changelog   # 404 on purpose: the page was removed
 curl -s -H 'Cookie: usam-locale=ar' https://usamif.com/docs | grep -c 'rel="preload" href="/fonts'
 curl -sI https://usamif.com/ | grep -i '^content-security-policy:' | cut -c1-40
 ```
 
-Expect `200`, `200`, `0`, and a `content-security-policy:` line.
+Expect `200`, `404` (the changelog page is removed on purpose), `0`, and a `content-security-policy:` line.
 
 Then in a browser: https://usamif.com/admin, sign in, and open Leads (assignee), Privacy requests (work form), Notifications (Try sending again), Policies (Edit text, and the FAQ text card) and System health (product registry; Super Admin also sees Site switches). The console must show no red errors.
 
