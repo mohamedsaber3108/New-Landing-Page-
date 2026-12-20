@@ -2,6 +2,14 @@
 
 // Primary navigation uses plain <a> anchors (see components/nav-link.tsx) so
 // links always navigate even if client hydration is incomplete.
+// Styles only the marketing pages use. They were in app/layout.tsx, which made /docs and /admin
+// download them too. Same order as before: after fonts, globals and research-landing.
+import "./scroll-reveal.css";
+import "./home-intro.css";
+import "../app/backgrounds.css";
+import "../app/anim.css";
+import "../app/product-facts.css";
+import "./site-footer.css";
 import { HomeIntroSkip } from "./home-intro";
 import { handoffUrl } from "@/lib/handoff";
 import { ScrollReveal } from "./scroll-reveal";
