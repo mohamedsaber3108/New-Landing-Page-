@@ -33,7 +33,6 @@ export const SITEMAP_PATHS = [
   "/ai-use",
   "/privacy-requests",
   "/status",
-  "/changelog",
   "/sitemap",
   "/docs",
 ] as const;
