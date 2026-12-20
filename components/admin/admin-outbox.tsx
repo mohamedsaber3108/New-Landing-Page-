@@ -16,7 +16,7 @@ export type OutboxRow = {
   lastError: string | null; nextAttemptAt: string; createdAt: string; deliveredAt: string | null;
 };
 type Req = { status: string; before: string | null };
-type Res = { kind: "ok"; rows: OutboxRow[]; next: string | null; channel: boolean; channelState: string } | { kind: "failed" } | { kind: "ended" };
+type Res = { kind: "ok"; rows: OutboxRow[]; next: string | null; channel: boolean; channelState: string } | { kind: "failed" } | { kind: "forbidden" } | { kind: "ended" };
 
 async function load(req: Req): Promise<Res> {
   const q = new URLSearchParams({ limit: "25" });
@@ -25,6 +25,7 @@ async function load(req: Req): Promise<Res> {
   try {
     const res = await fetch(`/api/v1/admin/outbox?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
+    if (res.status === 403) return { kind: "forbidden" };
     if (!res.ok) return { kind: "failed" };
     const json = (await res.json()) as { data?: { events?: OutboxRow[]; channelConfigured?: boolean; channelState?: string }; meta?: { nextCursor?: string } };
     if (!Array.isArray(json.data?.events)) return { kind: "failed" };
@@ -88,6 +89,9 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
+  // The filter of the list on screen, as state (not read from a ref in render).
+  const [appliedStatus, setAppliedStatus] = useState("");
   const [channel, setChannel] = useState(true);
   const [channelState, setChannelState] = useState("webhook");
   // One status line for retries: it stays after the row's button goes away.
@@ -97,10 +101,16 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
   const applied = useRef<Req>({ status: "", before: null });
   const lastFailed = useRef<Req | null>(null);
 
+  // PR 35 low: a late answer after the screen is gone does nothing (no state change, no late session end).
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const apply = useCallback((r: Res, append: boolean) => {
+    if (!alive.current) return;
     setBusy(false);
     if (r.kind === "ended") { ended.current(); return; }
-    if (r.kind === "failed") { setFailed(true); return; }
+    if (r.kind === "forbidden") { setForbidden(true); setFailed(true); return; }
+    if (r.kind === "failed") { setForbidden(false); setFailed(true); return; }
+    setForbidden(false);
     setFailed(false);
     setChannel(r.channel);
     setChannelState(r.channelState);
@@ -127,6 +137,7 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
     setRows([]);
     setNext(null);
     applied.current = { status, before: null };
+    setAppliedStatus(status);
     run(applied.current);
   };
   const retry = () => { if (!busy) run(lastFailed.current ?? { ...applied.current, before: null }); };
@@ -145,7 +156,7 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
         </select>
         <button type="submit" className="admin-button secondary" aria-disabled={busy}>{O.apply}</button>
       </form>
-      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={O.loading} failedText={O.failed} empty={O.empty} count={O.count(rows.length)} onRetry={retry} />
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={O.loading} failedText={O.failed} empty={O.empty} count={O.count(rows.length)} onRetry={retry} forbidden={forbidden} note={status !== appliedStatus ? t.states.filtersPending : undefined} />
       {canRetry && <p className="admin-lead-note" role="status" aria-live="polite">{retryNote}</p>}
       {rows.length > 0 && (
         // role=list kept: Safari/VoiceOver drops list semantics when list-style is none.

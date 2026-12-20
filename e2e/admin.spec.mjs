@@ -197,7 +197,11 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   // exact: each lead card also has a "Change status" menu (strict-mode clash in CI).
   await page.getByLabel("Status", { exact: true }).selectOption("received");
   await page.getByLabel("Type", { exact: true }).selectOption("enterprise");
+  // PR 35 low: a changed filter that is not applied yet says so; applying it removes the note.
+  const pendingNote = page.locator(".admin-leads").getByText("You changed a filter. Press Show to apply it.");
+  await expect(pendingNote).toBeVisible();
   await page.getByRole("button", { name: "Show", exact: true }).click();
+  await expect(pendingNote).toHaveCount(0);
   const card = page.locator(".admin-lead", { hasText: reference });
   await expect(card).toBeVisible();
   await expect(card).toContainText("e2e.lead@example.test");
