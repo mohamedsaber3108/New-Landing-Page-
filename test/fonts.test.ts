@@ -41,3 +41,15 @@ describe("self-hosted Arabic fonts", () => {
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/fonts\.googleapis|fonts\.gstatic|use\.typekit|fonts\.bunny/);
   });
 });
+
+describe("root layout keeps only the CSS every page needs (C20)", () => {
+  const layout = readFileSync(path.join(root, "app/layout.tsx"), "utf8");
+  const site = readFileSync(path.join(root, "components/usam-site.tsx"), "utf8");
+  it("marketing-only styles load from the marketing component, shared ones stay in the layout", () => {
+    for (const f of ["scroll-reveal.css", "home-intro.css", "backgrounds.css", "anim.css", "product-facts.css", "site-footer.css"]) {
+      expect(layout, f).not.toContain(f);
+      expect(site, f).toContain(f);
+    }
+    for (const f of ["fonts.css", "globals.css", "research-landing.css", "usam-logo.css", "motion-tokens.css", "motion-ui.css"]) expect(layout, f).toContain(f);
+  });
+});

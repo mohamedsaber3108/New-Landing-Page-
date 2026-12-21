@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+// Marketing-only styles (scroll-reveal, home-intro, backgrounds, anim, product-facts, site-footer) load from
+// components/usam-site.tsx, so /docs and /admin do not download them (render-blocking CSS, C20).
 import "./fonts.css";
 import "./globals.css";
 import "./research-landing.css";
 import "../components/usam-logo.css";
 import "./motion-tokens.css";
-import "../components/scroll-reveal.css";
-import "../components/home-intro.css";
 import "./motion-ui.css";
-import "./backgrounds.css";
-import "./anim.css";
-import "./product-facts.css";
-import "../components/site-footer.css";
 import { INTRO_BOOT } from "@/lib/intro";
 import { siteMetadata } from "@/lib/site-metadata";
 import { dirFor } from "@/lib/locale";

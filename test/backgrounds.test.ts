@@ -16,8 +16,12 @@ const rule = (sel: string) => [...css.matchAll(new RegExp("(?:^|\\n)" + esc(sel)
 const sections = [".hero-reframe", ".platform-chapter", ".packages-section", ".finish-section", ".site-footer"];
 
 describe("section backgrounds (LM-FE-05)", () => {
-  it("is loaded after motion-ui.css", () => {
-    expect(layout.indexOf('import "./backgrounds.css";')).toBeGreaterThan(layout.indexOf('import "./motion-ui.css";'));
+  it("is loaded by the marketing site component, after the layout's motion-ui.css (layout CSS comes first in the page)", () => {
+    const site = readFileSync("components/usam-site.tsx", "utf8");
+    expect(site).toContain('import "../app/backgrounds.css";');
+    expect(layout).toContain('import "./motion-ui.css";');
+    // Not in the root layout any more: /docs and /admin must not download it (C20).
+    expect(layout).not.toContain("backgrounds.css");
   });
   it.each(sections)("%s has a gradient and a pattern", (sel) => {
     const body = rule(sel);
