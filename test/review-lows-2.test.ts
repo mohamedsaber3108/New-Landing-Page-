@@ -1,19 +1,9 @@
 // R20 second round: review lows from PR 70, 71, 73, 85 and 88 (pure helpers).
 import { describe, expect, it } from "vitest";
-import { formatReviewed } from "@/components/product-facts";
 import { TOAST_MAX, capToasts, toastReducer, type Toast } from "@/components/admin/ui/admin-toast";
 import { ignoreMacCtrlK, normalizeQuery } from "@/lib/admin/palette";
 import { cleanReason, reasonOk } from "@/lib/admin/reason";
 import { reasonSchema } from "@/lib/api/reason";
-
-describe("formatReviewed (PR 85 low)", () => {
-  it("shows a real date, and leaves a day that does not exist as given", () => {
-    expect(formatReviewed("2026-02-28", "en")).toContain("2026");
-    expect(formatReviewed("2026-02-28", "en")).not.toBe("2026-02-28");
-    for (const bad of ["2026-02-31", "2026-04-31", "2026-01-00", "2025-02-29"]) expect(formatReviewed(bad, "en"), bad).toBe(bad);
-    expect(formatReviewed("2024-02-29", "en")).not.toBe("2024-02-29"); // leap year
-  });
-});
 
 describe("toasts (PR 73 low): an error stays until closed", () => {
   const t = (id: number, kind: Toast["kind"]): Toast => ({ id, kind, text: `t${id}` });

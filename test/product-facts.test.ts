@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ProductFacts, formatReviewed } from "@/components/product-facts";
+import { ProductFacts } from "@/components/product-facts";
 import { products, trustedDomain, type Product } from "@/data/products";
 import { leftoverLatin } from "../e2e/arabic-rule.mjs";
 
@@ -37,15 +37,12 @@ describe("product facts card", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "en");
     expect(html.match(/check inside the product/g)).toHaveLength(1);
     expect(html).toContain("Account and pricing");
-    expect(html).toContain("Checked against USAM records");
-    expect(html).toContain("<time dateTime=\"2026-12-04\">4 December 2026</time>");
   });
 
   it("unknown account and no pricing page say check inside the product (AR)", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "ar");
     expect(html.match(/تحقق من داخل المنتج/g)).toHaveLength(1);
     expect(html).toContain("الحساب والأسعار");
-    expect(html).toContain("4 ديسمبر 2026");
   });
 
   it("a known account and a trusted pricing page show the link with a visible new-tab note", () => {
@@ -79,11 +76,21 @@ describe("product facts card", () => {
     }
   });
 
-  it("formats dates per language and leaves a bad date as it is", () => {
-    expect(formatReviewed("2026-12-04", "en")).toBe("4 December 2026");
-    expect(formatReviewed("2026-01-31", "ar")).toBe("31 يناير 2026");
-    expect(formatReviewed("soon", "en")).toBe("soon");
-    expect(formatReviewed("2026-13-01", "en")).toBe("2026-13-01");
+});
+
+describe("no date on the public card (owner decision 2026-12-20)", () => {
+  it.each(["en", "ar"] as const)("shows no check date, no <time>, no year (%s)", (locale) => {
+    for (const p of products) {
+      const html = render(p, locale);
+      expect(html).not.toContain("<time");
+      expect(html).not.toContain("Checked against");
+      expect(html).not.toContain("آخر تحقق");
+      expect(html).not.toMatch(/20\d\d/);
+    }
+  });
+
+  it("the check date stays in the data, for the admin registry", () => {
+    for (const p of products) expect(p.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 

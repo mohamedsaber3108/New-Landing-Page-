@@ -5,21 +5,8 @@ type Locale = "en" | "ar";
 
 // LM-NF-19: facts on a product destination card. Every field comes from data/products.ts.
 // When a fact is unknown the card says "check inside the product". It never shows a price.
-// Dates use fixed month names and Western digits, like the rest of the site copy (no Intl, so server
-// and browser always print the same text).
-const MONTHS = {
-  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-  ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
-} as const;
-
-export function formatReviewed(iso: string, locale: Locale): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m || +m[2] < 1 || +m[2] > 12) return iso;
-  // R20 (PR 85 low): a day that does not exist in that month (2026-02-31) is shown as given, never as a date.
-  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-  if (+m[3] < 1 || d.getUTCMonth() !== +m[2] - 1) return iso;
-  return `${+m[3]} ${MONTHS[locale][+m[2] - 1]} ${m[1]}`;
-}
+// Owner decision 2026-12-20: the card shows no date. The check date (reviewedAt in data/products.ts)
+// stays in the data and in the admin product registry (lib/product-review.ts), never on the public site.
 
 /** Only an https URL is ever linked. */
 export function isHttps(url: string): boolean {
@@ -64,10 +51,6 @@ export function ProductFacts({ product, locale }: { product: Product; locale: Lo
           </div>
         </>
       )}
-      <div>
-        <dt>{ar ? "آخر تحقق من سجلات يوزام" : "Checked against USAM records"}</dt>
-        <dd><time dateTime={product.reviewedAt}>{formatReviewed(product.reviewedAt, locale)}</time></dd>
-      </div>
     </dl>
   );
 }
