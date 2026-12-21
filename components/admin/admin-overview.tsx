@@ -12,12 +12,13 @@ import type { OverviewCard } from "@/lib/api/admin-overview";
 import { AdminState, AdminZone } from "./admin-state";
 
 type Data = { cards: OverviewCard[]; asOf: string };
-type Result = { kind: "ok"; data: Data } | { kind: "failed" } | { kind: "ended" };
+type Result = { kind: "ok"; data: Data } | { kind: "failed" } | { kind: "forbidden" } | { kind: "ended" };
 
 async function load(): Promise<Result> {
   try {
     const res = await fetch("/api/v1/admin/overview", { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
+    if (res.status === 403) return { kind: "forbidden" };
     if (!res.ok) return { kind: "failed" };
     const json = (await res.json()) as { data?: Partial<Data> };
     if (!json.data?.cards || !json.data.asOf) return { kind: "failed" };
@@ -62,15 +63,22 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
   const o = t.overview;
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
   const [busy, setBusy] = useState(true);
   const [said, setSaid] = useState("");
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
 
+  // PR 35 low: a late answer after the screen is gone does nothing (no state change, no late session end).
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const apply = useCallback((r: Result, announce: boolean) => {
+    if (!alive.current) return;
     setBusy(false);
     if (r.kind === "ended") { ended.current(); return; }
-    if (r.kind === "failed") { setFailed(true); setSaid(""); return; }
+    if (r.kind === "forbidden") { setForbidden(true); setFailed(true); setSaid(""); return; }
+    if (r.kind === "failed") { setForbidden(false); setFailed(true); setSaid(""); return; }
+    setForbidden(false);
     setFailed(false);
     setData(r.data);
     if (announce) setSaid(o.updated);
@@ -96,7 +104,7 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
         : data && data.cards.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={o.none} />
         : failed && data ? <AdminState kind="stale" t={t} locale={locale} message={o.failed} updatedAt={data.asOf} />
         : <p className="admin-status">{said}</p>}>
-        {failed && !data && !busy && <AdminState kind="error" t={t} locale={locale} message={o.failed} />}
+        {failed && !data && !busy && (forbidden ? <AdminState kind="forbidden" t={t} locale={locale} /> : <AdminState kind="error" t={t} locale={locale} message={o.failed} />)}
       </AdminZone>
       {data && data.cards.length > 0 && <OverviewCards cards={data.cards} t={t} locale={locale} />}
       <p className="admin-overview-asof">

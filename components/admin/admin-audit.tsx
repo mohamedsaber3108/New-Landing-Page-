@@ -20,7 +20,7 @@ export type AuditRow = {
   result: string; requestId: string | null;
 };
 type Req = { result: string; from: string; to: string; cursor: string | null };
-type Res = { kind: "ok"; rows: AuditRow[]; next: string | null } | { kind: "failed" } | { kind: "ended" };
+type Res = { kind: "ok"; rows: AuditRow[]; next: string | null } | { kind: "failed" } | { kind: "forbidden" } | { kind: "ended" };
 
 async function load(req: Req): Promise<Res> {
   const q = new URLSearchParams({ limit: "25" });
@@ -31,6 +31,7 @@ async function load(req: Req): Promise<Res> {
   try {
     const res = await fetch(`/api/v1/admin/audit?${q.toString()}`, { credentials: "same-origin", cache: "no-store" });
     if (res.status === 401) return { kind: "ended" };
+    if (res.status === 403) return { kind: "forbidden" };
     if (!res.ok) return { kind: "failed" };
     const json = (await res.json()) as { data?: { entries?: AuditRow[] }; meta?: { nextCursor?: string } };
     if (!Array.isArray(json.data?.entries)) return { kind: "failed" };
@@ -84,16 +85,25 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
   const [next, setNext] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
+  // The filters of the list on screen, as state (not read from a ref in render).
+  const [appliedKey, setAppliedKey] = useState("||");
   const [dateError, setDateError] = useState(false);
   const ended = useRef(onSessionEnd);
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   const applied = useRef<Req>({ result: "", from: "", to: "", cursor: null });
   const lastFailed = useRef<Req | null>(null);
 
+  // PR 35 low: a late answer after the screen is gone does nothing (no state change, no late session end).
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const apply = useCallback((r: Res, append: boolean) => {
+    if (!alive.current) return;
     setBusy(false);
     if (r.kind === "ended") { ended.current(); return; }
-    if (r.kind === "failed") { setFailed(true); return; }
+    if (r.kind === "forbidden") { setForbidden(true); setFailed(true); return; }
+    if (r.kind === "failed") { setForbidden(false); setFailed(true); return; }
+    setForbidden(false);
     setFailed(false);
     setRows((old) => (append ? [...old, ...r.rows] : r.rows));
     setNext(r.next);
@@ -121,6 +131,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
     setRows([]);
     setNext(null);
     applied.current = { result, from, to, cursor: null };
+    setAppliedKey(`${result}|${from}|${to}`);
     run(applied.current);
   };
   const retry = () => { if (!busy) run(lastFailed.current ?? { ...applied.current, cursor: null }); };
@@ -135,6 +146,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
   };
 
   const shown = auditRowsForDisplay(rows);
+  const pending = `${result}|${from}|${to}` !== appliedKey;
   return (
     <section className="admin-audit" aria-labelledby={`${ids}-h`} aria-busy={busy}>
       <h2 id={`${ids}-h`}>{A.heading}</h2>
@@ -151,7 +163,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
         <AdminButton type="submit" variant="secondary" aria-disabled={busy}>{A.apply}</AdminButton>
         {dateError && <p id={`${ids}-de`} className="admin-field-error" role="alert">{A.badDates}</p>}
       </form>
-      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={shown.length} loading={A.loading} failedText={A.failed} empty={A.empty} count={A.count(shown.length)} onRetry={retry} />
+      <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={shown.length} loading={A.loading} failedText={A.failed} empty={A.empty} count={A.count(shown.length)} onRetry={retry} forbidden={forbidden} note={pending ? t.states.filtersPending : undefined} />
       {shown.length > 0 && (
         <ul className="admin-audit-list" role="list">
           {shown.map((row) => {
