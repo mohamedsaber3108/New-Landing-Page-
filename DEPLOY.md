@@ -2,15 +2,15 @@
 
 Written for the owner. The agent never deploys. Every block below is copy-paste ready and runs on the server unless it says otherwise.
 
+- Last deployed: `798b765` on 2026-12-21 (owner), backup `/home/ubuntu/usam-state-backup-20261221-1433`. Update this line after each deploy.
 - Server: EC2 `ip-172-31-17-101`, user `ubuntu`, repo `/home/ubuntu/usam`, service `usam` (systemd, wrangler/workerd on port 8787), behind nginx.
 - Secrets file: `/home/ubuntu/.usam/dev.vars` (mode 600, outside the repo). The service copies it at start (`npm start` runs `scripts/stage-dev-vars.mjs`).
 - No block uses `exit`. A failed step prints STOP or FAILED and the block rolls back by itself.
 
 ## 0. Before anything: on GitHub and in the AWS console
 
-1. **Deploy source.** The only branch to deploy is `main`, after [PR #104](https://github.com/mohamedsaber3108/New-Landing-Page-/pull/104) (`landing/chore-overnight-integration`) is merged into it. PR #105 (vitest 5, dev only) is already merged into that integration branch, so it needs no separate merge. The block in step 3 deploys `origin/main` exactly as merged; do not deploy the integration branch or any `landing/*` branch directly.
-2. Merge PR #104 on GitHub after its checks are green.
-3. EC2 console, Volumes: select the server's volume, Create snapshot. Wait until it says `completed`.
+1. **Deploy source.** The only branch to deploy is `main`. The block in step 3 deploys `origin/main` exactly as merged (it prints the commit before it starts); do not deploy any `landing/*` branch directly. Merge the pull request into `main` on GitHub first, after its checks are green.
+2. EC2 console, Volumes: select the server's volume, Create snapshot. Wait until it says `completed`.
 
 ## 1. Connect
 
@@ -138,6 +138,7 @@ Expect `after undo: 200`. If the old commit does not start, restore the EBS snap
 | EBS snapshot | before every deploy or reboot | step 0 |
 | Server reboot (pending kernel updates) | when convenient | snapshot; `systemctl is-enabled usam` must print `enabled`; `sudo reboot`; after 2 minutes reconnect, paste `usam_check` from step 3 and run `usam_check && echo REBOOT-OK` |
 | Retire the shared admin token (R18) | when every admin has a staff account with MFA | add `USAM_BREAK_GLASS_UNTIL=YYYY-MM-DD` to `/home/ubuntu/.usam/dev.vars`, then `sudo systemctl restart usam` |
+| Set a new passphrase for a staff member (forgot it, wrong keyboard layout) | when needed, only after checking who is asking | `docs/staff-passphrase-reset.md`; the tool also clears the lock |
 | Change the MFA key (R15) | if it leaked, or yearly | `docs/staff-mfa-key-rotation.md` |
 | Publish edited policy text (R13c) | only after counsel approved the draft | Super Admin, Policies, Edit text, Publish draft |
 | Publish edited FAQ text (R14c) | when you approve the draft an Admin saved | Super Admin, Policies, FAQ text card, Publish draft |
