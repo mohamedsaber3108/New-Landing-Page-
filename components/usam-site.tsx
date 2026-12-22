@@ -21,7 +21,7 @@ import { COMMUNITIES_URL, LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links
 import { UsamLogo } from "./usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { siteCopy, type LinkCopy } from "@/lib/copy";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { Baby, Blocks, Bot, BriefcaseBusiness, ChevronDown, Globe2, GraduationCap, Languages as LanguagesIcon, Info, Users as UsersIcon, Menu, Moon, Route, Sparkles, Sun, X } from "lucide-react";
 import { ResearchLanding, GuideConnector } from "./research-landing";
@@ -116,9 +116,27 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide, currentPath }: { loc
   return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} currentPath={currentPath} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button ref={menuButtonRef} className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open} aria-controls="mobile-nav">{open ? <X /> : <Menu />}</button></div>{open && <nav id="mobile-nav" className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} currentPath={currentPath} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile} {...currentProps(item.href, currentPath)}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a>; })}<a href={LANGUAGES_URL} target="_blank" rel="noreferrer"><LanguagesIcon size={15} /><span>{siteCopy[locale].footer.languagesName}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a><a href={COMMUNITIES_URL} target="_blank" rel="noreferrer"><UsersIcon size={15} /><span>{siteCopy[locale].footer.communitiesName}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a><button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
 }
 
+const wordsOf = (text: string) => text.split(" ").filter(Boolean);
+const wordCount = (text: string) => wordsOf(text).length;
+
+/** Home headline: each word is its own span so the intro can reveal them one after another (app/motion-site.css). */
+function HeroWords({ text, from }: { text: string; from: number }) {
+  const words = wordsOf(text);
+  return (
+    <>
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span className="hero-w" style={{ "--w": from + i } as CSSProperties}>{w}</span>
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
   const h = siteCopy[locale].home;
-  return <ResearchLanding locale={locale} onGuide={onGuide} hero={<section className="hero-reframe section-shell"><div className="hero-intro"><span className="hero-kicker"><i />{h.kicker}</span><h1><>{h.heading.line1}<br /><em>{h.heading.em}</em><br />{h.heading.line3}</></h1><p>{h.intro}</p><div className="hero-actions"><button className="primary-button" onClick={onGuide}><Sparkles size={18} />{h.describe}</button><a className="quiet-button" href="#ecosystem">{h.seeEcosystem}</a></div></div><div className="hero-route-card"><div className="route-card-head"><span>{h.howYouStart}</span><b>{h.fromGoal}</b></div><div className="route-lanes">{h.steps.map((step, i) => <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><strong>{step.title}</strong><p>{step.body}</p></div>)}</div></div></section>} />;
+  return <ResearchLanding locale={locale} onGuide={onGuide} hero={<section className="hero-reframe section-shell"><div className="hero-intro"><span className="hero-kicker"><i />{h.kicker}</span><h1><><HeroWords text={h.heading.line1} from={0} /><br /><em><HeroWords text={h.heading.em} from={wordCount(h.heading.line1)} /></em><br /><HeroWords text={h.heading.line3} from={wordCount(h.heading.line1) + wordCount(h.heading.em)} /></></h1><p>{h.intro}</p><div className="hero-actions"><button className="primary-button" onClick={onGuide}><Sparkles size={18} />{h.describe}</button><a className="quiet-button" href="#ecosystem">{h.seeEcosystem}</a></div></div><div className="hero-route-card"><div className="route-card-head"><span>{h.howYouStart}</span><b>{h.fromGoal}</b></div><div className="route-lanes">{h.steps.map((step, i) => <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><strong>{step.title}</strong><p>{step.body}</p></div>)}</div></div></section>} />;
 }
 
 function InfoPage({ slug, locale, onGuide, faq }: { slug: string; locale: Locale; onGuide: () => void; faq?: FaqOverride }) {

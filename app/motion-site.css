@@ -1,0 +1,168 @@
+/* Site-wide motion (next round, part C). Loaded after motion-ui.css, so these values win.
+   Tokens: app/motion-tokens.css (hover 160 ms, panel and page 250 ms, dialog 200 ms,
+   stagger 40 ms, rise 8 px, slide 16 px, easing cubic-bezier(.22,1,.36,1)).
+   Only transform, opacity, scale, translate and background-size move. Nothing changes layout.
+   Directional motion uses logical values, so Arabic (RTL) mirrors it.
+   Reduced motion: every rule below is switched off at the end of the file. */
+
+@keyframes usam-rise-in {
+  from { opacity: 0; transform: translateY(var(--usam-motion-distance-rise)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 1. Page transitions: a fade and an 8 px rise between pages (cross-document view
+   transitions, where the browser supports them). Header and footer stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .usam-app .site-header { view-transition-name: usam-header; }
+  .site-footer { view-transition-name: usam-footer; }
+  ::view-transition-old(root) { animation: usam-vt-out var(--usam-motion-duration-hover) var(--usam-motion-easing-standard) both; }
+  ::view-transition-new(root) { animation: usam-rise-in var(--usam-motion-duration-page-fade) var(--usam-motion-easing-standard) both; }
+  ::view-transition-group(usam-header), ::view-transition-group(usam-footer) { animation-duration: 0s; }
+  ::view-transition-old(usam-header), ::view-transition-old(usam-footer) { display: none; }
+  ::view-transition-new(usam-header), ::view-transition-new(usam-footer) { animation: none; }
+}
+@keyframes usam-vt-out { to { opacity: 0; } }
+
+/* 2. Header: the active link underline slides in from the start side. */
+.desktop-nav a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 2px);
+  background-size: 0 2px;
+  transition:
+    color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-size var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    box-shadow var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+[dir="rtl"] .desktop-nav a { background-position: 100% calc(100% - 2px); }
+.desktop-nav a:hover, .desktop-nav a[aria-current="page"] { background-size: 100% 2px; }
+
+/* 3. Home hero: words rise in one after another (40 ms apart), then the supporting
+   line, then the buttons. It plays under html[data-intro="play"], which lib/intro.ts
+   sets once per visit. The whole sequence is 900 ms: the intro timeline is shortened
+   by lowering the hero duration token while it plays. */
+html[data-intro="play"] { --usam-motion-duration-hero: 900ms; }
+.hero-intro h1 .hero-w { display: inline-block; }
+html[data-intro="play"] .hero-reframe h1 { animation: none; }
+html[data-intro="play"] .hero-reframe h1 .hero-w {
+  animation: usam-rise-in calc(var(--usam-motion-duration-hero) * 0.3) var(--usam-motion-easing-standard) both;
+  animation-delay: calc(var(--usam-motion-duration-hero) * 0.04 + var(--w, 0) * var(--usam-motion-duration-stagger));
+}
+
+/* 4. Scroll reveal: after a section shows, its heading comes first, then its cards,
+   40 ms apart. "backwards" fill, so a card's own hover transform still works afterwards. */
+@keyframes usam-stagger-in {
+  from { opacity: 0; transform: translateY(var(--usam-motion-distance-rise)); }
+  to { opacity: 1; transform: none; }
+}
+[data-reveal="shown"] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > * {
+  animation: usam-stagger-in var(--usam-motion-duration-page-fade) var(--usam-motion-easing-standard) backwards;
+  animation-delay: calc(60ms + var(--i, 0) * var(--usam-motion-duration-stagger));
+}
+[data-reveal] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > :nth-child(2) { --i: 1; }
+[data-reveal] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > :nth-child(3) { --i: 2; }
+[data-reveal] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > :nth-child(4) { --i: 3; }
+[data-reveal] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > :nth-child(5) { --i: 4; }
+[data-reveal] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > :nth-child(6) { --i: 5; }
+[data-reveal] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > :nth-child(n+7) { --i: 6; }
+
+/* 5. Cards: lift 2 px with a soft border colour change (160 ms); press scales to 0.98. */
+.package-card, .audience-grid a, .platform-directory-card, .legal-card, .entry-grid a, .docs-card {
+  transition:
+    transform var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    box-shadow var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+.package-card:hover, .audience-grid a:hover, .platform-directory-card:hover, .legal-card:hover, .entry-grid a:hover, .docs-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+.package-card:active, .audience-grid a:active, .platform-directory-card:active, .legal-card:active, .entry-grid a:active, .docs-card:active,
+.primary-button:active {
+  transform: scale(0.98);
+}
+
+/* 6. Buttons and links: arrow icons nudge 2 px in the reading direction. The
+   individual "translate" property is used, so it never clashes with transform. */
+.primary-button svg, .quiet-button svg, .product-link svg, .text-link svg, .docs-card svg {
+  transition: translate var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+:is(.primary-button, .quiet-button, .product-link, .text-link):hover svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-external-link) { translate: 2px 0; }
+[dir="rtl"] :is(.primary-button, .quiet-button, .product-link, .text-link):hover svg:is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-external-link) { translate: -2px 0; }
+
+/* 7. Product strip: icons bounce a little on hover. */
+.discovery-strip a svg:first-child { transition: scale var(--usam-motion-duration-hover) var(--usam-motion-easing-standard); }
+.discovery-strip a:hover svg:first-child { scale: 1.06; }
+
+/* 8. How-it-works steps: the active step lights up with a colour fade. */
+.journey-progress button, .journey-progress button > span {
+  transition:
+    color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard),
+    opacity var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+
+/* 9. FAQ accordion: the answer opens and closes by height (browsers with
+   interpolate-size); the chevron turns 180 degrees. */
+.faq-list summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {
+  content: "";
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: 45deg;
+  transition: rotate var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+.faq-list details[open] > summary::after { rotate: 225deg; }
+@supports (interpolate-size: allow-keywords) {
+  .faq-list details { interpolate-size: allow-keywords; }
+  .faq-list details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--usam-motion-duration-panel) var(--usam-motion-easing-standard),
+      content-visibility var(--usam-motion-duration-panel) allow-discrete;
+  }
+  .faq-list details[open]::details-content { block-size: auto; }
+}
+
+/* 10. Docs: the page fades in; the contents marker fades between headings. */
+.docs-article { animation: usam-rise-in var(--usam-motion-duration-page-fade) var(--usam-motion-easing-standard) backwards; }
+.docs-toc a { transition: color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard), background-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard), border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard); }
+
+/* 11. Forms: the focus underline grows from the start side. */
+.lead-form :is(input, select, textarea) {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 2px;
+  transition: background-size var(--usam-motion-duration-hover) var(--usam-motion-easing-standard), border-color var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
+}
+[dir="rtl"] .lead-form :is(input, select, textarea) { background-position: 100% 100%; }
+.lead-form :is(input, select, textarea):focus { background-size: 100% 2px; }
+
+/* Reduced motion and print: no movement, instant states. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-intro] .hero-reframe h1 .hero-w { animation: none !important; }
+  [data-reveal="shown"] :is(.package-grid, .page-product-grid, .audience-grid, .entry-grid, .editorial-sections, .faq-list, .platform-directory-grid, .legal-grid) > *,
+  .docs-article { animation: none !important; }
+  .package-card:hover, .audience-grid a:hover, .platform-directory-card:hover, .legal-card:hover, .entry-grid a:hover, .docs-card:hover,
+  .package-card:active, .audience-grid a:active, .platform-directory-card:active, .legal-card:active, .entry-grid a:active, .docs-card:active,
+  .primary-button:active { transform: none; }
+  .desktop-nav a, .lead-form :is(input, select, textarea), .faq-list summary::after, .primary-button svg, .quiet-button svg, .product-link svg, .text-link svg, .docs-card svg,
+  .discovery-strip a svg:first-child, .journey-progress button, .journey-progress button > span { transition: none; }
+  .faq-list details::details-content { transition: none; }
+  :is(.primary-button, .quiet-button, .product-link, .text-link):hover svg, .discovery-strip a:hover svg:first-child { translate: none; scale: none; }
+}
+@media print {
+  [data-reveal="shown"] * { animation: none !important; }
+}
