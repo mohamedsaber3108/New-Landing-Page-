@@ -12,19 +12,19 @@ const allowed = (role: keyof typeof ROLE_PERMISSIONS) => adminNavGroups([...ROLE
 describe("palette filter", () => {
   it("matches English and Arabic labels, ignoring case and Arabic marks", () => {
     const all = allowed("super_admin");
-    expect(filterSections(all, "AUD")).toEqual(["audit"]);
+    expect(filterSections(all, "ACTIV")).toEqual(["audit"]);
     expect(filterSections(all, sectionLabel("ar", "audit"))).toEqual(["audit"]);
-    expect(filterSections(all, "سجل التَدقيق")).toEqual(["audit"]);
+    expect(filterSections(all, "سجل النَشاط")).toEqual(["audit"]);
     expect(filterSections(all, "")).toEqual(all);
     expect(filterSections(all, "zzzz")).toEqual([]);
     expect(normalizeQuery("  إدارة  ")).toBe("اداره") // ta marbuta folds to ha (R20, PR 71 low);
   });
   it("never lists a hidden section for a Lead Inbox Agent", () => {
     const agent = allowed("lead_inbox_agent");
-    expect(agent).toEqual(["overview", "leads"]);
-    expect(filterSections(agent, "audit")).toEqual([]);
+    expect(agent).toEqual(["overview", "leads", "account"]);
+    expect(filterSections(agent, "activity")).toEqual([]);
     expect(filterSections(agent, "staff")).toEqual([]);
-    expect(filterSections(agent, "")).toEqual(["overview", "leads"]);
+    expect(filterSections(agent, "")).toEqual(["overview", "leads", "account"]);
   });
 });
 
@@ -52,7 +52,7 @@ describe("copy and source", () => {
     expect(app).toContain("event.ctrlKey || event.metaKey");
     expect(app).toContain('document.querySelector("[data-reason-confirm]")');
     expect(app).toContain("dialog !== null");
-    expect(app).toContain("aria-keyshortcuts");
+    expect(read("components/admin/admin-shell.tsx")).toContain("aria-keyshortcuts");
     expect(read("components/admin/admin-reason-confirm.tsx")).toContain("data-reason-confirm");
     const pal = read("components/admin/admin-palette.tsx");
     for (const s of ['role="combobox"', 'role="listbox"', 'role="option"', "aria-activedescendant", 'aria-live="polite"', "<AdminDialog open"]) expect(pal).toContain(s);

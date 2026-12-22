@@ -1,5 +1,7 @@
 // LM-ADM-14: pure helpers for the command palette and the first-sign-in tour.
-import { adminCopy, type AdminLocale, type AdminSection } from "./copy";
+import type { AdminLocale } from "./copy";
+import type { AdminSection } from "./nav";
+import { shellCopy } from "./shell-copy";
 
 /** The one localStorage key for the tour (a JSON list of short staff tags that saw it, never e-mails). */
 export const TOUR_KEY = "usam-admin-tour-v1";
@@ -35,12 +37,7 @@ export function normalizeQuery(text: string): string {
 }
 
 export function sectionLabel(locale: AdminLocale, s: AdminSection): string {
-  const t = adminCopy[locale];
-  const labels: Record<AdminSection, string> = {
-    overview: t.tabs.overview, leads: t.leads.tab, privacy: t.privacy.tab, consent: t.consent.tab, outbox: t.outbox.tab,
-    policies: t.policies.tab, health: t.health.tab, staff: t.staff.tab, audit: t.audit.tab,
-  };
-  return labels[s];
+  return shellCopy[locale].sections[s].name;
 }
 
 /**

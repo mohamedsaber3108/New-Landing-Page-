@@ -6,38 +6,70 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AdminApp } from "@/components/admin/admin-app";
-import { SECTION_PERMISSION, adminCopy, adminEnvName, adminNavGroups } from "@/lib/admin/copy";
+import { SECTION_PERMISSION, adminCopy, adminEnvName, adminNavGroups, type AdminSection } from "@/lib/admin/copy";
+import { NAV_GROUPS, sectionFromPathname, sectionPath } from "@/lib/admin/nav";
+import { shellCopy } from "@/lib/admin/shell-copy";
 import { PERMISSIONS, ROLE_PERMISSIONS } from "@/lib/api/staff-permissions";
 import type { Permission } from "@/lib/api/staff-permissions";
 
 const css = readFileSync("app/admin/admin.css", "utf8");
 
 describe("nav groups", () => {
-  it("a role with every permission sees all nine sections in three groups", () => {
+  it("a role with every permission sees all fourteen sections in seven groups", () => {
     expect(adminNavGroups(PERMISSIONS)).toEqual([
-      { id: "work", sections: ["overview", "leads"] },
-      { id: "people", sections: ["privacy", "consent", "staff"] },
-      { id: "system", sections: ["outbox", "health", "audit", "policies"] },
+      { id: "home", sections: ["overview"] },
+      { id: "inbox", sections: ["leads", "privacy"] },
+      { id: "website", sections: ["pages", "products", "switches"] },
+      { id: "legal", sections: ["policies", "consent"] },
+      { id: "team", sections: ["staff", "roles"] },
+      { id: "system", sections: ["health", "outbox", "audit"] },
+      { id: "me", sections: ["account"] },
     ]);
   });
 
-  it("the lead inbox agent sees only Overview and Leads", () => {
-    expect(adminNavGroups(ROLE_PERMISSIONS.lead_inbox_agent)).toEqual([{ id: "work", sections: ["overview", "leads"] }]);
+  it("the lead inbox agent sees Overview, Leads and My account", () => {
+    expect(adminNavGroups(ROLE_PERMISSIONS.lead_inbox_agent)).toEqual([
+      { id: "home", sections: ["overview"] },
+      { id: "inbox", sections: ["leads"] },
+      { id: "me", sections: ["account"] },
+    ]);
   });
 
-  it("Overview always shows, and a group with no visible section is dropped", () => {
-    expect(adminNavGroups([])).toEqual([{ id: "work", sections: ["overview"] }]);
+  it("Overview and My account always show, and a group with no visible section is dropped", () => {
+    expect(adminNavGroups([])).toEqual([{ id: "home", sections: ["overview"] }, { id: "me", sections: ["account"] }]);
     expect(adminNavGroups(["audit:view"])).toEqual([
-      { id: "work", sections: ["overview"] },
+      { id: "home", sections: ["overview"] },
       { id: "system", sections: ["audit"] },
+      { id: "me", sections: ["account"] },
     ]);
   });
 
-  it("every group has a heading in both languages", () => {
+  it("every group and every section has a name in both languages, and a plain sentence", () => {
     for (const locale of ["en", "ar"] as const) {
-      for (const id of ["work", "people", "system"] as const) expect(adminCopy[locale].tabs.groups[id]).toBeTruthy();
+      const sc = shellCopy[locale];
+      for (const g of NAV_GROUPS) expect(sc.groups[g.id], g.id).toBeTruthy();
+      for (const s of Object.keys(SECTION_PERMISSION) as AdminSection[]) {
+        expect(sc.sections[s].name, s).toBeTruthy();
+        expect(sc.sections[s].about.length, s).toBeGreaterThan(20);
+      }
     }
-    expect(adminCopy.ar.tabs.groups.work).toMatch(/[\u0600-\u06ff]/);
+    expect(shellCopy.ar.groups.home).toMatch(/[\u0600-\u06ff]/);
+  });
+
+  it("every section has its own address, and the address maps back", () => {
+    const slugs = new Set<string>();
+    for (const s of Object.keys(SECTION_PERMISSION) as AdminSection[]) {
+      const path = sectionPath(s);
+      expect(path.startsWith("/admin/")).toBe(true);
+      expect(sectionFromPathname(path)).toBe(s);
+      expect(sectionFromPathname(path + "/")).toBe(s);
+      slugs.add(path);
+    }
+    expect(slugs.size).toBe(14);
+    expect(sectionFromPathname("/admin")).toBe("overview");
+    expect(sectionFromPathname("/admin/nope")).toBeNull();
+    expect(sectionFromPathname("/admin/leads/123")).toBeNull();
+    expect(sectionFromPathname("/other")).toBeNull();
   });
 });
 
@@ -80,36 +112,46 @@ describe("admin.css", () => {
   });
 });
 
-// The tab map written out on purpose (PR 68 low 4): a change in lib/admin/copy.ts
+// The section map written out on purpose (PR 68 low 4): a change in lib/admin/nav.ts
 // alone, or in one render guard in components/admin/admin-app.tsx alone, fails here.
 const EXPECTED = {
-  overview: null, leads: "leads:view", privacy: "privacy_requests:view", consent: "consent:view", staff: "staff:view",
-  outbox: "outbox:view", health: "health:view", audit: "audit:view", policies: "policies:view",
+  overview: null, leads: "leads:view", privacy: "privacy_requests:view",
+  pages: "pages:view", products: "health:view", switches: "flags:view",
+  policies: "policies:view", consent: "consent:view",
+  staff: "staff:view", roles: "staff:view",
+  health: "health:view", outbox: "outbox:view", audit: "audit:view",
+  account: null,
 } as const;
-const TAB_PERMISSION: Record<string, string> = Object.fromEntries(
-  Object.entries(EXPECTED).filter(([, p]) => p !== null).map(([s, p]) => [p, s]),
-);
 const shown = (p: readonly Permission[]) => adminNavGroups(p).flatMap((g) => g.sections);
 
-describe("each tab keeps its own permission", () => {
+describe("each section keeps its own permission", () => {
   it("the exported map is exactly this table", () => {
     expect(SECTION_PERMISSION).toEqual(EXPECTED);
   });
 
   it("every render guard in admin-app uses the same permission", () => {
     const src = readFileSync("components/admin/admin-app.tsx", "utf8");
-    const guards = Object.fromEntries([...src.matchAll(/section === "(\w+)" && user\.permissions\.includes\("([^"]+)"\)/g)].map((m) => [m[1], m[2]]));
+    const guards = Object.fromEntries([...src.matchAll(/activeSection === "(\w+)" && user\.permissions\.includes\("([^"]+)"\)/g)].map((m) => [m[1], m[2]]));
     expect(guards).toEqual(Object.fromEntries(Object.entries(EXPECTED).filter(([, p]) => p !== null)));
   });
 
-  it("one permission shows Overview plus exactly that tab", () => {
-    for (const [p, s] of Object.entries(TAB_PERMISSION)) expect(shown([p as Permission])).toEqual(["overview", s]);
+  it("one permission shows exactly the sections that need it, plus Overview and My account", () => {
+    const perms = new Set<string>(Object.values(EXPECTED).filter((p) => p !== null) as string[]);
+    for (const perm of perms) {
+      const want = Object.entries(EXPECTED).filter(([, p]) => p === null || p === perm).map(([s]) => s);
+      expect([...shown([perm as Permission])].sort(), perm).toEqual(want.sort());
+    }
   });
 
-  it("every role sees exactly the tabs its permissions allow", () => {
+  it("every role sees exactly the sections its permissions allow", () => {
     for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
-      const want = ["overview", ...Object.entries(TAB_PERMISSION).filter(([p]) => perms.includes(p as Permission)).map(([, s]) => s)];
+      const want = Object.entries(EXPECTED).filter(([, p]) => p === null || perms.includes(p as Permission)).map(([s]) => s);
       expect([...shown(perms)].sort(), role).toEqual(want.sort());
     }
+  });
+
+  it("the permission list is no longer shown on any screen", () => {
+    const src = readFileSync("components/admin/admin-app.tsx", "utf8");
+    expect(src).not.toContain("t.home.canDo");
   });
 });

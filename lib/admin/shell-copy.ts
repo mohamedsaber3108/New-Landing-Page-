@@ -1,0 +1,94 @@
+// Admin shell copy (redesign P1): side bar groups, one name and one plain sentence per screen,
+// top bar words and the Roles screen. English and Arabic with the same keys (test/admin-layout.test.ts).
+import type { AdminGroup, AdminSection } from "./nav";
+import type { AdminLocale } from "./copy";
+
+export type ShellCopy = {
+  groups: Record<AdminGroup, string>;
+  sections: Record<AdminSection, { name: string; about: string }>;
+  navLabel: string;
+  menu: string;
+  closeMenu: string;
+  skip: string;
+  home: string;
+  signedInAs: string;
+  switchTo: string;
+  roles: { intro: string; canLabel: string; mfa: string; nothing: string };
+  account: { intro: string };
+  /** Said once by the page when it opens a section from the address or the menu. */
+  openedTitle: (section: string) => string;
+  breadcrumbLabel: string;
+};
+
+export const shellCopy: Record<AdminLocale, ShellCopy> = {
+  en: {
+    groups: { home: "Home", inbox: "Inbox", website: "Website", legal: "Legal", team: "Team", system: "System", me: "Me" },
+    sections: {
+      overview: { name: "Overview", about: "What needs attention today across leads, privacy requests, the email queue and the product sites." },
+      leads: { name: "Leads", about: "Messages sent from the contact and enterprise forms on usamif.com. Assign, answer and close them here." },
+      privacy: { name: "Privacy requests", about: "Requests from visitors about their personal data. Work through each one and record the answer here." },
+      pages: { name: "Pages and text", about: "The FAQ text that visitors read on usamif.com. Save a draft, check it, then publish it." },
+      products: { name: "Products", about: "The six USAM products shown on usamif.com, with their site and pricing links. Read only." },
+      switches: { name: "Site switches", about: "On and off switches that change what visitors see on usamif.com." },
+      policies: { name: "Policies", about: "The privacy, terms and cookie texts shown on usamif.com. Edit a draft here; a Super Admin publishes it." },
+      consent: { name: "Consent records", about: "Counts of what visitors accepted or declined on usamif.com. Read only." },
+      staff: { name: "Staff", about: "The people who can sign in to this area. Invite them, change their role and switch accounts off." },
+      roles: { name: "Roles", about: "What each role can see and do in this area. Read only." },
+      health: { name: "Status and health", about: "Whether the product sites, the database and the alert channel are working." },
+      outbox: { name: "Email queue", about: "Alerts the site sends to your team about new leads. See which were sent or failed, and try failed ones again." },
+      audit: { name: "Activity log", about: "Who did what in this area, and when. Read only." },
+      account: { name: "My account", about: "Your sign-in details, backup codes, language and sign out." },
+    },
+    navLabel: "Admin menu",
+    menu: "Menu",
+    closeMenu: "Close menu",
+    skip: "Skip to content",
+    home: "Home",
+    signedInAs: "Signed in as",
+    switchTo: "العربية",
+    roles: {
+      intro: "Each person has one role. The role decides which screens they see and what they can change. Sensitive actions also ask for a fresh code from the authenticator app.",
+      canLabel: "Can do",
+      mfa: "Must use the authenticator app.",
+      nothing: "Nothing else.",
+    },
+    account: { intro: "Your account on this device and every other device." },
+    openedTitle: (s) => `${s} | USAM admin`,
+    breadcrumbLabel: "You are here",
+  },
+  ar: {
+    groups: { home: "الرئيسية", inbox: "الوارد", website: "الموقع", legal: "القانونية", team: "الفريق", system: "النظام", me: "حسابي" },
+    sections: {
+      overview: { name: "نظرة عامة", about: "ما يحتاج انتباهك اليوم في الطلبات الواردة وطلبات الخصوصية وقائمة البريد ومواقع المنتجات." },
+      leads: { name: "العملاء المحتملون", about: "الرسائل المرسلة من نماذج التواصل والمؤسسات في usamif.com. أسندها وردّ عليها وأغلقها من هنا." },
+      privacy: { name: "طلبات الخصوصية", about: "طلبات الزوار بشأن بياناتهم الشخصية. تابع كل طلب وسجّل الإجابة هنا." },
+      pages: { name: "الصفحات والنصوص", about: "نص الأسئلة الشائعة الذي يقرؤه الزوار في usamif.com. احفظ مسودة وراجعها ثم انشرها." },
+      products: { name: "المنتجات", about: "منتجات يوزام الستة المعروضة في usamif.com مع روابط مواقعها وأسعارها. للقراءة فقط." },
+      switches: { name: "مفاتيح الموقع", about: "مفاتيح تشغيل وإيقاف تغيّر ما يراه الزوار في usamif.com." },
+      policies: { name: "السياسات", about: "نصوص الخصوصية والشروط وملفات الارتباط المعروضة في usamif.com. حرّر المسودة هنا، ويقوم المدير العام بنشرها." },
+      consent: { name: "سجلات الموافقة", about: "أعداد ما وافق عليه الزوار أو رفضوه في usamif.com. للقراءة فقط." },
+      staff: { name: "الموظفون", about: "الأشخاص الذين يمكنهم الدخول إلى هذه المنطقة. ادعُهم وغيّر أدوارهم وأوقف حساباتهم." },
+      roles: { name: "الأدوار", about: "ما يراه كل دور وما يستطيع فعله في هذه المنطقة. للقراءة فقط." },
+      health: { name: "الحالة والصحة", about: "هل تعمل مواقع المنتجات وقاعدة البيانات وقناة التنبيهات." },
+      outbox: { name: "قائمة البريد", about: "التنبيهات التي يرسلها الموقع إلى فريقك عن العملاء الجدد. اعرف ما أُرسل وما فشل، وأعد محاولة ما فشل." },
+      audit: { name: "سجل النشاط", about: "من فعل ماذا في هذه المنطقة ومتى. للقراءة فقط." },
+      account: { name: "حسابي", about: "بيانات دخولك ورموزك الاحتياطية ولغتك وتسجيل الخروج." },
+    },
+    navLabel: "قائمة الإدارة",
+    menu: "القائمة",
+    closeMenu: "إغلاق القائمة",
+    skip: "تخطَّ إلى المحتوى",
+    home: "الرئيسية",
+    signedInAs: "دخلت باسم",
+    switchTo: "English",
+    roles: {
+      intro: "لكل شخص دور واحد. يحدد الدور الشاشات التي يراها وما يستطيع تغييره. الإجراءات الحساسة تطلب أيضًا رمزًا جديدًا من تطبيق المصادقة.",
+      canLabel: "يستطيع",
+      mfa: "يجب أن يستخدم تطبيق المصادقة.",
+      nothing: "لا شيء غير ذلك.",
+    },
+    account: { intro: "حسابك على هذا الجهاز وعلى كل جهاز آخر." },
+    openedTitle: (s) => `${s} | إدارة يوزام`,
+    breadcrumbLabel: "أنت هنا",
+  },
+};

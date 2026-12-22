@@ -24,8 +24,8 @@ async function asRole(page, role, permissions) {
     return route.fulfill({ status: me ? 200 : 503, contentType: "application/json", body: JSON.stringify(body) });
   });
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
-  return page.getByRole("navigation", { name: "Staff sections" });
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  return page.getByRole("navigation", { name: "Admin menu" });
 }
 
 test("S-03: an admin API URL opened with no session shows an error and no data", async ({ page }) => {
@@ -44,9 +44,9 @@ test("S-03: an admin API URL opened with no session shows an error and no data",
 
 test("S-03: a Lead Inbox Agent sees no Audit, Staff or Privacy tab and the palette finds none", async ({ page }) => {
   const nav = await asRole(page, "lead_inbox_agent", AGENT);
-  await expect(nav.getByRole("button")).toHaveText(["Overview", "Leads"]);
-  for (const name of ["Audit log", "Staff", "Privacy requests", "Consent records", "Notifications"]) {
-    await expect(nav.getByRole("button", { name, exact: true })).toHaveCount(0);
+  await expect(nav.getByRole("link")).toHaveText(["Overview", "Leads", "My account"]);
+  for (const name of ["Activity log", "Staff", "Privacy requests", "Consent records", "Email queue"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
   }
   await page.keyboard.press("Control+K");
   const dialog = page.getByRole("dialog", { name: "Search sections" });
@@ -64,7 +64,7 @@ test("S-08: when the server fails, Overview and Leads show an error, not a zero 
   await expect(overview.locator('[role="alert"]')).toBeVisible();
   await expect(overview.locator(".admin-card-value")).toHaveCount(0);
 
-  await nav.getByRole("button", { name: "Leads" }).click();
+  await nav.getByRole("link", { name: "Leads" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
   await page.getByRole("button", { name: "Show", exact: true }).click();
   const leads = page.locator(".admin-leads");

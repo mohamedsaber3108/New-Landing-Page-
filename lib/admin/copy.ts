@@ -113,7 +113,7 @@ export type AdminCopy = {
     changeRole: string; roleLabel: string; sameRole: string; refusedRole: string;
     confirmRole: (name: string, from: string, to: string) => string; doneRole: (name: string, role: string) => string;
   };
-  tabs: { label: string; overview: string; groups: Record<"work" | "people" | "system", string> };
+  tabs: { label: string; overview: string };
   env: { product: string; label: string; names: Record<"production" | "development" | "test", string> };
   states: { loading: string; empty: string; error: string; forbidden: string; stale: string; retry: string; lastUpdated: string; filtersPending: string };
   stepUp: { heading: string; intro: string; code: string; submit: string; cancel: string; bad: string };
@@ -510,7 +510,7 @@ const en: AdminCopy = {
     confirmRole: (name, from, to) => `Change ${name} from ${from} to ${to}? They are signed out now and get the new access when they sign in again.`,
     doneRole: (name, role) => `${name} is now ${role}.`,
   },
-  tabs: { label: "Staff sections", overview: "Overview", groups: { work: "Work", people: "People and privacy", system: "System" } },
+  tabs: { label: "Staff sections", overview: "Overview" },
   env: { product: "USAM portal admin", label: "Environment", names: { production: "Production build", development: "Development build", test: "Test build" } },
   states: {
     loading: "Loading…",
@@ -961,7 +961,7 @@ const ar: AdminCopy = {
     confirmRole: (name, from, to) => `تغيير دور ${name} من ${from} إلى ${to}؟ سيتم إنهاء جلسة هذا الحساب الآن، وتسري الصلاحيات الجديدة عند الدخول مجددًا.`,
     doneRole: (name, role) => `أصبح دور ${name}: ${role}.`,
   },
-  tabs: { label: "أقسام الموظفين", overview: "نظرة عامة", groups: { work: "العمل", people: "الأشخاص والخصوصية", system: "النظام" } },
+  tabs: { label: "أقسام الموظفين", overview: "نظرة عامة" },
   env: { product: "إدارة بوابة يوزام", label: "البيئة", names: { production: "نسخة الإنتاج", development: "نسخة التطوير", test: "نسخة الاختبار" } },
   states: {
     loading: "جارٍ التحميل…",
@@ -1031,28 +1031,8 @@ export const adminCopy: Record<AdminLocale, AdminCopy> = { en, ar };
 export const ADMIN_IDLE_MS = 30 * 60_000;
 export const ADMIN_WARN_BEFORE_MS = 2 * 60_000;
 
-export type AdminSection = "overview" | "leads" | "privacy" | "consent" | "outbox" | "policies" | "health" | "staff" | "audit";
-
-// Nav groups (LM-ADM-10c). Each section keeps the permission the shell already
-// checks; Overview needs none. A group with no visible section is dropped.
-/** The one section -> permission map (null = every signed-in staff). The nav uses it; test/admin-layout.test.ts checks it and every render guard in admin-app.tsx against one written-out table. */
-export const SECTION_PERMISSION: Record<AdminSection, Permission | null> = {
-  overview: null, leads: "leads:view", privacy: "privacy_requests:view", consent: "consent:view", staff: "staff:view",
-  outbox: "outbox:view", health: "health:view", audit: "audit:view", policies: "policies:view",
-};
-
-const NAV_GROUPS: { id: "work" | "people" | "system"; sections: AdminSection[] }[] = [
-  { id: "work", sections: ["overview", "leads"] },
-  { id: "people", sections: ["privacy", "consent", "staff"] },
-  { id: "system", sections: ["outbox", "health", "audit", "policies"] },
-];
-
-export function adminNavGroups(permissions: readonly Permission[]): { id: "work" | "people" | "system"; sections: AdminSection[] }[] {
-  const allowed = (s: AdminSection) => { const p = SECTION_PERMISSION[s]; return p === null || permissions.includes(p); };
-  return NAV_GROUPS
-    .map((g) => ({ id: g.id, sections: g.sections.filter(allowed) }))
-    .filter((g) => g.sections.length > 0);
-}
+// Sections, their permissions, URLs and side bar groups live in ./nav (pure data).
+export { SECTION_PERMISSION, adminNavGroups, type AdminSection } from "./nav";
 
 /** Environment word for the top bar. shortcut: only NODE_ENV is known to the browser bundle, so a staging copy built for production says Production; add a build-time name if that matters. */
 export function adminEnvName(mode: string | undefined): "production" | "development" | "test" {
