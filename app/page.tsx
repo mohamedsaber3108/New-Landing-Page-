@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   return (
     <>
-      <JsonLd data={organizationLd()} />
-      <JsonLd data={websiteLd()} />
+      <JsonLd id="ld-organization" data={organizationLd()} />
+      <JsonLd id="ld-website" data={websiteLd()} />
       <USAMSite initialLocale={await requestLocale()} />
     </>
   );

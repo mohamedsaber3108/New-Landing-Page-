@@ -32,7 +32,7 @@ export default async function DocsArticlePage({ params }: Params) {
   if (!page) notFound();
   return (
     <>
-    <JsonLd data={breadcrumbLd([{ name: DOCS_UI[locale].home, path: "/docs" }, { name: breadcrumb(tree, page)[0].label }, { name: page.title, path: `/docs/${page.slug}` }])} />
+    <JsonLd id="ld-breadcrumb" data={breadcrumbLd([{ name: DOCS_UI[locale].home, path: "/docs" }, { name: breadcrumb(tree, page)[0].label }, { name: page.title, path: `/docs/${page.slug}` }])} />
     <DocsShell locale={locale} tree={navTree(tree)} currentSlug={page.slug} crumbs={breadcrumb(tree, page)} markdown={page.markdown}>
       <DocsArticle locale={locale} tree={tree} page={page} />
     </DocsShell>

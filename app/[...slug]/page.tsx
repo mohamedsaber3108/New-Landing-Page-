@@ -51,7 +51,7 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
   const faqItems = slug[0] === "faq" ? (faq?.[locale] ?? siteCopy[locale].page.faq) : null;
   return (
     <>
-      {faqItems && <JsonLd data={faqLd(faqItems)} />}
+      {faqItems && <JsonLd id="ld-faq" data={faqLd(faqItems)} />}
       <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} />
     </>
   );
