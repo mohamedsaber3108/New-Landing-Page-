@@ -13,7 +13,7 @@ export function docsMetadata(locale: DocsLocale, page: DocsPage | null): Metadat
     metadataBase: new URL(siteUrl()),
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: { en: path, ar: path, "x-default": path } },
     openGraph: {
       title,
       description,

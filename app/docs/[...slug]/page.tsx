@@ -5,6 +5,9 @@ import { DocsArticle } from "@/components/docs/docs-views";
 import { breadcrumb, docsTree, findPage, navTree } from "@/lib/docs/nav";
 import { docsMetadata } from "@/lib/docs/meta";
 import { requestLocale } from "@/lib/request-locale";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbLd } from "@/lib/seo/json-ld";
+import { DOCS_UI } from "@/lib/docs/ui";
 import "@/components/docs/docs.css";
 
 // No Arabic font preloads: they downloaded 97 KB before the CSS and held back the first paint
@@ -28,8 +31,11 @@ export default async function DocsArticlePage({ params }: Params) {
   const page = findPage(tree, slug.join("/"));
   if (!page) notFound();
   return (
+    <>
+    <JsonLd data={breadcrumbLd([{ name: DOCS_UI[locale].home, path: "/docs" }, { name: breadcrumb(tree, page)[0].label }, { name: page.title, path: `/docs/${page.slug}` }])} />
     <DocsShell locale={locale} tree={navTree(tree)} currentSlug={page.slug} crumbs={breadcrumb(tree, page)} markdown={page.markdown}>
       <DocsArticle locale={locale} tree={tree} page={page} />
     </DocsShell>
+    </>
   );
 }
