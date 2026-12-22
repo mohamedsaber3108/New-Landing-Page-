@@ -15,7 +15,11 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type Ref } from "react";
 import { dirFor, writeLocaleCookie } from "@/lib/locale";
-import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, adminEnvName, adminNavGroups, westernDigits, type AdminCopy, type AdminLocale, type AdminSection } from "@/lib/admin/copy";
+import { ADMIN_IDLE_MS, ADMIN_WARN_BEFORE_MS, adminCopy, adminEnvName, adminNavGroups, westernDigits, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
+import { sectionFromPathname, sectionPath, type AdminSection } from "@/lib/admin/nav";
+import { shellCopy } from "@/lib/admin/shell-copy";
+import { AdminShell } from "./admin-shell";
+import { AdminRoles } from "./admin-roles";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { AdminOverview } from "./admin-overview";
 import { AdminLeads } from "./admin-leads";
@@ -147,18 +151,16 @@ function BackupCodes({ codes, t, onDone }: { codes: string[]; t: AdminCopy; onDo
   );
 }
 
-export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
+export function AdminApp({ locale: initialLocale, initialSection = "overview" }: { locale: AdminLocale; initialSection?: AdminSection }) {
   const [locale, setLocale] = useState<AdminLocale>(initialLocale);
-  // Staff area section (LND-ADM-03). Kept in memory only: nothing personal in the URL.
-  const [section, setSection] = useState<AdminSection>("overview");
+  // Staff area section. It is the address too (/admin/leads): a refresh, Back and Forward keep the screen.
+  // Only fixed names are in the URL, never anything personal.
+  const [section, setSection] = useState<AdminSection>(initialSection);
   // R20 (PR 71 low): one hidden line that names the section opened from the palette.
   const [paletteNote, setPaletteNote] = useState("");
   const t = adminCopy[locale];
   const pc = paletteCopy[locale];
-  const tabLabels: Record<AdminSection, string> = {
-    overview: t.tabs.overview, leads: t.leads.tab, privacy: t.privacy.tab, consent: t.consent.tab, outbox: t.outbox.tab,
-    policies: t.policies.tab, health: t.health.tab, staff: t.staff.tab, audit: t.audit.tab,
-  };
+  const sc = shellCopy[locale];
   const [screen, setScreen] = useState<Screen>("loading");
   const [user, setUser] = useState<User | null>(null);
   const [mfa, setMfa] = useState<Mfa | null>(null);
@@ -212,6 +214,24 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     setTourOpen(false);
     window.setTimeout(() => tourButton.current?.focus(), 0);
   };
+
+  // Open a screen: change the address without a reload, then move focus to the new heading.
+  const navigate = useCallback((next: AdminSection, replace = false) => {
+    setSection(next);
+    const url = sectionPath(next);
+    if (window.location.pathname.replace(/\/+$/, "") !== url) window.history[replace ? "replaceState" : "pushState"](null, "", url);
+    window.setTimeout(() => heading.current?.focus(), 0);
+  }, []);
+  // Back and Forward.
+  useEffect(() => {
+    const onPop = () => setSection(sectionFromPathname(window.location.pathname) ?? "overview");
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // The page title names the screen.
+  useEffect(() => {
+    document.title = sc.openedTitle(sc.sections[section].name);
+  }, [section, sc]);
 
   /** Every successful call while signed in counts as activity (the server touches the session). */
   const call = useCallback(async (path: string, method: "GET" | "POST" = "GET", body?: unknown) => {
@@ -419,12 +439,82 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
     return null;
   };
 
+  // A screen the role may not open (typed in the address) shows Overview, and the address says so too.
+  const allowedSections = user ? adminNavGroups(user.permissions).flatMap((g) => g.sections) : [];
+  const activeSection: AdminSection = user && allowedSections.includes(section) ? section : "overview";
+  useEffect(() => {
+    if (user && screen === "home" && activeSection !== section) navigate(activeSection, true);
+  }, [user, screen, activeSection, section, navigate]);
+
   const h1 = (text: string) => <h1 ref={heading} tabIndex={-1}>{text}</h1>;
   // While one-time values are on screen the switch still works (no reload);
   // it is a plain button that only changes the words.
   return (
     <div className="admin-app" dir={dirFor(locale)} lang={locale}>
       <AdminToastProvider locale={locale} active={user !== null}>
+      {/* Outside <main>, like the toast regions: <main> keeps a single status line. */}
+      <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
+      {screen === "home" && user ? (
+        <AdminShell
+          t={t} pc={pc} locale={locale} section={activeSection} groups={adminNavGroups(user.permissions)}
+          userName={user.displayName || user.email} roleName={t.roles[user.role] ?? user.role}
+          headingRef={heading} onNavigate={(s) => navigate(s)} onToggleLanguage={toggleLanguage} onSignOut={signOut} onOpenPalette={() => setPaletteOpen(true)}
+        >
+          {/* Always in the tree, so screen readers hear every change. */}
+          <p className="admin-status" role="status" aria-live="polite">{status}</p>
+          {tourOpen && <AdminTour key={tourRun} copy={pc} autoFocus={tourRun > 0} onClose={closeTour} />}
+          {activeSection === "audit" && user.permissions.includes("audit:view")
+            ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "privacy" && user.permissions.includes("privacy_requests:view")
+            ? <AdminPrivacy t={t} locale={locale} canAnswer={user.permissions.includes("privacy_requests:answer")} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "consent" && user.permissions.includes("consent:view")
+            ? <AdminConsent t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "outbox" && user.permissions.includes("outbox:view")
+            ? <AdminOutbox t={t} locale={locale} canRetry={user.permissions.includes("outbox:retry")} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "policies" && user.permissions.includes("policies:view")
+            ? <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "pages" && user.permissions.includes("pages:view")
+            ? <AdminFaqEditor t={t} locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "health" && user.permissions.includes("health:view")
+            ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "products" && user.permissions.includes("health:view")
+            ? <AdminProducts locale={locale} />
+            : activeSection === "switches" && user.permissions.includes("flags:view")
+            ? <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "staff" && user.permissions.includes("staff:view")
+            ? <AdminStaff t={t} locale={locale} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "roles" && user.permissions.includes("staff:view")
+            ? <AdminRoles t={t} locale={locale} />
+            : activeSection === "leads" && user.permissions.includes("leads:view")
+            ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} canAssign={user.permissions.includes("leads:assign")} canExport={user.permissions.includes("leads:export")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "account"
+            ? (
+              <section className="admin-account" aria-label={sc.sections.account.name}>
+                <p>{sc.account.intro}</p>
+                <dl className="admin-who">
+                  <dt>{t.home.signedInAs}</dt>
+                  <dd dir="ltr">{user.email}</dd>
+                  <dt>{t.home.role}</dt>
+                  <dd>{t.roles[user.role] ?? user.role}</dd>
+                </dl>
+                {codes && (
+                  <section aria-labelledby="new-codes-heading">
+                    <h2 id="new-codes-heading" ref={codesHeading} tabIndex={-1}>{t.enrol.codesHeading}</h2>
+                    <p>{t.enrol.codesIntro}</p>
+                    <BackupCodes codes={codes} t={t} onDone={() => setCodes(null)} />
+                  </section>
+                )}
+                <div className="admin-actions">
+                  {mfa?.enabled && !codes && <button type="button" className="admin-button secondary" onClick={newCodes}>{t.home.newCodes}</button>}
+                  <button ref={tourButton} type="button" className="admin-button secondary" onClick={() => { setTourRun((n) => n + 1); setTourOpen(true); }}>{pc.tourAgain}</button>
+                  <button type="button" className="admin-button" onClick={signOut}>{t.home.signOut}</button>
+                </div>
+              </section>
+            )
+            : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
+        </AdminShell>
+      ) : (
+      <>
       <div className="admin-envbar">
         <span>{t.env.product}</span>
         <span>{t.env.label}: {t.env.names[adminEnvName(process.env.NODE_ENV)]}</span>
@@ -434,8 +524,6 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
           <UsamLogo variant="nav" height={36} className="admin-brand" priority />
           <button type="button" className="admin-link-button" onClick={toggleLanguage} lang={locale === "en" ? "ar" : "en"}>{t.language}</button>
         </header>
-        {/* Outside <main>, like the toast regions: <main> keeps a single status line. */}
-        <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
         <main id="main-content" className="admin-panel">
           {/* Always in the tree, so screen readers hear every change. */}
           <p className="admin-status" role="status" aria-live="polite">{status}</p>
@@ -501,81 +589,16 @@ export function AdminApp({ locale: initialLocale }: { locale: AdminLocale }) {
             </>
           )}
 
-          {screen === "home" && user && (
-            <>
-              {h1(t.home.heading)}
-              <dl className="admin-who">
-                <dt>{t.home.signedInAs}</dt>
-                <dd dir="ltr">{user.email}</dd>
-                <dt>{t.home.role}</dt>
-                <dd>{t.roles[user.role] ?? user.role}</dd>
-              </dl>
-              <div className="admin-tools">
-                <button type="button" className="admin-button secondary" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={() => setPaletteOpen(true)}>{pc.open}</button>
-                <span className="admin-hint" dir="ltr">{pc.shortcut}</span>
-                <button ref={tourButton} type="button" className="admin-link-button" onClick={() => { setTourRun((n) => n + 1); setTourOpen(true); }}>{pc.tourAgain}</button>
-              </div>
-              {tourOpen && <AdminTour key={tourRun} copy={pc} autoFocus={tourRun > 0} onClose={closeTour} />}
-              <nav className="admin-tabs" aria-label={t.tabs.label}>
-                {adminNavGroups(user.permissions).map((g) => (
-                  <div key={g.id} className="admin-tab-group" role="group" aria-labelledby={`admin-group-${g.id}`}>
-                    <span id={`admin-group-${g.id}`} className="admin-tab-group-title">{t.tabs.groups[g.id]}</span>
-                    {g.sections.map((s) => (
-                      <button key={s} type="button" className="admin-tab" aria-current={section === s ? "true" : undefined} onClick={() => setSection(s)}>{tabLabels[s]}</button>
-                    ))}
-                  </div>
-                ))}
-              </nav>
-              {section === "audit" && user.permissions.includes("audit:view")
-                ? <AdminAudit t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
-                : section === "privacy" && user.permissions.includes("privacy_requests:view")
-                ? <AdminPrivacy t={t} locale={locale} canAnswer={user.permissions.includes("privacy_requests:answer")} onSessionEnd={() => endSession(t.signIn.ended)} />
-                : section === "consent" && user.permissions.includes("consent:view")
-                ? <AdminConsent t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
-                : section === "outbox" && user.permissions.includes("outbox:view")
-                ? <AdminOutbox t={t} locale={locale} canRetry={user.permissions.includes("outbox:retry")} onSessionEnd={() => endSession(t.signIn.ended)} />
-                : section === "policies" && user.permissions.includes("policies:view")
-                ? <>
-                  <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
-                  {user.permissions.includes("pages:view") && <AdminFaqEditor t={t} locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
-                </>
-                : section === "health" && user.permissions.includes("health:view")
-                ? <>
-                  <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
-                  <AdminProducts locale={locale} />
-                  {user.permissions.includes("flags:view") && <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />}
-                </>
-                : section === "staff" && user.permissions.includes("staff:view")
-                ? <AdminStaff t={t} locale={locale} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
-                : section === "leads" && user.permissions.includes("leads:view")
-                ? <AdminLeads t={t} locale={locale} canUpdate={user.permissions.includes("leads:update-status")} canAssign={user.permissions.includes("leads:assign")} canExport={user.permissions.includes("leads:export")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
-                : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
-              <h2>{t.home.canDo}</h2>
-              <ul className="admin-perms">
-                {user.permissions.map((p) => <li key={p}>{t.permissions[p] ?? p}</li>)}
-              </ul>
-              {codes && (
-                <section aria-labelledby="new-codes-heading">
-                  <h2 id="new-codes-heading" ref={codesHeading} tabIndex={-1}>{t.enrol.codesHeading}</h2>
-                  <p>{t.enrol.codesIntro}</p>
-                  <BackupCodes codes={codes} t={t} onDone={() => setCodes(null)} />
-                </section>
-              )}
-              <p className="admin-hint">{t.home.next}</p>
-              <div className="admin-actions">
-                {mfa?.enabled && !codes && <button type="button" className="admin-button secondary" onClick={newCodes}>{t.home.newCodes}</button>}
-                <button type="button" className="admin-button" onClick={signOut}>{t.home.signOut}</button>
-              </div>
-            </>
-          )}
         </main>
       </div>
+      </>
+      )}
 
       {paletteOpen && user && (
         <AdminPalette
           copy={pc} onClose={() => setPaletteOpen(false)}
-          items={adminNavGroups(user.permissions).flatMap((g) => g.sections.map((s) => ({ section: s, label: sectionLabel(locale, s), group: t.tabs.groups[g.id] })))}
-          onPick={(s) => { setSection(s); setPaletteOpen(false); setPaletteNote(pc.opened(sectionLabel(locale, s))); }}
+          items={adminNavGroups(user.permissions).flatMap((g) => g.sections.map((s) => ({ section: s, label: sectionLabel(locale, s), group: sc.groups[g.id] })))}
+          onPick={(s) => { navigate(s); setPaletteOpen(false); setPaletteNote(pc.opened(sectionLabel(locale, s))); }}
         />
       )}
 

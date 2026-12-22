@@ -17,7 +17,7 @@ export const paletteCopy: Record<AdminLocale, PaletteCopy> = {
     tourAgain: "Show tour again", tourLabel: "Quick tour", step: (n, total) => `Step ${n} of ${total}`,
     next: "Next", done: "Done", skip: "Skip", opened: (s) => `Opened: ${s}.`,
     steps: [
-      { title: "The menu groups", body: "The menu has three groups: Work, People and privacy, and System. You only see the sections your role may open." },
+      { title: "The side menu", body: "The menu on the side groups the screens: Home, Inbox, Website, Legal, Team, System and your account. You only see the screens your role may open. Each screen has its own address, so a refresh keeps you where you are." },
       { title: "Search with a shortcut", body: "Press Ctrl+K (Command+K on a Mac), or use the Search sections button, to jump to a section by name." },
       { title: "Loading, errors and Try again", body: "Each screen says when it is loading, empty or failed, and when its data may be old. If it failed, press Try again in that area." },
     ],
@@ -29,7 +29,7 @@ export const paletteCopy: Record<AdminLocale, PaletteCopy> = {
     tourAgain: "أعد عرض الجولة", tourLabel: "جولة سريعة", step: (n, total) => `الخطوة ${n} من ${total}`,
     next: "التالي", done: "تم", skip: "تخطَّ", opened: (s) => `تم فتح: ${s}.`,
     steps: [
-      { title: "مجموعات القائمة", body: "القائمة في ثلاث مجموعات: العمل، والأشخاص والخصوصية، والنظام. ترى فقط الأقسام التي يسمح بها دورك." },
+      { title: "القائمة الجانبية", body: "تجمع القائمة الجانبية الشاشات في: الرئيسية والوارد والموقع والقانونية والفريق والنظام وحسابي. ترى فقط الشاشات التي يسمح بها دورك. لكل شاشة عنوانها الخاص، فالتحديث يبقيك في مكانك." },
       { title: "البحث باختصار لوحة المفاتيح", body: "اضغط Ctrl+K (أو Command+K على جهاز Mac)، أو استخدم زر «بحث في الأقسام»، للانتقال إلى قسم باسمه." },
       { title: "التحميل والأخطاء وإعادة المحاولة", body: "تعرض كل شاشة حالة التحميل أو الفراغ أو الفشل، وتنبّه إذا كانت بياناتها قديمة. عند الفشل اضغط «حاول مرة أخرى» في ذلك الجزء." },
     ],

@@ -77,8 +77,8 @@ async function asRole(page, role, permissions) {
     return route.fulfill({ status: me ? 200 : 503, contentType: "application/json", body: JSON.stringify(body) });
   });
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
-  return page.getByRole("navigation", { name: "Staff sections" });
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  return page.getByRole("navigation", { name: "Admin menu" });
 }
 
 async function focusedInside(locator) {
@@ -173,10 +173,10 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await page.keyboard.press("Enter");
 
   // Home: role and what it can do.
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await expect(page.locator(".admin-who")).toContainText("Admin");
-  await expect(page.locator(".admin-perms li")).toContainText(["See leads", "Edit policy drafts"]);
-  await expect(page.locator(".admin-perms")).not.toContainText("Publish policies");
+  // The raw permission list is gone from the screens; the Roles screen explains each role instead.
+  await expect(page.locator(".admin-perms")).toHaveCount(0);
   // LND-ADM-07 Overview: the six cards of an Admin (four counts, plus helpful yes and no), each a real number or the last-audit time, never a blank.
   const cards = page.locator(".admin-overview .admin-card");
   await expect(cards).toHaveCount(6);
@@ -192,7 +192,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   });
   expect(sent.status(), await sent.text()).toBeLessThan(300);
   const reference = (await sent.json()).data.reference;
-  await page.getByRole("button", { name: "Leads" }).click();
+  await page.getByRole("link", { name: "Leads" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
   // exact: each lead card also has a "Change status" menu (strict-mode clash in CI).
   await page.getByLabel("Status", { exact: true }).selectOption("received");
@@ -272,7 +272,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await page.unroute(leadsApi);
 
   // O19-L13 audit log viewer: the status change shows as one row with its change.
-  await page.getByRole("button", { name: "Audit log" }).click();
+  await page.getByRole("link", { name: "Activity log" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Audit log" })).toBeVisible();
   const auditRow = page.locator(".admin-audit-row[data-action=\"leads:update-status\"]", { hasText: reference });
   await expect(auditRow).toBeVisible();
@@ -290,7 +290,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   });
   expect(prq.status(), await prq.text()).toBeLessThan(300);
   const prqRef = (await prq.json()).data.reference;
-  await page.getByRole("button", { name: "Privacy requests" }).click();
+  await page.getByRole("link", { name: "Privacy requests" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Privacy requests" })).toBeVisible();
   await page.getByLabel("Status", { exact: true }).selectOption("received");
   await page.getByRole("button", { name: "Show", exact: true }).click();
@@ -311,7 +311,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await noSerious(page, "privacy requests");
 
   // Consent records: counts only, no names (the lead above recorded consent events).
-  await page.getByRole("button", { name: "Consent records" }).click();
+  await page.getByRole("link", { name: "Consent records" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Consent records" })).toBeVisible();
   await expect(page.locator(".admin-consent table").first()).toBeVisible();
   await expect(page.locator(".admin-consent")).toContainText("Product news by email");
@@ -319,7 +319,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await noSerious(page, "consent records");
 
   // O19-L12 Notification outbox: the lead and privacy request above queued events; they show, read only.
-  await page.getByRole("button", { name: "Notifications" }).click();
+  await page.getByRole("link", { name: "Email queue" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Notification outbox" })).toBeVisible();
   await expect(page.locator(".admin-outbox li[data-status]").first()).toBeVisible();
   await expect(page.locator(".admin-outbox")).toContainText("New lead");
@@ -344,7 +344,7 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
   await noSerious(page, "mfa");
   await page.getByLabel("Code or backup code").fill(shared.codes[0].toLowerCase()); // pasted, any case
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
 
   // Step-up: the first answer is a "needs a fresh code" 403 (as after 5 min).
   await page.route("**/api/v1/admin/auth/mfa/backup-codes", (route) =>
@@ -403,7 +403,7 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
   await page.keyboard.press("Escape"); // Esc = stay signed in
   await expect(idle).toHaveCount(0);
   await expect(signOut).toBeFocused();
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible(); // screen kept (review-023 #6)
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible(); // screen kept (review-023 #6)
 
   // Once more, with the button.
   await page.clock.fastForward("28:10");
@@ -421,7 +421,7 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   await signIn(page);
   await page.getByLabel("Code or backup code").fill(shared.codes[1]);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   const list = page.locator(".admin-code-list li");
   const makeCodes = page.getByRole("button", { name: "Make new backup codes" });
 
@@ -432,7 +432,7 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   await page.goto("/about");
   await page.goBack();
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await expect(list).toHaveCount(0);
   for (const code of firstCodes) await expect(page.getByText(code, { exact: true })).toHaveCount(0);
 
@@ -443,7 +443,7 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   await expect(list).toHaveCount(10);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
   await expect(list).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible(); // re-checked with auth/me
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible(); // re-checked with auth/me
   await expect(makeCodes).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -457,15 +457,15 @@ test("admin: nav groups per role, axe in dark colour scheme (auth/me faked in th
   await noSerious(page, "sign-in dark");
 
   const nav = await asRole(page, "super_admin", ALL_PERMS);
-  await expect(nav.getByRole("group")).toHaveCount(3);
-  for (const name of ["Work", "People and privacy", "System"]) await expect(nav.getByRole("group", { name, exact: true })).toBeVisible();
-  await expect(nav.getByRole("group", { name: "People and privacy" }).getByRole("button", { name: "Staff", exact: true })).toBeVisible();
+  await expect(nav.getByRole("group")).toHaveCount(7);
+  for (const name of ["Home", "Inbox", "Website", "Legal", "Team", "System", "Me"]) await expect(nav.getByRole("group", { name, exact: true })).toBeVisible();
+  await expect(nav.getByRole("group", { name: "Team" }).getByRole("link", { name: "Staff", exact: true })).toBeVisible();
   await noSerious(page, "home super admin dark");
 
   const agent = await asRole(page, "lead_inbox_agent", ["leads:view", "leads:assign", "leads:update-status", "overview:view"]);
-  await expect(agent.getByRole("group")).toHaveCount(1);
-  await expect(agent.getByRole("group", { name: "Work", exact: true })).toBeVisible();
-  await expect(agent.getByRole("button")).toHaveText(["Overview", "Leads"]);
+  await expect(agent.getByRole("group")).toHaveCount(3);
+  await expect(agent.getByRole("group", { name: "Inbox", exact: true })).toBeVisible();
+  await expect(agent.getByRole("link")).toHaveText(["Overview", "Leads", "My account"]);
   await noSerious(page, "home lead inbox agent dark");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
@@ -479,12 +479,12 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("combobox")).toBeFocused();
   await noSerious(page, "palette");
-  await page.keyboard.type("aud");
+  await page.keyboard.type("activ");
   await expect(dialog.getByRole("option")).toHaveCount(1);
   await expect(dialog.getByRole("status")).toHaveText("1 section matches.");
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveCount(0);
-  await expect(nav.getByRole("button", { name: "Audit log" })).toHaveAttribute("aria-current", "true");
+  await expect(nav.getByRole("link", { name: "Activity log" })).toHaveAttribute("aria-current", "page");
 
   // Escape closes; focus goes back to the button that opened it.
   const opener = page.getByRole("button", { name: "Search sections" });
@@ -497,8 +497,8 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   // A Lead Inbox Agent never sees Audit.
   await asRole(page, "lead_inbox_agent", ["leads:view", "leads:assign", "leads:update-status", "overview:view"]);
   await page.keyboard.press("Control+K");
-  await expect(dialog.getByRole("option")).toHaveCount(2);
-  await page.keyboard.type("audit");
+  await expect(dialog.getByRole("option")).toHaveCount(3);
+  await page.keyboard.type("activity");
   await expect(dialog.getByRole("option")).toHaveCount(0);
   await expect(dialog.getByRole("status")).toHaveText("No sections match.");
   await page.keyboard.press("Escape");
@@ -508,10 +508,11 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Staff area" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
+  await page.getByRole("link", { name: "My account" }).click();
   await page.getByRole("button", { name: "Show tour again" }).click();
-  await expect(page.getByRole("heading", { level: 3, name: "The menu groups" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 3, name: "The side menu" })).toBeFocused();
   await noSerious(page, "tour");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
@@ -533,7 +534,7 @@ test("admin: Leads screen shows the assignee and assigns a lead (agent role), no
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Leads" }).click();
+  await page.getByRole("link", { name: "Leads" }).click();
   const item = page.locator(".admin-lead").first();
   await expect(item.locator("dd").last()).toHaveText("Nobody");
   const picker = item.getByLabel("Assigned to");
@@ -562,7 +563,7 @@ test("admin: Privacy screen offers only allowed moves, checks identity, saves; n
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Privacy requests" }).click();
+  await page.getByRole("link", { name: "Privacy requests" }).click();
   const item = page.locator(".admin-lead").first();
   const move = item.getByLabel("Move to");
   // Unverified deletion: only "Rejected" is offered besides keeping the status.
@@ -596,7 +597,7 @@ test("admin: Outbox shows Try sending again only for events that gave up; no ser
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Notifications" }).click();
+  await page.getByRole("link", { name: "Email queue" }).click();
   const buttons = page.getByRole("button", { name: "Try sending again" });
   await expect(buttons).toHaveCount(1);
   await buttons.click();
@@ -627,7 +628,7 @@ test("admin: edit a policy text as a draft, then publish the draft (Super Admin)
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Policies" }).click();
+  await page.getByRole("link", { name: "Policies" }).click();
   await page.getByRole("button", { name: /Edit text/ }).first().click();
   await expect(page.getByLabel("Title")).toHaveValue("Terms of use");
   await expect(page.getByLabel("Section 1 text")).toHaveValue("First paragraph.\n\nSecond paragraph.");
@@ -664,11 +665,11 @@ test("admin: tour with blocked storage shows once per tab; Cancel on a staff con
   await expect(page.locator(".admin-tour")).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
-  await page.getByRole("button", { name: "Staff" }).first().click();
-  await page.getByRole("button", { name: "Overview" }).first().click();
+  await page.getByRole("link", { name: "Staff" }).first().click();
+  await page.getByRole("link", { name: "Overview" }).first().click();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Staff" }).first().click();
+  await page.getByRole("link", { name: "Staff" }).first().click();
   const disable = page.getByRole("button", { name: "Disable account" });
   await disable.click();
   await page.locator("[data-reason-confirm]").getByRole("button", { name: "Cancel" }).click();
@@ -693,7 +694,7 @@ test("admin: Super Admin turns a site switch off with a reason; no serious axe",
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "System health" }).first().click();
+  await page.getByRole("link", { name: "Site switches" }).first().click();
   const card = page.locator(".admin-flags");
   await expect(card.locator("[data-flag=pwa_install] .admin-tag")).toHaveText("On");
   await card.getByRole("button", { name: /Turn off/ }).click();
@@ -716,7 +717,7 @@ test("admin: product registry lists every product with its check date; Admin has
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "System health" }).first().click();
+  await page.getByRole("link", { name: "Products" }).first().click();
   const reg = page.locator(".admin-products");
   await expect(reg.getByRole("heading", { name: "Product registry" })).toBeVisible();
   expect(await reg.locator("li[data-product]").count()).toBeGreaterThanOrEqual(4);
@@ -743,7 +744,7 @@ test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no ser
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Policies" }).first().click();
+  await page.getByRole("link", { name: "Pages and text" }).first().click();
   const ed = page.locator(".admin-faq-editor");
   await expect(ed.getByLabel("Question 1")).toHaveValue("Where should I start?");
   await ed.getByLabel("Answer 1").fill("Start with Explore, or ask the guide.");
@@ -774,9 +775,9 @@ test("admin: palette announces the opened section; toast Close keeps focus on th
   await page.goto("/admin");
   if (await page.locator(".admin-tour").count()) await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("button", { name: "Search sections" }).click();
-  await page.keyboard.type("health");
+  await page.keyboard.type("switches");
   await page.keyboard.press("Enter");
-  await expect(page.locator("[data-palette-note]")).toHaveText("Opened: System health.");
+  await expect(page.locator("[data-palette-note]")).toHaveText("Opened: Site switches.");
 
   const card = page.locator(".admin-flags");
   for (const why of ["first change reason", "second change reason"]) {
