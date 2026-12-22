@@ -103,7 +103,7 @@ export function AdminShell(p: ShellProps) {
   const current = sc.sections[p.section];
 
   return (
-    <div className="admin-shell">
+    <div className="admin-shell admin-main">
       <a className="admin-skip" href="#main-content">{sc.skip}</a>
       <header className="admin-topbar">
         <button
