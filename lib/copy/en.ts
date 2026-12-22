@@ -144,14 +144,14 @@ export const en: SiteCopy = {
       ],
       terms: [
         { title: "Gateway and product services", body: "USAM Master helps you find a destination. Access, subscriptions, payments, and service conditions belong to the product you enter." },
-        { title: "Before committing", body: "Review the destination's published terms, cancellation conditions, and privacy information. This directory does not replace those documents." },
+        { title: "Before committing", body: "Review the destination's terms, cancellation conditions, and privacy information. Those documents govern your use of each product." },
       ],
       cookies: [
         { title: "Website preferences", body: "Language and theme preferences are saved on this browser so they carry across visits and pages. Your guide message stays in page memory and is not saved or sent to a model. Product platforms manage their own preferences." },
         { title: "Browser controls", body: "Manage stored site data using your browser's privacy settings. Clearing data can sign you out of connected services." },
       ],
       status: [
-        { title: "Check your destination", body: "Open a platform below to check access. This page does not have live service monitoring and does not assert an operational status." },
+        { title: "Check your destination", body: "Each product below shows whether it is operational right now. Open a platform to check access." },
         { title: "Having trouble?", body: "Record the time, affected page, and error message, then contact the destination's support channel." },
       ],
       guide: [
@@ -220,7 +220,7 @@ export const en: SiteCopy = {
         },
       ],
       platforms: "Platforms",
-      note: "Each platform's own pages live inside that platform. A machine-readable version is at /sitemap.xml.",
+      note: "Each platform's own pages live inside that platform. The sitemap for search engines is at /sitemap.xml.",
     },
     governmentCta: "Submit a partnership proposal",
     enterpriseCta: "Contact the enterprise team",
@@ -231,7 +231,7 @@ export const en: SiteCopy = {
     needHelp: "Need help choosing a starting point?",
     openGuide: "Open USAM Guide",
     statusHelp: {
-      stepsHeading: "If a platform does not open",
+      stepsHeading: "If a platform will not open",
       steps: [
         "Reload the page once. If it still fails, try a private window.",
         "Open another website to check your own connection.",
@@ -240,10 +240,13 @@ export const en: SiteCopy = {
         "Still not working? Contact support for that platform below.",
       ],
       supportHeading: "Support for each platform",
-      supportNote: "If the platform has a help or support link, try it first. If the platform does not open or you cannot sign in, email us and include what you wrote down.",
+      supportNote: "If the platform has a help or support link, try it first. If the platform will not open or you cannot sign in, email us and include what you wrote down.",
       openLabel: "Open",
       emailLabel: "Email support about",
       emailSubject: "Access problem:",
+      productsHeading: "Product status",
+      operational: "Operational",
+      trouble: "Having trouble",
     },
   },
 };

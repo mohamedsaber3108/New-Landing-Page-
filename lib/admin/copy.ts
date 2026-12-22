@@ -461,7 +461,7 @@ const en: AdminCopy = {
     unreadable: "Could not read",
     channel: "Delivery channel",
     asOf: "Read at (UTC)",
-    states: { not_monitored: "Not monitored" },
+    states: { operational: "Operational", trouble: "Having trouble" },
     channels: { webhook: "Set (https webhook)", invalid_webhook: "Webhook set but not https, ignored", none: "Not set" },
   },
   staff: {
@@ -910,7 +910,7 @@ const ar: AdminCopy = {
     unreadable: "تعذّرت القراءة",
     channel: "قناة الإرسال",
     asOf: "وقت القراءة (UTC)",
-    states: { not_monitored: "غير مراقَب" },
+    states: { operational: "يعمل", trouble: "يواجه مشكلة" },
     channels: { webhook: "مضبوطة (ويب هوك https)", invalid_webhook: "ويب هوك مضبوط لكنه ليس https، ويتم تجاهله", none: "غير مضبوطة" },
   },
   staff: {
