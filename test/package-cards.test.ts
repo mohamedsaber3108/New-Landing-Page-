@@ -49,9 +49,9 @@ describe("package cards (owner order 017)", () => {
   it.each(["en", "ar"] as const)("renders new-tab links whose name starts with the visible text (%s)", (locale) => {
     const html = renderToStaticMarkup(createElement(PackageCards, { locale }));
     const links = [...html.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
-    // One card per product with a pricing page: the four hand-off products plus Languages and Communities.
-    expect(links).toHaveLength(PRODUCT_PRICING.length);
-    const visible = locale === "ar" ? "عرض الباقات" : "See packages";
+    // One card per product, all six with the same layout.
+    expect(links).toHaveLength(6);
+    const visible = locale === "ar" ? "اعرض الباقات والأسعار" : "See plans and pricing";
     for (const a of links) {
       expect(a).toMatch(/ target="_blank"/);
       expect(a).toMatch(/ rel="noopener noreferrer"/);
@@ -65,10 +65,18 @@ describe("package cards (owner order 017)", () => {
     for (const card of packageCards) expect(card.price).toBeUndefined();
   });
 
-  it.each(["en", "ar"] as const)("shows published prices exactly as written on each product page, never invented (%s)", (locale) => {
+  it.each(["en", "ar"] as const)("opens each product's own pricing page and shows no price (%s)", (locale) => {
     const html = renderToStaticMarkup(createElement(PackageCards, { locale }));
-    for (const pp of PRODUCT_PRICING) for (const pl of pp.plans) { expect(html).toContain(pl.name); expect(html).toContain(pl.price); }
-    expect(html).toContain('href="https://languages.usamif.com/#pricing"');
-    expect(html).toContain('href="https://communities.usamif.com/pricing"');
+    for (const url of [
+      "https://edu.usamif.com/pricing",
+      "https://jobs.usamif.com/pricing",
+      "https://freelancing-platform.usamif.com/pricing",
+      "https://kids.usamif.com/pricing",
+      "https://languages.usamif.com/#pricing",
+      "https://communities.usamif.com/pricing",
+    ]) expect(html).toContain('href="' + url + '"');
+    for (const pp of PRODUCT_PRICING) expect(pp.tags[locale]).toHaveLength(3);
+    expect(html).not.toMatch(/\d\s*(?:EGP|USD|SAR|AED|\$|جنيه|ج\.م)|(?:EGP|USD|SAR|AED|\$|جنيه|ج\.م)\s*\d|[٠-٩]/);
+    expect(html).not.toMatch(/\bFree\b|\/ ?month|per month/i);
   });
 });

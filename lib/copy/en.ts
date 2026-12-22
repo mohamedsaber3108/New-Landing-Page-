@@ -123,10 +123,10 @@ export const en: SiteCopy = {
         { title: "Meet Azouz", body: "Continue in USAM Kids to discover the specialist learning experience and its guide." },
       ],
       pricing: [
-        { title: "Choose the product first", body: "Plans and available features are managed by each platform. Open your destination and review its current offer before purchasing." },
-        { title: "Currency and prices", body: "The base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency." },
-        { title: "For organizations", body: "Specify the number of participants, required services, and delivery period when discussing a custom scope." },
-        { title: "Billing and payment questions", body: `For a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email ${SITE_CONTACT.email} (${SITE_CONTACT.address.en}).` },
+        { title: "Choose the product first", body: "Each product has its own plans. Open the product you want and pick the plan that fits you." },
+        { title: "Choose and pay on the product site", body: "You see the final amount, currency, taxes and fees on the product site before you pay. See Payment Security & Currency for details." },
+        { title: "For teams and institutions", body: "Teams and institutions can ask for a custom plan. Tell us the number of participants, the services you need and the delivery period, through the contact page or the enterprise page." },
+        { title: "Billing and payment questions", body: `For a charge, invoice or refund, contact the product where you paid first. For anything else about plans, email ${SITE_CONTACT.email}.` },
       ],
       contact: [
         { title: "Product help", body: "Open the platform where you need help and use its support channel. Include the page, what happened, and the result you expected." },

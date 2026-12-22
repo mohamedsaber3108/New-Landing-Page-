@@ -32,9 +32,7 @@ export function ProductFacts({ product, locale }: { product: Product; locale: Lo
   return (
     <dl className="product-facts">
       <div><dt>{ar ? "المهمة" : "Task"}</dt><dd>{ar ? product.arabicTask : product.task}</dd></div>
-      {bothUnknown ? (
-        <div><dt>{ar ? "الحساب والأسعار" : "Account and pricing"}</dt><dd>{unsure}</dd></div>
-      ) : (
+      {bothUnknown ? null : (
         <>
           <div><dt>{ar ? "الحساب" : "Account"}</dt><dd>{account}</dd></div>
           <div>
