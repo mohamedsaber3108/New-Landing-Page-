@@ -202,7 +202,7 @@ export function DocsShell({
               <IconButton label={t.toggleTheme} onClick={toggleTheme}>
                 {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
               </IconButton>
-              {markdown && <DocsCopyPage markdown={markdown} labels={t} />}
+              {markdown && currentSlug && <DocsCopyPage markdown={markdown} labels={t} slug={currentSlug} locale={locale} />}
               {/* Accounts live on each product, so Sign up opens the page that lists where to sign up. */}
               <Link href="/docs/getting-started/create-an-account" className="docs-signup">{t.signUp}</Link>
             </div>

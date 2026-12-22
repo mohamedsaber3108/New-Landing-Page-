@@ -5,9 +5,9 @@
 
 import { useState } from "react";
 import { Menu } from "@base-ui/react/menu";
-import { Check, ChevronDown, Copy, Link2 } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, FileText, Link2 } from "lucide-react";
 
-type Labels = { copyPage: string; copied: string; moreActions: string; copyMarkdown: string; copyLink: string };
+type Labels = { copyPage: string; copied: string; moreActions: string; copyMarkdown: string; copyLink: string; openChatGpt: string; openClaude: string; viewMarkdown: string };
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -18,7 +18,11 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function DocsCopyPage({ markdown, labels }: { markdown: string; labels: Labels }) {
+export function DocsCopyPage({ markdown, labels, slug, locale }: { markdown: string; labels: Labels; slug: string; locale: "en" | "ar" }) {
+  // The page's Markdown link, built on click (the origin is only known in the browser).
+  const mdUrl = () => `${window.location.origin}/docs-md/${slug}?lang=${locale}`;
+  const prompt = () => (locale === "ar" ? `اقرأ هذه الصفحة ثم أجب عن أسئلتي عنها: ${mdUrl()}` : `Read this page, then answer my questions about it: ${mdUrl()}`);
+  const open = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
   const [done, setDone] = useState(false);
   const copy = async (text: string) => {
     if (await copyText(text)) {
@@ -46,6 +50,18 @@ export function DocsCopyPage({ markdown, labels }: { markdown: string; labels: L
               <Menu.Item className="docs-menu-item" onClick={() => void copy(window.location.href.split("#")[0])}>
                 <Link2 size={15} aria-hidden="true" />
                 {labels.copyLink}
+              </Menu.Item>
+              <Menu.Item className="docs-menu-item" onClick={() => open(mdUrl())}>
+                <FileText size={15} aria-hidden="true" />
+                {labels.viewMarkdown}
+              </Menu.Item>
+              <Menu.Item className="docs-menu-item" onClick={() => open(`https://chatgpt.com/?q=${encodeURIComponent(prompt())}`)}>
+                <ExternalLink size={15} aria-hidden="true" />
+                {labels.openChatGpt}
+              </Menu.Item>
+              <Menu.Item className="docs-menu-item" onClick={() => open(`https://claude.ai/new?q=${encodeURIComponent(prompt())}`)}>
+                <ExternalLink size={15} aria-hidden="true" />
+                {labels.openClaude}
               </Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
