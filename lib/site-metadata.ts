@@ -23,7 +23,7 @@ export function siteMetadata(locale: SiteLocale): Metadata {
     metadataBase: new URL(siteUrl()),
     title: t.title,
     description: t.description,
-    alternates: { canonical: "/" },
+    alternates: { canonical: "/", languages: { en: "/", ar: "/", "x-default": "/" } },
     openGraph: {
       title: t.title,
       description: t.description,
@@ -53,7 +53,7 @@ export function routeMetadata(locale: SiteLocale, slug: string, page: { title: s
   return {
     title,
     description: page.intro,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: { en: path, ar: path, "x-default": path } },
     openGraph: { title, description: page.intro, url: `${siteUrl()}${path}`, siteName: brand, locale: text[locale].ogLocale, alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"], type: "website" },
     twitter: { card: "summary", title, description: page.intro },
   };

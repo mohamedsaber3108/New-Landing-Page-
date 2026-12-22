@@ -5,6 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { requestLocale } from "@/lib/request-locale";
 import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
+import { JsonLd } from "@/components/json-ld";
+import { faqLd } from "@/lib/seo/json-ld";
 /**
  * Published FAQ text per language, only where it differs from the built-in text.
  * The store module is loaded lazily: it pulls in the Workers runtime ("cloudflare:"),
@@ -45,5 +47,12 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
   // R14c: the FAQ page shows the published text (both languages, so a language switch
   // keeps it); without a published row the built-in text in lib/copy is used.
   const faq = slug[0] === "faq" ? await publishedFaqOverride() : undefined;
-  return <USAMSite kind="info" slug={slug[0]} initialLocale={await requestLocale()} faq={faq} />;
+  const locale = await requestLocale();
+  const faqItems = slug[0] === "faq" ? (faq?.[locale] ?? siteCopy[locale].page.faq) : null;
+  return (
+    <>
+      {faqItems && <JsonLd id="ld-faq" data={faqLd(faqItems)} />}
+      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} />
+    </>
+  );
 }
