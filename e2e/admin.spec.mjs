@@ -177,9 +177,9 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(page.locator(".admin-who")).toContainText("Admin");
   await expect(page.locator(".admin-perms li")).toContainText(["See leads", "Edit policy drafts"]);
   await expect(page.locator(".admin-perms")).not.toContainText("Publish policies");
-  // LND-ADM-07 Overview: the four cards of an Admin, each a real number or the last-audit time, never a blank.
+  // LND-ADM-07 Overview: the six cards of an Admin (four counts, plus helpful yes and no), each a real number or the last-audit time, never a blank.
   const cards = page.locator(".admin-overview .admin-card");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(6);
   await expect(page.locator(".admin-card[data-card=new_leads] .admin-card-value")).toHaveText(/^\d+$/);
   await expect(page.locator(".admin-card[data-card=last_audit] .admin-card-value")).toContainText("UTC");
   await expect(page.locator(".admin-overview .is-error")).toHaveCount(0);

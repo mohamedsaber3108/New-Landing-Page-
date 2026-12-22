@@ -5,13 +5,13 @@
 import { count, desc, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
-  adminAudit, enquiries, outboxEvents, privacyRequests,
+  adminAudit, content_feedback, enquiries, outboxEvents, privacyRequests,
   type LEAD_STATUSES, type OUTBOX_STATUSES, type PRIVACY_REQUEST_STATUSES,
 } from "@/db/schema";
 import type { AuditActor } from "./audit";
 import { roleHas, type Permission } from "./staff-permissions";
 
-export const OVERVIEW_CARDS = ["new_leads", "open_privacy_requests", "failed_outbox", "last_audit"] as const;
+export const OVERVIEW_CARDS = ["new_leads", "open_privacy_requests", "failed_outbox", "last_audit", "helpful_yes", "helpful_no"] as const;
 export type OverviewCardId = (typeof OVERVIEW_CARDS)[number];
 
 /** Which permission a role needs to see each card. */
@@ -20,6 +20,8 @@ export const CARD_PERMISSION: Record<OverviewCardId, Permission> = {
   open_privacy_requests: "privacy_requests:view",
   failed_outbox: "outbox:view",
   last_audit: "audit:view",
+  helpful_yes: "pages:view",
+  helpful_no: "pages:view",
 };
 
 /** Definitions: which rows each number counts. Kept next to the queries. */
@@ -62,6 +64,11 @@ async function read(id: OverviewCardId): Promise<number | string | null> {
       return countWhere(privacyRequests, PRIVACY_OPEN_STATUSES);
     case "failed_outbox":
       return countWhere(outboxEvents, OUTBOX_FAILED_STATUSES);
+    case "helpful_yes":
+    case "helpful_no": {
+      const rows = (await db().select({ n: count() }).from(content_feedback).where(eq(content_feedback.rating as never, id === "helpful_yes" ? 1 : -1))) as { n: number }[];
+      return Number(rows[0]?.n ?? 0);
+    }
     case "last_audit": {
       // Newest row that is not an Overview read: one query (admin_audit_action_idx helps).
       const rows = (await db().select({ ts: adminAudit.ts }).from(adminAudit).where(ne(adminAudit.action, OWN_ACTION)).orderBy(desc(adminAudit.id)).limit(1)) as { ts: string }[];

@@ -7,6 +7,7 @@
 
 import { products, routes, type Product } from "@/data/products";
 import { normalizeSearch, synonymsFor, termIn, wordsOf } from "@/lib/search-synonyms";
+import { allPages, docsTree } from "@/lib/docs/nav";
 
 export type Locale = "en" | "ar";
 
@@ -134,6 +135,8 @@ export function knownContentIds(): Set<string> {
   const ids = new Set<string>();
   for (let i = 1; i <= faqs.length; i++) ids.add(`faq-${i}`);
   for (const slug of Object.keys(routes)) ids.add(`page:${slug}`);
+  // Docs pages, one id per page (same slug in both languages).
+  for (const l of ["en", "ar"] as const) for (const p of allPages(docsTree(l))) ids.add(`docs:${p.slug}`);
   return ids;
 }
 

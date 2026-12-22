@@ -39,6 +39,7 @@ beforeEach(() => {
     privacy_requests: [row(1, { status: "received" }), row(2, { status: "in_review" }), row(3, { status: "completed" }), row(4, { status: "rejected" }), row(5, { status: "identity_verification" })],
     outbox_events: [row(1, { status: "failed" }), row(2, { status: "dead_letter" }), row(3, { status: "delivered" }), row(4, { status: "pending" })],
     admin_audit: [],
+    content_feedback: [row(1, { content_id: "docs:help/faq", rating: 1 }), row(2, { content_id: "docs:help/faq", rating: 1 }), row(3, { content_id: "faq-1", rating: -1 })],
     idempotency_keys: [], consent_events: [], policy_publications: [],
   };
 });
@@ -54,6 +55,8 @@ describe("admin overview (LND-ADM-07)", () => {
     const v = Object.fromEntries(cards.map((c) => [c.id, c.ok ? c.value : "ERR"]));
     expect(v.new_leads).toBe(2);
     expect(v.open_privacy_requests).toBe(3);
+    expect(v.helpful_yes).toBe(2);
+    expect(v.helpful_no).toBe(1);
     expect(v.failed_outbox).toBe(2);
     expect(v.last_audit).toBeNull();
   });
@@ -77,8 +80,8 @@ describe("admin overview (LND-ADM-07)", () => {
   });
 
   it("each role sees only the cards of its own areas", () => {
-    expect(visibleCards({ type: "staff", id: 1, role: "super_admin" })).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit"]);
-    expect(visibleCards({ type: "staff", id: 2, role: "admin" })).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit"]);
+    expect(visibleCards({ type: "staff", id: 1, role: "super_admin" })).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit", "helpful_yes", "helpful_no"]);
+    expect(visibleCards({ type: "staff", id: 2, role: "admin" })).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit", "helpful_yes", "helpful_no"]);
     expect(visibleCards({ type: "staff", id: 3, role: "lead_inbox_agent" })).toEqual(["new_leads"]);
     expect(visibleCards({ type: "anonymous" })).toEqual([]);
     expect(visibleCards(null)).toEqual([]);
@@ -106,7 +109,7 @@ describe("admin overview (LND-ADM-07)", () => {
     const text = await res.text();
     expect(text).not.toContain("secret.one@example.org");
     const json = JSON.parse(text) as { data: { cards: { id: string }[]; asOf: string } };
-    expect(json.data.cards.map((c) => c.id)).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit"]);
+    expect(json.data.cards.map((c) => c.id)).toEqual(["new_leads", "open_privacy_requests", "failed_outbox", "last_audit", "helpful_yes", "helpful_no"]);
     expect(Number.isNaN(Date.parse(json.data.asOf))).toBe(false);
     const audit = store.tables.admin_audit as { action: string; result: string }[];
     expect(audit.some((a) => a.action === "overview:view" && a.result === "success")).toBe(true);
