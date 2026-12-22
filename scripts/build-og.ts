@@ -4,7 +4,9 @@
 // Chromium draws the text, so Arabic letters join and run right to left correctly.
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
+// Playwright is a dev tool that CI installs only for the e2e job, so it is loaded by name at run time.
+const playwrightName = "@playwright/test";
+const { chromium } = (await import(playwrightName)) as { chromium: { launch: () => Promise<any> } }; // eslint-disable-line @typescript-eslint/no-explicit-any
 import { routes } from "@/data/products";
 import { siteCopy } from "@/lib/copy";
 import { siteMetadata } from "@/lib/site-metadata";
