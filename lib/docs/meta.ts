@@ -21,8 +21,9 @@ export function docsMetadata(locale: DocsLocale, page: DocsPage | null): Metadat
       siteName: locale === "ar" ? "يوزام" : "USAM",
       locale: locale === "ar" ? "ar_AR" : "en_US",
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
+      images: [{ url: `/og/docs-${locale}.png`, width: 1200, height: 630, alt: title }],
       type: page ? "article" : "website",
     },
-    twitter: { card: "summary", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [`/og/docs-${locale}.png`] },
   };
 }

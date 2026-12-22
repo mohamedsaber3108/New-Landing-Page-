@@ -31,9 +31,10 @@ export function siteMetadata(locale: SiteLocale): Metadata {
       siteName: locale === "ar" ? "يوزام" : "USAM",
       locale: t.ogLocale,
       alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
+      images: [{ url: `/og/home-${locale}.png`, width: 1200, height: 630, alt: t.title }],
       type: "website",
     },
-    twitter: { card: "summary", title: t.title, description: t.description },
+    twitter: { card: "summary_large_image", title: t.title, description: t.description, images: [`/og/home-${locale}.png`] },
     // PWA install (usam-pwa-kit). The worker is /pwa-sw.js with scope "/".
     manifest: "/pwa/manifest.webmanifest",
     icons: {
@@ -54,7 +55,7 @@ export function routeMetadata(locale: SiteLocale, slug: string, page: { title: s
     title,
     description: page.intro,
     alternates: { canonical: path, languages: { en: path, ar: path, "x-default": path } },
-    openGraph: { title, description: page.intro, url: `${siteUrl()}${path}`, siteName: brand, locale: text[locale].ogLocale, alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"], type: "website" },
-    twitter: { card: "summary", title, description: page.intro },
+    openGraph: { title, description: page.intro, url: `${siteUrl()}${path}`, siteName: brand, locale: text[locale].ogLocale, alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"], type: "website", images: [{ url: `/og/${slug}-${locale}.png`, width: 1200, height: 630, alt: title }] },
+    twitter: { card: "summary_large_image", title, description: page.intro, images: [`/og/${slug}-${locale}.png`] },
   };
 }
