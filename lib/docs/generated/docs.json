@@ -1,5 +1,5 @@
 {
- "hash": "e0c5e82e4f338b50",
+ "hash": "3b705a2869bafbbd",
  "langs": {
   "en": {
    "sections": [
@@ -5533,12 +5533,12 @@
      "slug": "payments-and-billing/plans",
      "section": "payments-and-billing",
      "title": "Plans",
-     "summary": "USAM Master helps you reach the relevant product pricing without duplicating product-level plan details.",
+     "summary": "Each USAM product has its own plans. Open the product you want and choose there.",
      "icon": "card",
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Plans\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n## Summary\n\nUSAM Master helps you reach the relevant product pricing without duplicating product-level plan details.\n\n### Choose the product first\n\nPlans and available features are managed by each platform. Open your destination and review its current offer before purchasing.\n\n### Currency and prices\n\nThe base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency.\n\n### For organizations\n\nSpecify the number of participants, required services, and delivery period when discussing a custom scope.\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email [support@usamif.com](mailto:support@usamif.com) (Masr El Gedida, Cairo, Egypt).\n\n## Full page\n\nRead [Plans and prices across USAM](/pricing).\n",
+     "markdown": "# Plans\n\nEach USAM product has its own plans. Open the product you want and choose there.\n\n## Summary\n\nEach USAM product has its own plans. You choose and pay on the product site.\n\n### Choose the product first\n\nOpen the pricing page of the product you want:\n\n- [USAM Education](https://edu.usamif.com/pricing)\n- [USAM Career](https://jobs.usamif.com/pricing)\n- [USAM Freelancing](https://freelancing-platform.usamif.com/pricing)\n- [USAM Kids](https://kids.usamif.com/pricing)\n- [USAM Languages](https://languages.usamif.com/#pricing)\n- [USAM Communities](https://communities.usamif.com/pricing)\n\n### Before you pay\n\nThe product site shows the final amount, currency, taxes and fees before you pay. See Payment Security & Currency.\n\n### For teams and institutions\n\nTeams and institutions can ask for a custom plan. Tell us the number of participants, the services you need and the delivery period through the [contact page](/contact) or the [enterprise page](/for-enterprises).\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the product where you paid first. For anything else about plans, email [support@usamif.com](mailto:support@usamif.com).\n\n## Full page\n\nRead [Plans across USAM](/pricing).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/payments-and-billing/plans.mdx",
      "toc": [
       {
@@ -5552,13 +5552,13 @@
        "level": 3
       },
       {
-       "id": "currency-and-prices",
-       "text": "Currency and prices",
+       "id": "before-you-pay",
+       "text": "Before you pay",
        "level": 3
       },
       {
-       "id": "for-organizations",
-       "text": "For organizations",
+       "id": "for-teams-and-institutions",
+       "text": "For teams and institutions",
        "level": 3
       },
       {
@@ -5588,7 +5588,7 @@
        "c": [
         {
          "t": "text",
-         "v": "USAM Master helps you reach the relevant product pricing without duplicating product-level plan details."
+         "v": "Each USAM product has its own plans. You choose and pay on the product site."
         }
        ]
       },
@@ -5607,17 +5607,94 @@
        "c": [
         {
          "t": "text",
-         "v": "Plans and available features are managed by each platform. Open your destination and review its current offer before purchasing."
+         "v": "Open the pricing page of the product you want:"
         }
        ]
       },
       {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "link",
+          "href": "https://edu.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "USAM Education"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://jobs.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "USAM Career"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://freelancing-platform.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "USAM Freelancing"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://kids.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "USAM Kids"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://languages.usamif.com/#pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "USAM Languages"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://communities.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "USAM Communities"
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      {
        "t": "h3",
-       "id": "currency-and-prices",
+       "id": "before-you-pay",
        "c": [
         {
          "t": "text",
-         "v": "Currency and prices"
+         "v": "Before you pay"
         }
        ]
       },
@@ -5626,17 +5703,17 @@
        "c": [
         {
          "t": "text",
-         "v": "The base currency for USAM-owned pricing is the Egyptian Pound (EGP). This website does not sell or take payment and does not invent prices. Any figure in another currency is an estimate, not the final charge — the final amount, currency, taxes and fees are shown on the selling platform before you pay. See Payment Security & Currency."
+         "v": "The product site shows the final amount, currency, taxes and fees before you pay. See Payment Security & Currency."
         }
        ]
       },
       {
        "t": "h3",
-       "id": "for-organizations",
+       "id": "for-teams-and-institutions",
        "c": [
         {
          "t": "text",
-         "v": "For organizations"
+         "v": "For teams and institutions"
         }
        ]
       },
@@ -5645,7 +5722,35 @@
        "c": [
         {
          "t": "text",
-         "v": "Specify the number of participants, required services, and delivery period when discussing a custom scope."
+         "v": "Teams and institutions can ask for a custom plan. Tell us the number of participants, the services you need and the delivery period through the "
+        },
+        {
+         "t": "link",
+         "href": "/contact",
+         "c": [
+          {
+           "t": "text",
+           "v": "contact page"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": " or the "
+        },
+        {
+         "t": "link",
+         "href": "/for-enterprises",
+         "c": [
+          {
+           "t": "text",
+           "v": "enterprise page"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
         }
        ]
       },
@@ -5664,7 +5769,7 @@
        "c": [
         {
          "t": "text",
-         "v": "For a charge, invoice or refund, contact the platform where you paid first. For questions about pricing information on this website, or a payment issue you could not resolve, email "
+         "v": "For a charge, invoice or refund, contact the product where you paid first. For anything else about plans, email "
         },
         {
          "t": "link",
@@ -5678,7 +5783,7 @@
         },
         {
          "t": "text",
-         "v": " (Masr El Gedida, Cairo, Egypt)."
+         "v": "."
         }
        ]
       },
@@ -5705,7 +5810,7 @@
          "c": [
           {
            "t": "text",
-           "v": "Plans and prices across USAM"
+           "v": "Plans across USAM"
           }
          ]
         },
@@ -14008,12 +14113,12 @@
      "slug": "payments-and-billing/plans",
      "section": "payments-and-billing",
      "title": "الخطط",
-     "summary": "تساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.",
+     "summary": "لكل منتج من يوزام خططه الخاصة. افتح المنتج الذي تريده واختر هناك.",
      "icon": "card",
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# الخطط\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n## ملخص\n\nتساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة.\n\n### اختر المنتج أولًا\n\nتدير كل منصة الخطط والمزايا المتاحة. افتح وجهتك وراجع عرضها الحالي قبل الشراء.\n\n### العملة والأسعار\n\nالعملة الأساسية لتسعير يوزام هي الجنيه المصري (EGP). ولا يبيع هذا الموقع ولا يستقبل مدفوعات ولا يخترع أسعارًا. وأي مبلغ بعملة أخرى هو تقدير وليس المبلغ النهائي — ويُعرض المبلغ النهائي وعملته والضرائب والرسوم على المنصة البائعة قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للمؤسسات\n\nحدّد عدد المشاركين والخدمات المطلوبة ومدة التنفيذ عند مناقشة نطاق مخصص.\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنصة التي دفعت فيها. ولأسئلة معلومات الأسعار على هذا الموقع، أو مشكلة دفع لم تُحل، راسلنا على [support@usamif.com](mailto:support@usamif.com) (مصر الجديدة، القاهرة، مصر).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط والأسعار في يوزام](/pricing).\n",
+     "markdown": "# الخطط\n\nلكل منتج من يوزام خططه الخاصة. افتح المنتج الذي تريده واختر هناك.\n\n## ملخص\n\nلكل منتج من يوزام خططه الخاصة. تختار وتدفع على موقع المنتج.\n\n### اختر المنتج أولًا\n\nافتح صفحة أسعار المنتج الذي تريده:\n\n- [يوزام للتعليم](https://edu.usamif.com/pricing)\n- [يوزام للمسار المهني](https://jobs.usamif.com/pricing)\n- [يوزام للعمل الحر](https://freelancing-platform.usamif.com/pricing)\n- [يوزام للأطفال](https://kids.usamif.com/pricing)\n- [يوزام للغات](https://languages.usamif.com/#pricing)\n- [يوزام للمجتمعات](https://communities.usamif.com/pricing)\n\n### قبل الدفع\n\nيعرض موقع المنتج المبلغ النهائي وعملته والضرائب والرسوم قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للفرق والمؤسسات\n\nيمكن للفرق والمؤسسات طلب خطة مخصصة. أخبرنا بعدد المشاركين والخدمات المطلوبة ومدة التنفيذ عبر [صفحة التواصل](/contact) أو [صفحة المؤسسات](/for-enterprises).\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنتج الذي دفعت فيه. ولأي سؤال آخر عن الخطط، راسلنا على [support@usamif.com](mailto:support@usamif.com).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط في يوزام](/pricing).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/payments-and-billing/plans.mdx",
      "toc": [
       {
@@ -14027,13 +14132,13 @@
        "level": 3
       },
       {
-       "id": "العملة-والأسعار",
-       "text": "العملة والأسعار",
+       "id": "قبل-الدفع",
+       "text": "قبل الدفع",
        "level": 3
       },
       {
-       "id": "للمؤسسات",
-       "text": "للمؤسسات",
+       "id": "للفرق-والمؤسسات",
+       "text": "للفرق والمؤسسات",
        "level": 3
       },
       {
@@ -14063,7 +14168,7 @@
        "c": [
         {
          "t": "text",
-         "v": "تساعدك يوزام الرئيسية في الوصول إلى المنتج الذي يضم الخطة المناسبة."
+         "v": "لكل منتج من يوزام خططه الخاصة. تختار وتدفع على موقع المنتج."
         }
        ]
       },
@@ -14082,17 +14187,94 @@
        "c": [
         {
          "t": "text",
-         "v": "تدير كل منصة الخطط والمزايا المتاحة. افتح وجهتك وراجع عرضها الحالي قبل الشراء."
+         "v": "افتح صفحة أسعار المنتج الذي تريده:"
         }
        ]
       },
       {
+       "t": "ul",
+       "items": [
+        [
+         {
+          "t": "link",
+          "href": "https://edu.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "يوزام للتعليم"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://jobs.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "يوزام للمسار المهني"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://freelancing-platform.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "يوزام للعمل الحر"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://kids.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "يوزام للأطفال"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://languages.usamif.com/#pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "يوزام للغات"
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "t": "link",
+          "href": "https://communities.usamif.com/pricing",
+          "c": [
+           {
+            "t": "text",
+            "v": "يوزام للمجتمعات"
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      {
        "t": "h3",
-       "id": "العملة-والأسعار",
+       "id": "قبل-الدفع",
        "c": [
         {
          "t": "text",
-         "v": "العملة والأسعار"
+         "v": "قبل الدفع"
         }
        ]
       },
@@ -14101,17 +14283,17 @@
        "c": [
         {
          "t": "text",
-         "v": "العملة الأساسية لتسعير يوزام هي الجنيه المصري (EGP). ولا يبيع هذا الموقع ولا يستقبل مدفوعات ولا يخترع أسعارًا. وأي مبلغ بعملة أخرى هو تقدير وليس المبلغ النهائي — ويُعرض المبلغ النهائي وعملته والضرائب والرسوم على المنصة البائعة قبل الدفع. راجع «أمان الدفع والعملة»."
+         "v": "يعرض موقع المنتج المبلغ النهائي وعملته والضرائب والرسوم قبل الدفع. راجع «أمان الدفع والعملة»."
         }
        ]
       },
       {
        "t": "h3",
-       "id": "للمؤسسات",
+       "id": "للفرق-والمؤسسات",
        "c": [
         {
          "t": "text",
-         "v": "للمؤسسات"
+         "v": "للفرق والمؤسسات"
         }
        ]
       },
@@ -14120,7 +14302,35 @@
        "c": [
         {
          "t": "text",
-         "v": "حدّد عدد المشاركين والخدمات المطلوبة ومدة التنفيذ عند مناقشة نطاق مخصص."
+         "v": "يمكن للفرق والمؤسسات طلب خطة مخصصة. أخبرنا بعدد المشاركين والخدمات المطلوبة ومدة التنفيذ عبر "
+        },
+        {
+         "t": "link",
+         "href": "/contact",
+         "c": [
+          {
+           "t": "text",
+           "v": "صفحة التواصل"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": " أو "
+        },
+        {
+         "t": "link",
+         "href": "/for-enterprises",
+         "c": [
+          {
+           "t": "text",
+           "v": "صفحة المؤسسات"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": "."
         }
        ]
       },
@@ -14139,7 +14349,7 @@
        "c": [
         {
          "t": "text",
-         "v": "لأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنصة التي دفعت فيها. ولأسئلة معلومات الأسعار على هذا الموقع، أو مشكلة دفع لم تُحل، راسلنا على "
+         "v": "لأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنتج الذي دفعت فيه. ولأي سؤال آخر عن الخطط، راسلنا على "
         },
         {
          "t": "link",
@@ -14153,7 +14363,7 @@
         },
         {
          "t": "text",
-         "v": " (مصر الجديدة، القاهرة، مصر)."
+         "v": "."
         }
        ]
       },
@@ -14180,7 +14390,7 @@
          "c": [
           {
            "t": "text",
-           "v": "الخطط والأسعار في يوزام"
+           "v": "الخطط في يوزام"
           }
          ]
         },

@@ -33,16 +33,18 @@ describe("product facts card", () => {
     for (const p of products) expect(render(p, locale)).not.toMatch(PRICE_LIKE);
   });
 
-  it("unknown account and no pricing page say check inside the product (EN)", () => {
+  it("unknown account and no pricing page show only the task (EN)", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "en");
-    expect(html.match(/check inside the product/g)).toHaveLength(1);
-    expect(html).toContain("Account and pricing");
+    expect(html).not.toContain("check inside the product");
+    expect(html).not.toContain("Account and pricing");
+    expect(html).toContain("Task");
   });
 
-  it("unknown account and no pricing page say check inside the product (AR)", () => {
+  it("unknown account and no pricing page show only the task (AR)", () => {
     const html = render({ ...products[0], account: "unknown", pricingUrl: null }, "ar");
-    expect(html.match(/تحقق من داخل المنتج/g)).toHaveLength(1);
-    expect(html).toContain("الحساب والأسعار");
+    expect(html).not.toContain("تحقق من داخل المنتج");
+    expect(html).not.toContain("الحساب والأسعار");
+    expect(html).toContain("المهمة");
   });
 
   it("a known account and a trusted pricing page show the link with a visible new-tab note", () => {
@@ -61,8 +63,8 @@ describe("product facts card", () => {
   it("never links a pricing URL on an untrusted host", () => {
     const html = render({ ...products[0], pricingUrl: "https://evil.example/pricing" }, "en");
     expect(html).not.toContain("evil.example");
-    expect(html.match(/check inside the product/g)).toHaveLength(1);
-    expect(html).toContain("Account and pricing");
+    expect(html).not.toContain("check inside the product");
+    expect(html).not.toContain("Account and pricing");
   });
 
   it("Arabic card has no English left", () => {

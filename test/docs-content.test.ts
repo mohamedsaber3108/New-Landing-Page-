@@ -89,7 +89,7 @@ describe.each(["en", "ar"] as const)("content rules (%s)", (locale) => {
 
   it("every link goes to a real page", () => {
     const internalSite = new Set(Object.keys(routes).map((r) => `/${r}`));
-    const external = new Set(["https://edu.usamif.com", "https://jobs.usamif.com", "https://freelancing-platform.usamif.com", "https://kids.usamif.com", "https://languages.usamif.com/", "https://communities.usamif.com/", "https://edu.usamif.com/ai-coach", ...SOCIAL_LINKS.map((l) => l.href)]);
+    const external = new Set(["https://edu.usamif.com", "https://jobs.usamif.com", "https://freelancing-platform.usamif.com", "https://kids.usamif.com", "https://languages.usamif.com/", "https://communities.usamif.com/", "https://edu.usamif.com/ai-coach", "https://edu.usamif.com/pricing", "https://jobs.usamif.com/pricing", "https://freelancing-platform.usamif.com/pricing", "https://kids.usamif.com/pricing", "https://languages.usamif.com/#pricing", "https://communities.usamif.com/pricing", ...SOCIAL_LINKS.map((l) => l.href)]);
     for (const p of pages) {
       for (const h of links(p.body)) {
         if (h.startsWith("/docs/")) expect(findPage(tree, h.slice(6)), `${p.slug} -> ${h}`).toBeTruthy();

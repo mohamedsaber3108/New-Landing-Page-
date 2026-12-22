@@ -86,8 +86,9 @@ export function PageContent({slug,locale,onGuide,faq}:{slug:string;locale:Locale
  {slug==="ecosystem"&&<ConnectedJourney locale={locale}/>}
  {slug==="explore"&&<ExploreSearch locale={locale} onGuide={onGuide}/>}
  {slug==="status"&&<StatusHelp locale={locale}/>}
- {/* Published plans and prices of every product, as written on each product's own pricing page. */}
+ {/* One card per product; each opens that product's own pricing page. */}
  {slug==="pricing"&&<PackageCards locale={locale}/>}
+ {slug==="pricing"&&<p className="enquiry-cta">{ar?<>تحتاج خطة مخصصة لفريقك أو مؤسستك؟ <Link href="/contact">تواصل معنا</Link> أو افتح <Link href="/for-enterprises">صفحة المؤسسات</Link>.</>:<>Need a custom plan for your team or institution? <Link href="/contact">Contact us</Link> or open the <Link href="/for-enterprises">enterprise page</Link>.</>}</p>}
  {!["faq","cookies","status"].includes(slug)&&<section><h2>{c.chooseDestination}</h2><div className="page-product-grid">{matches.map(p=><article key={p.id}><h3>{ar?p.arabicName:p.name}</h3><p>{ar?p.arabicDescription:p.description}</p><ul>{(ar?p.arabicFeatures:p.features).map(f=><li key={f}>{f}</li>)}</ul><ProductFacts product={p} locale={locale}/><a className="product-link" href={handoffUrl(p.id, { lang: locale })} target="_blank" rel="noreferrer">{ar?p.arabicCta:p.cta}</a></article>)}</div>{matches.length===0&&<p role="status">{c.noMatches}</p>}</section>}
  {!["privacy","terms","cookies","status"].includes(slug)&&<section className="page-help"><h2>{c.needHelp}</h2><button className="primary-button" onClick={onGuide}>{c.openGuide}</button></section>}
  {slug==="for-enterprises"&&<div id="enquiry-form" className="enquiry-anchor"><EnquiryForm locale={locale} variant="enterprise"/></div>}
