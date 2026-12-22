@@ -64,8 +64,12 @@ export function DocsVideo({ src, poster, caption }: { src: string; poster: strin
   );
 }
 
-/** "Was this helpful?" Nothing is stored or sent yet (TODO for the owner: where feedback should go). */
-export function DocsHelpful({ labels }: { labels: { helpful: string; yes: string; no: string; thanks: string } }) {
+/** "Was this helpful?" Sends only the page id, +1 or -1 and the language to /api/v1/feedback (no personal data). */
+export function DocsHelpful({ labels, contentId, locale }: { labels: { helpful: string; yes: string; no: string; thanks: string }; contentId: string; locale: "en" | "ar" }) {
+  const send = (rating: 1 | -1) => {
+    setDone(true);
+    void fetch("/api/v1/feedback", { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ contentId, rating, locale }) }).catch(() => {});
+  };
   const [done, setDone] = useState(false);
   return (
     <div className="docs-helpful" role="group" aria-label={labels.helpful}>
@@ -74,8 +78,8 @@ export function DocsHelpful({ labels }: { labels: { helpful: string; yes: string
         <span aria-live="polite">{labels.thanks}</span>
       ) : (
         <>
-          <button type="button" className="docs-pill" onClick={() => setDone(true)}><ThumbsUp size={14} aria-hidden="true" />{labels.yes}</button>
-          <button type="button" className="docs-pill" onClick={() => setDone(true)}><ThumbsDown size={14} aria-hidden="true" />{labels.no}</button>
+          <button type="button" className="docs-pill" onClick={() => send(1)}><ThumbsUp size={14} aria-hidden="true" />{labels.yes}</button>
+          <button type="button" className="docs-pill" onClick={() => send(-1)}><ThumbsDown size={14} aria-hidden="true" />{labels.no}</button>
         </>
       )}
     </div>

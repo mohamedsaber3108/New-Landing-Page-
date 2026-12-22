@@ -147,7 +147,7 @@ export function DocsArticle({ locale, tree, page }: { locale: DocsLocale; tree: 
         <p className="docs-lede">{page.summary}</p>
         <DocsBody nodes={body} t={t} locale={locale} />
         <div className="docs-page-foot">
-          <DocsHelpful labels={{ helpful: t.helpful, yes: t.yes, no: t.no, thanks: t.thanks }} />
+          <DocsHelpful contentId={`docs:${page.slug}`} locale={locale} labels={{ helpful: t.helpful, yes: t.yes, no: t.no, thanks: t.thanks }} />
           <a href={page.editUrl} target="_blank" rel="noopener noreferrer" className="docs-edit"><PencilLine size={14} aria-hidden="true" />{t.editPage}<span className="sr-only">{t.opensNewTab}</span></a>
         </div>
         {(prev || next) && (

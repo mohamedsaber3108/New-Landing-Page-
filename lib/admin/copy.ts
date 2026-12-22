@@ -22,7 +22,7 @@ export type AdminCopy = {
   };
   overview: {
     heading: string; asOf: string; loading: string; unavailable: string; failed: string; retry: string; refresh: string; updated: string; none: string; noAudit: string;
-    cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit", { title: string; definition: string }>;
+    cards: Record<"new_leads" | "open_privacy_requests" | "failed_outbox" | "last_audit" | "helpful_yes" | "helpful_no", { title: string; definition: string }>;
   };
   leads: {
     tab: string; heading: string; status: string; kind: string; all: string; apply: string; loading: string; failed: string;
@@ -189,6 +189,8 @@ const en: AdminCopy = {
       open_privacy_requests: { title: "Open privacy requests", definition: "Requests not completed or rejected." },
       failed_outbox: { title: "Failed notifications", definition: "Outbox events failed or moved to dead letter." },
       last_audit: { title: "Last audit entry", definition: "Time of the newest audit log row (UTC)." },
+      helpful_yes: { title: "Helpful: yes", definition: "Pages marked helpful by readers (Docs and FAQ), all time." },
+      helpful_no: { title: "Helpful: no", definition: "Pages marked not helpful by readers (Docs and FAQ), all time." },
     },
   },
   leads: {
@@ -636,6 +638,8 @@ const ar: AdminCopy = {
       open_privacy_requests: { title: "طلبات خصوصية مفتوحة", definition: "طلبات لم تكتمل ولم تُرفض." },
       failed_outbox: { title: "إشعارات فاشلة", definition: "أحداث صندوق الإرسال الفاشلة أو المنقولة إلى قائمة الإخفاق." },
       last_audit: { title: "آخر سجل تدقيق", definition: "وقت أحدث صف في سجل التدقيق (بتوقيت UTC)." },
+      helpful_yes: { title: "مفيد: نعم", definition: "الصفحات التي قال القرّاء إنها مفيدة (الوثائق والأسئلة الشائعة)، منذ البداية." },
+      helpful_no: { title: "مفيد: لا", definition: "الصفحات التي قال القرّاء إنها غير مفيدة (الوثائق والأسئلة الشائعة)، منذ البداية." },
     },
   },
   leads: {

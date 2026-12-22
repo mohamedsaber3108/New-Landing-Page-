@@ -14,7 +14,7 @@
 // code builds. This is enough to test idempotency races, replay, body-mismatch
 // conflicts, and the lead+outbox transactional write without native modules.
 
-import { adminAudit, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, siteFlags, contentEntries, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
+import { adminAudit, content_feedback, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, siteFlags, contentEntries, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
 
 type Row = Record<string, unknown>;
 
@@ -65,6 +65,7 @@ function ensureRegistry() {
   register("policy_drafts", policyDrafts as unknown as Record<string, unknown>);
   register("site_flags", siteFlags as unknown as Record<string, unknown>);
   register("content_entries", contentEntries as unknown as Record<string, unknown>);
+  register("content_feedback", content_feedback as unknown as Record<string, unknown>);
   registryBuilt = true;
 }
 
@@ -90,6 +91,7 @@ function tableKey(table: unknown): string {
   if (table === policyDrafts) return "policy_drafts";
   if (table === siteFlags) return "site_flags";
   if (table === contentEntries) return "content_entries";
+  if (table === content_feedback) return "content_feedback";
   throw new Error("Unknown table");
 }
 
