@@ -174,7 +174,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
 
   // Home: role and what it can do.
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  await expect(page.locator(".admin-who")).toContainText("Admin");
+  await expect(page.locator(".admin-topbar-role")).toContainText("Admin");
   // The raw permission list is gone from the screens; the Roles screen explains each role instead.
   await expect(page.locator(".admin-perms")).toHaveCount(0);
   // LND-ADM-07 Overview: the six cards of an Admin (four counts, plus helpful yes and no), each a real number or the last-audit time, never a blank.
@@ -329,7 +329,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
   expect(small).toBe(0);
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.locator(".admin-topbar").getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
   expect((await page.request.get("/api/v1/admin/auth/me")).status()).toBe(401);
 });
@@ -351,6 +351,8 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
     route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: { code: "forbidden", message: "step-up", retryable: false, requestId: "e2e" } }) }),
     { times: 1 },
   );
+  await page.getByRole("link", { name: "My account" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "My account" })).toBeVisible();
   const opener = page.getByRole("button", { name: "Make new backup codes" });
   await opener.focus();
   await page.keyboard.press("Enter");
@@ -389,7 +391,7 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Idle warning 2 minutes before the 30-minute end (browser clock).
-  const signOut = page.getByRole("button", { name: "Sign out" });
+  const signOut = page.locator(".admin-topbar").getByRole("button", { name: "Sign out" });
   await signOut.focus();
   await page.clock.fastForward("28:10");
   const idle = page.locator('[role="alertdialog"][aria-modal="true"]');
@@ -403,7 +405,7 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
   await page.keyboard.press("Escape"); // Esc = stay signed in
   await expect(idle).toHaveCount(0);
   await expect(signOut).toBeFocused();
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible(); // screen kept (review-023 #6)
+  await expect(page.getByRole("heading", { level: 1, name: "My account" })).toBeVisible(); // screen kept (review-023 #6)
 
   // Once more, with the button.
   await page.clock.fastForward("28:10");
@@ -422,6 +424,7 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   await page.getByLabel("Code or backup code").fill(shared.codes[1]);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  await page.getByRole("link", { name: "My account" }).click();
   const list = page.locator(".admin-code-list li");
   const makeCodes = page.getByRole("button", { name: "Make new backup codes" });
 
@@ -431,8 +434,8 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   const firstCodes = await list.allInnerTexts();
   await page.goto("/about");
   await page.goBack();
-  await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/my-account$/);
+  await expect(page.getByRole("heading", { level: 1, name: "My account" })).toBeVisible();
   await expect(list).toHaveCount(0);
   for (const code of firstCodes) await expect(page.getByText(code, { exact: true })).toHaveCount(0);
 
@@ -443,10 +446,10 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   await expect(list).toHaveCount(10);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
   await expect(list).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible(); // re-checked with auth/me
+  await expect(page.getByRole("heading", { level: 1, name: "My account" })).toBeVisible(); // re-checked with auth/me
   await expect(makeCodes).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.locator(".admin-topbar").getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Staff sign-in" })).toBeVisible();
 });
 
