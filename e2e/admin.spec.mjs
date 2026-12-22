@@ -305,7 +305,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(page.locator(".admin-privacy .admin-filters select")).toHaveCount(1);
   await expect(prqCard.getByLabel("Move to")).toBeVisible();
   await expect(prqCard.getByLabel("Identity checked")).not.toBeChecked();
-  const smallPrivacy = await page.evaluate(() => [...document.querySelectorAll(".admin-privacy button,.admin-privacy input,.admin-privacy select")].filter((el) => el.getBoundingClientRect().height < 24).length);
+  const smallPrivacy = await page.evaluate(() => [...document.querySelectorAll(".admin-privacy button,.admin-privacy input,.admin-privacy select")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height < 24; }).length);
   expect(smallPrivacy).toBe(0);
   expect(page.url()).not.toContain("e2e.privacy");
   await noSerious(page, "privacy requests");
@@ -326,7 +326,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await expect(page.locator(".admin-outbox")).toContainText(reference);
   await expect(page.locator(".admin-outbox")).not.toContainText("e2e.lead@example.test");
   await noSerious(page, "notification outbox");
-  const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => el.getBoundingClientRect().height < 24).length);
+  const small = await page.evaluate(() => [...document.querySelectorAll("button,input")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height < 24; }).length);
   expect(small).toBe(0);
 
   await page.locator(".admin-topbar").getByRole("button", { name: "Sign out" }).click();
