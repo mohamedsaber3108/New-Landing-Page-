@@ -23,6 +23,7 @@ import * as healthRoute from "@/app/api/v1/admin/health/route";
 import { OUTBOX_STATUSES, outboxEvents } from "@/db/schema";
 import { adminCopy } from "@/lib/admin/copy";
 import { resetRateLimits } from "@/lib/api/rate-limit";
+import { resetProductStatusCache } from "@/lib/status/product-status";
 import { roleHas } from "@/lib/api/staff-permissions";
 
 const ENV = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process!.env!;
@@ -40,6 +41,8 @@ type Data = {
 
 beforeEach(() => {
   resetRateLimits();
+  resetProductStatusCache();
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("ok", { status: 200 })));
   ENV.USAM_ADMIN_TOKEN = TOKEN;
   ENV.USAM_AUDIT_HMAC_KEY = "k".repeat(40);
   delete ENV.USAM_LEAD_NOTIFY_WEBHOOK;
@@ -51,17 +54,19 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("admin system health (O19-L15)", () => {
-  it("reports the status endpoint's honest state and real outbox counts, never cached", async () => {
+  it("reports the live product checks and real outbox counts, never cached", async () => {
     const r = await get();
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe("no-store");
     const data = ((await r.json()) as { data: Data }).data;
-    expect(data.status.overall).toBe("not_monitored");
-    expect(data.status.monitoringEnabled).toBe(false);
-    expect(data.status.components.every((c) => c.state === "not_monitored")).toBe(true);
+    expect(data.status.overall).toBe("operational");
+    expect(data.status.monitoringEnabled).toBe(true);
+    expect(data.status.components).toHaveLength(6);
+    expect(data.status.components.every((c) => c.state === "operational")).toBe(true);
     expect(data.database).toBe(true);
     expect(data.outbox).toEqual({ pending: 1, delivering: 0, delivered: 1, failed: 2, dead_letter: 0 });
     expect(data.channelState).toBe("none");
@@ -113,9 +118,10 @@ describe("admin system health (O19-L15)", () => {
     for (const locale of ["en", "ar"] as const) {
       const c = adminCopy[locale];
       expect(Object.keys(c.outbox.statuses)).toEqual([...OUTBOX_STATUSES]);
-      expect(c.health.states.not_monitored).toBeTruthy();
+      expect(c.health.states.operational).toBeTruthy();
+      expect(c.health.states.trouble).toBeTruthy();
       expect(Object.keys(c.health.channels).sort()).toEqual(["invalid_webhook", "none", "webhook"]);
     }
-    for (const v of [adminCopy.ar.health.heading, adminCopy.ar.health.tab, adminCopy.ar.health.states.not_monitored]) expect(v).toMatch(/[\u0600-\u06ff]/);
+    for (const v of [adminCopy.ar.health.heading, adminCopy.ar.health.tab, adminCopy.ar.health.states.operational, adminCopy.ar.health.states.trouble]) expect(v).toMatch(/[\u0600-\u06ff]/);
   });
 });

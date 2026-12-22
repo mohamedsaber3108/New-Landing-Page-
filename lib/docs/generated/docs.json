@@ -1,5 +1,5 @@
 {
- "hash": "3b705a2869bafbbd",
+ "hash": "3cea92fb054d4d9e",
  "langs": {
   "en": {
    "sections": [
@@ -530,7 +530,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# USAM Communities overview\n\nFour rooms and one professional identity that travels across all of them.\n\n## What it is\n\nUSAM Communities brings peers, employers and clients into the same place instead of scattering them across separate networks. You build one professional identity once, and it goes with you into whichever room your stage calls for.\n\nOpen it at [communities.usamif.com](https://communities.usamif.com/).\n\n## Nothing is rebuilt\n\nWhat you have finished, in learning or in work, stays visible in every room you enter. You never start from zero in a new room.\n\n## In this section\n\n- [The four rooms](/docs/communities/four-rooms): StudentZone, LaunchPad, FreelanceSpace and HR Connect.\n- [Your professional identity](/docs/communities/professional-identity): One record, built once, carried everywhere.\n",
+     "markdown": "# USAM Communities overview\n\nFour rooms and one professional identity that travels across all of them.\n\n## What it is\n\nUSAM Communities brings peers, employers and clients into the same place instead of scattering them across separate networks. You build one professional identity once, and it goes with you into whichever room your stage calls for.\n\nOpen it at [communities.usamif.com](https://communities.usamif.com/).\n\n## Nothing is rebuilt\n\nWhat you have finished, in learning or in work, stays visible in every room you enter. Your record goes with you into every new room.\n\n## In this section\n\n- [The four rooms](/docs/communities/four-rooms): StudentZone, LaunchPad, FreelanceSpace and HR Connect.\n- [Your professional identity](/docs/communities/professional-identity): One record, built once, carried everywhere.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/communities/communities-overview.mdx",
      "toc": [
       {
@@ -607,7 +607,7 @@
        "c": [
         {
          "t": "text",
-         "v": "What you have finished, in learning or in work, stays visible in every room you enter. You never start from zero in a new room."
+         "v": "What you have finished, in learning or in work, stays visible in every room you enter. Your record goes with you into every new room."
         }
        ]
       },
@@ -889,7 +889,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# USAM Education overview\n\nGamified, AI-coached learning built for real careers.\n\n## What it is\n\nUSAM Education teaches practical, industry-relevant skills. A course is a deck of interactive cards, followed by simulations, practice and a certificate. It is not a library of recorded lectures, and a first completed step can take as little as 15 minutes.\n\nOpen it at [edu.usamif.com](https://edu.usamif.com).\n\n## Skill tracks\n\nProgramming, Web Development, Design, Marketing and Data Science.\n\n## What you get\n\n- Interactive lessons, live coding sessions, hands-on projects and downloadable resources.\n- Real-time chat with instructors, so help comes when you are stuck.\n- Mentorship built into the path.\n- A career-ready certificate at the end of every path.\n- Masar, the AI guide that personalises your lessons and tracks your progress.\n\n## In this section\n\n- [How courses work](/docs/education/courses): Cards, card types and what each one asks of you.\n- [Bundles and learning paths](/docs/education/bundles-and-paths): Several courses in order, ending with a certificate.\n- [Simulations and practice](/docs/education/simulations-and-practice): Rehearse the real task before you do it for real.\n- [AI coach](/docs/education/ai-coach): Ask Masar at the exact card where you stopped.\n- [Accessibility](/docs/education/accessibility): Screen readers, audio descriptions and Braille.\n",
+     "markdown": "# USAM Education overview\n\nGamified, AI-coached learning built for real careers.\n\n## What it is\n\nUSAM Education teaches practical, industry-relevant skills. A course is a deck of interactive cards, followed by simulations, practice and a certificate. A first completed step can take as little as 15 minutes.\n\nOpen it at [edu.usamif.com](https://edu.usamif.com).\n\n## Skill tracks\n\nProgramming, Web Development, Design, Marketing and Data Science.\n\n## What you get\n\n- Interactive lessons, live coding sessions, hands-on projects and downloadable resources.\n- Real-time chat with instructors, so help comes when you are stuck.\n- Mentorship built into the path.\n- A career-ready certificate at the end of every path.\n- Masar, the AI guide that personalises your lessons and tracks your progress.\n\n## In this section\n\n- [How courses work](/docs/education/courses): Cards, card types and what each one asks of you.\n- [Bundles and learning paths](/docs/education/bundles-and-paths): Several courses in order, ending with a certificate.\n- [Simulations and practice](/docs/education/simulations-and-practice): Rehearse the real task before you do it for real.\n- [AI coach](/docs/education/ai-coach): Ask Masar at the exact card where you stopped.\n- [Accessibility](/docs/education/accessibility): Screen readers, audio descriptions and Braille.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/education-overview.mdx",
      "toc": [
       {
@@ -929,7 +929,7 @@
        "c": [
         {
          "t": "text",
-         "v": "USAM Education teaches practical, industry-relevant skills. A course is a deck of interactive cards, followed by simulations, practice and a certificate. It is not a library of recorded lectures, and a first completed step can take as little as 15 minutes."
+         "v": "USAM Education teaches practical, industry-relevant skills. A course is a deck of interactive cards, followed by simulations, practice and a certificate. A first completed step can take as little as 15 minutes."
         }
        ]
       },
@@ -1698,7 +1698,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Status\n\nEach USAM product maintains its own service and application experience.\n\n## Summary\n\n### Check your destination\n\nOpen a platform below to check access. This page does not have live service monitoring and does not assert an operational status.\n\n### Having trouble?\n\nRecord the time, affected page, and error message, then contact the destination's support channel.\n\n## Full page\n\nRead [Product availability](/status).\n",
+     "markdown": "# Status\n\nEach USAM product maintains its own service and application experience.\n\n## Summary\n\n### Check your destination\n\nEach product shows whether it is operational right now. Open a platform to check access.\n\n### Having trouble?\n\nRecord the time, affected page, and error message, then contact the destination's support channel.\n\n## Full page\n\nRead [Product availability](/status).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/help/status.mdx",
      "toc": [
       {
@@ -1748,7 +1748,7 @@
        "c": [
         {
          "t": "text",
-         "v": "Open a platform below to check access. This page does not have live service monitoring and does not assert an operational status."
+         "v": "Each product shows whether it is operational right now. Open a platform to check access."
         }
        ]
       },
@@ -1815,7 +1815,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# USAM Kids overview\n\nA guided world for children aged 7 to 15, where every mission ends with something made.\n\n## What it is\n\nUSAM Kids is a guided world for children and teenagers aged 7 to 15. The child does not memorise the answer: they find it and make something with it, such as a game or a shop. It builds thinking skills by building things. It is not exam preparation.\n\nOpen it at [kids.usamif.com](https://kids.usamif.com).\n\n## How a week works\n\nThe loop is **ask, discover, make, share**. Every mission ends with something made, and each week brings three new skills.\n\n## Safety first\n\nA verified parent account comes before any child profile, and there is no open public sharing.\n\n## In this section\n\n- [The five worlds](/docs/kids-and-families/five-worlds): English, Coding, AI, Creativity and Thinking.\n- [Parent account and controls](/docs/kids-and-families/parent-controls): Set up your child's profile safely.\n- [Progress reports](/docs/kids-and-families/progress-reports): What the monthly report tells you.\n",
+     "markdown": "# USAM Kids overview\n\nA guided world for children aged 7 to 15, where every mission ends with something made.\n\n## What it is\n\nUSAM Kids is a guided world for children and teenagers aged 7 to 15. The child finds the answer and makes something with it, such as a game or a shop. It builds thinking skills by building things.\n\nOpen it at [kids.usamif.com](https://kids.usamif.com).\n\n## How a week works\n\nThe loop is **ask, discover, make, share**. Every mission ends with something made, and each week brings three new skills.\n\n## Safety first\n\nA verified parent account comes before any child profile, and there is no open public sharing.\n\n## In this section\n\n- [The five worlds](/docs/kids-and-families/five-worlds): English, Coding, AI, Creativity and Thinking.\n- [Parent account and controls](/docs/kids-and-families/parent-controls): Set up your child's profile safely.\n- [Progress reports](/docs/kids-and-families/progress-reports): What the monthly report tells you.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/kids-and-families/kids-overview.mdx",
      "toc": [
       {
@@ -1855,7 +1855,7 @@
        "c": [
         {
          "t": "text",
-         "v": "USAM Kids is a guided world for children and teenagers aged 7 to 15. The child does not memorise the answer: they find it and make something with it, such as a game or a shop. It builds thinking skills by building things. It is not exam preparation."
+         "v": "USAM Kids is a guided world for children and teenagers aged 7 to 15. The child finds the answer and makes something with it, such as a game or a shop. It builds thinking skills by building things."
         }
        ]
       },
@@ -3441,7 +3441,7 @@
      "order": 2,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# How USAM works\n\nOne account, one profile and one record, from a first lesson to paid work.\n\n## The journey\n\nUSAM is designed so that what you finish in one product counts in the next. Nothing is entered twice, and nothing is lost between stages.\n\n1. **Learn**\n   Build a skill in [USAM Education](/docs/education/education-overview). Masar personalises the path and keeps you on the fastest realistic route.\n\n2. **Choose a path**\n   Look for a job in [USAM Career](/docs/career/career-overview) with Rasheed, or find freelance projects in [USAM Freelancing](/docs/freelancing/freelancing-overview) with Daleel.\n\n3. **Continue**\n   Join [USAM Communities](/docs/communities/communities-overview), where peers, employers and clients meet and your record goes with you.\n\n## Products beside the path\n\n- **USAM Languages** runs alongside every stage, because the interview, the call and the client meeting happen in the language the work needs.\n- **USAM Kids** is a separate, age-appropriate track for children aged 7 to 15 under a parent account.\n\n## The AI guides\n\nFour specialist guides, one for each core product, instead of one general assistant. Read [AI guides overview](/docs/ai-guides/ai-guides-overview).\n",
+     "markdown": "# How USAM works\n\nOne account, one profile and one record, from a first lesson to paid work.\n\n## The journey\n\nUSAM is designed so that what you finish in one product counts in the next. What you enter once stays with you between stages.\n\n1. **Learn**\n   Build a skill in [USAM Education](/docs/education/education-overview). Masar personalises the path and keeps you on the fastest realistic route.\n\n2. **Choose a path**\n   Look for a job in [USAM Career](/docs/career/career-overview) with Rasheed, or find freelance projects in [USAM Freelancing](/docs/freelancing/freelancing-overview) with Daleel.\n\n3. **Continue**\n   Join [USAM Communities](/docs/communities/communities-overview), where peers, employers and clients meet and your record goes with you.\n\n## Products beside the path\n\n- **USAM Languages** runs alongside every stage, because the interview, the call and the client meeting happen in the language the work needs.\n- **USAM Kids** is a separate, age-appropriate track for children aged 7 to 15 under a parent account.\n\n## The AI guides\n\nFour specialist guides, one for each core product, instead of one general assistant. Read [AI guides overview](/docs/ai-guides/ai-guides-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/how-usam-works.mdx",
      "toc": [
       {
@@ -3476,7 +3476,7 @@
        "c": [
         {
          "t": "text",
-         "v": "USAM is designed so that what you finish in one product counts in the next. Nothing is entered twice, and nothing is lost between stages."
+         "v": "USAM is designed so that what you finish in one product counts in the next. What you enter once stays with you between stages."
         }
        ]
       },
@@ -3940,7 +3940,7 @@
      "order": 2,
      "parent": "languages/languages-overview",
      "updated": "2026-12-15",
-     "markdown": "# Situations and speaking\n\nWhy USAM Languages trains situations first and gets you speaking in week one.\n\n## Situations, not chapters\n\nMost people can read a language long before they can use it at work. USAM Languages closes that gap by training the situations themselves. For example, mastering a set of common English work situations helps you stop translating in your head.\n\n## Speaking from week one\n\nYou speak in the first week. Talking comes before finishing the grammar, because confidence is built by using the language, not by waiting until it is perfect.\n\n## Your starting level\n\nThe path starts where you are, not where a syllabus begins, so you do not repeat what you already know.\n",
+     "markdown": "# Situations and speaking\n\nWhy USAM Languages trains situations first and gets you speaking in week one.\n\n## Situations, not chapters\n\nMost people can read a language long before they can use it at work. USAM Languages closes that gap by training the situations themselves. For example, mastering a set of common English work situations helps you stop translating in your head.\n\n## Speaking from week one\n\nYou speak in the first week. Talking comes before finishing the grammar, because confidence is built by using the language, not by waiting until it is perfect.\n\n## Your starting level\n\nThe path starts where you are, not where a syllabus begins, so you move on from what you already know.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/languages/situations-and-speaking.mdx",
      "toc": [
       {
@@ -4013,7 +4013,7 @@
        "c": [
         {
          "t": "text",
-         "v": "The path starts where you are, not where a syllabus begins, so you do not repeat what you already know."
+         "v": "The path starts where you are, not where a syllabus begins, so you move on from what you already know."
         }
        ]
       }
@@ -4364,7 +4364,7 @@
      "order": 3,
      "parent": "communities/communities-overview",
      "updated": "2026-12-15",
-     "markdown": "# Your professional identity\n\nOne identity, built once and carried into every room.\n\n## What it holds\n\nYour professional identity gathers what you have done across USAM: the skills and certificates from Education, your CV from Career, and the deliveries from Freelancing.\n\n## Why it matters\n\n- You do not fill in the same details again in each room.\n- Employers and clients see evidence, not only claims.\n- Your record grows as you move from one stage to the next.\n",
+     "markdown": "# Your professional identity\n\nOne identity, built once and carried into every room.\n\n## What it holds\n\nYour professional identity gathers what you have done across USAM: the skills and certificates from Education, your CV from Career, and the deliveries from Freelancing.\n\n## Why it matters\n\n- You fill in your details once, for every room.\n- Employers and clients see evidence, not only claims.\n- Your record grows as you move from one stage to the next.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/communities/professional-identity.mdx",
      "toc": [
       {
@@ -4414,7 +4414,7 @@
         [
          {
           "t": "text",
-          "v": "You do not fill in the same details again in each room."
+          "v": "You fill in your details once, for every room."
          }
         ],
         [
@@ -4587,7 +4587,7 @@
      "order": 3,
      "parent": "education/education-overview",
      "updated": "2026-12-15",
-     "markdown": "# Bundles and learning paths\n\nSeveral courses in a set order, with the time they take and a certificate at the end.\n\n## What a bundle is\n\nA bundle turns the catalogue into a path. It groups three to eight courses in the order you should take them, shows how many hours they take, and ends with a certificate.\n\n## Why use one\n\n- You do not have to decide what comes next.\n- Each course builds on the one before it.\n- The certificate at the end covers the whole path, not a single course.\n\n## Choosing a path\n\nStart from the skill track you want, such as Programming, Design or Marketing, then pick the bundle that matches your level. Masar can suggest the next course when you finish one.\n",
+     "markdown": "# Bundles and learning paths\n\nSeveral courses in a set order, with the time they take and a certificate at the end.\n\n## What a bundle is\n\nA bundle turns the catalogue into a path. It groups three to eight courses in the order you should take them, shows how many hours they take, and ends with a certificate.\n\n## Why use one\n\n- The courses come in the order you should take them.\n- Each course builds on the one before it.\n- The certificate at the end covers the whole path, not a single course.\n\n## Choosing a path\n\nStart from the skill track you want, such as Programming, Design or Marketing, then pick the bundle that matches your level. Masar can suggest the next course when you finish one.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/education/bundles-and-paths.mdx",
      "toc": [
       {
@@ -4642,7 +4642,7 @@
         [
          {
           "t": "text",
-          "v": "You do not have to decide what comes next."
+          "v": "The courses come in the order you should take them."
          }
         ],
         [
@@ -4811,7 +4811,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# Create an account\n\nWhere to sign up, and how one profile is meant to follow you across products.\n\n## Where to sign up\n\nYou create your account on the product you want to use. This website does not hold accounts.\n\n- **USAM Education:** [edu.usamif.com](https://edu.usamif.com)\n- **USAM Career:** [jobs.usamif.com](https://jobs.usamif.com)\n- **USAM Freelancing:** [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com)\n- **USAM Kids:** [kids.usamif.com](https://kids.usamif.com)\n- **USAM Languages:** [languages.usamif.com](https://languages.usamif.com/)\n- **USAM Communities:** [communities.usamif.com](https://communities.usamif.com/)\n\n## One profile\n\nUSAM is built around one account, one profile and one record. What you complete, such as a course, a certificate or a delivered project, is meant to stay visible as you move between products.\n\n## Children\n\nA child does not sign up alone. On USAM Kids, a verified parent account comes first, and the parent then creates the child's profile. See [Parent account and controls](/docs/kids-and-families/parent-controls).\n\n**Note:**\n> Always type the address yourself or use the links on usamif.com. USAM's sites all end in usamif.com.\n>\n",
+     "markdown": "# Create an account\n\nWhere to sign up, and how one profile is meant to follow you across products.\n\n## Where to sign up\n\nYou create your account on the product you want to use. Your account lives on the product site.\n\n- **USAM Education:** [edu.usamif.com](https://edu.usamif.com)\n- **USAM Career:** [jobs.usamif.com](https://jobs.usamif.com)\n- **USAM Freelancing:** [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com)\n- **USAM Kids:** [kids.usamif.com](https://kids.usamif.com)\n- **USAM Languages:** [languages.usamif.com](https://languages.usamif.com/)\n- **USAM Communities:** [communities.usamif.com](https://communities.usamif.com/)\n\n## One profile\n\nUSAM is built around one account, one profile and one record. What you complete, such as a course, a certificate or a delivered project, is meant to stay visible as you move between products.\n\n## Children\n\nOn USAM Kids, a verified parent account comes first, and the parent then creates the child's profile. See [Parent account and controls](/docs/kids-and-families/parent-controls).\n\n**Note:**\n> Always type the address yourself or use the links on usamif.com. USAM's sites all end in usamif.com.\n>\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/create-an-account.mdx",
      "toc": [
       {
@@ -4846,7 +4846,7 @@
        "c": [
         {
          "t": "text",
-         "v": "You create your account on the product you want to use. This website does not hold accounts."
+         "v": "You create your account on the product you want to use. Your account lives on the product site."
         }
        ]
       },
@@ -5039,7 +5039,7 @@
        "c": [
         {
          "t": "text",
-         "v": "A child does not sign up alone. On USAM Kids, a verified parent account comes first, and the parent then creates the child's profile. See "
+         "v": "On USAM Kids, a verified parent account comes first, and the parent then creates the child's profile. See "
         },
         {
          "t": "link",
@@ -5083,7 +5083,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# Guide\n\nThe guide is an ecosystem router. It helps you decide where to begin; product-specific guides support the next step.\n\n## How the guide works\n\n### Describe your situation\n\nChoose a starting point or type what you want to achieve. The guide matches your goal to one of the four products.\n\n### Continue with a specialist\n\nOpen the relevant platform to explore its specialist guidance and available tools. Your message is not automatically transferred from this guide.\n\n## Open it\n\n[Open the USAM guide](/guide).\n",
+     "markdown": "# Guide\n\nThe guide is an ecosystem router. It helps you decide where to begin; product-specific guides support the next step.\n\n## How the guide works\n\n### Describe your situation\n\nChoose a starting point or type what you want to achieve. The guide matches your goal to one of the four products.\n\n### Continue with a specialist\n\nOpen the relevant platform to explore its specialist guidance and available tools. Your message stays in this guide.\n\n## Open it\n\n[Open the USAM guide](/guide).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/help/guide.mdx",
      "toc": [
       {
@@ -5152,7 +5152,7 @@
        "c": [
         {
          "t": "text",
-         "v": "Open the relevant platform to explore its specialist guidance and available tools. Your message is not automatically transferred from this guide."
+         "v": "Open the relevant platform to explore its specialist guidance and available tools. Your message stays in this guide."
         }
        ]
       },
@@ -7923,7 +7923,7 @@
      "order": 5,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# Languages and regions\n\nWhere USAM is available, and the languages it works in.\n\n## Languages\n\nThe USAM website and these docs are available in English and Arabic. Arabic pages read right to left. You can switch language from the header at any time.\n\nUSAM Languages is Arabic-first.\n\n## Regions\n\n- **Egypt.** Individuals, businesses and government and institutional programmes.\n- **Saudi Arabia.** Enterprise and institutional partnerships.\n- **Nigeria.** Individual users.\n\nJob listings on USAM Career cover Egypt, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.\n\n## Global version\n\nOutside these markets, the products are available in a global version priced in US dollars, for individuals and for businesses.\n",
+     "markdown": "# Languages and regions\n\nWhere USAM is available, and the languages it works in.\n\n## Languages\n\nThe USAM website and these docs are available in English and Arabic. Arabic pages read right to left. You can switch language from the header at any time.\n\nUSAM Languages is Arabic-first.\n\n## Regions\n\n- **Egypt.** Individuals, businesses and government and institutional programmes.\n- **Saudi Arabia.** Enterprise and institutional partnerships.\n- **Nigeria.** Individual users.\n\nJob listings on USAM Career cover Egypt, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.\n\n## Worldwide\n\nOutside these markets, the products are available worldwide, for individuals and for businesses.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/getting-started/languages-and-regions.mdx",
      "toc": [
       {
@@ -7937,8 +7937,8 @@
        "level": 2
       },
       {
-       "id": "global-version",
-       "text": "Global version",
+       "id": "worldwide",
+       "text": "Worldwide",
        "level": 2
       }
      ],
@@ -8042,11 +8042,11 @@
       },
       {
        "t": "h2",
-       "id": "global-version",
+       "id": "worldwide",
        "c": [
         {
          "t": "text",
-         "v": "Global version"
+         "v": "Worldwide"
         }
        ]
       },
@@ -8055,7 +8055,7 @@
        "c": [
         {
          "t": "text",
-         "v": "Outside these markets, the products are available in a global version priced in US dollars, for individuals and for businesses."
+         "v": "Outside these markets, the products are available worldwide, for individuals and for businesses."
         }
        ]
       }
@@ -9106,7 +9106,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# نظرة عامة على يوزام للمجتمعات\n\nأربع غرف وهوية مهنية واحدة تنتقل معك بينها.\n\n## ما هو\n\nيجمع يوزام للمجتمعات الزملاء وأصحاب العمل والعملاء في مكان واحد بدل شبكات متفرقة. تبني هويتك المهنية مرة واحدة، وتنتقل معك إلى أي غرفة تتطلبها مرحلتك.\n\nافتحه من [communities.usamif.com](https://communities.usamif.com/).\n\n## لا شيء يُعاد بناؤه\n\nما أنجزته، في التعلّم أو العمل، يبقى ظاهرًا في كل غرفة تدخلها. لا تبدأ من الصفر في غرفة جديدة.\n\n## في هذا القسم\n\n- [الغرف الأربع](/docs/communities/four-rooms): StudentZone وLaunchPad وFreelanceSpace وHR Connect.\n- [هويتك المهنية](/docs/communities/professional-identity): سجل واحد، يُبنى مرة ويرافقك في كل مكان.\n",
+     "markdown": "# نظرة عامة على يوزام للمجتمعات\n\nأربع غرف وهوية مهنية واحدة تنتقل معك بينها.\n\n## ما هو\n\nيجمع يوزام للمجتمعات الزملاء وأصحاب العمل والعملاء في مكان واحد بدل شبكات متفرقة. تبني هويتك المهنية مرة واحدة، وتنتقل معك إلى أي غرفة تتطلبها مرحلتك.\n\nافتحه من [communities.usamif.com](https://communities.usamif.com/).\n\n## لا شيء يُعاد بناؤه\n\nما أنجزته، في التعلّم أو العمل، يبقى ظاهرًا في كل غرفة تدخلها. يرافقك سجلك إلى كل غرفة جديدة.\n\n## في هذا القسم\n\n- [الغرف الأربع](/docs/communities/four-rooms): StudentZone وLaunchPad وFreelanceSpace وHR Connect.\n- [هويتك المهنية](/docs/communities/professional-identity): سجل واحد، يُبنى مرة ويرافقك في كل مكان.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/communities/communities-overview.mdx",
      "toc": [
       {
@@ -9183,7 +9183,7 @@
        "c": [
         {
          "t": "text",
-         "v": "ما أنجزته، في التعلّم أو العمل، يبقى ظاهرًا في كل غرفة تدخلها. لا تبدأ من الصفر في غرفة جديدة."
+         "v": "ما أنجزته، في التعلّم أو العمل، يبقى ظاهرًا في كل غرفة تدخلها. يرافقك سجلك إلى كل غرفة جديدة."
         }
        ]
       },
@@ -9465,7 +9465,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# نظرة عامة على يوزام للتعليم\n\nتعلّم تفاعلي بإرشاد الذكاء الاصطناعي، مبني من أجل وظائف حقيقية.\n\n## ما هو\n\nيعلّم يوزام للتعليم مهارات عملية مرتبطة بسوق العمل. الدورة مجموعة من البطاقات التفاعلية، تليها المحاكاة والتطبيق ثم الشهادة. ليست مكتبة محاضرات مسجّلة، وقد تنجز أول خطوة في 15 دقيقة فقط.\n\nافتحه من [edu.usamif.com](https://edu.usamif.com).\n\n## مسارات المهارات\n\nالبرمجة، وتطوير الويب، والتصميم، والتسويق، وعلوم البيانات.\n\n## ماذا تحصل\n\n- دروس تفاعلية، وجلسات برمجة مباشرة، ومشروعات عملية، وموارد قابلة للتحميل.\n- محادثة فورية مع المدرّبين، فتصلك المساعدة وقت ما تحتاجها.\n- إرشاد مهني مدمج في المسار.\n- شهادة جاهزة لسوق العمل في نهاية كل مسار.\n- «مسار»، دليل الذكاء الاصطناعي الذي يخصّص دروسك ويتابع تقدّمك.\n\n## في هذا القسم\n\n- [كيف تعمل الدورات](/docs/education/courses): البطاقات وأنواعها وما تطلبه كل واحدة منك.\n- [الحزم ومسارات التعلّم](/docs/education/bundles-and-paths): عدة دورات بترتيب واضح تنتهي بشهادة.\n- [المحاكاة والتطبيق](/docs/education/simulations-and-practice): تدرّب على المهمة الحقيقية قبل أن تؤديها فعلًا.\n- [المدرّب الذكي](/docs/education/ai-coach): اسأل «مسار» من البطاقة التي توقفت عندها.\n- [إتاحة الوصول](/docs/education/accessibility): قارئات الشاشة والوصف الصوتي وطريقة برايل.\n",
+     "markdown": "# نظرة عامة على يوزام للتعليم\n\nتعلّم تفاعلي بإرشاد الذكاء الاصطناعي، مبني من أجل وظائف حقيقية.\n\n## ما هو\n\nيعلّم يوزام للتعليم مهارات عملية مرتبطة بسوق العمل. الدورة مجموعة من البطاقات التفاعلية، تليها المحاكاة والتطبيق ثم الشهادة. وقد تنجز أول خطوة في 15 دقيقة فقط.\n\nافتحه من [edu.usamif.com](https://edu.usamif.com).\n\n## مسارات المهارات\n\nالبرمجة، وتطوير الويب، والتصميم، والتسويق، وعلوم البيانات.\n\n## ماذا تحصل\n\n- دروس تفاعلية، وجلسات برمجة مباشرة، ومشروعات عملية، وموارد قابلة للتحميل.\n- محادثة فورية مع المدرّبين، فتصلك المساعدة وقت ما تحتاجها.\n- إرشاد مهني مدمج في المسار.\n- شهادة جاهزة لسوق العمل في نهاية كل مسار.\n- «مسار»، دليل الذكاء الاصطناعي الذي يخصّص دروسك ويتابع تقدّمك.\n\n## في هذا القسم\n\n- [كيف تعمل الدورات](/docs/education/courses): البطاقات وأنواعها وما تطلبه كل واحدة منك.\n- [الحزم ومسارات التعلّم](/docs/education/bundles-and-paths): عدة دورات بترتيب واضح تنتهي بشهادة.\n- [المحاكاة والتطبيق](/docs/education/simulations-and-practice): تدرّب على المهمة الحقيقية قبل أن تؤديها فعلًا.\n- [المدرّب الذكي](/docs/education/ai-coach): اسأل «مسار» من البطاقة التي توقفت عندها.\n- [إتاحة الوصول](/docs/education/accessibility): قارئات الشاشة والوصف الصوتي وطريقة برايل.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/education-overview.mdx",
      "toc": [
       {
@@ -9505,7 +9505,7 @@
        "c": [
         {
          "t": "text",
-         "v": "يعلّم يوزام للتعليم مهارات عملية مرتبطة بسوق العمل. الدورة مجموعة من البطاقات التفاعلية، تليها المحاكاة والتطبيق ثم الشهادة. ليست مكتبة محاضرات مسجّلة، وقد تنجز أول خطوة في 15 دقيقة فقط."
+         "v": "يعلّم يوزام للتعليم مهارات عملية مرتبطة بسوق العمل. الدورة مجموعة من البطاقات التفاعلية، تليها المحاكاة والتطبيق ثم الشهادة. وقد تنجز أول خطوة في 15 دقيقة فقط."
         }
        ]
       },
@@ -10274,7 +10274,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# حالة الخدمات\n\nيحافظ كل منتج من منتجات يوزام على تجربته وحالته الخاصة.\n\n## ملخص\n\n### تحقّق من وجهتك\n\nافتح إحدى المنصات للتحقق من الوصول. هذه الصفحة لا تتصل بمراقبة مباشرة للخدمات ولا تؤكد حالتها التشغيلية.\n\n### تواجه مشكلة؟\n\nسجّل الوقت والصفحة المتأثرة ورسالة الخطأ، ثم تواصل مع قناة دعم المنصة.\n\n## الصفحة الكاملة\n\nاقرأ [توافر المنتجات](/status).\n",
+     "markdown": "# حالة الخدمات\n\nيحافظ كل منتج من منتجات يوزام على تجربته وحالته الخاصة.\n\n## ملخص\n\n### تحقّق من وجهتك\n\nيعرض كل منتج إن كان يعمل الآن. افتح إحدى المنصات للتحقق من الوصول.\n\n### تواجه مشكلة؟\n\nسجّل الوقت والصفحة المتأثرة ورسالة الخطأ، ثم تواصل مع قناة دعم المنصة.\n\n## الصفحة الكاملة\n\nاقرأ [توافر المنتجات](/status).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/help/status.mdx",
      "toc": [
       {
@@ -10324,7 +10324,7 @@
        "c": [
         {
          "t": "text",
-         "v": "افتح إحدى المنصات للتحقق من الوصول. هذه الصفحة لا تتصل بمراقبة مباشرة للخدمات ولا تؤكد حالتها التشغيلية."
+         "v": "يعرض كل منتج إن كان يعمل الآن. افتح إحدى المنصات للتحقق من الوصول."
         }
        ]
       },
@@ -10391,7 +10391,7 @@
      "order": 1,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# نظرة عامة على يوزام للأطفال\n\nعالم موجَّه للأطفال من 7 إلى 15 عامًا، كل مهمة فيه تنتهي بشيء يصنعه الطفل.\n\n## ما هو\n\nيوزام للأطفال عالم موجَّه للأطفال والمراهقين من 7 إلى 15 عامًا. الطفل لا يحفظ الإجابة: يكتشفها ويصنع بها شيئًا، مثل لعبة أو متجر. يبني مهارات التفكير عن طريق صنع الأشياء، وليس تحضيرًا للامتحانات.\n\nافتحه من [kids.usamif.com](https://kids.usamif.com).\n\n## كيف يسير الأسبوع\n\nالدورة هي **اسأل، اكتشف، اصنع، شارك**. كل مهمة تنتهي بشيء مصنوع، وكل أسبوع يضيف ثلاث مهارات جديدة.\n\n## الأمان أولًا\n\nيأتي حساب ولي الأمر الموثّق قبل أي ملف للطفل، ولا توجد مشاركة عامة مفتوحة.\n\n## في هذا القسم\n\n- [العوالم الخمسة](/docs/kids-and-families/five-worlds): الإنجليزية والبرمجة والذكاء الاصطناعي والإبداع والتفكير.\n- [حساب ولي الأمر والتحكم](/docs/kids-and-families/parent-controls): أنشئ ملف طفلك بأمان.\n- [تقارير التقدّم](/docs/kids-and-families/progress-reports): ماذا يخبرك التقرير الشهري.\n",
+     "markdown": "# نظرة عامة على يوزام للأطفال\n\nعالم موجَّه للأطفال من 7 إلى 15 عامًا، كل مهمة فيه تنتهي بشيء يصنعه الطفل.\n\n## ما هو\n\nيوزام للأطفال عالم موجَّه للأطفال والمراهقين من 7 إلى 15 عامًا. الطفل يكتشف الإجابة ويصنع بها شيئًا، مثل لعبة أو متجر. يبني مهارات التفكير عن طريق صنع الأشياء.\n\nافتحه من [kids.usamif.com](https://kids.usamif.com).\n\n## كيف يسير الأسبوع\n\nالدورة هي **اسأل، اكتشف، اصنع، شارك**. كل مهمة تنتهي بشيء مصنوع، وكل أسبوع يضيف ثلاث مهارات جديدة.\n\n## الأمان أولًا\n\nيأتي حساب ولي الأمر الموثّق قبل أي ملف للطفل، ولا توجد مشاركة عامة مفتوحة.\n\n## في هذا القسم\n\n- [العوالم الخمسة](/docs/kids-and-families/five-worlds): الإنجليزية والبرمجة والذكاء الاصطناعي والإبداع والتفكير.\n- [حساب ولي الأمر والتحكم](/docs/kids-and-families/parent-controls): أنشئ ملف طفلك بأمان.\n- [تقارير التقدّم](/docs/kids-and-families/progress-reports): ماذا يخبرك التقرير الشهري.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/kids-and-families/kids-overview.mdx",
      "toc": [
       {
@@ -10431,7 +10431,7 @@
        "c": [
         {
          "t": "text",
-         "v": "يوزام للأطفال عالم موجَّه للأطفال والمراهقين من 7 إلى 15 عامًا. الطفل لا يحفظ الإجابة: يكتشفها ويصنع بها شيئًا، مثل لعبة أو متجر. يبني مهارات التفكير عن طريق صنع الأشياء، وليس تحضيرًا للامتحانات."
+         "v": "يوزام للأطفال عالم موجَّه للأطفال والمراهقين من 7 إلى 15 عامًا. الطفل يكتشف الإجابة ويصنع بها شيئًا، مثل لعبة أو متجر. يبني مهارات التفكير عن طريق صنع الأشياء."
         }
        ]
       },
@@ -12017,7 +12017,7 @@
      "order": 2,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# كيف تعمل يوزام\n\nحساب واحد وملف واحد وسجل واحد، من أول درس إلى العمل المدفوع.\n\n## الرحلة\n\nصُممت يوزام بحيث يُحتسب ما تنجزه في منتج داخل المنتج التالي. لا تُدخل شيئًا مرتين، ولا يضيع شيء بين المراحل.\n\n1. **تعلّم**\n   ابنِ مهارة في [يوزام للتعليم](/docs/education/education-overview). يخصّص الدليل «مسار» التعلّم لك ويبقيك على أسرع طريق واقعي.\n\n2. **اختر طريقك**\n   ابحث عن وظيفة في [يوزام للمسار المهني](/docs/career/career-overview) مع رشيد، أو عن مشروعات حرة في [يوزام للعمل الحر](/docs/freelancing/freelancing-overview) مع دليل.\n\n3. **استمر**\n   انضم إلى [يوزام للمجتمعات](/docs/communities/communities-overview)، حيث يلتقي الزملاء وأصحاب العمل والعملاء، ويرافقك سجلك.\n\n## منتجات بجانب الطريق\n\n- **يوزام للغات** يعمل بجانب كل مرحلة، لأن المقابلة والمكالمة واجتماع العميل تحدث باللغة التي يحتاجها العمل.\n- **يوزام للأطفال** مسار مستقل ومناسب للعمر للأطفال من 7 إلى 15 عامًا، تحت حساب ولي الأمر.\n\n## أدلة الذكاء الاصطناعي\n\nأربعة أدلة متخصصة، واحد لكل منتج أساسي، بدل مساعد عام واحد. اقرأ [نظرة عامة على الأدلة](/docs/ai-guides/ai-guides-overview).\n",
+     "markdown": "# كيف تعمل يوزام\n\nحساب واحد وملف واحد وسجل واحد، من أول درس إلى العمل المدفوع.\n\n## الرحلة\n\nصُممت يوزام بحيث يُحتسب ما تنجزه في منتج داخل المنتج التالي. ما تُدخله مرة واحدة يبقى معك بين المراحل.\n\n1. **تعلّم**\n   ابنِ مهارة في [يوزام للتعليم](/docs/education/education-overview). يخصّص الدليل «مسار» التعلّم لك ويبقيك على أسرع طريق واقعي.\n\n2. **اختر طريقك**\n   ابحث عن وظيفة في [يوزام للمسار المهني](/docs/career/career-overview) مع رشيد، أو عن مشروعات حرة في [يوزام للعمل الحر](/docs/freelancing/freelancing-overview) مع دليل.\n\n3. **استمر**\n   انضم إلى [يوزام للمجتمعات](/docs/communities/communities-overview)، حيث يلتقي الزملاء وأصحاب العمل والعملاء، ويرافقك سجلك.\n\n## منتجات بجانب الطريق\n\n- **يوزام للغات** يعمل بجانب كل مرحلة، لأن المقابلة والمكالمة واجتماع العميل تحدث باللغة التي يحتاجها العمل.\n- **يوزام للأطفال** مسار مستقل ومناسب للعمر للأطفال من 7 إلى 15 عامًا، تحت حساب ولي الأمر.\n\n## أدلة الذكاء الاصطناعي\n\nأربعة أدلة متخصصة، واحد لكل منتج أساسي، بدل مساعد عام واحد. اقرأ [نظرة عامة على الأدلة](/docs/ai-guides/ai-guides-overview).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/how-usam-works.mdx",
      "toc": [
       {
@@ -12052,7 +12052,7 @@
        "c": [
         {
          "t": "text",
-         "v": "صُممت يوزام بحيث يُحتسب ما تنجزه في منتج داخل المنتج التالي. لا تُدخل شيئًا مرتين، ولا يضيع شيء بين المراحل."
+         "v": "صُممت يوزام بحيث يُحتسب ما تنجزه في منتج داخل المنتج التالي. ما تُدخله مرة واحدة يبقى معك بين المراحل."
         }
        ]
       },
@@ -12516,7 +12516,7 @@
      "order": 2,
      "parent": "languages/languages-overview",
      "updated": "2026-12-15",
-     "markdown": "# المواقف والتحدث\n\nلماذا يدرّبك يوزام للغات على المواقف أولًا ويجعلك تتحدث من الأسبوع الأول.\n\n## مواقف لا فصول\n\nكثيرون يستطيعون قراءة لغة قبل أن يستخدموها في العمل بوقت طويل. يسد يوزام للغات هذه الفجوة بالتدريب على المواقف نفسها. فمثلًا، إتقان مجموعة من مواقف العمل الشائعة بالإنجليزية يساعدك على التوقف عن الترجمة في رأسك.\n\n## التحدث من الأسبوع الأول\n\nتتحدث في الأسبوع الأول. الكلام يأتي قبل إنهاء القواعد، لأن الثقة تُبنى باستخدام اللغة، لا بانتظار أن تصبح مثالية.\n\n## مستواك عند البداية\n\nيبدأ المسار من حيث أنت، لا من بداية منهج، فلا تكرر ما تعرفه بالفعل.\n",
+     "markdown": "# المواقف والتحدث\n\nلماذا يدرّبك يوزام للغات على المواقف أولًا ويجعلك تتحدث من الأسبوع الأول.\n\n## مواقف لا فصول\n\nكثيرون يستطيعون قراءة لغة قبل أن يستخدموها في العمل بوقت طويل. يسد يوزام للغات هذه الفجوة بالتدريب على المواقف نفسها. فمثلًا، إتقان مجموعة من مواقف العمل الشائعة بالإنجليزية يساعدك على التوقف عن الترجمة في رأسك.\n\n## التحدث من الأسبوع الأول\n\nتتحدث في الأسبوع الأول. الكلام يأتي قبل إنهاء القواعد، لأن الثقة تُبنى باستخدام اللغة، لا بانتظار أن تصبح مثالية.\n\n## مستواك عند البداية\n\nيبدأ المسار من حيث أنت، لا من بداية منهج، فتتقدم من حيث تعرف.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/languages/situations-and-speaking.mdx",
      "toc": [
       {
@@ -12589,7 +12589,7 @@
        "c": [
         {
          "t": "text",
-         "v": "يبدأ المسار من حيث أنت، لا من بداية منهج، فلا تكرر ما تعرفه بالفعل."
+         "v": "يبدأ المسار من حيث أنت، لا من بداية منهج، فتتقدم من حيث تعرف."
         }
        ]
       }
@@ -12940,7 +12940,7 @@
      "order": 3,
      "parent": "communities/communities-overview",
      "updated": "2026-12-15",
-     "markdown": "# هويتك المهنية\n\nهوية واحدة، تُبنى مرة واحدة وترافقك في كل غرفة.\n\n## ماذا تحمل\n\nتجمع هويتك المهنية ما أنجزته عبر يوزام: المهارات والشهادات من التعليم، وسيرتك الذاتية من المسار المهني، والتسليمات من العمل الحر.\n\n## لماذا تهم\n\n- لا تعيد إدخال البيانات نفسها في كل غرفة.\n- يرى أصحاب العمل والعملاء دليلًا، لا مجرد ادعاءات.\n- يكبر سجلك وأنت تنتقل من مرحلة إلى التالية.\n",
+     "markdown": "# هويتك المهنية\n\nهوية واحدة، تُبنى مرة واحدة وترافقك في كل غرفة.\n\n## ماذا تحمل\n\nتجمع هويتك المهنية ما أنجزته عبر يوزام: المهارات والشهادات من التعليم، وسيرتك الذاتية من المسار المهني، والتسليمات من العمل الحر.\n\n## لماذا تهم\n\n- تُدخل بياناتك مرة واحدة لكل الغرف.\n- يرى أصحاب العمل والعملاء دليلًا، لا مجرد ادعاءات.\n- يكبر سجلك وأنت تنتقل من مرحلة إلى التالية.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/communities/professional-identity.mdx",
      "toc": [
       {
@@ -12990,7 +12990,7 @@
         [
          {
           "t": "text",
-          "v": "لا تعيد إدخال البيانات نفسها في كل غرفة."
+          "v": "تُدخل بياناتك مرة واحدة لكل الغرف."
          }
         ],
         [
@@ -13163,7 +13163,7 @@
      "order": 3,
      "parent": "education/education-overview",
      "updated": "2026-12-15",
-     "markdown": "# الحزم ومسارات التعلّم\n\nعدة دورات بترتيب محدد، مع عدد ساعاتها وشهادة في النهاية.\n\n## ما هي الحزمة\n\nالحزمة تحوّل الكتالوج إلى مسار. تجمع من ثلاث إلى ثماني دورات بالترتيب الذي يجب أن تأخذها به، وتوضح عدد الساعات التي تحتاجها، وتنتهي بشهادة.\n\n## لماذا تستخدمها\n\n- لا تحتاج أن تقرر ما الخطوة التالية.\n- كل دورة تبني على التي قبلها.\n- الشهادة في النهاية تغطي المسار كله، لا دورة واحدة.\n\n## اختيار المسار\n\nابدأ من مسار المهارة الذي تريده، مثل البرمجة أو التصميم أو التسويق، ثم اختر الحزمة التي تناسب مستواك. ويمكن لـ«مسار» أن يقترح الدورة التالية عندما تنهي واحدة.\n",
+     "markdown": "# الحزم ومسارات التعلّم\n\nعدة دورات بترتيب محدد، مع عدد ساعاتها وشهادة في النهاية.\n\n## ما هي الحزمة\n\nالحزمة تحوّل الكتالوج إلى مسار. تجمع من ثلاث إلى ثماني دورات بالترتيب الذي يجب أن تأخذها به، وتوضح عدد الساعات التي تحتاجها، وتنتهي بشهادة.\n\n## لماذا تستخدمها\n\n- الدورات مرتبة بالترتيب الذي تأخذها به.\n- كل دورة تبني على التي قبلها.\n- الشهادة في النهاية تغطي المسار كله، لا دورة واحدة.\n\n## اختيار المسار\n\nابدأ من مسار المهارة الذي تريده، مثل البرمجة أو التصميم أو التسويق، ثم اختر الحزمة التي تناسب مستواك. ويمكن لـ«مسار» أن يقترح الدورة التالية عندما تنهي واحدة.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/education/bundles-and-paths.mdx",
      "toc": [
       {
@@ -13218,7 +13218,7 @@
         [
          {
           "t": "text",
-          "v": "لا تحتاج أن تقرر ما الخطوة التالية."
+          "v": "الدورات مرتبة بالترتيب الذي تأخذها به."
          }
         ],
         [
@@ -13391,7 +13391,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# إنشاء حساب\n\nأين تسجّل، وكيف يرافقك ملف واحد عبر المنتجات.\n\n## أين تسجّل\n\nتنشئ حسابك على المنتج الذي تريد استخدامه. هذا الموقع لا يحتفظ بحسابات.\n\n- **يوزام للتعليم:** [edu.usamif.com](https://edu.usamif.com)\n- **يوزام للمسار المهني:** [jobs.usamif.com](https://jobs.usamif.com)\n- **يوزام للعمل الحر:** [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com)\n- **يوزام للأطفال:** [kids.usamif.com](https://kids.usamif.com)\n- **يوزام للغات:** [languages.usamif.com](https://languages.usamif.com/)\n- **يوزام للمجتمعات:** [communities.usamif.com](https://communities.usamif.com/)\n\n## ملف واحد\n\nتقوم يوزام على حساب واحد وملف واحد وسجل واحد. ما تنجزه، مثل دورة أو شهادة أو مشروع سلّمته، يبقى ظاهرًا وأنت تنتقل بين المنتجات.\n\n## الأطفال\n\nلا يسجّل الطفل وحده. في يوزام للأطفال يأتي حساب ولي الأمر الموثّق أولًا، ثم ينشئ ولي الأمر ملف الطفل. راجع [حساب ولي الأمر والتحكم](/docs/kids-and-families/parent-controls).\n\n**Note:**\n> اكتب العنوان بنفسك أو استخدم الروابط الموجودة على usamif.com. كل مواقع يوزام تنتهي بـ usamif.com.\n>\n",
+     "markdown": "# إنشاء حساب\n\nأين تسجّل، وكيف يرافقك ملف واحد عبر المنتجات.\n\n## أين تسجّل\n\nتنشئ حسابك على المنتج الذي تريد استخدامه. حسابك يُنشأ ويُدار على موقع المنتج.\n\n- **يوزام للتعليم:** [edu.usamif.com](https://edu.usamif.com)\n- **يوزام للمسار المهني:** [jobs.usamif.com](https://jobs.usamif.com)\n- **يوزام للعمل الحر:** [freelancing-platform.usamif.com](https://freelancing-platform.usamif.com)\n- **يوزام للأطفال:** [kids.usamif.com](https://kids.usamif.com)\n- **يوزام للغات:** [languages.usamif.com](https://languages.usamif.com/)\n- **يوزام للمجتمعات:** [communities.usamif.com](https://communities.usamif.com/)\n\n## ملف واحد\n\nتقوم يوزام على حساب واحد وملف واحد وسجل واحد. ما تنجزه، مثل دورة أو شهادة أو مشروع سلّمته، يبقى ظاهرًا وأنت تنتقل بين المنتجات.\n\n## الأطفال\n\nفي يوزام للأطفال يأتي حساب ولي الأمر الموثّق أولًا، ثم ينشئ ولي الأمر ملف الطفل. راجع [حساب ولي الأمر والتحكم](/docs/kids-and-families/parent-controls).\n\n**Note:**\n> اكتب العنوان بنفسك أو استخدم الروابط الموجودة على usamif.com. كل مواقع يوزام تنتهي بـ usamif.com.\n>\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/create-an-account.mdx",
      "toc": [
       {
@@ -13426,7 +13426,7 @@
        "c": [
         {
          "t": "text",
-         "v": "تنشئ حسابك على المنتج الذي تريد استخدامه. هذا الموقع لا يحتفظ بحسابات."
+         "v": "تنشئ حسابك على المنتج الذي تريد استخدامه. حسابك يُنشأ ويُدار على موقع المنتج."
         }
        ]
       },
@@ -13619,7 +13619,7 @@
        "c": [
         {
          "t": "text",
-         "v": "لا يسجّل الطفل وحده. في يوزام للأطفال يأتي حساب ولي الأمر الموثّق أولًا، ثم ينشئ ولي الأمر ملف الطفل. راجع "
+         "v": "في يوزام للأطفال يأتي حساب ولي الأمر الموثّق أولًا، ثم ينشئ ولي الأمر ملف الطفل. راجع "
         },
         {
          "t": "link",
@@ -13663,7 +13663,7 @@
      "order": 3,
      "parent": null,
      "updated": "2026-12-10",
-     "markdown": "# الدليل\n\nالدليل يحدد أفضل نقطة دخول، ثم يكمل معك الدليل المتخصص داخل المنتج المناسب.\n\n## كيف يعمل الدليل\n\n### صف حالتك\n\nاختر نقطة بداية أو اكتب ما تريد تحقيقه. يطابق الدليل هدفك مع أحد المنتجات الأربعة.\n\n### أكمل مع الدليل المتخصص\n\nافتح المنصة المناسبة لاستكشاف أدواتها ومساعدتها المتخصصة. لا تنتقل رسالتك من هذا الدليل تلقائيًا.\n\n## افتحه\n\n[افتح دليل يوزام](/guide).\n",
+     "markdown": "# الدليل\n\nالدليل يحدد أفضل نقطة دخول، ثم يكمل معك الدليل المتخصص داخل المنتج المناسب.\n\n## كيف يعمل الدليل\n\n### صف حالتك\n\nاختر نقطة بداية أو اكتب ما تريد تحقيقه. يطابق الدليل هدفك مع أحد المنتجات الأربعة.\n\n### أكمل مع الدليل المتخصص\n\nافتح المنصة المناسبة لاستكشاف أدواتها ومساعدتها المتخصصة. تبقى رسالتك في هذا الدليل.\n\n## افتحه\n\n[افتح دليل يوزام](/guide).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/help/guide.mdx",
      "toc": [
       {
@@ -13732,7 +13732,7 @@
        "c": [
         {
          "t": "text",
-         "v": "افتح المنصة المناسبة لاستكشاف أدواتها ومساعدتها المتخصصة. لا تنتقل رسالتك من هذا الدليل تلقائيًا."
+         "v": "افتح المنصة المناسبة لاستكشاف أدواتها ومساعدتها المتخصصة. تبقى رسالتك في هذا الدليل."
         }
        ]
       },
@@ -16503,7 +16503,7 @@
      "order": 5,
      "parent": null,
      "updated": "2026-12-15",
-     "markdown": "# اللغات والمناطق\n\nأين تتوفر يوزام، وباللغات التي تعمل بها.\n\n## اللغات\n\nموقع يوزام وهذا التوثيق متاحان بالإنجليزية والعربية. الصفحات العربية تُقرأ من اليمين إلى اليسار، ويمكنك تغيير اللغة من أعلى الصفحة في أي وقت.\n\nيوزام للغات يبدأ بالعربية.\n\n## المناطق\n\n- **مصر.** الأفراد والشركات والبرامج الحكومية والمؤسسية.\n- **السعودية.** الشراكات مع الشركات والمؤسسات.\n- **نيجيريا.** المستخدمون الأفراد.\n\nتغطي وظائف يوزام للمسار المهني مصر والسعودية وقطر والكويت والبحرين وعُمان.\n\n## النسخة العالمية\n\nخارج هذه الأسواق، تتوفر المنتجات في نسخة عالمية مسعّرة بالدولار الأمريكي، للأفراد والشركات.\n",
+     "markdown": "# اللغات والمناطق\n\nأين تتوفر يوزام، وباللغات التي تعمل بها.\n\n## اللغات\n\nموقع يوزام وهذا التوثيق متاحان بالإنجليزية والعربية. الصفحات العربية تُقرأ من اليمين إلى اليسار، ويمكنك تغيير اللغة من أعلى الصفحة في أي وقت.\n\nيوزام للغات يبدأ بالعربية.\n\n## المناطق\n\n- **مصر.** الأفراد والشركات والبرامج الحكومية والمؤسسية.\n- **السعودية.** الشراكات مع الشركات والمؤسسات.\n- **نيجيريا.** المستخدمون الأفراد.\n\nتغطي وظائف يوزام للمسار المهني مصر والسعودية وقطر والكويت والبحرين وعُمان.\n\n## حول العالم\n\nخارج هذه الأسواق، تتوفر المنتجات حول العالم، للأفراد والشركات.\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/getting-started/languages-and-regions.mdx",
      "toc": [
       {
@@ -16517,8 +16517,8 @@
        "level": 2
       },
       {
-       "id": "النسخة-العالمية",
-       "text": "النسخة العالمية",
+       "id": "حول-العالم",
+       "text": "حول العالم",
        "level": 2
       }
      ],
@@ -16622,11 +16622,11 @@
       },
       {
        "t": "h2",
-       "id": "النسخة-العالمية",
+       "id": "حول-العالم",
        "c": [
         {
          "t": "text",
-         "v": "النسخة العالمية"
+         "v": "حول العالم"
         }
        ]
       },
@@ -16635,7 +16635,7 @@
        "c": [
         {
          "t": "text",
-         "v": "خارج هذه الأسواق، تتوفر المنتجات في نسخة عالمية مسعّرة بالدولار الأمريكي، للأفراد والشركات."
+         "v": "خارج هذه الأسواق، تتوفر المنتجات حول العالم، للأفراد والشركات."
         }
        ]
       }

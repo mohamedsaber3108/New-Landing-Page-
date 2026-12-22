@@ -102,6 +102,9 @@ export type SiteCopy = {
       openLabel: string;
       emailLabel: string;
       emailSubject: string;
+      productsHeading: string;
+      operational: string;
+      trouble: string;
     };
   };
 };

@@ -1,12 +1,12 @@
 // System health (O19-L15), read only. Real values at request time: what the
-// public status endpoint reports (publicStatus), whether the database answers,
+// live product checks report (getProductStatus), whether the database answers,
 // outbox counts per status, and the channel state (a fixed word, never the
 // URL). Product links and secrets are left out.
 import { count, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { OUTBOX_STATUSES, outboxEvents } from "@/db/schema";
 import { notifyChannelState, type ChannelState } from "./admin-outbox";
-import { publicStatus } from "./content";
+import { getProductStatus } from "@/lib/status/product-status";
 
 type Db = { select: (cols: Record<string, unknown>) => { from: (t: unknown) => { where: (p: unknown) => PromiseLike<unknown[]> } } };
 
@@ -40,7 +40,7 @@ async function pingDb(): Promise<boolean> {
 }
 
 export async function readHealth(): Promise<Health> {
-  const s = publicStatus();
+  const s = await getProductStatus();
   const database = await pingDb();
   const outbox: Record<string, number | null> = {};
   for (const st of OUTBOX_STATUSES) {
@@ -53,8 +53,8 @@ export async function readHealth(): Promise<Health> {
   return {
     status: {
       overall: s.overall,
-      monitoringEnabled: s.monitoringEnabled,
-      incidents: s.incidents.length,
+      monitoringEnabled: true,
+      incidents: 0,
       components: s.components.map((c) => ({ id: c.id, name: c.name, state: c.state, checkedAt: c.checkedAt })),
     },
     database,

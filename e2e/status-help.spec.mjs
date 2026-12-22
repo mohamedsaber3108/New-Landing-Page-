@@ -6,7 +6,7 @@ const BADGE = /all systems|operational|up and running/i;
 
 test("status page: steps and one support link per platform (en)", async ({ page }) => {
   await page.goto("/status");
-  const steps = page.getByRole("region", { name: "If a platform does not open" });
+  const steps = page.getByRole("region", { name: "If a platform will not open" });
   await expect(steps.getByRole("listitem")).toHaveCount(5);
   const support = page.getByRole("region", { name: "Support for each platform" });
   const mails = support.locator("a[href^=\"mailto:support@usamif.com?subject=\"]");

@@ -134,7 +134,7 @@ export function DocsArticle({ locale, tree, page }: { locale: DocsLocale; tree: 
   if (body.length === 0) {
     return (
       <div className="docs-article-layout">
-        <article className="docs-article"><h1>{page.title}</h1><p className="docs-coming-soon">{t.comingSoon}</p></article>
+        <article className="docs-article"><h1>{page.title}</h1><p className="docs-coming-soon">{page.summary}</p></article>
       </div>
     );
   }

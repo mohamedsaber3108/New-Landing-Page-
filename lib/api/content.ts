@@ -2,9 +2,8 @@
 //
 // This exposes the content the Master site already owns (products, informational
 // page copy, FAQs) through a stable server shape. It deliberately does NOT turn
-// provisional legal copy into an approved policy, and it reports status as
-// "not_monitored" because no monitoring exists yet. Those honest states are part
-// of the contract, not a limitation to hide.
+// provisional legal copy into an approved policy. Product status is served by
+// lib/status/product-status.ts.
 
 import { products, routes, type Product } from "@/data/products";
 import { normalizeSearch, synonymsFor, termIn, wordsOf } from "@/lib/search-synonyms";
@@ -123,28 +122,6 @@ export async function publicLegal(type: LegalType, locale: Locale) {
     version: policy.version,
     effectiveAt: policy.effectiveAt,
     updatedAt: policy.updatedAt,
-  };
-}
-
-/**
- * Service status (handoff C10/P19). No monitoring exists, so every component is
- * reported "not_monitored" with no freshness claim. This must not render as a
- * green "operational" state.
- */
-export function publicStatus() {
-  const components = products.map((p: Product) => ({
-    id: p.id,
-    name: p.name,
-    destination: p.domain,
-    state: "not_monitored" as const,
-    checkedAt: null as string | null,
-  }));
-  return {
-    overall: "not_monitored" as const,
-    monitoringEnabled: false,
-    note: "USAM Master does not currently run live service monitoring. Open a product to check access directly.",
-    components,
-    incidents: [] as Array<Record<string, unknown>>,
   };
 }
 

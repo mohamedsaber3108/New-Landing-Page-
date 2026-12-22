@@ -1,5 +1,5 @@
 // LM-NF-21: /status shows diagnosis steps and a support channel per platform,
-// in Arabic and English, and never claims a live "operational" status.
+// in Arabic and English. The live product states come from /api/v1/status (test/product-status.test.ts).
 import { describe, expect, it } from "vitest";
 import { siteCopy } from "@/lib/copy";
 import { products } from "@/data/products";
@@ -16,11 +16,9 @@ describe("status page fallback (LM-NF-21)", () => {
       expect(h.supportHeading.trim()).not.toBe("");
       expect(h.emailSubject.trim()).not.toBe("");
     });
-    it(`${locale}: claims no live status`, () => {
+    it(`${locale}: the steps and support text claim no status`, () => {
       const text = [h.stepsHeading, ...h.steps, h.supportHeading, h.supportNote].join(" ");
       expect(text).not.toMatch(BADGE);
-      const sections = siteCopy[locale].page.sections.status ?? [];
-      for (const s of sections) expect(`${s.title} ${s.body}`.replace(/does not assert an operational status/, "")).not.toMatch(BADGE);
     });
   }
 

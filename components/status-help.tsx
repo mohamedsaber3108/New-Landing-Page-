@@ -1,8 +1,9 @@
 "use client";
-// LM-NF-21: /status fallback. The site has no live service monitoring, so it
-// shows diagnosis steps and a support channel per platform and never an
-// "operational" badge.
+// /status: the live state of each product (from /api/v1/status), then diagnosis
+// steps and a support channel per platform. A badge shows only after the check answers.
+import { useEffect, useState } from "react";
 import { products } from "@/data/products";
+import { PRODUCT_PRICING } from "@/lib/marketing/prices";
 import { siteCopy } from "@/lib/copy";
 import { handoffUrl } from "@/lib/handoff";
 import { SITE_CONTACT } from "@/lib/site-contact";
@@ -18,11 +19,39 @@ export function statusSupportHref(subjectPrefix: string, platform: string): stri
   return `mailto:${SITE_CONTACT.email}?subject=${encodeURIComponent(`${subjectPrefix} ${platform}`)}`;
 }
 
+type Live = Record<string, "operational" | "trouble">;
+
 export function StatusHelp({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
   const h = siteCopy[locale].page.statusHelp;
+  const [live, setLive] = useState<Live | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/v1/status", { credentials: "omit" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ data?: { components?: { id: string; state: "operational" | "trouble" }[] } }>) : null))
+      .then((j) => {
+        if (!alive || !j?.data?.components) return;
+        setLive(Object.fromEntries(j.data.components.map((c) => [c.id, c.state])));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
   return (
     <>
+      <section className="status-live" aria-labelledby="status-live-h">
+        <h2 id="status-live-h" style={H2}>{h.productsHeading}</h2>
+        <ul className="status-live-list" role="list" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "8px" }}>
+          {PRODUCT_PRICING.map((p) => {
+            const state = live?.[p.id];
+            return (
+              <li key={p.id} data-product={p.id} data-state={state ?? "pending"} style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+                <strong>{p.name[locale]}</strong>
+                {state && <span className="status-badge" role="status">{state === "operational" ? h.operational : h.trouble}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       <section className="page-help status-steps" aria-labelledby="status-steps-h">
         <h2 id="status-steps-h" style={H2}>{h.stepsHeading}</h2>
         <ol style={LIST}>

@@ -142,15 +142,15 @@ exports[`server HTML (ar) > /refunds 1`] = `
 
 exports[`server HTML (ar) > /sitemap 1`] = `
 {
-  "bytes": 36355,
-  "sha256": "d5afaac720f58ed15fc8c2d046c4fbb825f1b6f7b40f1242d4802d33fa2e52da",
+  "bytes": 36360,
+  "sha256": "7b73cc9150a3f5c78676d38285f8eaf8d34960f033e13af6f0c66afdde5146cc",
 }
 `;
 
 exports[`server HTML (ar) > /status 1`] = `
 {
-  "bytes": 37630,
-  "sha256": "8cd7a7302339757b99949305608c4cfe58152774472582d994346f7331eb2ccb",
+  "bytes": 38777,
+  "sha256": "24e5a1f37b74cb1eba904d4e4b6fea52d70941d16c1533e89b2961997d979559",
 }
 `;
 
@@ -317,15 +317,15 @@ exports[`server HTML (en) > /refunds 1`] = `
 
 exports[`server HTML (en) > /sitemap 1`] = `
 {
-  "bytes": 36524,
-  "sha256": "d94533644aca3bb2c669c68c86cb6a3bf395a0428b4a1100f02df694994f5674",
+  "bytes": 36528,
+  "sha256": "b8971f1653a89b06d290f23ecd0b49d1eab1ddeec76853a617e16ac72f436b45",
 }
 `;
 
 exports[`server HTML (en) > /status 1`] = `
 {
-  "bytes": 37349,
-  "sha256": "959fd31beb163deae8baf70427881bce6173118dfdaa784511ee52aa83d7d4d0",
+  "bytes": 38487,
+  "sha256": "a7a3e59f822ff3589c7bec76861f5155fb55b8dcdcf2736c97cb806141dae37f",
 }
 `;
 
