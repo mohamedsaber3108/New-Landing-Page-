@@ -61,6 +61,18 @@ export function DocsSearch({ open, onOpenChange, locale, theme, t }: { open: boo
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
 
+  // A link such as /docs?q=billing opens the box with that text (the site search action in the JSON-LD uses it).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q && q.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQuery(q.trim().slice(0, 200));
+      onOpenChange(true);
+    }
+    // Once, on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!open || index) return;
     let alive = true;
