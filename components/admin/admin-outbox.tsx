@@ -158,7 +158,7 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
           {rows.map((row) => (
             <li key={row.id} className={"admin-audit-row result-" + (row.status === "failed" || row.status === "dead_letter" ? "failed" : "success")} data-status={row.status}>
               <div className="admin-lead-head">
-                <h3>{O.types[row.eventType] ?? row.eventType}</h3>
+                <h2>{O.types[row.eventType] ?? row.eventType}</h2>
                 <StatusBadge tone={outboxTone(row.status)}>{O.statuses[row.status as keyof typeof O.statuses] ?? row.status}</StatusBadge>
               </div>
               <dl className="admin-lead-facts">

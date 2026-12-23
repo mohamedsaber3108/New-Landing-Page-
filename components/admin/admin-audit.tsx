@@ -166,7 +166,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
             return (
               <li key={row.id} className={"admin-audit-row result-" + row.result} data-action={row.action}>
                 <div className="admin-lead-head">
-                  <h3>{actionLabel(row.action)}</h3>
+                  <h2>{actionLabel(row.action)}</h2>
                   <StatusBadge tone={auditTone(row.result)}>{resultLabel(row.result)}</StatusBadge>
                 </div>
                 <dl className="admin-lead-facts">

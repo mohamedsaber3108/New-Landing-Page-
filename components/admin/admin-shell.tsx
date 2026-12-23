@@ -118,7 +118,7 @@ export function AdminShell(p: ShellProps) {
         <p className="admin-topbar-screen" aria-hidden="true">{current.name}</p>
         <span className="admin-env-badge">{env}</span>
         <div className="admin-topbar-tools">
-          <button type="button" className="admin-icon-button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={p.onOpenPalette}>
+          <button type="button" className="admin-icon-button" aria-haspopup="dialog" aria-label={p.pc.open} aria-keyshortcuts="Control+K Meta+K" onClick={p.onOpenPalette}>
             <Search size={18} aria-hidden="true" />
             <span className="admin-topbar-label">{p.pc.open}</span>
             <kbd className="admin-kbd" dir="ltr" aria-hidden="true">Ctrl K</kbd>

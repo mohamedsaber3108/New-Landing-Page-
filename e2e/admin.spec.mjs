@@ -515,7 +515,7 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await expect(page.locator(".admin-tour")).toHaveCount(0);
   await page.getByRole("link", { name: "My account" }).click();
   await page.getByRole("button", { name: "Show tour again" }).click();
-  await expect(page.getByRole("heading", { level: 3, name: "The side menu" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: "The side menu" })).toBeFocused();
   await noSerious(page, "tour");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
