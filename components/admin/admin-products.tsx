@@ -7,26 +7,13 @@
 // (no owner-confirmed facts may be invented here).
 import { useId, useState } from "react";
 import type { AdminLocale } from "@/lib/admin/copy";
+import { productsCopy } from "@/lib/admin/screens-copy";
 import { products } from "@/data/products";
-import { REVIEW_DUE_DAYS, reviewStatus } from "@/lib/product-review";
+import { reviewStatus } from "@/lib/product-review";
 
-const COPY = {
-  en: {
-    heading: "Product registry", intro: `The products the site links to. A check older than ${REVIEW_DUE_DAYS} days is flagged. Facts change only in a reviewed code change.`,
-    site: "Site", account: "Account", pricing: "Pricing page", checked: "Facts checked", none: "not known yet",
-    accounts: { required: "needed", not_required: "not needed", unknown: "not known yet" } as Record<string, string>,
-    days: (n: number) => (n === 1 ? "1 day ago" : `${n} days ago`), due: "check due", ok: "up to date", bad: "date not readable",
-  },
-  ar: {
-    heading: "سجل المنتجات", intro: `المنتجات التي يحيل إليها الموقع. يُعلَّم الفحص الأقدم من ${REVIEW_DUE_DAYS} يومًا. تتغير المعلومات فقط بتعديل مراجَع في الكود.`,
-    site: "الموقع", account: "الحساب", pricing: "صفحة الأسعار", checked: "آخر فحص للمعلومات", none: "غير معروف بعد",
-    accounts: { required: "مطلوب", not_required: "غير مطلوب", unknown: "غير معروف بعد" } as Record<string, string>,
-    days: (n: number) => `منذ ${n} يوم`, due: "يحتاج فحصًا", ok: "محدّث", bad: "التاريخ غير مقروء",
-  },
-} as const;
 
 export function AdminProducts({ locale }: { locale: AdminLocale }) {
-  const C = COPY[locale];
+  const C = productsCopy[locale];
   const ids = useId();
   // One clock for the whole render; the screen is not live.
   const [now] = useState(() => Date.now());

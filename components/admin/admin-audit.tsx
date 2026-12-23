@@ -8,6 +8,7 @@
 // A lost race on a write leaves two rows, success then failed: the failed row
 // carries the same request id and is shown as Failed (PR #34 low L3).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
 import { ListStatus } from "./admin-state";
@@ -67,13 +68,6 @@ export function changeText(beforeJson: string | null, afterJson: string | null):
     .join("; ");
 }
 
-function utc(value: string, locale: AdminLocale): string {
-  const d = parseUtc(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium", timeStyle: "medium", timeZone: "UTC",
-  }).format(d) + " UTC";
-}
 
 export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
   const A = t.audit;
@@ -175,7 +169,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
                 </div>
                 <dl className="admin-lead-facts">
                   <dt>{A.when}</dt>
-                  <dd><time dateTime={row.ts}>{utc(row.ts, locale)}</time></dd>
+                  <dd><AdminTime iso={row.ts} locale={locale} /></dd>
                   <dt>{A.who}</dt>
                   <dd>{who(row)}</dd>
                   {row.targetId && <><dt>{A.target}</dt><dd><bdi dir="ltr">{row.targetType ? `${row.targetType}: ` : ""}{row.targetId}</bdi></dd></>}

@@ -214,3 +214,9 @@
 @media (prefers-reduced-motion:reduce){
   .admin-sidebar,.admin-sidebar.is-open,.admin-icon-button,.admin-lang-button,.admin-nav-link{transition:none}
 }
+
+/* P2.4: Arabic typography. Noto Kufi Arabic headings and Noto Sans Arabic body come from app/globals.css
+   (--usam-font-ar-heading, --usam-font-ar); here: line height 1.9, never any letter spacing, Western digits kept. */
+.admin-app[dir="rtl"]{line-height:1.9}
+.admin-app[dir="rtl"] *{letter-spacing:0}
+.admin-app :is(code,kbd,bdi[dir="ltr"],input[dir="ltr"]){font-variant-numeric:tabular-nums}

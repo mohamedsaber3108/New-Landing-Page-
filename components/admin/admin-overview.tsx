@@ -6,7 +6,8 @@
 // says so in words; it is never shown as 0.
 // review-032: the Refresh button stays in place while loading (focus is kept),
 // a live region says when the numbers are updated, and a 401 ends the session.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { OverviewCard } from "@/lib/api/admin-overview";
 import { AdminState, AdminZone } from "./admin-state";
@@ -28,13 +29,6 @@ async function load(): Promise<Result> {
   }
 }
 
-function utc(iso: string, locale: AdminLocale): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
-  }).format(d) + " UTC";
-}
 
 /** The card list. Props in, markup out, so a test can render it. An unreadable card shows words, never 0. */
 export function OverviewCards({ cards, t, locale }: { cards: OverviewCard[]; t: AdminCopy; locale: AdminLocale }) {
@@ -43,9 +37,9 @@ export function OverviewCards({ cards, t, locale }: { cards: OverviewCard[]; t: 
     <ul className="admin-cards" role="list">
       {cards.map((card) => {
         const c = o.cards[card.id];
-        let value: string;
+        let value: ReactNode;
         if (!card.ok) value = o.unavailable;
-        else if (card.id === "last_audit") value = typeof card.value === "string" ? utc(card.value, locale) : o.noAudit;
+        else if (card.id === "last_audit") value = typeof card.value === "string" ? <AdminTime iso={card.value} locale={locale} /> : o.noAudit;
         else value = String(card.value);
         return (
           <li key={card.id} className={"admin-card" + (card.ok ? "" : " is-error")} data-card={card.id}>
@@ -107,7 +101,7 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
       </AdminZone>
       {data && data.cards.length > 0 && <OverviewCards cards={data.cards} t={t} locale={locale} />}
       <p className="admin-overview-asof">
-        {data && <>{o.asOf}: <time dateTime={data.asOf}>{utc(data.asOf, locale)}</time>{" "}</>}
+        {data && <>{o.asOf}: <AdminTime iso={data.asOf} locale={locale} />{" "}</>}
         <button type="button" className="admin-button secondary" onClick={refresh} aria-disabled={busy}>
           {failed ? o.retry : o.refresh}
         </button>

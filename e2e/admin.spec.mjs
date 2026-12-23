@@ -181,7 +181,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   const cards = page.locator(".admin-overview .admin-card");
   await expect(cards).toHaveCount(6);
   await expect(page.locator(".admin-card[data-card=new_leads] .admin-card-value")).toHaveText(/^\d+$/);
-  await expect(page.locator(".admin-card[data-card=last_audit] .admin-card-value")).toContainText("UTC");
+  await expect(page.locator(".admin-card[data-card=last_audit] .admin-card-value time")).toHaveAttribute("title", /Cairo time/);
   await expect(page.locator(".admin-overview .is-error")).toHaveCount(0);
   await noSerious(page, "home");
 
@@ -795,4 +795,38 @@ test("admin: palette announces the opened section; toast Close keeps focus on th
   // Focus moves on the next tick (after the toast is removed), so wait for it.
   await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
   await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// Redesign P2.3: on every screen the Arabic admin shows no English words, except names, e-mails,
+// URLs, IDs and codes (anything inside bdi, code, kbd or a dir="ltr" element is left out).
+test("admin: Arabic screens contain no English UI words", async ({ browser, baseURL }) => {
+  const SCREENS = ["overview", "leads", "privacy-requests", "pages", "products", "site-switches", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
+  const PERMS = [...ALL_PERMS, "pages:view", "pages:edit-draft", "pages:publish", "flags:view", "flags:manage"];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.addCookies([{ name: "usam-locale", value: "ar", url: baseURL }]);
+  await context.addInitScript(() => { try { window.localStorage.setItem("usam-admin-tour-v1", JSON.stringify(["*"])); } catch {} });
+  const page = await context.newPage();
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), (route) => {
+    const me = new URL(route.request().url()).pathname === "/api/v1/admin/auth/me";
+    const body = me
+      ? { data: { user: { email: "e2e.owner@example.test", displayName: "E2E", role: "super_admin", permissions: PERMS }, mfa: { enabled: true, required: true, setupRequired: false } } }
+      : { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } };
+    return route.fulfill({ status: me ? 200 : 503, contentType: "application/json", body: JSON.stringify(body) });
+  });
+  const ALLOWED = [/\b(?:[\w-]+\.)+[a-z]{2,}\b/g, /\bUSAM\b/g, /\bEnglish\b/g, /\b(?:Ctrl|Cmd|CSV|API|URL|JSON|QR|UTC|ID|MFA|JavaScript)\b/g];
+  for (const slug of SCREENS) {
+    await page.goto(`/admin/${slug}`);
+    await expect(page.locator("#admin-page-title")).toBeVisible();
+    await page.waitForTimeout(400);
+    const text = await page.evaluate(() => {
+      const root = document.querySelector(".admin-shell").cloneNode(true);
+      root.querySelectorAll('bdi, code, kbd, [dir="ltr"], [lang="en"], script, style').forEach((el) => el.remove());
+      return root.innerText ?? root.textContent ?? "";
+    });
+    let t = text;
+    for (const re of ALLOWED) t = t.replace(re, " ");
+    const words = t.match(/[A-Za-z]{2,}/g) ?? [];
+    expect(words, `English words on /admin/${slug}`).toEqual([]);
+  }
+  await context.close();
 });

@@ -10,3 +10,10 @@ export async function requestLocale(): Promise<SiteLocale> {
   const store = await cookies();
   return localeFromCookie(store.get(LOCALE_COOKIE)?.value);
 }
+
+/** The staff area opens in Arabic until the staff member picks a language (the usam-locale cookie). */
+export async function requestAdminLocale(): Promise<SiteLocale> {
+  const store = await cookies();
+  const value = store.get(LOCALE_COOKIE)?.value;
+  return value ? localeFromCookie(value) : "ar";
+}

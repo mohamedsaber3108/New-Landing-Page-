@@ -5,7 +5,7 @@
 // Each screen has its own address (/admin/leads, see app/admin/[...path]/page.tsx).
 import type { Metadata } from "next";
 import { AdminApp } from "@/components/admin/admin-app";
-import { requestLocale } from "@/lib/request-locale";
+import { requestAdminLocale } from "@/lib/request-locale";
 import { adminMetadata } from "./admin-metadata";
 import "./admin.css";
 
@@ -16,5 +16,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminPage() {
-  return <AdminApp locale={await requestLocale()} initialSection="overview" />;
+  return <AdminApp locale={await requestAdminLocale()} initialSection="overview" />;
 }

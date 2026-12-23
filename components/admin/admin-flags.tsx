@@ -6,6 +6,7 @@
 // site reads the values from GET /api/v1/flags (cached 60 s).
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import { flagsCopy } from "@/lib/admin/screens-copy";
 import { FLAGS, type FlagKey } from "@/lib/flags";
 import { AdminState } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
@@ -13,26 +14,6 @@ import { useAdminToast } from "./ui/admin-toast";
 
 type Flag = { key: FlagKey; enabled: boolean; stored: boolean; updatedBy: string | null; updatedAt: string | null };
 
-const COPY = {
-  en: {
-    heading: "Site switches", intro: "Turn a part of the public site on or off. A change shows on the site within a minute.",
-    loading: "Loading the switches…", failed: "The switches could not be loaded.", on: "On", off: "Off",
-    byDefault: "built-in default", changedBy: (who: string, when: string) => `changed by ${who}, ${when}`,
-    turnOn: "Turn on", turnOff: "Turn off", saving: "Saving…", cancel: "Cancel",
-    confirm: (name: string, on: boolean) => `${on ? "Turn on" : "Turn off"} "${name}" for every visitor?`,
-    done: (name: string, on: boolean) => `"${name}" is now ${on ? "on" : "off"}.`, refused: "The change was refused. Check the reason.", failedChange: "The switch could not be changed.",
-    what: "Switch", change: "Change",
-  },
-  ar: {
-    heading: "مفاتيح الموقع", intro: "شغّل جزءًا من الموقع العام أو أوقفه. يظهر التغيير على الموقع خلال دقيقة.",
-    loading: "جارٍ تحميل المفاتيح…", failed: "تعذّر تحميل المفاتيح.", on: "يعمل", off: "متوقف",
-    byDefault: "القيمة المدمجة", changedBy: (who: string, when: string) => `غيّره ${who}، ${when}`,
-    turnOn: "تشغيل", turnOff: "إيقاف", saving: "جارٍ الحفظ…", cancel: "إلغاء",
-    confirm: (name: string, on: boolean) => `${on ? "تشغيل" : "إيقاف"} «${name}» لكل الزوار؟`,
-    done: (name: string, on: boolean) => `«${name}» الآن ${on ? "يعمل" : "متوقف"}.`, refused: "رُفض التغيير. تحقق من السبب.", failedChange: "تعذّر تغيير المفتاح.",
-    what: "المفتاح", change: "التغيير",
-  },
-} as const;
 
 async function fetchFlags(): Promise<Flag[] | "failed" | "ended"> {
   try {
@@ -48,7 +29,7 @@ async function fetchFlags(): Promise<Flag[] | "failed" | "ended"> {
 export function AdminFlags({ t, locale, canManage, onStepUp, onSessionEnd }: {
   t: AdminCopy; locale: AdminLocale; canManage: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void;
 }) {
-  const C = COPY[locale];
+  const C = flagsCopy[locale];
   const ids = useId();
   const [flags, setFlags] = useState<Flag[] | null | "failed">(null);
   const [ask, setAsk] = useState<Flag | null>(null);
