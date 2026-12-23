@@ -554,6 +554,8 @@ export const staffUsers = sqliteTable(
     mfaEnabledAt: text("mfa_enabled_at"),
     // Last accepted TOTP time step (replay guard: a step is accepted once).
     mfaLastStep: integer("mfa_last_step").notNull().default(0),
+    // Admin language chosen by this staff member ("ar" or "en"); null = not chosen yet (the area opens in Arabic).
+    language: text("language"),
   },
   (table) => [uniqueIndex("staff_users_email_uq").on(table.email)],
 );

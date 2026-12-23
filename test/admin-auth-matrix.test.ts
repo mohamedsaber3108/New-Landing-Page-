@@ -249,6 +249,8 @@ const AUTH_ROUTES = [
   "auth/mfa/verify",
   // O19-L14d: the one-time set-up link is a way IN too (token checked by the route; tested in test/admin-staff-invite*.ts).
   "auth/setup",
+  // P2.1: a signed-in staff member saves their own admin language (session only; tested in test/staff-language.test.ts).
+  "auth/language",
 ];
 
 describe("admin folder scan", () => {

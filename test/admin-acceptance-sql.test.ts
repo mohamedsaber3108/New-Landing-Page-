@@ -70,7 +70,7 @@ const REASON = "acceptance check";
 beforeEach(async () => {
   resetRateLimits();
   state.sqlite = new DatabaseSync(":memory:");
-  for (const f of ["0005_cool_bullseye.sql", "0006_ancient_rumiko_fujikawa.sql", "0007_tiresome_slyde.sql"]) {
+  for (const f of ["0005_cool_bullseye.sql", "0006_ancient_rumiko_fujikawa.sql", "0007_tiresome_slyde.sql", "0014_staff_language.sql"]) {
     for (const stmt of readFileSync(path.resolve(__dirname, "../drizzle", f), "utf8").split("--> statement-breakpoint")) if (stmt.trim()) state.sqlite.exec(stmt);
   }
   const addUser = state.sqlite.prepare("INSERT INTO staff_users (id, email, display_name, role, password_hash, mfa_enabled_at) VALUES (?, ?, ?, ?, 'h', ?)");
