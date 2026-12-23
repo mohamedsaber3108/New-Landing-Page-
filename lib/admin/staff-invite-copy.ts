@@ -105,3 +105,27 @@ export const setupCopy: Record<AdminLocale, Setup> = {
     signIn: "الانتقال إلى تسجيل الدخول",
   },
 };
+
+// P6.7: reset MFA or passphrase of a set-up account.
+export const staffResetCopy = {
+  en: {
+    mfa: "Reset two-step sign-in", passphrase: "Reset passphrase",
+    confirmMfa: (n: string) => `Reset two-step sign-in for ${n}? Their code app and backup codes stop working. They set it up again at the next sign-in.`,
+    confirmPass: (n: string) => `Reset the passphrase of ${n}? The old passphrase stops working. You get a one-time link to give them.`,
+    person: "Person", change: "Change", mfaChange: "Two-step sign-in is set up again", passChange: "A new passphrase is set with a link",
+    doneMfa: (n: string) => `Two-step sign-in was reset for ${n}. They are signed out everywhere.`,
+    donePass: (n: string) => `Passphrase reset for ${n}. Give them this link. It works once, for 72 hours.`,
+    refused: "This account cannot be reset now (yours, pending, disabled or changed). Reload the list.",
+    failed: "The reset did not work. Try again.", hide: "Hide the link", confirm: "Reset", saving: "Resetting…", cancel: "Cancel",
+  },
+  ar: {
+    mfa: "إعادة ضبط التحقق بخطوتين", passphrase: "إعادة ضبط كلمة المرور",
+    confirmMfa: (n: string) => `إعادة ضبط التحقق بخطوتين لـ ${n}؟ يتوقف تطبيق الرموز والرموز الاحتياطية. يعيد الإعداد عند الدخول التالي.`,
+    confirmPass: (n: string) => `إعادة ضبط كلمة مرور ${n}؟ تتوقف كلمة المرور القديمة. ستحصل على رابط لمرة واحدة تعطيه له.`,
+    person: "الشخص", change: "التغيير", mfaChange: "يُعاد إعداد التحقق بخطوتين", passChange: "تُضبط كلمة مرور جديدة عبر رابط",
+    doneMfa: (n: string) => `تمت إعادة ضبط التحقق بخطوتين لـ ${n}. خرج من كل الأجهزة.`,
+    donePass: (n: string) => `تمت إعادة ضبط كلمة مرور ${n}. أعطه هذا الرابط. يعمل مرة واحدة خلال 72 ساعة.`,
+    refused: "لا يمكن إعادة ضبط هذا الحساب الآن (حسابك أو معلّق أو معطّل أو تغيّر). أعد تحميل القائمة.",
+    failed: "لم تنجح إعادة الضبط. حاول مرة أخرى.", hide: "إخفاء الرابط", confirm: "إعادة ضبط", saving: "جارٍ إعادة الضبط…", cancel: "إلغاء",
+  },
+} as const;

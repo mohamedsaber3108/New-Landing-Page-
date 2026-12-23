@@ -149,9 +149,9 @@ export function AdminContentEditor({ contentKey, name, locale, canEdit, canPubli
                   <p key={id} className="admin-field">
                     <label htmlFor={id}>{label}{f.shared ? ` · ${C.sharedNote}` : ""}</label>
                     {f.kind === "long" || f.kind === "lines" ? (
-                      <textarea id={id} rows={f.kind === "lines" ? 4 : 3} maxLength={f.max} value={val} dir={dir} lang={l} readOnly={!canEdit} onChange={(e) => setField(f, l, e.target.value)} />
+                      <textarea id={id} rows={f.kind === "lines" ? 4 : 3} maxLength={f.max} value={val} dir={dir} lang={l} readOnly={!canEdit} data-main-action={f.name === data.fields[0]?.name && l === "en" ? "" : undefined} onChange={(e) => setField(f, l, e.target.value)} />
                     ) : (
-                      <input id={id} type={f.kind === "datetime" ? "datetime-local" : f.kind === "url" ? "url" : "text"} maxLength={f.max} value={val} dir={dir} lang={l} readOnly={!canEdit} onChange={(e) => setField(f, l, e.target.value)} />
+                      <input id={id} type={f.kind === "datetime" ? "datetime-local" : f.kind === "url" ? "url" : "text"} maxLength={f.max} value={val} dir={dir} lang={l} readOnly={!canEdit} data-main-action={f.name === data.fields[0]?.name && l === "en" ? "" : undefined} onChange={(e) => setField(f, l, e.target.value)} />
                     )}
                   </p>
                 );

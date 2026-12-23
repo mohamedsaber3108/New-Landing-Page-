@@ -3,6 +3,8 @@
 // Admin Staff screen (O19-L14). Lists GET /api/v1/admin/staff (staff:view).
 // With staff:manage each row has Disable / Restore: a reason and a confirm step,
 // then PATCH /api/v1/admin/staff. Server text is never shown, only our own copy.
+import { AdminStaffReset } from "./admin-staff-reset";
+import { AdminTime } from "./ui/admin-time";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
@@ -162,9 +164,9 @@ export function AdminStaff({
                   <dt>{S.lockedUntil}</dt>
                   <dd>{row.lockedUntil ? <bdi dir="ltr">{row.lockedUntil}</bdi> : S.notLocked}</dd>
                   <dt>{S.created}</dt>
-                  <dd><bdi dir="ltr">{row.createdAt}</bdi></dd>
+                  <dd><AdminTime iso={row.createdAt} locale={locale} /></dd>
                   <dt>{S.lastSignIn}</dt>
-                  <dd>{row.lastSignInAt ? <bdi dir="ltr">{row.lastSignInAt}</bdi> : S.never}</dd>
+                  <dd>{row.lastSignInAt ? <AdminTime iso={row.lastSignInAt} locale={locale} /> : S.never}</dd>
                 </dl>
                 {canManage && !open && (
                   <button
@@ -189,6 +191,9 @@ export function AdminStaff({
                     {S.changeRole}
                     <span className="sr-only">: {row.displayName}</span>
                   </button>
+                )}
+                {canManage && row.status === "active" && !open && (
+                  <AdminStaffReset locale={locale} id={row.id} name={row.displayName} onStepUp={onStepUp} onSessionEnd={onSessionEnd} onDone={() => void load().then(apply)} />
                 )}
                 {canManage && row.status === "pending" && (
                   <AdminStaffReissue

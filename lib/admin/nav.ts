@@ -67,5 +67,19 @@ export function sectionFromPathname(pathname: string): AdminSection | null {
   if (parts[0] !== "admin") return null;
   if (parts.length === 1) return "overview";
   if (parts.length === 2) return sectionFromSlug(parts[1]);
+  if (parts.length === 3 && parts[1] === "leads" && leadIdFromPathname(pathname) !== null) return "leads";
   return null;
+}
+
+/** P1.5: what the page-header action does. "focus" moves to the screen's main control; "reload" loads a read-only screen again. */
+export const MAIN_ACTION_KIND: Record<AdminSection, "focus" | "reload"> = {
+  overview: "reload", leads: "focus", privacy: "focus", pages: "focus", announcements: "focus", products: "reload",
+  switches: "reload", feedback: "reload", policies: "reload", consent: "reload", staff: "focus", roles: "reload",
+  health: "reload", outbox: "reload", audit: "reload", account: "focus",
+};
+
+/** P1.3: "/admin/leads/42" -> 42. A number only, nothing personal. Anything else gives null. */
+export function leadIdFromPathname(pathname: string): number | null {
+  const m = /^\/admin\/leads\/([1-9]\d{0,9})\/?$/.exec(pathname);
+  return m ? Number(m[1]) : null;
 }

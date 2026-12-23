@@ -717,3 +717,22 @@ export const contentVersions = sqliteTable(
   },
   (table) => [index("content_versions_key_locale_idx").on(table.key, table.locale, table.id)],
 );
+
+/**
+ * P6.6 (migration 0016): internal notes on a lead. Staff only, never public.
+ * mentions = JSON array of staff_users.id named with @ in the note.
+ * Rows are only added; nothing here changes existing data.
+ */
+export const leadNotes = sqliteTable(
+  "lead_notes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    leadId: integer("lead_id").notNull(),
+    // staff_users.id of the writer; null for the break-glass token.
+    staffId: integer("staff_id"),
+    body: text("body").notNull(),
+    mentions: text("mentions").notNull().default("[]"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("lead_notes_lead_idx").on(table.leadId, table.id)],
+);

@@ -39,6 +39,8 @@ export const AUTH_ACTIONS = [
   "auth:setup",
   // Redesign P2.1: a staff member saved their admin language.
   "auth:language",
+  // Redesign P6.8: a staff member changed their own passphrase.
+  "auth:passphrase",
 ] as const;
 /** Written by server command-line tools (actor_type "server_cli"), e.g. scripts/create-staff.mjs. */
 export const CLI_ACTIONS = ["staff:create", "staff:mfa-reset", "staff:mfa-key-rotate", "staff:passphrase-reset"] as const;

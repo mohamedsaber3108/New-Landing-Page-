@@ -14,10 +14,19 @@ export type ShellCopy = {
   signedInAs: string;
   switchTo: string;
   roles: { intro: string; canLabel: string; mfa: string; nothing: string };
-  account: { intro: string; theme: string; themeSystem: string; themeLight: string; themeDark: string };
+  account: {
+    intro: string; theme: string; themeSystem: string; themeLight: string; themeDark: string;
+    language: string; mfa: string; mfaOn: string; mfaOff: string;
+    passTitle: string; passCurrent: string; passNew: string; passHint: string; passSave: string; passSaving: string;
+    passDone: string; passWrong: string; passWeak: string; passFailed: string;
+  };
   /** Said once by the page when it opens a section from the address or the menu. */
   openedTitle: (section: string) => string;
   breadcrumbLabel: string;
+  /** P1.5: the main action of each screen, at the inline-end of the page header. */
+  mainAction: Record<AdminSection, string>;
+  /** Each language named in its own words (same in both copies). */
+  languageNames: { ar: string; en: string };
 };
 
 export const shellCopy: Record<AdminLocale, ShellCopy> = {
@@ -54,9 +63,24 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
       mfa: "Must use the authenticator app.",
       nothing: "Nothing else.",
     },
-    account: { intro: "Your account on this device and every other device.", theme: "Appearance", themeSystem: "Follow my device", themeLight: "Light", themeDark: "Dark" },
+    account: {
+      intro: "Your account on this device and every other device.", theme: "Appearance", themeSystem: "Follow my device", themeLight: "Light", themeDark: "Dark",
+      language: "Language", mfa: "Two-step sign-in", mfaOn: "On. Codes come from your authenticator app.", mfaOff: "Not set up yet.",
+      passTitle: "Change passphrase", passCurrent: "Current passphrase", passNew: "New passphrase", passHint: "At least 14 characters. A few unrelated words work well.",
+      passSave: "Change passphrase", passSaving: "Changing…", passDone: "Passphrase changed. Your other devices are signed out.",
+      passWrong: "The current passphrase is not correct.", passWeak: "The new passphrase is not accepted. Use a longer one that is different from the old one.", passFailed: "The passphrase could not be changed. Try again.",
+    },
     openedTitle: (s) => `${s} | USAM admin`,
     breadcrumbLabel: "You are here",
+    mainAction: {
+      overview: "Refresh", leads: "Search leads", privacy: "Filter requests",
+      pages: "Edit the text", announcements: "Edit the announcement", products: "Refresh",
+      switches: "Refresh", feedback: "Refresh", policies: "Refresh",
+      consent: "Refresh", staff: "Invite a person", roles: "Refresh",
+      health: "Check again", outbox: "Refresh", audit: "Refresh",
+      account: "Change passphrase",
+    },
+    languageNames: { ar: "العربية", en: "English" },
   },
   ar: {
     groups: { home: "الرئيسية", inbox: "الوارد", website: "الموقع", legal: "القانونية", team: "الفريق", system: "النظام", me: "حسابي" },
@@ -91,8 +115,23 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
       mfa: "يجب أن يستخدم تطبيق المصادقة.",
       nothing: "لا شيء غير ذلك.",
     },
-    account: { intro: "حسابك على هذا الجهاز وعلى كل جهاز آخر.", theme: "المظهر", themeSystem: "حسب جهازي", themeLight: "فاتح", themeDark: "داكن" },
+    account: {
+      intro: "حسابك على هذا الجهاز وعلى كل جهاز آخر.", theme: "المظهر", themeSystem: "حسب جهازي", themeLight: "فاتح", themeDark: "داكن",
+      language: "اللغة", mfa: "التحقق بخطوتين", mfaOn: "مفعّل. الرموز تأتي من تطبيق المصادقة.", mfaOff: "لم يُعدّ بعد.",
+      passTitle: "تغيير كلمة المرور", passCurrent: "كلمة المرور الحالية", passNew: "كلمة المرور الجديدة", passHint: "14 حرفًا على الأقل. بضع كلمات لا علاقة بينها تصلح جيدًا.",
+      passSave: "تغيير كلمة المرور", passSaving: "جارٍ التغيير…", passDone: "تم تغيير كلمة المرور. خرجت أجهزتك الأخرى.",
+      passWrong: "كلمة المرور الحالية غير صحيحة.", passWeak: "كلمة المرور الجديدة غير مقبولة. استخدم كلمة أطول ومختلفة عن القديمة.", passFailed: "تعذّر تغيير كلمة المرور. حاول مرة أخرى.",
+    },
     openedTitle: (s) => `${s} | إدارة يوزام`,
     breadcrumbLabel: "أنت هنا",
+    mainAction: {
+      overview: "تحديث", leads: "ابحث في العملاء", privacy: "تصفية الطلبات",
+      pages: "تعديل النص", announcements: "تعديل الإعلان", products: "تحديث",
+      switches: "تحديث", feedback: "تحديث", policies: "تحديث",
+      consent: "تحديث", staff: "دعوة شخص", roles: "تحديث",
+      health: "افحص مجددًا", outbox: "تحديث", audit: "تحديث",
+      account: "تغيير كلمة المرور",
+    },
+    languageNames: { ar: "العربية", en: "English" },
   },
 };

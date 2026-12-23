@@ -1,6 +1,6 @@
 "use client";
 
-// LM-ADM-14: 3-step text tour, inline (no overlay, the page stays usable).
+// LM-ADM-14 / P7.2: 5-step text tour, inline (no overlay, the page stays usable).
 // The first auto-show does not take focus (the page heading already has it);
 // Next, and "Show tour again", move focus to the step heading.
 import { useEffect, useId, useRef, useState } from "react";

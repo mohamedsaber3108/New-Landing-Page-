@@ -112,6 +112,8 @@ export const ROUTE_PERMISSIONS = {
   "GET /api/v1/admin/leads/export": "leads:export",
   // ADM-06: who can take a lead (id and display name only), and assigning it.
   "GET /api/v1/admin/leads/assign": "leads:view",
+  "GET /api/v1/admin/leads/notes": "leads:view",
+  "POST /api/v1/admin/leads/notes": "leads:update-status",
   "PATCH /api/v1/admin/leads/assign": "leads:assign",
   "GET /api/v1/admin/privacy-requests": "privacy_requests:view",
   "PATCH /api/v1/admin/privacy-requests": "privacy_requests:answer",
@@ -146,4 +148,5 @@ export const ROUTE_PERMISSIONS = {
   "PATCH /api/v1/admin/staff": "staff:manage",
   "POST /api/v1/admin/staff/invite": "staff:manage",
   "POST /api/v1/admin/staff/invite/reissue": "staff:manage",
+  "POST /api/v1/admin/staff/reset": "staff:manage",
 } as const satisfies Record<string, Permission>;

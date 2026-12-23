@@ -11,7 +11,7 @@
 // an `x-admin-token` header from a trusted internal tool — never from the
 // public website, a URL, or a frontend bundle.
 //
-// Query params: ?kind=<ENQUIRY_KINDS>  &status=<LEAD_STATUSES>  &assignee=<staff id>|none  &limit=1..200  &beforeId=<id>
+// Query params: ?kind=<ENQUIRY_KINDS>  &status=<LEAD_STATUSES>  &assignee=<staff id>|none  &limit=1..200  &beforeId=<id>  &id=<lead id>
 // (beforeId enables simple descending-id pagination).
 
 import { fail, newRequestId, ok } from "@/lib/api/envelope";
@@ -53,8 +53,13 @@ export async function GET(request: Request) {
     return fail({ code: "validation_failed", message: "beforeId must be a number.", requestId });
   }
 
+  // P1.3: ?id=<lead id> reads one lead (the detail page). Not personal: a number.
+  const idParam = url.searchParams.get("id");
+  const id = idParam ? Number.parseInt(idParam, 10) : null;
+  if (idParam && (!Number.isInteger(id) || (id as number) < 1)) return fail({ code: "validation_failed", message: "id must be a number.", requestId });
+
   // One extra row tells whether an older page exists, so the last page is never empty.
-  const result = await listAllLeads({ kind, status, assignee, limit: limit + 1, beforeId });
+  const result = await listAllLeads({ kind, status, assignee, limit: limit + 1, beforeId, id });
   if (!result.ok) {
     return fail({ code: result.error.code, message: result.error.message, requestId });
   }

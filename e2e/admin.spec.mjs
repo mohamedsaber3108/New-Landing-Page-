@@ -550,6 +550,72 @@ test("admin: Leads screen shows the assignee and assigns a lead (agent role), no
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
+// P6.6 / P1.3 / P1.5 / P1.7 / P7.1: search, duplicates, the lead detail address with a breadcrumb,
+// a note with a mention, a reply template, the main action and the help panel; keyboard only.
+test("admin: lead detail page by keyboard: breadcrumb, note with @mention, reply template, help; no serious axe", async ({ page }) => {
+  const a = { id: 11, reference: "USAM-E2E011", createdAt: "2026-12-15 06:00:00", kind: "general", status: "received", name: "Sara", email: "same@example.test", organization: null, message: "First", assignedStaffId: null };
+  const b = { ...a, id: 12, reference: "USAM-E2E012", name: "Omar", message: "Second" };
+  const notes = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.addInitScript(() => { try { window.localStorage.setItem("usam-admin-tour-v1", JSON.stringify(["*"])); } catch {} });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    const p = u.pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.agent@example.test", displayName: "E2E", role: "lead_inbox_agent", permissions: ["leads:view", "leads:assign", "leads:update-status", "overview:view"] }, mfa: { enabled: true, required: false, setupRequired: false } } });
+    if (p === "/api/v1/admin/leads/assign" && req.method() === "GET") return json(200, { data: { staff: [{ id: 5, displayName: "Badr" }] } });
+    if (p === "/api/v1/admin/leads/notes" && req.method() === "GET") return json(200, { data: { notes } });
+    if (p === "/api/v1/admin/leads/notes" && req.method() === "POST") {
+      const body = req.postDataJSON();
+      notes.unshift({ id: notes.length + 1, author: "E2E", staffId: 1, body: body.body, createdAt: new Date().toISOString(), mentions: body.body.includes("@Badr") ? [{ id: 5, name: "Badr" }] : [] });
+      return json(200, { data: { added: true, mentions: [5] } });
+    }
+    if (p === "/api/v1/admin/leads") return json(200, { data: { count: u.searchParams.get("id") ? 1 : 2, leads: u.searchParams.get("id") === "12" ? [b] : [a, b] }, meta: {} });
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin/leads");
+  await expect(page.locator("[data-duplicate]")).toHaveCount(2);
+  // Main action at the end of the page header moves focus to the search box.
+  await page.getByRole("button", { name: "Search leads" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Search the leads shown")).toBeFocused();
+  await page.keyboard.type("omar");
+  await expect(page.locator(".admin-lead")).toHaveCount(1);
+  // Help panel: opens, Esc closes and focus returns to the ? button.
+  const help = page.getByRole("button", { name: "Help for this screen" });
+  await help.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Help: Leads" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Help: Leads" })).toBeHidden();
+  await expect(help).toBeFocused();
+  // Detail page by keyboard.
+  await page.getByRole("link", { name: /Open details.*USAM-E2E012/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/admin\/leads\/12$/);
+  const crumbs = page.getByRole("navigation", { name: "You are here" });
+  await expect(crumbs.getByRole("link", { name: "Leads" })).toBeVisible();
+  await expect(crumbs.locator("[aria-current=page]")).toHaveText("USAM-E2E012");
+  await page.getByLabel("New note").focus();
+  await page.keyboard.type("Called back, @Badr please follow up");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".admin-note-body")).toHaveText("Called back, @Badr please follow up");
+  await expect(page.locator(".admin-notes")).toContainText("Mentioned: Badr");
+  await page.getByLabel("Template").selectOption("call");
+  await expect(page.locator(".admin-reply")).toContainText("Hello Omar");
+  await expect(page.locator(".admin-reply")).toContainText("USAM-E2E012");
+  await noSerious(page, "lead detail");
+  // Reload keeps the detail page; Back returns to the list.
+  await page.reload();
+  await expect(page.locator(".admin-lead-detail")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/admin\/leads$/);
+  await expect(page.locator(".admin-lead").first()).toBeVisible();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 // R13a: privacy request actions (browser only: the admin API is mocked; the real
 // route is covered by test/admin-privacy-actions.test.ts).
 test("admin: Privacy screen offers only allowed moves, checks identity, saves; no serious axe", async ({ page }) => {
@@ -840,7 +906,7 @@ test("admin: palette announces the opened section; toast Close keeps focus on th
 // Redesign P2.3: on every screen the Arabic admin shows no English words, except names, e-mails,
 // URLs, IDs and codes (anything inside bdi, code, kbd or a dir="ltr" element is left out).
 test("admin: Arabic screens contain no English UI words", async ({ browser, baseURL }) => {
-  const SCREENS = ["overview", "leads", "privacy-requests", "pages", "products", "site-switches", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
+  const SCREENS = ["overview", "leads", "privacy-requests", "pages", "announcements", "products", "site-switches", "page-feedback", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
   const PERMS = [...ALL_PERMS, "pages:view", "pages:edit-draft", "pages:publish", "flags:view", "flags:manage"];
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addCookies([{ name: "usam-locale", value: "ar", url: baseURL }]);
@@ -853,7 +919,7 @@ test("admin: Arabic screens contain no English UI words", async ({ browser, base
       : { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } };
     return route.fulfill({ status: me ? 200 : 503, contentType: "application/json", body: JSON.stringify(body) });
   });
-  const ALLOWED = [/\b(?:[\w-]+\.)+[a-z]{2,}\b/g, /\bUSAM\b/g, /\bEnglish\b/g, /\b(?:Ctrl|Cmd|CSV|API|URL|JSON|QR|UTC|ID|MFA|JavaScript)\b/g];
+  const ALLOWED = [/\b(?:[\w-]+\.)+[a-z]{2,}\b/g, /\bUSAM\b/g, /\bEnglish\b/g, /\b(?:Ctrl|Cmd|CSV|API|URL|JSON|QR|UTC|ID|MFA|JavaScript|https)\b/g];
   for (const slug of SCREENS) {
     await page.goto(`/admin/${slug}`);
     await expect(page.locator("#admin-page-title")).toBeVisible();

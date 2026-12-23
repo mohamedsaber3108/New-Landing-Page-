@@ -30,10 +30,12 @@ import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import { siteCopy } from "@/lib/copy";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
+import * as staffResetRoute from "@/app/api/v1/admin/staff/reset/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
+import * as leadNotesRoute from "@/app/api/v1/admin/leads/notes/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
@@ -284,6 +286,8 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "PATCH /api/v1/admin/leads": { handler: leadsRoute.PATCH, body: { reference: "USAM-NONE00", status: "triaged" } },
   "GET /api/v1/admin/leads/export": { handler: leadsExportRoute.GET },
   "GET /api/v1/admin/leads/assign": { handler: leadsAssignRoute.GET },
+  "GET /api/v1/admin/leads/notes": { handler: leadNotesRoute.GET },
+  "POST /api/v1/admin/leads/notes": { handler: leadNotesRoute.POST, body: { leadId: 999999, body: "role test" } },
   "PATCH /api/v1/admin/leads/assign": { handler: leadsAssignRoute.PATCH, body: { reference: "USAM-NONE00", assigneeId: null } },
   "GET /api/v1/admin/privacy-requests": { handler: privacyRoute.GET },
   "PATCH /api/v1/admin/privacy-requests": { handler: privacyRoute.PATCH, body: { reference: "PRQ-NONE00", assignedTo: "x" } },
@@ -314,6 +318,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "PATCH /api/v1/admin/staff": { handler: staffRoute.PATCH, body: { id: 9999, action: "disable", reason: "role test" } },
   "POST /api/v1/admin/staff/invite": { handler: staffInviteRoute.POST, body: { email: "role-test@example.test", displayName: "Role Test", role: "admin", reason: "role test" } },
   "POST /api/v1/admin/staff/invite/reissue": { handler: staffReissueRoute.POST, body: { id: 9999, reason: "role test" } },
+  "POST /api/v1/admin/staff/reset": { handler: staffResetRoute.POST, body: { id: 9999, mode: "mfa", reason: "role test" } },
 };
 
 describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
@@ -325,7 +330,7 @@ describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
         const { cookie } = await signIn(email);
         const [method, path] = key.split(" ");
         const { handler, body } = ROUTES[key];
-        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : path.endsWith("/policies/draft") && method === "GET" ? "?type=terms&locale=en" : path.endsWith("/content/faq") && method === "GET" ? "?locale=en" : path.endsWith("/content/entry") && method === "GET" ? "?key=home" : "";
+        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : path.endsWith("/policies/draft") && method === "GET" ? "?type=terms&locale=en" : path.endsWith("/content/faq") && method === "GET" ? "?locale=en" : path.endsWith("/content/entry") && method === "GET" ? "?key=home" : path.endsWith("/leads/notes") && method === "GET" ? "?leadId=1" : "";
         const res = await handler(req(path + query, { method, cookie, body }));
         if (allowed) expect([401, 403]).not.toContain(res.status);
         else expect(res.status).toBe(403);

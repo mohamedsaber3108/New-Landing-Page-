@@ -42,8 +42,8 @@ describe("tour memory", () => {
 describe("copy and source", () => {
   it("EN and AR have the same keys, 3 steps each, Arabic is Arabic", () => {
     expect(Object.keys(paletteCopy.ar).sort()).toEqual(Object.keys(paletteCopy.en).sort());
-    expect(paletteCopy.en.steps).toHaveLength(3);
-    expect(paletteCopy.ar.steps).toHaveLength(3);
+    expect(paletteCopy.en.steps).toHaveLength(5);
+    expect(paletteCopy.ar.steps).toHaveLength(5);
     for (const v of [paletteCopy.ar.open, paletteCopy.ar.hint, paletteCopy.ar.count(0), paletteCopy.ar.steps[2].body]) expect(v).toMatch(/[\u0600-\u06ff]/);
   });
   it("shortcut, guards and ARIA are in the source", () => {

@@ -532,6 +532,8 @@ export async function listAllLeads(opts: {
   assignee?: number | "none" | null;
   limit?: number;
   beforeId?: number | null;
+  /** P1.3: one lead by its id (the detail page). */
+  id?: number | null;
 }): Promise<
   | { ok: true; leads: Array<Record<string, unknown>> }
   | { ok: false; status: number; error: { code: ApiErrorCode; message: string } }
@@ -562,6 +564,7 @@ export async function listAllLeads(opts: {
     if (opts.assignee === "none") conditions.push(isNull(enquiries.assignedStaffId));
     else if (typeof opts.assignee === "number") conditions.push(eq(enquiries.assignedStaffId, opts.assignee));
     if (opts.beforeId != null) conditions.push(lt(enquiries.id, opts.beforeId));
+    if (opts.id != null) conditions.push(eq(enquiries.id, opts.id));
 
     const rows = await (conditions.length
       ? base.where(and(...conditions))

@@ -68,7 +68,9 @@ describe("nav groups", () => {
     expect(slugs.size).toBe(16);
     expect(sectionFromPathname("/admin")).toBe("overview");
     expect(sectionFromPathname("/admin/nope")).toBeNull();
-    expect(sectionFromPathname("/admin/leads/123")).toBeNull();
+    // P1.3: one lead has its own address; other sub-paths stay unknown.
+    expect(sectionFromPathname("/admin/leads/123")).toBe("leads");
+    expect(sectionFromPathname("/admin/staff/123")).toBeNull();
     expect(sectionFromPathname("/other")).toBeNull();
   });
 });

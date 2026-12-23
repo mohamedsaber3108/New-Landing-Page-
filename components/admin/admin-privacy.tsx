@@ -196,7 +196,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t
       <p>{P.intro}</p>
       <form className="admin-filters" onSubmit={show}>
         <label htmlFor={`${ids}-status`}>{P.status}</label>
-        <select id={`${ids}-status`} value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select id={`${ids}-status`} data-main-action="" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">{P.all}</option>
           {(Object.keys(P.statuses) as (keyof typeof P.statuses)[]).map((s) => <option key={s} value={s}>{P.statuses[s]}</option>)}
         </select>

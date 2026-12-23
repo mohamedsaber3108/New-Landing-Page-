@@ -7,7 +7,7 @@
 // The token is never stored, logged or put in the audit row.
 import { and, eq, exists, gte, isNull, not, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { adminAudit, staffInvites, staffUsers } from "@/db/schema";
+import { adminAudit, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
 import { adminActor } from "./admin-auth";
 import { auditSelect, type Qb } from "./admin-staff";
 import { AuditUnavailable, appendAuditAtomic } from "./audit";
@@ -223,6 +223,61 @@ export async function reissueInvite(
         await db.batch([audit, ending, fresh] as never);
         const made = (await db.select({ id: staffInvites.id }).from(staffInvites).where(eq(staffInvites.tokenHash, tokenHash)).limit(1)) as unknown[];
         return made.length === 1;
+      },
+    );
+    return { ok: true, changed, expiresAt };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+// ---- P6.7: reset the MFA or the passphrase of a set-up account ---------------
+export type ResetMode = "mfa" | "passphrase";
+
+/**
+ * ONE db.batch, all guarded by "user exists and is not disabled":
+ *   1. audit INSERT ... SELECT (staff:manage, after { reset: mode })
+ *   mfa:        2. clear the TOTP secret and MFA date, 3. retire unused backup codes
+ *   passphrase: 2. an unusable passphrase hash and no lock, 3. end open links, 4. a new set-up link (72 h)
+ *   last:       end every open session of that user.
+ * The next sign-in asks to set up MFA again (roles that need it), or the person sets a new
+ * passphrase with the link. No data is deleted: codes are marked used, not removed.
+ */
+export async function resetStaffAccess(
+  request: Request,
+  requestId: string,
+  userId: number,
+  mode: ResetMode,
+  tokenHash: string | null,
+  reason: string,
+): Promise<{ ok: true; changed: boolean; expiresAt: string | null } | Failure> {
+  try {
+    const db = getDb() as unknown as Db;
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    const ended = new Date(nowMs - 1000).toISOString();
+    const expiresAt = mode === "passphrase" ? new Date(nowMs + INVITE_TTL_MS).toISOString() : null;
+    const actor = adminActor(request) ?? { type: "anonymous" as const };
+    const changed = await appendAuditAtomic(
+      request,
+      { actor, action: "staff:manage", result: "success", requestId, targetType: "staff_user", targetId: userId, after: { reset: mode }, reason },
+      async (row) => {
+        const guard = and(eq(staffUsers.id, userId), isNull(staffUsers.disabledAt));
+        const userOk = exists(db.select({ id: staffUsers.id }).from(staffUsers).where(guard));
+        const audit = db.insert(adminAudit).select((qb) => (qb as unknown as Qb).select(auditSelect(row)).from(staffUsers).where(guard));
+        const sessions = db.update(staffSessions).set({ expiresAt: now }).where(and(eq(staffSessions.userId, userId), userOk));
+        if (mode === "mfa") {
+          const user = db.update(staffUsers).set({ mfaSecretEnc: null, mfaEnabledAt: null, mfaLastStep: 0 }).where(guard).returning({ id: staffUsers.id });
+          const codes = db.update(staffBackupCodes).set({ usedAt: now }).where(and(eq(staffBackupCodes.userId, userId), isNull(staffBackupCodes.usedAt), userOk));
+          const res = (await db.batch([audit, user, codes, sessions] as never)) as unknown[];
+          return Array.isArray(res[1]) && res[1].length === 1;
+        }
+        const ofUser = eq(staffInvites.userId, userId);
+        const user = db.update(staffUsers).set({ passwordHash: unusablePasswordHash(), failedCount: 0, lockedUntil: null }).where(guard).returning({ id: staffUsers.id });
+        const ending = db.update(staffInvites).set({ expiresAt: ended }).where(and(ofUser, isNull(staffInvites.usedAt), gte(staffInvites.expiresAt, now), userOk));
+        const fresh = db.insert(staffInvites).select((qb) => (qb as unknown as Qb).select(inviteSelect(userId, tokenHash ?? "", now, expiresAt ?? now)).from(staffUsers).where(guard));
+        const res = (await db.batch([audit, user, ending, fresh, sessions] as never)) as unknown[];
+        return Array.isArray(res[1]) && res[1].length === 1;
       },
     );
     return { ok: true, changed, expiresAt };

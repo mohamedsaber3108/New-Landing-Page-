@@ -32,6 +32,7 @@ export function AdminFeedback({ locale, onSessionEnd }: { locale: AdminLocale; o
         : rows === "failed" ? <p role="alert">{C.feedbackFailed}</p>
         : rows.length === 0 ? <p>{C.feedbackNone}</p>
         : (
+          <div className="admin-table-scroll" role="region" aria-label={C.feedbackIntro} tabIndex={0}>
           <table className="admin-table">
             <caption className="sr-only">{C.feedbackIntro}</caption>
             <thead><tr><th scope="col">{C.feedbackPage}</th><th scope="col">{C.feedbackYes}</th><th scope="col">{C.feedbackNo}</th><th scope="col">{C.feedbackShare}</th></tr></thead>
@@ -45,6 +46,7 @@ export function AdminFeedback({ locale, onSessionEnd }: { locale: AdminLocale; o
               ))}
             </tbody>
           </table>
+          </div>
         )}
     </section>
   );
