@@ -97,8 +97,7 @@ export function AdminFlags({ t, locale, canManage, onStepUp, onSessionEnd }: {
   }
 
   return (
-    <section className="admin-flags" aria-labelledby={`${ids}-h`}>
-      <h3 id={`${ids}-h`}>{C.heading}</h3>
+    <section className="admin-flags" aria-labelledby="admin-page-title">
       <p>{C.intro}</p>
       {flags === null && <AdminState kind="loading" t={t} locale={locale} message={C.loading} />}
       {flags === "failed" && <AdminState kind="error" t={t} locale={locale} message={C.failed} />}

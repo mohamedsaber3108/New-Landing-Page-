@@ -54,7 +54,7 @@ test("S-03: a Lead Inbox Agent sees no Audit, Staff or Privacy tab and the palet
   await page.keyboard.type("staff");
   await expect(dialog.getByRole("option")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { level: 2, name: "Audit log" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Activity log" })).toHaveCount(0);
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
@@ -65,7 +65,7 @@ test("S-08: when the server fails, Overview and Leads show an error, not a zero 
   await expect(overview.locator(".admin-card-value")).toHaveCount(0);
 
   await nav.getByRole("link", { name: "Leads" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Leads" })).toBeVisible();
   await page.getByRole("button", { name: "Show", exact: true }).click();
   const leads = page.locator(".admin-leads");
   await expect(leads.locator('[data-state="error"]')).toBeVisible();

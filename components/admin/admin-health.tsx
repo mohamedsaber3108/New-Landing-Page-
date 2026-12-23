@@ -61,8 +61,7 @@ export function AdminHealth({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: (
   };
 
   return (
-    <section className="admin-health" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{H.heading}</h2>
+    <section className="admin-health" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{H.intro}</p>
       <AdminZone live={busy ? <AdminState kind="loading" t={t} message={H.loading} /> : null}>
         {failed && !busy && <AdminState kind="error" t={t} message={H.failed} onRetry={retry} />}

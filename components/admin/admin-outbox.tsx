@@ -144,8 +144,7 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
   const more = () => { if (!busy && next) run({ status: applied.current.status, before: next }); };
 
   return (
-    <section className="admin-outbox" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{O.heading}</h2>
+    <section className="admin-outbox" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{O.intro}</p>
       {!channel && <p className="admin-hint" role="note">{channelState === "invalid_webhook" ? O.noChannelHttp : O.noChannel}</p>}
       <form className="admin-filters" onSubmit={show}>

@@ -172,7 +172,7 @@ export function AdminShell(p: ShellProps) {
         <main id="main-content" tabIndex={-1} className="admin-panel admin-content">
           <header className="admin-page-header">
             <div className="admin-page-header-text">
-              <h1 ref={headingRef} tabIndex={-1}>{current.name}</h1>
+              <h1 id="admin-page-title" ref={headingRef} tabIndex={-1}>{current.name}</h1>
               <p className="admin-page-about">{current.about}</p>
             </div>
             {action && <div className="admin-page-action">{action}</div>}
