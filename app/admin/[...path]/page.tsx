@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminApp } from "@/components/admin/admin-app";
 import { sectionFromSlug } from "@/lib/admin/nav";
-import { requestLocale } from "@/lib/request-locale";
+import { requestAdminLocale } from "@/lib/request-locale";
 import { adminMetadata } from "../admin-metadata";
 import "../admin.css";
 
@@ -19,5 +19,5 @@ export default async function AdminScreenPage({ params }: { params: Promise<{ pa
   const { path } = await params;
   const section = path.length === 1 ? sectionFromSlug(path[0]) : null;
   if (!section) notFound();
-  return <AdminApp locale={await requestLocale()} initialSection={section} />;
+  return <AdminApp locale={await requestAdminLocale()} initialSection={section} />;
 }

@@ -9,6 +9,7 @@
 // role with leads:assign) goes through the audited PATCH /api/v1/admin/leads/assign;
 // the staff names come from GET on the same route (active staff only).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
@@ -82,13 +83,6 @@ export function parseUtc(value: string): Date {
   return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : value.replace(" ", "T") + "Z");
 }
 
-function utc(value: string, locale: AdminLocale): string {
-  const d = parseUtc(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
-  }).format(d) + " UTC";
-}
 
 export function waited(value: string, now: number): { days: number; hours: number } | null {
   const t = parseUtc(value).getTime();
@@ -378,7 +372,6 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
       {leads.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {leads.map((lead) => {
-            const w = waited(lead.createdAt, now);
             const msgId = `${ids}-msg-${lead.id}`;
             const isOpen = open === lead.id;
             return (
@@ -390,7 +383,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
                 </div>
                 <dl className="admin-lead-facts">
                   <dt>{L.received}</dt>
-                  <dd><time dateTime={lead.createdAt}>{utc(lead.createdAt, locale)}</time>{w && <> ({L.age(w.days, w.hours)})</>}</dd>
+                  <dd><AdminTime iso={lead.createdAt} locale={locale} /></dd>
                   <dt>{L.from}</dt>
                   <dd dir="auto">{lead.name}</dd>
                   <dt>{L.email}</dt>

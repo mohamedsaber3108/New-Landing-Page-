@@ -7,7 +7,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/request-locale", () => ({ requestLocale: async () => "ar" }));
+vi.mock("@/lib/request-locale", () => ({ requestLocale: async () => "ar", requestAdminLocale: async () => "ar" }));
 
 import { generateMetadata } from "@/app/admin/page";
 import { AdminApp } from "@/components/admin/admin-app";

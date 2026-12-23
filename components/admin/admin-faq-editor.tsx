@@ -6,6 +6,7 @@
 // live from a save. API: /api/v1/admin/content/faq.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import { faqCopy } from "@/lib/admin/screens-copy";
 import { AdminState } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
 import { useAdminToast } from "./ui/admin-toast";
@@ -17,32 +18,6 @@ type Lang = "en" | "ar";
 
 const URL_ = "/api/v1/admin/content/faq";
 
-const COPY = {
-  en: {
-    heading: "Page text: FAQ", intro: "Edit the questions and answers on the FAQ page. A save makes a draft; only a Super Admin publishes it.",
-    lang: { en: "English", ar: "Arabic" } as Record<Lang, string>, loading: "Loading the text…", failed: "The text could not be loaded.",
-    fromDraft: "Showing the saved draft. It is not live.", fromPublished: "Showing the published text (live).", fromBuiltIn: "Showing the built-in text (live; nothing published yet).",
-    q: (n: number) => `Question ${n}`, a: (n: number) => `Answer ${n}`,
-    reason: "Reason for this change (5 to 200 characters, kept in the audit log)", save: "Save draft", discard: "Discard draft",
-    saved: "Draft saved. It is not live.", discarded: "Draft discarded.", refused: "Refused: every question and answer needs text, and a reason is required.", failedSave: "The draft could not be saved.",
-    publish: "Publish draft", reset: "Reset to built-in text", saving: "Saving…", cancel: "Cancel",
-    confirmPublish: (l: string) => `Publish the draft FAQ (${l}) for every visitor?`, confirmReset: (l: string) => `Show the built-in FAQ (${l}) again for every visitor?`,
-    published: (l: string) => `FAQ (${l}) published.`, wasReset: (l: string) => `FAQ (${l}) is back to the built-in text.`, failedPublish: "The change could not be made.",
-    page: "Page", change: "Change", draftToLive: "draft → live", builtInToLive: "built-in text → live",
-  },
-  ar: {
-    heading: "نص الصفحة: الأسئلة الشائعة", intro: "عدّل الأسئلة والأجوبة في صفحة الأسئلة الشائعة. الحفظ ينشئ مسودة، والنشر للمشرف العام فقط.",
-    lang: { en: "الإنجليزية", ar: "العربية" } as Record<Lang, string>, loading: "جارٍ تحميل النص…", failed: "تعذّر تحميل النص.",
-    fromDraft: "هذه هي المسودة المحفوظة، وهي ليست منشورة.", fromPublished: "هذا هو النص المنشور حاليًا.", fromBuiltIn: "هذا هو النص المدمج المنشور (لم يُنشر نص آخر بعد).",
-    q: (n: number) => `السؤال ${n}`, a: (n: number) => `الجواب ${n}`,
-    reason: "سبب هذا التغيير (من 5 إلى 200 حرف، ويُحفظ في سجل التدقيق)", save: "حفظ المسودة", discard: "حذف المسودة",
-    saved: "حُفظت المسودة، وهي ليست منشورة.", discarded: "حُذفت المسودة.", refused: "رُفض: يحتاج كل سؤال وجواب إلى نص، والسبب مطلوب.", failedSave: "تعذّر حفظ المسودة.",
-    publish: "نشر المسودة", reset: "العودة إلى النص المدمج", saving: "جارٍ الحفظ…", cancel: "إلغاء",
-    confirmPublish: (l: string) => `هل تنشر مسودة الأسئلة الشائعة (${l}) لكل الزوار؟`, confirmReset: (l: string) => `هل تعرض الأسئلة الشائعة المدمجة (${l}) من جديد لكل الزوار؟`,
-    published: (l: string) => `نُشرت الأسئلة الشائعة (${l}).`, wasReset: (l: string) => `عادت الأسئلة الشائعة (${l}) إلى النص المدمج.`, failedPublish: "تعذّر تنفيذ التغيير.",
-    page: "الصفحة", change: "التغيير", draftToLive: "المسودة ← منشور", builtInToLive: "النص المدمج ← منشور",
-  },
-} as const;
 
 type Sent = "ok" | "ended" | "stepup" | "refused" | "failed";
 async function send(method: string, body: unknown): Promise<Sent> {
@@ -74,7 +49,7 @@ async function fetchFaq(lang: Lang): Promise<Data | "failed" | "ended"> {
 export function AdminFaqEditor({ t, locale, canEdit, canPublish, onStepUp, onSessionEnd }: {
   t: AdminCopy; locale: AdminLocale; canEdit: boolean; canPublish: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void;
 }) {
-  const C = COPY[locale];
+  const C = faqCopy[locale];
   const ids = useId();
   const [lang, setLang] = useState<Lang>(locale);
   const [data, setData] = useState<Data | null | "failed">(null);

@@ -19,6 +19,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000",
     trace: "retain-on-failure",
+    // The staff area opens in Arabic when there is no language cookie, so the tests start in English like a visitor who chose it.
+    storageState: { cookies: [{ name: "usam-locale", value: "en", domain: new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000").hostname, path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }], origins: [] },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } }],
 });

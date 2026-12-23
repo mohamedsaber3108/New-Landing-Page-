@@ -10,6 +10,7 @@
 // offers only moves the workflow allows (lib/privacy-workflow.ts), the server
 // checks again. Nothing personal goes into the URL.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc, waited } from "./admin-leads";
 import { AdminState, AdminZone, ListStatus } from "./admin-state";
@@ -135,13 +136,6 @@ async function loadRequests(req: Req): Promise<Res> {
   }
 }
 
-function utc(value: string, locale: AdminLocale): string {
-  const d = parseUtc(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
-  }).format(d) + " UTC";
-}
 
 export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canAnswer?: boolean }) {
   const P = t.privacy;
@@ -210,7 +204,6 @@ export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t
       {rows.length > 0 && (
         <ul className="admin-lead-list" role="list">
           {rows.map((row) => {
-            const w = waited(row.createdAt, now);
             const msgId = `${ids}-msg-${row.id}`;
             const isOpen = open === row.id;
             const verified = row.identityVerified === true || row.identityVerified === 1;
@@ -224,7 +217,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t
                 </div>
                 <dl className="admin-lead-facts">
                   <dt>{P.received}</dt>
-                  <dd><time dateTime={row.createdAt}>{utc(row.createdAt, locale)}</time>{w && <> ({L.age(w.days, w.hours)})</>}</dd>
+                  <dd><AdminTime iso={row.createdAt} locale={locale} /></dd>
                   <dt>{P.from}</dt>
                   <dd dir="auto">{row.name}</dd>
                   <dt>{P.email}</dt>

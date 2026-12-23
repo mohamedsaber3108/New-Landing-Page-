@@ -228,6 +228,11 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+  // The page language and direction follow the staff language (the first paint is the site cookie's language).
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = dirFor(locale);
+  }, [locale]);
   // The page title names the screen.
   useEffect(() => {
     document.title = sc.openedTitle(sc.sections[section].name);

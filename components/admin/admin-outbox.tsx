@@ -7,6 +7,7 @@
 // never sent. R13b: a role with outbox:retry can put an event that gave up
 // (dead letter or failed) back in the queue; the next worker run sends it.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
 import { ListStatus } from "./admin-state";
@@ -35,14 +36,6 @@ async function load(req: Req): Promise<Res> {
   }
 }
 
-function utc(value: string | null, locale: AdminLocale): string {
-  if (!value) return "—";
-  const d = parseUtc(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium", timeStyle: "short", timeZone: "UTC",
-  }).format(d) + " UTC";
-}
 
 /** R13b: only events that gave up can be put back in the queue (the server checks again). */
 export function canRetryOutbox(status: string): boolean {
@@ -168,13 +161,13 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
               </div>
               <dl className="admin-lead-facts">
                 <dt>{O.created}</dt>
-                <dd><time dateTime={row.createdAt}>{utc(row.createdAt, locale)}</time></dd>
+                <dd><AdminTime iso={row.createdAt} locale={locale} /></dd>
                 {row.aggregateRef && <><dt>{O.reference}</dt><dd><bdi dir="ltr">{row.aggregateRef}</bdi></dd></>}
                 <dt>{O.attempts}</dt>
                 <dd dir="ltr">{String(Number(row.attempts))}</dd>
                 {row.deliveredAt
-                  ? <><dt>{O.delivered}</dt><dd><time dateTime={row.deliveredAt}>{utc(row.deliveredAt, locale)}</time></dd></>
-                  : (row.status === "pending" || row.status === "failed") && <><dt>{O.nextTry}</dt><dd><time dateTime={row.nextAttemptAt}>{utc(row.nextAttemptAt, locale)}</time></dd></>}
+                  ? <><dt>{O.delivered}</dt><dd><AdminTime iso={row.deliveredAt} locale={locale} /></dd></>
+                  : (row.status === "pending" || row.status === "failed") && <><dt>{O.nextTry}</dt><dd>{row.nextAttemptAt ? <AdminTime iso={row.nextAttemptAt} locale={locale} /> : "—"}</dd></>}
                 {row.lastError && <><dt>{O.lastError}</dt><dd><bdi dir="ltr">{row.lastError}</bdi></dd></>}
               </dl>
               {canRetry && canRetryOutbox(row.status) && (
