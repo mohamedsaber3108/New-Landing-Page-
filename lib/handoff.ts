@@ -5,6 +5,7 @@
 // Only fixed codes go in the URL: never the visitor's typed words, a name, an
 // e-mail or any id. level and hours are not sent: the portal does not ask for
 // them, and it never invents them. Unknown hosts fall back to "/".
+import { isUsamHttps } from "@/lib/content/links";
 import { products, trustedDomain, type ProductId } from "@/data/products";
 
 /** Fixed goal codes, one per product starting point. */
@@ -17,10 +18,10 @@ export const HANDOFF_GOALS = {
 
 export type HandoffGoal = (typeof HANDOFF_GOALS)[ProductId];
 
-export function handoffUrl(id: ProductId, opts: { lang: "en" | "ar"; goal?: boolean }): string {
+export function handoffUrl(id: ProductId, opts: { lang: "en" | "ar"; goal?: boolean; /** A published product link (already checked); the built-in one is used when absent. */ domain?: string }): string {
   const product = products.find((p) => p.id === id);
   if (!product) return "/";
-  const base = trustedDomain(product.domain);
+  const base = opts.domain && isUsamHttps(opts.domain) ? opts.domain : trustedDomain(product.domain);
   if (base === "/") return "/";
   const url = new URL(base);
   url.searchParams.set("from", "usam");

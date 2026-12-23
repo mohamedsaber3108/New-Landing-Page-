@@ -11,6 +11,8 @@ import { FLAGS, type FlagKey } from "@/lib/flags";
 import { AdminState } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
 import { useAdminToast } from "./ui/admin-toast";
+import { contentCopy } from "@/lib/admin/content-copy";
+import { AdminContentEditor } from "./admin-content-editor";
 
 type Flag = { key: FlagKey; enabled: boolean; stored: boolean; updatedBy: string | null; updatedAt: string | null };
 
@@ -26,10 +28,11 @@ async function fetchFlags(): Promise<Flag[] | "failed" | "ended"> {
   }
 }
 
-export function AdminFlags({ t, locale, canManage, onStepUp, onSessionEnd }: {
-  t: AdminCopy; locale: AdminLocale; canManage: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void;
+export function AdminFlags({ t, locale, canManage, canEditMessages = false, canPublishMessages = false, onStepUp, onSessionEnd }: {
+  t: AdminCopy; locale: AdminLocale; canManage: boolean; canEditMessages?: boolean; canPublishMessages?: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void;
 }) {
   const C = flagsCopy[locale];
+  const K = contentCopy[locale];
   const ids = useId();
   const [flags, setFlags] = useState<Flag[] | null | "failed">(null);
   const [ask, setAsk] = useState<Flag | null>(null);
@@ -114,6 +117,18 @@ export function AdminFlags({ t, locale, canManage, onStepUp, onSessionEnd }: {
         </ul>
       )}
       <p className="admin-status" role="status" aria-live="polite">{note}</p>
+      {(canEditMessages || canPublishMessages) && (
+        <>
+          <h2>{K.switchMessages}</h2>
+          <p>{K.switchMessagesIntro}</p>
+          {(["maintenance", "contact_off"] as const).map((k) => (
+            <details key={k} className="admin-product-edit">
+              <summary>{K.keys[k]}</summary>
+              <AdminContentEditor contentKey={k} name={K.keys[k]} locale={locale} canEdit={canEditMessages} canPublish={canPublishMessages} onStepUp={onStepUp} onSessionEnd={onSessionEnd} />
+            </details>
+          ))}
+        </>
+      )}
     </section>
   );
 }

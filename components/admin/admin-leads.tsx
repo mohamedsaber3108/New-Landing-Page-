@@ -12,6 +12,8 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { StatusBadge } from "./ui/admin-status-badge";
 import { leadTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
+import { AdminLeadDetail } from "./admin-lead-detail";
+import { leadsWorkCopy } from "@/lib/admin/leads-work-copy";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
@@ -211,10 +213,14 @@ function LeadAssignForm({ lead, L, staff, onSaved, onSessionEnd }: {
   );
 }
 
-export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssign = false, canExport = false, onStepUp }: {
+export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssign = false, canExport = false, onStepUp, leadId = null, onOpenLead }: {
   t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; canUpdate?: boolean; canAssign?: boolean; canExport?: boolean; onStepUp?: (retry: () => void) => void;
+  /** P1.3: /admin/leads/<id> shows one lead. */
+  leadId?: number | null; onOpenLead?: (id: number | null) => void;
 }) {
   const L = t.leads;
+  const W = leadsWorkCopy[locale];
+  const [query, setQuery] = useState("");
   const ids = useId();
   // The Overview links here with ?status= and ?assignee= (no personal data in the address).
   const [start] = useState(() => {
@@ -335,6 +341,27 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
 
   // PR 35 low: a filter menu that differs from the applied list says so.
   const pending = `${status}|${kind}|${assignee}` !== appliedKey;
+
+  if (leadId !== null) {
+    return (
+      <AdminLeadDetail
+        id={leadId} t={t} locale={locale} canNote={canUpdate} onSessionEnd={() => ended.current()}
+        onBack={() => onOpenLead?.(null)}
+        renderForms={(lead, change) => (
+          <>
+            {canUpdate && <LeadStatusForm lead={lead} L={L} onSessionEnd={() => ended.current()} onSaved={(st) => change({ status: st })} />}
+            {canAssign && <LeadAssignForm lead={lead} L={L} staff={staff} onSessionEnd={() => ended.current()} onSaved={(a) => change({ assignedStaffId: a })} />}
+          </>
+        )}
+      />
+    );
+  }
+
+  // P6.6: in-memory search over the loaded rows, and leads that share an e-mail.
+  const q = query.trim().toLocaleLowerCase();
+  const shown = q ? leads.filter((l) => [l.reference, l.name, l.email, l.organization ?? ""].some((v) => v.toLocaleLowerCase().includes(q))) : leads;
+  const sameEmail = new Map<string, number>();
+  for (const l of leads) { const k = l.email.trim().toLocaleLowerCase(); sameEmail.set(k, (sameEmail.get(k) ?? 0) + 1); }
   return (
     <section className="admin-leads" aria-labelledby="admin-page-title" aria-busy={busy}>
       <form className="admin-filters" onSubmit={show}>
@@ -379,8 +406,17 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
       )}
       <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={leads.length} loading={L.loading} failedText={L.failed} empty={L.empty} count={L.count(leads.length)} onRetry={retry} updatedAt={updated} forbidden={forbidden} note={pending ? t.states.filtersPending : undefined} />
       {leads.length > 0 && (
+        <div className="admin-field admin-lead-search">
+          <label htmlFor={`${ids}-q`}>{W.search}</label>
+          <input id={`${ids}-q`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-describedby={`${ids}-qh`} data-main-action="" />
+          <p id={`${ids}-qh`} className="admin-hint">{W.searchHint}</p>
+          {q && <p className="admin-hint" role="status">{W.shownOf(shown.length, leads.length)}</p>}
+        </div>
+      )}
+      {leads.length > 0 && (
         <ul className="admin-lead-list" role="list">
-          {leads.map((lead) => {
+          {shown.map((lead) => {
+            const dup = (sameEmail.get(lead.email.trim().toLocaleLowerCase()) ?? 1) - 1;
             const msgId = `${ids}-msg-${lead.id}`;
             const isOpen = open === lead.id;
             return (
@@ -389,6 +425,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
                   <h2><bdi dir="ltr">{lead.reference}</bdi></h2>
                   <StatusBadge tone={leadTone(lead.status)}>{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</StatusBadge>
                   <span className="admin-tag">{L.kinds[lead.kind as keyof typeof L.kinds] ?? lead.kind}</span>
+                  {dup > 0 && <span className="admin-tag" data-duplicate="">{W.duplicate(dup)}</span>}
                 </div>
                 <dl className="admin-lead-facts">
                   <dt>{L.received}</dt>
@@ -405,6 +442,11 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
                   {isOpen ? L.hideMessage : L.showMessage}
                 </button>
                 <p id={msgId} className="admin-lead-message" hidden={!isOpen} dir="auto">{lead.message}</p>
+                <p>
+                  <a className="admin-link-button" href={`/admin/leads/${lead.id}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || !onOpenLead) return; e.preventDefault(); onOpenLead(lead.id); }}>
+                    {W.openDetails}<span className="sr-only">: {lead.reference}</span>
+                  </a>
+                </p>
                 {canUpdate && (
                   <LeadStatusForm
                     lead={lead}

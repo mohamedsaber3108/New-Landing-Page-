@@ -41,15 +41,19 @@ import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
+import * as staffResetRoute from "@/app/api/v1/admin/staff/reset/route";
 import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as leadsExportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as leadsAssignRoute from "@/app/api/v1/admin/leads/assign/route";
+import * as leadNotesRoute from "@/app/api/v1/admin/leads/notes/route";
 import * as outboxRoute from "@/app/api/v1/admin/outbox/process/route";
 import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import { siteCopy } from "@/lib/copy";
 import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
@@ -87,6 +91,8 @@ const CASES: Case[] = [
   { route: "leads/export", method: "GET", handler: leadsExportRoute.GET, headers: { "x-export-reason": "matrix%20check" } },
   { route: "leads/assign", method: "GET", handler: leadsAssignRoute.GET },
   { route: "leads/assign", method: "PATCH", handler: leadsAssignRoute.PATCH, body: () => ({ reference: leadRef, assigneeId: 7 }) },
+  { route: "leads/notes", method: "GET", handler: leadNotesRoute.GET, url: "/api/v1/admin/leads/notes?leadId=1" },
+  { route: "leads/notes", method: "POST", handler: leadNotesRoute.POST, body: () => ({ leadId: Number(store.tables.enquiries[0]?.id), body: "matrix note @Matrix Admin" }) },
   { route: "outbox/process", method: "POST", handler: outboxRoute.POST },
   { route: "outbox/retry", method: "POST", handler: outboxRetryRoute.POST, body: () => ({ id: 501 }) },
   { route: "policies/draft", method: "GET", handler: policyDraftRoute.GET, url: "/api/v1/admin/policies/draft?type=terms&locale=en" },
@@ -94,6 +100,11 @@ const CASES: Case[] = [
   { route: "content/faq", method: "PUT", handler: faqContentRoute.PUT, body: () => ({ locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "matrix check" }) },
   { route: "content/faq", method: "DELETE", handler: faqContentRoute.DELETE, body: () => ({ locale: "en", reason: "matrix check" }) },
   { route: "content/faq", method: "POST", handler: faqContentRoute.POST, body: () => ({ locale: "en", action: "reset", reason: "matrix check" }) },
+  { route: "feedback", method: "GET", handler: feedbackRoute.GET, url: "/api/v1/admin/feedback" },
+  { route: "content/entry", method: "GET", handler: entryContentRoute.GET, url: "/api/v1/admin/content/entry?key=home" },
+  { route: "content/entry", method: "PUT", handler: entryContentRoute.PUT, body: () => ({ key: "maintenance", values: { en: { message: "Back soon." }, ar: { message: "نعود قريبًا." } }, reason: "matrix check" }) },
+  { route: "content/entry", method: "DELETE", handler: entryContentRoute.DELETE, body: () => ({ key: "maintenance", reason: "matrix check" }) },
+  { route: "content/entry", method: "POST", handler: entryContentRoute.POST, body: () => ({ key: "maintenance", action: "reset", reason: "matrix check" }) },
   { route: "flags", method: "GET", handler: flagsRoute.GET },
   { route: "flags", method: "PATCH", handler: flagsRoute.PATCH, body: () => ({ key: "pwa_install", enabled: false, reason: "matrix check" }) },
   {
@@ -122,6 +133,7 @@ const CASES: Case[] = [
   { route: "staff", method: "PATCH", handler: staffRoute.PATCH, body: () => ({ id: 7, action: "disable", reason: "matrix check" }) },
   { route: "staff/invite", method: "POST", handler: staffInviteRoute.POST, body: () => ({ email: "matrix-invite@example.test", displayName: "Matrix Invite", role: "lead_inbox_agent", reason: "matrix check" }) },
   { route: "staff/invite/reissue", method: "POST", handler: staffReissueRoute.POST, body: () => ({ id: 8, reason: "matrix check" }) },
+  { route: "staff/reset", method: "POST", handler: staffResetRoute.POST, body: () => ({ id: 7, mode: "mfa", reason: "matrix check" }) },
   {
     route: "privacy-requests",
     method: "PATCH",
@@ -251,6 +263,8 @@ const AUTH_ROUTES = [
   "auth/setup",
   // P2.1: a signed-in staff member saves their own admin language (session only; tested in test/staff-language.test.ts).
   "auth/language",
+  // P6.8: a signed-in staff member changes their own passphrase (session + current passphrase; tested in test/staff-own-passphrase.test.ts).
+  "auth/passphrase",
 ];
 
 describe("admin folder scan", () => {

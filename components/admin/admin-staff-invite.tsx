@@ -118,7 +118,7 @@ export function AdminStaffInvite({
       <form className="admin-form" onSubmit={submit} noValidate>
         <div className="admin-field">
           <label htmlFor={`${ids}-email`}>{C.email}</label>
-          <input id={`${ids}-email`} name="email" type="email" dir="ltr" autoComplete="off" value={email} maxLength={254} required onChange={(e) => { setEmail(e.target.value); setNote(""); }} />
+          <input id={`${ids}-email`} data-main-action="" name="email" type="email" dir="ltr" autoComplete="off" value={email} maxLength={254} required onChange={(e) => { setEmail(e.target.value); setNote(""); }} />
         </div>
         <div className="admin-field">
           <label htmlFor={`${ids}-name`}>{C.displayName}</label>

@@ -35,6 +35,7 @@ import * as consentRoute from "@/app/api/v1/admin/consent/route";
 import * as leadsRoute from "@/app/api/v1/admin/leads/route";
 import * as exportRoute from "@/app/api/v1/admin/leads/export/route";
 import * as assignRoute from "@/app/api/v1/admin/leads/assign/route";
+import * as notesRoute from "@/app/api/v1/admin/leads/notes/route";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
 import * as policiesRoute from "@/app/api/v1/admin/policies/route";
 import * as outboxProcessRoute from "@/app/api/v1/admin/outbox/process/route";
@@ -42,7 +43,10 @@ import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
+import * as staffResetRoute from "@/app/api/v1/admin/staff/reset/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { ListStatus } from "@/components/admin/admin-state";
 import { adminCopy } from "@/lib/admin/copy";
@@ -64,6 +68,7 @@ const READS: Read[] = [
   { name: "leads", key: "GET /api/v1/admin/leads", path: "/api/v1/admin/leads", handler: leadsRoute.GET },
   { name: "export", key: "GET /api/v1/admin/leads/export", path: "/api/v1/admin/leads/export", handler: exportRoute.GET },
   { name: "assignees", key: "GET /api/v1/admin/leads/assign", path: "/api/v1/admin/leads/assign", handler: assignRoute.GET },
+  { name: "lead notes", key: "GET /api/v1/admin/leads/notes", path: "/api/v1/admin/leads/notes?leadId=1", handler: notesRoute.GET },
   { name: "privacy", key: "GET /api/v1/admin/privacy-requests", path: "/api/v1/admin/privacy-requests", handler: privacyRoute.GET },
   { name: "consent", key: "GET /api/v1/admin/consent", path: "/api/v1/admin/consent", handler: consentRoute.GET },
   { name: "outbox", key: "GET /api/v1/admin/outbox", path: "/api/v1/admin/outbox", handler: outboxListRoute.GET },
@@ -75,10 +80,12 @@ const READS: Read[] = [
   { name: "staff", key: "GET /api/v1/admin/staff", path: "/api/v1/admin/staff", handler: staffRoute.GET },
   { name: "flags", key: "GET /api/v1/admin/flags", path: "/api/v1/admin/flags", handler: flagsRoute.GET },
   { name: "faq text", key: "GET /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq?locale=en", handler: faqContentRoute.GET },
+  { name: "page feedback", key: "GET /api/v1/admin/feedback", path: "/api/v1/admin/feedback", handler: feedbackRoute.GET },
+  { name: "page text", key: "GET /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry?key=home", handler: entryContentRoute.GET },
 ];
 // Written out on purpose (independent of roleHas); S-01 also checks it against staff-permissions.
 const DENIED: Record<string, string[]> = {
-  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text"],
+  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text", "page text", "page feedback"],
   admin: ["staff", "flags"],
   super_admin: [],
 };
@@ -188,6 +195,9 @@ const WRITES: Write[] = [
   { name: "faq save", key: "PUT /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "PUT", handler: faqContentRoute.PUT },
   { name: "faq discard", key: "DELETE /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "DELETE", handler: faqContentRoute.DELETE },
   { name: "faq publish", key: "POST /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "POST", handler: faqContentRoute.POST },
+  { name: "page text save", key: "PUT /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "PUT", handler: entryContentRoute.PUT },
+  { name: "page text discard", key: "DELETE /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "DELETE", handler: entryContentRoute.DELETE },
+  { name: "page text publish", key: "POST /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "POST", handler: entryContentRoute.POST },
   { name: "flags change", key: "PATCH /api/v1/admin/flags", path: "/api/v1/admin/flags", method: "PATCH", handler: flagsRoute.PATCH },
   { name: "policy draft save", key: "PUT /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "PUT", handler: policyDraftRoute.PUT },
   { name: "policy draft discard", key: "DELETE /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "DELETE", handler: policyDraftRoute.DELETE },
@@ -195,10 +205,11 @@ const WRITES: Write[] = [
   { name: "staff PATCH", key: "PATCH /api/v1/admin/staff", path: "/api/v1/admin/staff", method: "PATCH", handler: staffRoute.PATCH },
   { name: "staff invite", key: "POST /api/v1/admin/staff/invite", path: "/api/v1/admin/staff/invite", method: "POST", handler: staffInviteRoute.POST },
   { name: "staff invite reissue", key: "POST /api/v1/admin/staff/invite/reissue", path: "/api/v1/admin/staff/invite/reissue", method: "POST", handler: staffReissueRoute.POST },
+  { name: "staff reset", key: "POST /api/v1/admin/staff/reset", path: "/api/v1/admin/staff/reset", method: "POST", handler: staffResetRoute.POST },
 ];
 // Writes a Lead Inbox Agent may do (its own job), covered by S-11 instead.
 // Writes the Lead Inbox agent IS allowed (status change, ADM-06 assignment); covered in their own tests.
-const AGENT_WRITES = ["PATCH /api/v1/admin/leads", "PATCH /api/v1/admin/leads/assign"];
+const AGENT_WRITES = ["PATCH /api/v1/admin/leads", "PATCH /api/v1/admin/leads/assign", "POST /api/v1/admin/leads/notes"];
 
 describe("S-01 coverage and denied writes", () => {
   it("S-01: every admin route in ROUTE_PERMISSIONS is covered by a read, a write or the agent-write list", () => {

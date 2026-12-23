@@ -4,7 +4,7 @@ import type { Permission } from "@/lib/api/staff-permissions";
 
 export type AdminSection =
   | "overview" | "leads" | "privacy"
-  | "pages" | "products" | "switches"
+  | "pages" | "announcements" | "products" | "switches" | "feedback"
   | "policies" | "consent"
   | "staff" | "roles"
   | "health" | "outbox" | "audit"
@@ -16,7 +16,7 @@ export type AdminGroup = "home" | "inbox" | "website" | "legal" | "team" | "syst
 export const SECTION_PERMISSION: Record<AdminSection, Permission | null> = {
   overview: null,
   leads: "leads:view", privacy: "privacy_requests:view",
-  pages: "pages:view", products: "health:view", switches: "flags:view",
+  pages: "pages:view", announcements: "pages:view", products: "health:view", switches: "flags:view", feedback: "pages:view",
   policies: "policies:view", consent: "consent:view",
   staff: "staff:view", roles: "staff:view",
   health: "health:view", outbox: "outbox:view", audit: "audit:view",
@@ -26,7 +26,7 @@ export const SECTION_PERMISSION: Record<AdminSection, Permission | null> = {
 /** URL name of each section: /admin/<slug>. */
 export const SECTION_SLUG: Record<AdminSection, string> = {
   overview: "overview", leads: "leads", privacy: "privacy-requests",
-  pages: "pages", products: "products", switches: "site-switches",
+  pages: "pages", announcements: "announcements", products: "products", switches: "site-switches", feedback: "page-feedback",
   policies: "policies", consent: "consent-records",
   staff: "staff", roles: "roles",
   health: "status", outbox: "email-queue", audit: "activity-log",
@@ -36,7 +36,7 @@ export const SECTION_SLUG: Record<AdminSection, string> = {
 export const NAV_GROUPS: { id: AdminGroup; sections: AdminSection[] }[] = [
   { id: "home", sections: ["overview"] },
   { id: "inbox", sections: ["leads", "privacy"] },
-  { id: "website", sections: ["pages", "products", "switches"] },
+  { id: "website", sections: ["pages", "announcements", "products", "switches", "feedback"] },
   { id: "legal", sections: ["policies", "consent"] },
   { id: "team", sections: ["staff", "roles"] },
   { id: "system", sections: ["health", "outbox", "audit"] },
@@ -67,5 +67,19 @@ export function sectionFromPathname(pathname: string): AdminSection | null {
   if (parts[0] !== "admin") return null;
   if (parts.length === 1) return "overview";
   if (parts.length === 2) return sectionFromSlug(parts[1]);
+  if (parts.length === 3 && parts[1] === "leads" && leadIdFromPathname(pathname) !== null) return "leads";
   return null;
+}
+
+/** P1.5: what the page-header action does. "focus" moves to the screen's main control; "reload" loads a read-only screen again. */
+export const MAIN_ACTION_KIND: Record<AdminSection, "focus" | "reload"> = {
+  overview: "reload", leads: "focus", privacy: "focus", pages: "focus", announcements: "focus", products: "reload",
+  switches: "reload", feedback: "reload", policies: "reload", consent: "reload", staff: "focus", roles: "reload",
+  health: "reload", outbox: "reload", audit: "reload", account: "focus",
+};
+
+/** P1.3: "/admin/leads/42" -> 42. A number only, nothing personal. Anything else gives null. */
+export function leadIdFromPathname(pathname: string): number | null {
+  const m = /^\/admin\/leads\/([1-9]\d{0,9})\/?$/.exec(pathname);
+  return m ? Number(m[1]) : null;
 }

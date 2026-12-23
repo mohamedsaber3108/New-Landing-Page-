@@ -15,11 +15,11 @@ import type { Permission } from "@/lib/api/staff-permissions";
 const css = readFileSync("app/admin/admin.css", "utf8");
 
 describe("nav groups", () => {
-  it("a role with every permission sees all fourteen sections in seven groups", () => {
+  it("a role with every permission sees all sixteen sections in seven groups", () => {
     expect(adminNavGroups(PERMISSIONS)).toEqual([
       { id: "home", sections: ["overview"] },
       { id: "inbox", sections: ["leads", "privacy"] },
-      { id: "website", sections: ["pages", "products", "switches"] },
+      { id: "website", sections: ["pages", "announcements", "products", "switches", "feedback"] },
       { id: "legal", sections: ["policies", "consent"] },
       { id: "team", sections: ["staff", "roles"] },
       { id: "system", sections: ["health", "outbox", "audit"] },
@@ -65,10 +65,12 @@ describe("nav groups", () => {
       expect(sectionFromPathname(path + "/")).toBe(s);
       slugs.add(path);
     }
-    expect(slugs.size).toBe(14);
+    expect(slugs.size).toBe(16);
     expect(sectionFromPathname("/admin")).toBe("overview");
     expect(sectionFromPathname("/admin/nope")).toBeNull();
-    expect(sectionFromPathname("/admin/leads/123")).toBeNull();
+    // P1.3: one lead has its own address; other sub-paths stay unknown.
+    expect(sectionFromPathname("/admin/leads/123")).toBe("leads");
+    expect(sectionFromPathname("/admin/staff/123")).toBeNull();
     expect(sectionFromPathname("/other")).toBeNull();
   });
 });
@@ -116,7 +118,7 @@ describe("admin.css", () => {
 // alone, or in one render guard in components/admin/admin-app.tsx alone, fails here.
 const EXPECTED = {
   overview: null, leads: "leads:view", privacy: "privacy_requests:view",
-  pages: "pages:view", products: "health:view", switches: "flags:view",
+  pages: "pages:view", announcements: "pages:view", products: "health:view", switches: "flags:view", feedback: "pages:view",
   policies: "policies:view", consent: "consent:view",
   staff: "staff:view", roles: "staff:view",
   health: "health:view", outbox: "outbox:view", audit: "audit:view",
