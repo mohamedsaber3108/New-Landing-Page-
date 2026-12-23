@@ -4,7 +4,7 @@ import type { Permission } from "@/lib/api/staff-permissions";
 
 export type AdminSection =
   | "overview" | "leads" | "privacy"
-  | "pages" | "products" | "switches"
+  | "pages" | "announcements" | "products" | "switches" | "feedback"
   | "policies" | "consent"
   | "staff" | "roles"
   | "health" | "outbox" | "audit"
@@ -16,7 +16,7 @@ export type AdminGroup = "home" | "inbox" | "website" | "legal" | "team" | "syst
 export const SECTION_PERMISSION: Record<AdminSection, Permission | null> = {
   overview: null,
   leads: "leads:view", privacy: "privacy_requests:view",
-  pages: "pages:view", products: "health:view", switches: "flags:view",
+  pages: "pages:view", announcements: "pages:view", products: "health:view", switches: "flags:view", feedback: "pages:view",
   policies: "policies:view", consent: "consent:view",
   staff: "staff:view", roles: "staff:view",
   health: "health:view", outbox: "outbox:view", audit: "audit:view",
@@ -26,7 +26,7 @@ export const SECTION_PERMISSION: Record<AdminSection, Permission | null> = {
 /** URL name of each section: /admin/<slug>. */
 export const SECTION_SLUG: Record<AdminSection, string> = {
   overview: "overview", leads: "leads", privacy: "privacy-requests",
-  pages: "pages", products: "products", switches: "site-switches",
+  pages: "pages", announcements: "announcements", products: "products", switches: "site-switches", feedback: "page-feedback",
   policies: "policies", consent: "consent-records",
   staff: "staff", roles: "roles",
   health: "status", outbox: "email-queue", audit: "activity-log",
@@ -36,7 +36,7 @@ export const SECTION_SLUG: Record<AdminSection, string> = {
 export const NAV_GROUPS: { id: AdminGroup; sections: AdminSection[] }[] = [
   { id: "home", sections: ["overview"] },
   { id: "inbox", sections: ["leads", "privacy"] },
-  { id: "website", sections: ["pages", "products", "switches"] },
+  { id: "website", sections: ["pages", "announcements", "products", "switches", "feedback"] },
   { id: "legal", sections: ["policies", "consent"] },
   { id: "team", sections: ["staff", "roles"] },
   { id: "system", sections: ["health", "outbox", "audit"] },

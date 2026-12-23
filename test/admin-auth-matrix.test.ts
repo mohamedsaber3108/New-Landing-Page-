@@ -50,6 +50,8 @@ import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import { siteCopy } from "@/lib/copy";
 import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
 import * as outboxListRoute from "@/app/api/v1/admin/outbox/route";
@@ -94,6 +96,11 @@ const CASES: Case[] = [
   { route: "content/faq", method: "PUT", handler: faqContentRoute.PUT, body: () => ({ locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "matrix check" }) },
   { route: "content/faq", method: "DELETE", handler: faqContentRoute.DELETE, body: () => ({ locale: "en", reason: "matrix check" }) },
   { route: "content/faq", method: "POST", handler: faqContentRoute.POST, body: () => ({ locale: "en", action: "reset", reason: "matrix check" }) },
+  { route: "feedback", method: "GET", handler: feedbackRoute.GET, url: "/api/v1/admin/feedback" },
+  { route: "content/entry", method: "GET", handler: entryContentRoute.GET, url: "/api/v1/admin/content/entry?key=home" },
+  { route: "content/entry", method: "PUT", handler: entryContentRoute.PUT, body: () => ({ key: "maintenance", values: { en: { message: "Back soon." }, ar: { message: "نعود قريبًا." } }, reason: "matrix check" }) },
+  { route: "content/entry", method: "DELETE", handler: entryContentRoute.DELETE, body: () => ({ key: "maintenance", reason: "matrix check" }) },
+  { route: "content/entry", method: "POST", handler: entryContentRoute.POST, body: () => ({ key: "maintenance", action: "reset", reason: "matrix check" }) },
   { route: "flags", method: "GET", handler: flagsRoute.GET },
   { route: "flags", method: "PATCH", handler: flagsRoute.PATCH, body: () => ({ key: "pwa_install", enabled: false, reason: "matrix check" }) },
   {

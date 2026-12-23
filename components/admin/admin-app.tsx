@@ -31,7 +31,9 @@ import { AdminPolicies } from "./admin-policies";
 import { AdminHealth } from "./admin-health";
 import { AdminFlags } from "./admin-flags";
 import { AdminProducts } from "./admin-products";
-import { AdminFaqEditor } from "./admin-faq-editor";
+import { AdminPages } from "./admin-pages";
+import { AdminAnnouncements } from "./admin-announcements";
+import { AdminFeedback } from "./admin-feedback";
 import { AdminStaff } from "./admin-staff";
 import { AdminDialog } from "./ui/admin-dialog";
 import { AdminButton } from "./ui/admin-button";
@@ -503,13 +505,17 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
             : activeSection === "policies" && user.permissions.includes("policies:view")
             ? <AdminPolicies t={t} locale={locale} canPublish={user.permissions.includes("policies:publish")} canEdit={user.permissions.includes("policies:edit-draft")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "pages" && user.permissions.includes("pages:view")
-            ? <AdminFaqEditor t={t} locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            ? <AdminPages t={t} locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "announcements" && user.permissions.includes("pages:view")
+            ? <AdminAnnouncements locale={locale} canEdit={user.permissions.includes("pages:edit-draft")} canPublish={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            : activeSection === "feedback" && user.permissions.includes("pages:view")
+            ? <AdminFeedback locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "health" && user.permissions.includes("health:view")
             ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "products" && user.permissions.includes("health:view")
-            ? <AdminProducts locale={locale} />
+            ? <AdminProducts locale={locale} edit={user.permissions.includes("pages:view") ? { canEdit: user.permissions.includes("pages:edit-draft"), canPublish: user.permissions.includes("pages:publish"), onStepUp: requestStepUp, onSessionEnd: () => endSession(t.signIn.ended) } : undefined} />
             : activeSection === "switches" && user.permissions.includes("flags:view")
-            ? <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
+            ? <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} canEditMessages={user.permissions.includes("pages:edit-draft")} canPublishMessages={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "staff" && user.permissions.includes("staff:view")
             ? <AdminStaff t={t} locale={locale} canManage={user.permissions.includes("staff:manage")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "roles" && user.permissions.includes("staff:view")

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { requestLocale } from "@/lib/request-locale";
 import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
+import { loadPublicOverrides } from "@/lib/content/public-overrides";
 import { JsonLd } from "@/components/json-ld";
 import { faqLd } from "@/lib/seo/json-ld";
 /**
@@ -52,7 +53,7 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
   return (
     <>
       {faqItems && <JsonLd id="ld-faq" data={faqLd(faqItems)} />}
-      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} />
+      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} overrides={await loadPublicOverrides()} />
     </>
   );
 }

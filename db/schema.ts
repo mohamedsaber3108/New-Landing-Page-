@@ -697,3 +697,23 @@ export const contentEntries = sqliteTable(
   },
   (table) => [uniqueIndex("content_entries_key_locale_state_uq").on(table.key, table.locale, table.state)],
 );
+
+/**
+ * P6 (migration 0015): history of published page text. One row each time a key
+ * is published for a language, so staff can restore an earlier version in one
+ * step. Rows are only added; nothing here changes existing data.
+ */
+export const contentVersions = sqliteTable(
+  "content_versions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    locale: text("locale").notNull(),
+    // Serialized text, same shape as content_entries.content.
+    content: text("content").notNull(),
+    // "staff:<id>" or "break_glass"; never a free name.
+    publishedBy: text("published_by"),
+    publishedAt: text("published_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("content_versions_key_locale_idx").on(table.key, table.locale, table.id)],
+);

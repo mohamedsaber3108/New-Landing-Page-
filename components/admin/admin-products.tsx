@@ -10,10 +10,15 @@ import type { AdminLocale } from "@/lib/admin/copy";
 import { productsCopy } from "@/lib/admin/screens-copy";
 import { products } from "@/data/products";
 import { reviewStatus } from "@/lib/product-review";
+import { contentCopy } from "@/lib/admin/content-copy";
+import { AdminContentEditor } from "./admin-content-editor";
+
+export type ProductEdit = { canEdit: boolean; canPublish: boolean; onStepUp: (retry: () => void) => void; onSessionEnd: () => void };
 
 
-export function AdminProducts({ locale }: { locale: AdminLocale }) {
+export function AdminProducts({ locale, edit }: { locale: AdminLocale; edit?: ProductEdit }) {
   const C = productsCopy[locale];
+  const K = contentCopy[locale];
   const ids = useId();
   // One clock for the whole render; the screen is not live.
   const [now] = useState(() => Date.now());
@@ -39,6 +44,12 @@ export function AdminProducts({ locale }: { locale: AdminLocale }) {
                 <dt>{C.checked}</dt>
                 <dd><bdi dir="ltr">{p.reviewedAt}</bdi>{r.ageDays !== null && <> ({C.days(r.ageDays)})</>}</dd>
               </dl>
+              {edit && (
+                <details className="admin-product-edit">
+                  <summary>{K.editProduct}</summary>
+                  <AdminContentEditor contentKey={`product_${p.id}`} name={locale === "ar" ? p.arabicName : p.name} locale={locale} {...edit} />
+                </details>
+              )}
             </li>
           );
         })}

@@ -14,7 +14,7 @@
 // code builds. This is enough to test idempotency races, replay, body-mismatch
 // conflicts, and the lead+outbox transactional write without native modules.
 
-import { adminAudit, content_feedback, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, siteFlags, contentEntries, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
+import { adminAudit, content_feedback, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, siteFlags, contentEntries, contentVersions, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
 
 type Row = Record<string, unknown>;
 
@@ -65,6 +65,7 @@ function ensureRegistry() {
   register("policy_drafts", policyDrafts as unknown as Record<string, unknown>);
   register("site_flags", siteFlags as unknown as Record<string, unknown>);
   register("content_entries", contentEntries as unknown as Record<string, unknown>);
+  register("content_versions", contentVersions as unknown as Record<string, unknown>);
   register("content_feedback", content_feedback as unknown as Record<string, unknown>);
   registryBuilt = true;
 }
@@ -91,6 +92,7 @@ function tableKey(table: unknown): string {
   if (table === policyDrafts) return "policy_drafts";
   if (table === siteFlags) return "site_flags";
   if (table === contentEntries) return "content_entries";
+  if (table === contentVersions) return "content_versions";
   if (table === content_feedback) return "content_feedback";
   throw new Error("Unknown table");
 }
@@ -112,7 +114,7 @@ function uniqueKey(table: string, row: Row): string | null {
 }
 
 export class FakeStore {
-  tables: Record<string, Row[]> = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_users: [], staff_sessions: [], staff_backup_codes: [], staff_invites: [], admin_audit: [], policy_drafts: [], site_flags: [], content_entries: [] };
+  tables: Record<string, Row[]> = { enquiries: [], idempotency_keys: [], outbox_events: [], consent_events: [], policy_publications: [], privacy_requests: [], staff_users: [], staff_sessions: [], staff_backup_codes: [], staff_invites: [], admin_audit: [], policy_drafts: [], site_flags: [], content_entries: [], content_versions: [] };
   private seq: Record<string, number> = { enquiries: 0, outbox_events: 0, consent_events: 0, policy_publications: 0, privacy_requests: 0, staff_users: 0, staff_backup_codes: 0, staff_invites: 0, admin_audit: 0 };
 
   private matches(table: string, row: Row, pred: Pred): boolean {
@@ -245,7 +247,7 @@ export class FakeStore {
           orderBy() {
             // Only admin_audit is ordered here: lib/api/audit.ts always reads
             // it newest first (desc id). Other tables keep insertion order.
-            newestFirst = t === "admin_audit";
+            newestFirst = t === "admin_audit" || t === "content_versions";
             return builder;
           },
           limit(n: number) {

@@ -429,3 +429,11 @@
 }
 /* R20 (PR 75 low): the phone menu starts right under the header at every header height (was a fixed 74px). */
 .site-header > .mobile-nav{top:100%}
+
+/* P6: announcement bar and maintenance message above the header. */
+.site-notices{display:grid}
+.site-notice{margin:0;padding:10px 20px;text-align:center;font-size:.86rem;font-weight:700;line-height:1.5}
+.site-notice-announcement{background:#0b3a35;color:#fff}
+.site-notice-maintenance{background:#7a3b00;color:#fff}
+.site-notice a{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.theme-dark .site-notice-announcement{background:#d9b04d;color:#06221f}

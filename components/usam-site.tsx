@@ -21,6 +21,8 @@ import { COMMUNITIES_URL, LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links
 import { UsamLogo } from "./usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { siteCopy, type LinkCopy } from "@/lib/copy";
+import { SiteNoticeBars } from "./site-notices";
+import type { PublicOverrides } from "@/lib/content/apply";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { Baby, Blocks, Bot, BriefcaseBusiness, ChevronDown, Globe2, GraduationCap, Languages as LanguagesIcon, Info, Users as UsersIcon, Menu, Moon, Route, Sparkles, Sun, X } from "lucide-react";
@@ -134,15 +136,19 @@ function HeroWords({ text, from }: { text: string; from: number }) {
   );
 }
 
-function Home({ locale, onGuide }: { locale: Locale; onGuide: () => void }) {
-  const h = siteCopy[locale].home;
+function Home({ locale, onGuide, overrides }: { locale: Locale; onGuide: () => void; overrides?: PublicOverrides }) {
+  const base = siteCopy[locale].home;
+  const o = overrides?.home?.[locale];
+  const h = o ? { ...base, kicker: o.kicker || base.kicker, heading: { line1: o.line1 || base.heading.line1, em: o.em || base.heading.em, line3: o.line3 || base.heading.line3 }, intro: o.intro || base.intro, describe: o.describe || base.describe, seeEcosystem: o.seeEcosystem || base.seeEcosystem } : base;
   return <ResearchLanding locale={locale} onGuide={onGuide} hero={<section className="hero-reframe section-shell"><div className="hero-intro"><span className="hero-kicker"><i />{h.kicker}</span><h1><><HeroWords text={h.heading.line1} from={0} /><br /><em><HeroWords text={h.heading.em} from={wordCount(h.heading.line1)} /></em><br /><HeroWords text={h.heading.line3} from={wordCount(h.heading.line1) + wordCount(h.heading.em)} /></></h1><p>{h.intro}</p><div className="hero-actions"><button className="primary-button" onClick={onGuide}><Sparkles size={18} />{h.describe}</button><a className="quiet-button" href="#ecosystem">{h.seeEcosystem}</a></div></div><div className="hero-route-card"><div className="route-card-head"><span>{h.howYouStart}</span><b>{h.fromGoal}</b></div><div className="route-lanes">{h.steps.map((step, i) => <div key={i}><span>{String(i + 1).padStart(2, "0")}</span><strong>{step.title}</strong><p>{step.body}</p></div>)}</div></div></section>} />;
 }
 
-function InfoPage({ slug, locale, onGuide, faq }: { slug: string; locale: Locale; onGuide: () => void; faq?: FaqOverride }) {
- const detail = siteCopy[locale].routes[slug];
- if (!detail) return null;
- return <main id="main-content" tabIndex={-1} className="page-experience section-shell"><section className="page-hero"><span>{detail.label}</span><h1>{detail.title}</h1><p>{detail.intro}</p></section><PageContent slug={slug} locale={locale} onGuide={onGuide} faq={faq?.[locale]} /></main>;
+function InfoPage({ slug, locale, onGuide, faq, overrides }: { slug: string; locale: Locale; onGuide: () => void; faq?: FaqOverride; overrides?: PublicOverrides }) {
+ const base = siteCopy[locale].routes[slug];
+ if (!base) return null;
+ const co = slug === "contact" ? overrides?.contact?.[locale] : undefined;
+ const detail = co ? { ...base, title: co.title || base.title, intro: co.intro || base.intro } : base;
+ return <main id="main-content" tabIndex={-1} className="page-experience section-shell"><section className="page-hero"><span>{detail.label}</span><h1>{detail.title}</h1><p>{detail.intro}</p></section><PageContent slug={slug} locale={locale} onGuide={onGuide} faq={faq?.[locale]} overrides={overrides} /></main>;
 }
 
 // ---- Footer, one small component per column --------------------------------
@@ -224,7 +230,7 @@ export function Footer({ locale, currentPath }: { locale: Locale; currentPath: s
 /** R14c: published FAQ text per language from the server (absent = the built-in text). */
 export type FaqOverride = Partial<Record<Locale, { title: string; body: string }[]>>;
 
-export function USAMSite({ kind = "home", slug, initialLocale = "en", faq }: { kind?: RouteKind; slug?: string; initialLocale?: Locale; faq?: FaqOverride }) {
+export function USAMSite({ kind = "home", slug, initialLocale = "en", faq, overrides }: { kind?: RouteKind; slug?: string; initialLocale?: Locale; faq?: FaqOverride; overrides?: PublicOverrides }) {
   // initialLocale comes from the usam-locale cookie on the server, so the first
   // HTML is already in the chosen language (no flash, works without JS).
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -260,5 +266,5 @@ export function USAMSite({ kind = "home", slug, initialLocale = "en", faq }: { k
   const chooseTheme = (value: "light" | "dark") => { userChose.current = true; setTheme(value); };
   // K6: the path of the page being shown, for aria-current="page" on nav and footer links.
   const currentPath = kind === "home" ? "/" : `/${slug ?? "explore"}`;
-  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} currentPath={currentPath} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} faq={faq} />}<Footer locale={locale} currentPath={currentPath} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
+  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<SiteNoticeBars locale={locale} /><Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} currentPath={currentPath} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} overrides={overrides} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} faq={faq} overrides={overrides} />}<Footer locale={locale} currentPath={currentPath} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
 }

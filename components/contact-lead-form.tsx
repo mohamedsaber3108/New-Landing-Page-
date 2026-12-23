@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteNotices } from "./site-notices";
 import { focusFirstProblem } from "./form-error";
 
 // Same single-key submit loop as EnquiryForm: submitEnquiry owns the Idempotency-Key
@@ -74,6 +75,7 @@ const t = {
 } as const;
 
 export function ContactLeadForm({ locale }: { locale: Locale }) {
+  const notices = useSiteNotices();
   const L = t[locale];
   const [state, setState] = useState<FormState>({ kind: "idle" });
   const requirements = useLegalRequirements();
@@ -144,6 +146,15 @@ export function ContactLeadForm({ locale }: { locale: Locale }) {
         <p className="lead-note">
           {state.notificationStatus === "not_configured" ? L.notifyUnconfigured : L.notifyPending}
         </p>
+      </section>
+    );
+  }
+
+  if (notices && !notices.contactForm.open && state.kind !== "submitting") {
+    return (
+      <section className="lead-form">
+        <h2>{L.heading}</h2>
+        <p role="status">{notices.contactForm.message[locale]}</p>
       </section>
     );
   }

@@ -5,7 +5,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const SCREENS = ["overview", "leads", "privacy-requests", "pages", "products", "site-switches", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
+const SCREENS = ["overview", "leads", "privacy-requests", "pages", "announcements", "products", "site-switches", "page-feedback", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
 const PERMS = ["leads:view", "leads:assign", "leads:update-status", "privacy_requests:view", "privacy_requests:assign", "privacy_requests:answer", "privacy_requests:close", "consent:view", "outbox:view", "outbox:retry", "policies:view", "policies:edit-draft", "policies:publish", "audit:view", "overview:view", "health:view", "staff:view", "staff:manage", "leads:export", "pages:view", "pages:edit-draft", "pages:publish", "flags:view", "flags:manage"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -15,6 +15,14 @@ async function mock(page) {
     const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "owner@example.test", displayName: "E2E Owner", role: "super_admin", permissions: PERMS, language: null }, mfa: { enabled: true, required: true, setupRequired: false } } });
     if (p === "/api/v1/admin/overview") return json(200, { data: { asOf: new Date().toISOString(), cards: [{ id: "new_leads", ok: true, value: 7 }, { id: "open_privacy_requests", ok: true, value: 2 }, { id: "failed_outbox", ok: true, value: 0 }, { id: "last_audit", ok: true, value: new Date().toISOString() }, { id: "helpful_yes", ok: true, value: 31 }, { id: "helpful_no", ok: true, value: 4 }], attention: [{ id: "unassigned_leads", ok: true, count: 3, section: "leads", search: "?status=received&assignee=none" }, { id: "failed_outbox", ok: false, section: "outbox", search: "" }, { id: "products_down", ok: true, count: 0, section: "health", search: "" }], trends: [{ id: "leads", ok: true, days7: 5, before7: 2, days30: 12, before30: 9, section: "leads", search: "" }], mine: { ok: true, count: 2, section: "leads", search: "?assignee=1" }, recent: { ok: true, rows: [{ id: 1, ts: new Date().toISOString(), action: "leads:view", result: "success" }] } } });
+    if (p === "/api/v1/admin/feedback") return json(200, { data: { pages: [{ contentId: "faq-1", yes: 8, no: 2 }, { contentId: "docs:help/faq", yes: 1, no: 0 }] } });
+    if (p === "/api/v1/admin/content/entry") {
+      const key = new URL(route.request().url()).searchParams.get("key") ?? "home";
+      const text = (name, kind = "text", extra = {}) => ({ name, kind, max: 200, required: true, label: { en: name, ar: name }, ...extra });
+      const fields = key === "announcement" ? [text("text"), text("linkLabel", "text", { required: false }), text("linkUrl", "url", { shared: true, required: false }), text("startsAt", "datetime", { shared: true, required: false })] : key.startsWith("product_") ? [text("description", "long"), text("tags", "lines"), text("siteUrl", "url", { shared: true })] : [text("title"), text("intro", "long")];
+      const vals = Object.fromEntries(fields.map((f) => [f.name, f.kind === "url" ? "https://usamif.com" : "x " + f.name]));
+      return json(200, { data: { key, fields, builtIn: { en: vals, ar: vals }, published: null, draft: null, versions: [{ id: 2, locale: "ar", publishedAt: "2026-12-20T10:00:00.000Z", publishedBy: "staff:1", values: vals }, { id: 1, locale: "en", publishedAt: "2026-12-20T10:00:00.000Z", publishedBy: "staff:1", values: vals }] } });
+    }
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
 }

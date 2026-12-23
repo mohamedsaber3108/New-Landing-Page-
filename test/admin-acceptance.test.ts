@@ -42,6 +42,8 @@ import * as outboxRetryRoute from "@/app/api/v1/admin/outbox/retry/route";
 import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as privacyRoute from "@/app/api/v1/admin/privacy-requests/route";
 import { ListStatus } from "@/components/admin/admin-state";
@@ -75,10 +77,12 @@ const READS: Read[] = [
   { name: "staff", key: "GET /api/v1/admin/staff", path: "/api/v1/admin/staff", handler: staffRoute.GET },
   { name: "flags", key: "GET /api/v1/admin/flags", path: "/api/v1/admin/flags", handler: flagsRoute.GET },
   { name: "faq text", key: "GET /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq?locale=en", handler: faqContentRoute.GET },
+  { name: "page feedback", key: "GET /api/v1/admin/feedback", path: "/api/v1/admin/feedback", handler: feedbackRoute.GET },
+  { name: "page text", key: "GET /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry?key=home", handler: entryContentRoute.GET },
 ];
 // Written out on purpose (independent of roleHas); S-01 also checks it against staff-permissions.
 const DENIED: Record<string, string[]> = {
-  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text"],
+  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text", "page text", "page feedback"],
   admin: ["staff", "flags"],
   super_admin: [],
 };
@@ -188,6 +192,9 @@ const WRITES: Write[] = [
   { name: "faq save", key: "PUT /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "PUT", handler: faqContentRoute.PUT },
   { name: "faq discard", key: "DELETE /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "DELETE", handler: faqContentRoute.DELETE },
   { name: "faq publish", key: "POST /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "POST", handler: faqContentRoute.POST },
+  { name: "page text save", key: "PUT /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "PUT", handler: entryContentRoute.PUT },
+  { name: "page text discard", key: "DELETE /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "DELETE", handler: entryContentRoute.DELETE },
+  { name: "page text publish", key: "POST /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "POST", handler: entryContentRoute.POST },
   { name: "flags change", key: "PATCH /api/v1/admin/flags", path: "/api/v1/admin/flags", method: "PATCH", handler: flagsRoute.PATCH },
   { name: "policy draft save", key: "PUT /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "PUT", handler: policyDraftRoute.PUT },
   { name: "policy draft discard", key: "DELETE /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft", method: "DELETE", handler: policyDraftRoute.DELETE },

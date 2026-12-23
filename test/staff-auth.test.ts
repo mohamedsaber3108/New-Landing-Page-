@@ -25,6 +25,8 @@ import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
+import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import { siteCopy } from "@/lib/copy";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
@@ -301,6 +303,11 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "PUT /api/v1/admin/content/faq": { handler: faqContentRoute.PUT, body: { locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "role test" } },
   "DELETE /api/v1/admin/content/faq": { handler: faqContentRoute.DELETE, body: { locale: "en", reason: "role test" } },
   "POST /api/v1/admin/content/faq": { handler: faqContentRoute.POST, body: { locale: "en", action: "reset", reason: "role test" } },
+  "GET /api/v1/admin/feedback": { handler: feedbackRoute.GET },
+  "GET /api/v1/admin/content/entry": { handler: entryContentRoute.GET },
+  "PUT /api/v1/admin/content/entry": { handler: entryContentRoute.PUT, body: { key: "maintenance", values: { en: { message: "Back soon." }, ar: { message: "نعود قريبًا." } }, reason: "role test" } },
+  "DELETE /api/v1/admin/content/entry": { handler: entryContentRoute.DELETE, body: { key: "maintenance", reason: "role test" } },
+  "POST /api/v1/admin/content/entry": { handler: entryContentRoute.POST, body: { key: "maintenance", action: "reset", reason: "role test" } },
   "GET /api/v1/admin/flags": { handler: flagsRoute.GET },
   "PATCH /api/v1/admin/flags": { handler: flagsRoute.PATCH, body: { key: "pwa_install", enabled: false, reason: "role test" } },
   "GET /api/v1/admin/staff": { handler: staffRoute.GET },
@@ -318,7 +325,7 @@ describe("role x route (permission from lib/api/staff-permissions.ts)", () => {
         const { cookie } = await signIn(email);
         const [method, path] = key.split(" ");
         const { handler, body } = ROUTES[key];
-        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : path.endsWith("/policies/draft") && method === "GET" ? "?type=terms&locale=en" : path.endsWith("/content/faq") && method === "GET" ? "?locale=en" : "";
+        const query = path.endsWith("/policies") && method === "GET" ? "?type=terms" : path.endsWith("/policies/draft") && method === "GET" ? "?type=terms&locale=en" : path.endsWith("/content/faq") && method === "GET" ? "?locale=en" : path.endsWith("/content/entry") && method === "GET" ? "?key=home" : "";
         const res = await handler(req(path + query, { method, cookie, body }));
         if (allowed) expect([401, 403]).not.toContain(res.status);
         else expect(res.status).toBe(403);

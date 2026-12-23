@@ -748,6 +748,7 @@ test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no ser
   });
   await page.goto("/admin");
   await page.getByRole("link", { name: "Pages and text", exact: true }).first().click();
+  await page.getByRole("button", { name: "Questions and answers" }).click();
   const ed = page.locator(".admin-faq-editor");
   await expect(ed.getByLabel("Question 1")).toHaveValue("Where should I start?");
   await ed.getByLabel("Answer 1").fill("Start with Explore, or ask the guide.");
@@ -758,6 +759,45 @@ test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no ser
   await expect(ed.getByText("Showing the saved draft. It is not live.")).toBeVisible();
   await expect(ed.getByRole("button", { name: "Publish draft" })).toHaveCount(0);
   await noSerious(page, "faq editor");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+// P6.0/P6.1: home page text in both languages, saved as a draft; Admin cannot publish; keyboard only.
+test("admin: Admin edits the home page text in both languages by keyboard; no publish for Admin", async ({ page }) => {
+  const field = (name, label) => ({ name, kind: "text", max: 200, required: true, label: { en: label, ar: label } });
+  const fields = [field("kicker", "Small line above the title"), field("intro", "Intro under the title")];
+  const builtIn = { en: { kicker: "THE FRONT DOOR", intro: "Hello" }, ar: { kicker: "الباب", intro: "مرحبا" } };
+  let draft = null;
+  const sent = [];
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.route((url) => url.pathname.startsWith("/api/v1/admin/"), async (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (p === "/api/v1/admin/auth/me") return json(200, { data: { user: { email: "e2e.admin@example.test", displayName: "E2E", role: "admin", permissions: ["pages:view", "pages:edit-draft", "overview:view"] }, mfa: { enabled: true, required: true, setupRequired: false } } });
+    if (p === "/api/v1/admin/content/entry" && req.method() === "GET") return json(200, { data: { key: "home", fields, builtIn, published: null, draft, versions: [] } });
+    if (p === "/api/v1/admin/content/entry" && req.method() === "PUT") { const b = req.postDataJSON(); sent.push(b); draft = b.values; return json(200, { data: { saved: true } }); }
+    return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
+  });
+  await page.goto("/admin/pages");
+  const ed = page.locator(".admin-content-editor");
+  const ar = ed.getByLabel("Small line above the title (Arabic)");
+  await expect(ar).toHaveValue("الباب");
+  await expect(ar).toHaveAttribute("dir", "rtl");
+  await ar.focus();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("البوابة الذكية");
+  await ed.getByLabel(/Reason for this change/).focus();
+  await page.keyboard.type("new Arabic line");
+  await page.keyboard.press("Enter");
+  await expect(ed.locator(".admin-status")).toHaveText("Draft saved. It is not live.");
+  expect(sent[0].key).toBe("home");
+  expect(sent[0].values.ar.kicker).toBe("البوابة الذكية");
+  expect(sent[0].values.en.kicker).toBe("THE FRONT DOOR");
+  await expect(ed.getByText("You are editing a saved draft. It is not live.")).toBeVisible();
+  await expect(ed.locator(".admin-content-preview")).toContainText("البوابة الذكية");
+  await expect(ed.getByRole("button", { name: "Publish" })).toHaveCount(0);
+  await noSerious(page, "home text editor");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 

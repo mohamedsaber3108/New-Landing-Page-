@@ -134,6 +134,11 @@ export const ROUTE_PERMISSIONS = {
   "PUT /api/v1/admin/content/faq": "pages:edit-draft",
   "DELETE /api/v1/admin/content/faq": "pages:edit-draft",
   "POST /api/v1/admin/content/faq": "pages:publish",
+  "GET /api/v1/admin/feedback": "pages:view",
+  "GET /api/v1/admin/content/entry": "pages:view",
+  "PUT /api/v1/admin/content/entry": "pages:edit-draft",
+  "DELETE /api/v1/admin/content/entry": "pages:edit-draft",
+  "POST /api/v1/admin/content/entry": "pages:publish",
   // R14a: site switches.
   "GET /api/v1/admin/flags": "flags:view",
   "PATCH /api/v1/admin/flags": "flags:manage",
