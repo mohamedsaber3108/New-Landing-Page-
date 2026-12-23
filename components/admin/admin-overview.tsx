@@ -11,8 +11,11 @@ import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { OverviewCard } from "@/lib/api/admin-overview";
 import { AdminState, AdminZone } from "./admin-state";
+import { AttentionBlocks } from "./admin-attention";
+import type { Attention } from "@/lib/api/admin-attention";
+import type { AdminSection } from "@/lib/admin/nav";
 
-type Data = { cards: OverviewCard[]; asOf: string };
+type Data = { cards: OverviewCard[]; asOf: string; extra: Pick<Attention, "attention" | "trends" | "mine" | "recent"> };
 type Result = { kind: "ok"; data: Data } | { kind: "failed" } | { kind: "forbidden" } | { kind: "ended" };
 
 async function load(): Promise<Result> {
@@ -21,9 +24,9 @@ async function load(): Promise<Result> {
     if (res.status === 401) return { kind: "ended" };
     if (res.status === 403) return { kind: "forbidden" };
     if (!res.ok) return { kind: "failed" };
-    const json = (await res.json()) as { data?: Partial<Data> };
+    const json = (await res.json()) as { data?: Partial<Data> & Partial<Attention> };
     if (!json.data?.cards || !json.data.asOf) return { kind: "failed" };
-    return { kind: "ok", data: { cards: json.data.cards, asOf: json.data.asOf } };
+    return { kind: "ok", data: { cards: json.data.cards, asOf: json.data.asOf, extra: { attention: json.data.attention ?? [], trends: json.data.trends ?? [], mine: json.data.mine ?? null, recent: json.data.recent ?? null } } };
   } catch {
     return { kind: "failed" };
   }
@@ -53,7 +56,7 @@ export function OverviewCards({ cards, t, locale }: { cards: OverviewCard[]; t: 
   );
 }
 
-export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void }) {
+export function AdminOverview({ t, locale, onSessionEnd, onOpen }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; onOpen: (section: AdminSection, search: string) => void }) {
   const o = t.overview;
   const [data, setData] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
@@ -99,6 +102,7 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
         : <p className="admin-status">{said}</p>}>
         {failed && !data && !busy && (forbidden ? <AdminState kind="forbidden" t={t} locale={locale} /> : <AdminState kind="error" t={t} locale={locale} message={o.failed} />)}
       </AdminZone>
+      {data && <AttentionBlocks data={data.extra} locale={locale} onOpen={onOpen} actionLabel={(a) => t.audit.actions[a] ?? (t.permissions as Record<string, string>)[a] ?? a} />}
       {data && data.cards.length > 0 && <OverviewCards cards={data.cards} t={t} locale={locale} />}
       <p className="admin-overview-asof">
         {data && <>{o.asOf}: <AdminTime iso={data.asOf} locale={locale} />{" "}</>}
