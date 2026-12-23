@@ -134,8 +134,7 @@ export function AdminStaff({
   };
 
   return (
-    <section className="admin-staff" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{S.heading}</h2>
+    <section className="admin-staff" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{S.intro}</p>
       <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={S.loading} failedText={S.failed} empty={S.empty} count={S.count(rows.length)} onRetry={retry} updatedAt={updated} note={note} />
       {canManage && (

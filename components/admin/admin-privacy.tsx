@@ -196,8 +196,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t
   const more = () => { if (!busy && next) run({ status: applied.current.status, before: next }); };
 
   return (
-    <section className="admin-privacy" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{P.heading}</h2>
+    <section className="admin-privacy" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{P.intro}</p>
       <form className="admin-filters" onSubmit={show}>
         <label htmlFor={`${ids}-status`}>{P.status}</label>
@@ -303,8 +302,7 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
   const nf = (n: number) => String(Number(n));
 
   return (
-    <section className="admin-consent" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{C.heading}</h2>
+    <section className="admin-consent" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{C.intro}</p>
       <AdminZone live={busy ? <AdminState kind="loading" t={t} message={C.loading} /> : data?.kind === "ok" && data.byType.length === 0 ? <AdminState kind="empty" t={t} message={C.empty} /> : null}>
         {data?.kind === "failed" && <AdminState kind="error" t={t} message={C.failed} onRetry={retry} />}

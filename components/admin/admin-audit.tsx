@@ -148,8 +148,7 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
   const shown = auditRowsForDisplay(rows);
   const pending = `${result}|${from}|${to}` !== appliedKey;
   return (
-    <section className="admin-audit" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{A.heading}</h2>
+    <section className="admin-audit" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{A.intro}</p>
       <form className="admin-filters" onSubmit={show} noValidate>
         <AdminSelect id={`${ids}-r`} label={A.result} value={result} onChange={(e) => setResult(e.target.value)}>

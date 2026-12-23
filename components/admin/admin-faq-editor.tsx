@@ -136,8 +136,7 @@ export function AdminFaqEditor({ t, locale, canEdit, canPublish, onStepUp, onSes
   const source = data && data !== "failed" ? (data.draft ? C.fromDraft : data.published ? C.fromPublished : C.fromBuiltIn) : "";
   const dir = lang === "ar" ? "rtl" : "ltr";
   return (
-    <section className="admin-faq-editor admin-privacy-work" aria-labelledby={`${ids}-h`}>
-      <h3 id={`${ids}-h`}>{C.heading}</h3>
+    <section className="admin-faq-editor admin-privacy-work" aria-labelledby="admin-page-title">
       <p>{C.intro}</p>
       <div className="admin-actions" role="group" aria-label={C.heading}>
         {(["en", "ar"] as Lang[]).map((l) => (

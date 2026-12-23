@@ -64,8 +64,7 @@ export function AdminPolicies({
   };
 
   return (
-    <section className="admin-policies" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{P.heading}</h2>
+    <section className="admin-policies" aria-labelledby="admin-page-title" aria-busy={busy}>
       <p>{P.intro}</p>
       <ListStatus t={t} locale={locale} busy={busy} failed={failed} rows={rows.length} loading={P.loading} failedText={P.failed} empty={P.empty} count={P.count(rows.length)} onRetry={retry} updatedAt={updated} />
       {rows.length > 0 && (

@@ -31,8 +31,7 @@ export function AdminProducts({ locale }: { locale: AdminLocale }) {
   // One clock for the whole render; the screen is not live.
   const [now] = useState(() => Date.now());
   return (
-    <section className="admin-products" aria-labelledby={`${ids}-h`}>
-      <h3 id={`${ids}-h`}>{C.heading}</h3>
+    <section className="admin-products" aria-labelledby="admin-page-title">
       <p>{C.intro}</p>
       <ul className="admin-audit-list">
         {products.map((p) => {

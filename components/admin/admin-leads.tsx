@@ -333,8 +333,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
   // PR 35 low: a filter menu that differs from the applied list says so.
   const pending = `${status}|${kind}|${assignee}` !== appliedKey;
   return (
-    <section className="admin-leads" aria-labelledby={`${ids}-h`} aria-busy={busy}>
-      <h2 id={`${ids}-h`}>{L.heading}</h2>
+    <section className="admin-leads" aria-labelledby="admin-page-title" aria-busy={busy}>
       <form className="admin-filters" onSubmit={show}>
         <label htmlFor={`${ids}-status`}>{L.status}</label>
         <select id={`${ids}-status`} value={status} onChange={(e) => setStatus(e.target.value)}>

@@ -98,8 +98,7 @@ export function AdminOverview({ t, locale, onSessionEnd }: { t: AdminCopy; local
   };
 
   return (
-    <section className="admin-overview" aria-labelledby="admin-overview-heading" aria-busy={busy}>
-      <h2 id="admin-overview-heading">{o.heading}</h2>
+    <section className="admin-overview" aria-labelledby="admin-page-title" aria-busy={busy}>
       <AdminZone live={busy && !data ? <AdminState kind="loading" t={t} locale={locale} message={o.loading} />
         : data && data.cards.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={o.none} />
         : failed && data ? <AdminState kind="stale" t={t} locale={locale} message={o.failed} updatedAt={data.asOf} />

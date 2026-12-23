@@ -193,7 +193,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   expect(sent.status(), await sent.text()).toBeLessThan(300);
   const reference = (await sent.json()).data.reference;
   await page.getByRole("link", { name: "Leads" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Leads" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Leads" })).toBeVisible();
   // exact: each lead card also has a "Change status" menu (strict-mode clash in CI).
   await page.getByLabel("Status", { exact: true }).selectOption("received");
   await page.getByLabel("Type", { exact: true }).selectOption("enterprise");
@@ -273,7 +273,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
 
   // O19-L13 audit log viewer: the status change shows as one row with its change.
   await page.getByRole("link", { name: "Activity log" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Audit log" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Activity log" })).toBeVisible();
   const auditRow = page.locator(".admin-audit-row[data-action=\"leads:update-status\"]", { hasText: reference });
   await expect(auditRow).toBeVisible();
   await expect(auditRow).toContainText("status: received -> triaged");
@@ -291,7 +291,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   expect(prq.status(), await prq.text()).toBeLessThan(300);
   const prqRef = (await prq.json()).data.reference;
   await page.getByRole("link", { name: "Privacy requests" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Privacy requests" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy requests" })).toBeVisible();
   await page.getByLabel("Status", { exact: true }).selectOption("received");
   await page.getByRole("button", { name: "Show", exact: true }).click();
   const prqCard = page.locator(".admin-privacy .admin-lead", { hasText: prqRef });
@@ -312,7 +312,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
 
   // Consent records: counts only, no names (the lead above recorded consent events).
   await page.getByRole("link", { name: "Consent records" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Consent records" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Consent records" })).toBeVisible();
   await expect(page.locator(".admin-consent table").first()).toBeVisible();
   await expect(page.locator(".admin-consent")).toContainText("Product news by email");
   await expect(page.locator(".admin-consent")).not.toContainText("E2E Lead Person");
@@ -320,7 +320,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
 
   // O19-L12 Notification outbox: the lead and privacy request above queued events; they show, read only.
   await page.getByRole("link", { name: "Email queue" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Notification outbox" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Email queue" })).toBeVisible();
   await expect(page.locator(".admin-outbox li[data-status]").first()).toBeVisible();
   await expect(page.locator(".admin-outbox")).toContainText("New lead");
   await expect(page.locator(".admin-outbox")).toContainText(reference);
@@ -722,7 +722,7 @@ test("admin: product registry lists every product with its check date; Admin has
   await page.goto("/admin");
   await page.getByRole("link", { name: "Products" }).first().click();
   const reg = page.locator(".admin-products");
-  await expect(reg.getByRole("heading", { name: "Product registry" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible();
   expect(await reg.locator("li[data-product]").count()).toBeGreaterThanOrEqual(4);
   await expect(reg.locator("li[data-product=education]")).toContainText("https://edu.usamif.com");
   await expect(page.locator(".admin-flags")).toHaveCount(0);
