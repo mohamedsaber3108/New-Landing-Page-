@@ -231,11 +231,11 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
   };
 
   // Open a screen: change the address without a reload, then move focus to the new heading.
-  const navigate = useCallback((next: AdminSection, replace = false) => {
+  const navigate = useCallback((next: AdminSection, replace = false, search = "") => {
     if (!replace && !confirmLeave(document.documentElement.lang === "ar" ? "ar" : "en")) return;
     setSection(next);
     const url = sectionPath(next);
-    if (window.location.pathname.replace(/\/+$/, "") !== url) window.history[replace ? "replaceState" : "pushState"](null, "", url);
+    if (window.location.pathname.replace(/\/+$/, "") !== url || window.location.search !== search) window.history[replace ? "replaceState" : "pushState"](null, "", url + search);
     window.setTimeout(() => heading.current?.focus(), 0);
   }, []);
   // Back and Forward.
@@ -537,7 +537,7 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
                 </div>
               </section>
             )
-            : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} />}
+            : <AdminOverview t={t} locale={locale} onSessionEnd={() => endSession(t.signIn.ended)} onOpen={(s, q) => navigate(s, false, q)} />}
         </AdminShell>
       ) : (
       <>

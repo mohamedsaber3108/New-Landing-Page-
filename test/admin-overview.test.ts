@@ -123,3 +123,55 @@ describe("admin overview (LND-ADM-07)", () => {
     expect(await res.text()).not.toContain("new_leads");
   });
 });
+
+describe("overview attention, trends, my work, recent (P5)", () => {
+  const NOW = Date.UTC(2026, 11, 23, 12, 0, 0);
+  const day = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
+  it("workingDaysBetween skips Friday and Saturday", async () => {
+    const { workingDaysBetween } = await import("@/lib/api/admin-attention");
+    // Sun 2026-12-20 12:00 to Thu 2026-12-24 12:00 = Mon, Tue, Wed, Thu
+    expect(workingDaysBetween(Date.UTC(2026, 11, 20, 12), Date.UTC(2026, 11, 24, 12))).toBe(4);
+    // Thu 12-24 12:00 to Sun 12-27 12:00: Fri and Sat skipped, Sun counts
+    expect(workingDaysBetween(Date.UTC(2026, 11, 24, 12), Date.UTC(2026, 11, 27, 12))).toBe(1);
+    expect(workingDaysBetween(NOW, NOW - 1)).toBe(0);
+  });
+  it("windowCounts splits the period and the one before it", async () => {
+    const { windowCounts } = await import("@/lib/api/admin-attention");
+    const rows = [{ createdAt: day(1) }, { createdAt: day(6) }, { createdAt: day(8) }, { createdAt: day(20) }, { createdAt: "bad" }];
+    expect(windowCounts(rows, 7, NOW)).toEqual({ current: 2, before: 1 });
+    expect(windowCounts(rows, 30, NOW)).toEqual({ current: 4, before: 0 });
+  });
+  it("counts by the stated definitions and shows each block only to a role that may open it", async () => {
+    const { readAttention } = await import("@/lib/api/admin-attention");
+    store.tables.enquiries = [
+      row(1, { status: "received", assignedStaffId: null, createdAt: day(10) }),
+      row(2, { status: "received", assignedStaffId: 7, createdAt: day(0.1) }),
+      row(3, { status: "closed", assignedStaffId: 7, createdAt: day(3) }),
+      row(4, { status: "triaged", assignedStaffId: 7, createdAt: day(2) }),
+    ];
+    store.tables.privacy_requests = [row(1, { status: "received", createdAt: day(25) }), row(2, { status: "completed", createdAt: day(40) }), row(3, { status: "in_review", createdAt: day(2) })];
+    store.tables.outbox_events = [row(1, { status: "failed" }), row(2, { status: "dead_letter" }), row(3, { status: "delivered" })];
+    store.tables.admin_audit = [row(1, { ts: day(2), action: "leads:view", result: "success" }), row(2, { ts: day(1), action: "overview:view", result: "success" })];
+    const all = await readAttention({ type: "break_glass" }, NOW);
+    const by = Object.fromEntries(all.attention.map((a) => [a.id, a.ok ? a.count : "ERR"]));
+    expect(by.unassigned_leads).toBe(1);
+    expect(by.waiting_leads).toBe(1);
+    expect(by.privacy_deadline).toBe(1);
+    expect(by.failed_outbox).toBe(2);
+    expect(all.recent && all.recent.ok && all.recent.rows.map((r) => r.action)).toEqual(["leads:view"]);
+    expect(all.mine).toBeNull(); // break-glass has no staff id
+    const staff = await readAttention({ type: "staff", id: 7, role: "lead_inbox_agent" }, NOW);
+    expect(staff.mine).toMatchObject({ ok: true, count: 2, search: "?assignee=7" });
+    expect(staff.attention.find((a) => a.id === "failed_outbox")).toBeUndefined();
+    expect(staff.recent).toBeNull();
+    expect(await readAttention({ type: "anonymous" }, NOW)).toEqual({ attention: [], trends: [], mine: null, recent: null });
+  });
+  it("an unreadable table is said so, never 0", async () => {
+    const { readAttention } = await import("@/lib/api/admin-attention");
+    const tables = store.tables;
+    store.tables = new Proxy(tables, { get: (o, k) => { if (k === "outbox_events") throw new Error("D1 down"); return (o as Record<string, unknown>)[k as string]; } }) as typeof store.tables;
+    const r = await readAttention({ type: "break_glass" }, NOW);
+    store.tables = tables;
+    expect(r.attention.find((a) => a.id === "failed_outbox")).toMatchObject({ ok: false });
+  });
+});
