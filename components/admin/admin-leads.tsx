@@ -379,7 +379,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
             return (
               <li key={lead.id} className="admin-lead" data-status={lead.status}>
                 <div className="admin-lead-head">
-                  <h3><bdi dir="ltr">{lead.reference}</bdi></h3>
+                  <h2><bdi dir="ltr">{lead.reference}</bdi></h2>
                   <StatusBadge tone={leadTone(lead.status)}>{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</StatusBadge>
                   <span className="admin-tag">{L.kinds[lead.kind as keyof typeof L.kinds] ?? lead.kind}</span>
                 </div>

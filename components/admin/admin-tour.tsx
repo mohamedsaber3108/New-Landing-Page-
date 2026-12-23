@@ -18,7 +18,7 @@ export function AdminTour({ copy, autoFocus, onClose }: { copy: PaletteCopy; aut
   return (
     <section className="admin-tour" aria-labelledby={`${id}-t`}>
       <p className="admin-hint">{copy.tourLabel}: {copy.step(step + 1, copy.steps.length)}</p>
-      <h3 id={`${id}-t`} ref={heading} tabIndex={-1}>{s.title}</h3>
+      <h2 id={`${id}-t`} ref={heading} tabIndex={-1}>{s.title}</h2>
       <p>{s.body}</p>
       <div className="admin-actions">
         <button type="button" className="admin-button" onClick={() => (last ? onClose() : setStep(step + 1))}>{last ? copy.done : copy.next}</button>

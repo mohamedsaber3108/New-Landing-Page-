@@ -18,7 +18,7 @@ export function AdminRoles({ t, locale }: { t: AdminCopy; locale: AdminLocale })
           <li key={role} className="admin-role-card" data-role={role}>
             <h2>{t.roles[role]}</h2>
             {mfaRequired(role) && <p className="admin-hint">{sc.mfa}</p>}
-            <h3>{sc.canLabel}</h3>
+            <h2>{sc.canLabel}</h2>
             {ROLE_PERMISSIONS[role].length === 0 ? <p>{sc.nothing}</p> : (
               <ul className="admin-perms" role="list">
                 {ROLE_PERMISSIONS[role].map((perm) => <li key={perm}>{t.permissions[perm] ?? perm}</li>)}

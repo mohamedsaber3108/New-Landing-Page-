@@ -92,7 +92,7 @@ export function AdminStaffReissue({
       <p className="admin-status" role="status" aria-live="polite">{note}</p>
       {link && (
         <div role="group" aria-labelledby={`${ids}-link-h`} className="admin-form">
-          <h4 id={`${ids}-link-h`}>{C.linkHeading}</h4>
+          <h3 id={`${ids}-link-h`}>{C.linkHeading}</h3>
           <p className="admin-error" role="alert">{C.linkWarning}</p>
           <div className="admin-field">
             <label htmlFor={`${ids}-link`}>{C.linkLabel}</label>

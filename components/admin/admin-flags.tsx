@@ -89,7 +89,7 @@ export function AdminFlags({ t, locale, canManage, onStepUp, onSessionEnd }: {
             return (
               <li key={f.key} className="admin-audit-row" data-flag={f.key}>
                 <div className="admin-lead-head">
-                  <h4>{name}</h4>
+                  <h3>{name}</h3>
                   <span className="admin-tag">{f.enabled ? C.on : C.off}</span>
                 </div>
                 <p className="admin-hint">{FLAGS[f.key]?.help[locale]}</p>

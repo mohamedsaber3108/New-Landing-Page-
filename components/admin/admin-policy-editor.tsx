@@ -162,7 +162,7 @@ export function AdminPolicyEditor({
         {open && loaded === "failed" && <AdminState kind="error" t={t} locale={locale} message={E.failed} />}
         {open && loaded && loaded !== "failed" && form && (
           <form className="admin-privacy-work" onSubmit={save} aria-labelledby={`${ids}-h`}>
-            <h4 id={`${ids}-h`}>{E.heading}</h4>
+            <h3 id={`${ids}-h`}>{E.heading}</h3>
             <p className="admin-hint">{loaded.source === "draft" ? E.fromDraft : E.fromCurrent}</p>
             {field("title", E.title, false)}
             {field("scope", E.scope, true)}

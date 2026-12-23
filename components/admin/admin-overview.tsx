@@ -43,7 +43,7 @@ export function OverviewCards({ cards, t, locale }: { cards: OverviewCard[]; t: 
         else value = String(card.value);
         return (
           <li key={card.id} className={"admin-card" + (card.ok ? "" : " is-error")} data-card={card.id}>
-            <h3>{c.title}</h3>
+            <h2>{c.title}</h2>
             <p className="admin-card-value" dir="auto">{value}</p>
             <p className="admin-card-definition">{c.definition}</p>
           </li>

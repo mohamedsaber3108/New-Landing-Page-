@@ -73,7 +73,7 @@ export function AdminPolicies({
           {rows.map((row) => (
             <li key={`${row.policyType}:${row.locale}`} className={"admin-audit-row" + (row.publishedVersion ? " result-success" : "")} data-policy={row.policyType} data-locale={row.locale}>
               <div className="admin-lead-head">
-                <h3>{P.types[row.policyType as keyof typeof P.types] ?? row.policyType}</h3>
+                <h2>{P.types[row.policyType as keyof typeof P.types] ?? row.policyType}</h2>
                 <span className="admin-tag">{P.languages[row.locale as "en" | "ar"] ?? row.locale}</span>
               </div>
               <dl className="admin-lead-facts">

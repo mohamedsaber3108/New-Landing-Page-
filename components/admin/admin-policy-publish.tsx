@@ -130,7 +130,7 @@ export function AdminPolicyPublish({
       <div id={`${ids}-p`}>
         {panel === "history" && (
           <div>
-            <h4>{X.historyHeading}</h4>
+            <h3>{X.historyHeading}</h3>
             <AdminZone live={hist === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : hist.kind === "ok" && hist.data.length === 0 ? <AdminState kind="empty" t={t} locale={locale} message={X.historyEmpty} /> : null}>
               {hist !== null && hist.kind !== "ok" && <AdminState kind="error" t={t} locale={locale} message={X.historyFailed} />}
             </AdminZone>
@@ -149,7 +149,7 @@ export function AdminPolicyPublish({
         )}
         {panel === "preview" && (
           <div>
-            <h4>{X.previewHeading}</h4>
+            <h3>{X.previewHeading}</h3>
             <AdminZone live={doc === null ? <AdminState kind="loading" t={t} locale={locale} message={X.loading} /> : doc.kind === "ok" && !doc.data ? <AdminState kind="empty" t={t} locale={locale} message={X.previewNone} /> : null}>
               {doc !== null && doc.kind !== "ok" && <AdminState kind="error" t={t} locale={locale} message={X.previewFailed} />}
             </AdminZone>
