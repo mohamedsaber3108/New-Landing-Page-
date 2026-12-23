@@ -68,7 +68,7 @@ export function AdminHealth({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: (
       </AdminZone>
       {data && (
         <>
-          <h3>{H.statusTitle}</h3>
+          <h2>{H.statusTitle}</h2>
           <dl className="admin-lead-facts">
             <dt>{H.overall}</dt>
             <dd>{H.states[data.status.overall] ?? data.status.overall}</dd>
@@ -79,19 +79,19 @@ export function AdminHealth({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: (
             <dt>{H.database}</dt>
             <dd>{data.database ? H.dbOk : H.dbDown}</dd>
           </dl>
-          <h3>{H.components}</h3>
+          <h2>{H.components}</h2>
           <ul className="admin-audit-list" role="list">
             {data.status.components.map((c) => (
               <li key={c.id} className="admin-audit-row" data-component={c.id}>
                 <div className="admin-lead-head">
-                  <h4><bdi>{c.name}</bdi></h4>
+                  <h3><bdi>{c.name}</bdi></h3>
                   <span className="admin-tag">{H.states[c.state] ?? c.state}</span>
                 </div>
                 <p className="admin-hint">{H.checked}: {c.checkedAt ? <bdi dir="ltr">{c.checkedAt}</bdi> : H.never}</p>
               </li>
             ))}
           </ul>
-          <h3>{H.outbox}</h3>
+          <h2>{H.outbox}</h2>
           <dl className="admin-lead-facts">
             {Object.entries(t.outbox.statuses).map(([key, label]) => (
               <Fragment key={key}>

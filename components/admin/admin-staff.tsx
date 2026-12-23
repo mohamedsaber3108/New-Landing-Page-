@@ -149,7 +149,7 @@ export function AdminStaff({
             return (
               <li key={row.id} className="admin-audit-row" data-staff={row.id}>
                 <div className="admin-lead-head">
-                  <h3>{row.displayName}</h3>
+                  <h2>{row.displayName}</h2>
                   <span className="admin-tag">{t.roles[row.role as keyof typeof t.roles] ?? row.role}</span>
                 </div>
                 <dl className="admin-lead-facts">

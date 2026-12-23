@@ -192,7 +192,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   });
   expect(sent.status(), await sent.text()).toBeLessThan(300);
   const reference = (await sent.json()).data.reference;
-  await page.getByRole("link", { name: "Leads" }).click();
+  await page.getByRole("link", { name: "Leads", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Leads" })).toBeVisible();
   // exact: each lead card also has a "Change status" menu (strict-mode clash in CI).
   await page.getByLabel("Status", { exact: true }).selectOption("received");
@@ -215,7 +215,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await card.getByRole("button", { name: "Save status" }).click();
   // Two forms per card since ADM-06 (status, assignee): read the status form's own line.
   await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toContainText("status is now Triaged");
-  await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
+  await expect(card.locator(".admin-badge")).toHaveText("Triaged");
   // PR 34 L6: Save on the same status says so, and sends nothing.
   let samePatch = 0;
   const countPatch = (r) => { if (r.method() === "PATCH" && new URL(r.url()).pathname === "/api/v1/admin/leads") samePatch++; };
@@ -272,12 +272,12 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await page.unroute(leadsApi);
 
   // O19-L13 audit log viewer: the status change shows as one row with its change.
-  await page.getByRole("link", { name: "Activity log" }).click();
+  await page.getByRole("link", { name: "Activity log", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Activity log" })).toBeVisible();
   const auditRow = page.locator(".admin-audit-row[data-action=\"leads:update-status\"]", { hasText: reference });
   await expect(auditRow).toBeVisible();
   await expect(auditRow).toContainText("status: received -> triaged");
-  await expect(auditRow.locator(".admin-tag")).toHaveText("Done");
+  await expect(auditRow.locator(".admin-badge")).toHaveText("Done");
   await page.getByLabel("Result", { exact: true }).selectOption("denied");
   await page.getByRole("button", { name: "Show", exact: true }).click();
   await expect(page.locator(".admin-audit-row.result-success")).toHaveCount(0);
@@ -290,7 +290,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   });
   expect(prq.status(), await prq.text()).toBeLessThan(300);
   const prqRef = (await prq.json()).data.reference;
-  await page.getByRole("link", { name: "Privacy requests" }).click();
+  await page.getByRole("link", { name: "Privacy requests", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Privacy requests" })).toBeVisible();
   await page.getByLabel("Status", { exact: true }).selectOption("received");
   await page.getByRole("button", { name: "Show", exact: true }).click();
@@ -311,7 +311,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await noSerious(page, "privacy requests");
 
   // Consent records: counts only, no names (the lead above recorded consent events).
-  await page.getByRole("link", { name: "Consent records" }).click();
+  await page.getByRole("link", { name: "Consent records", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Consent records" })).toBeVisible();
   await expect(page.locator(".admin-consent table").first()).toBeVisible();
   await expect(page.locator(".admin-consent")).toContainText("Product news by email");
@@ -319,7 +319,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await noSerious(page, "consent records");
 
   // O19-L12 Notification outbox: the lead and privacy request above queued events; they show, read only.
-  await page.getByRole("link", { name: "Email queue" }).click();
+  await page.getByRole("link", { name: "Email queue", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Email queue" })).toBeVisible();
   await expect(page.locator(".admin-outbox li[data-status]").first()).toBeVisible();
   await expect(page.locator(".admin-outbox")).toContainText("New lead");
@@ -351,7 +351,7 @@ test("admin: backup-code sign-in, step-up dialog and idle warning (focus trap, E
     route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: { code: "forbidden", message: "step-up", retryable: false, requestId: "e2e" } }) }),
     { times: 1 },
   );
-  await page.getByRole("link", { name: "My account" }).click();
+  await page.getByRole("link", { name: "My account", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "My account" })).toBeVisible();
   const opener = page.getByRole("button", { name: "Make new backup codes" });
   await opener.focus();
@@ -424,7 +424,7 @@ test("admin: Back and a back-forward-cache restore never bring back backup codes
   await page.getByLabel("Code or backup code").fill(shared.codes[1]);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  await page.getByRole("link", { name: "My account" }).click();
+  await page.getByRole("link", { name: "My account", exact: true }).click();
   const list = page.locator(".admin-code-list li");
   const makeCodes = page.getByRole("button", { name: "Make new backup codes" });
 
@@ -487,7 +487,7 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await expect(dialog.getByRole("status")).toHaveText("1 section matches.");
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Activity log" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Activity log", exact: true })).toHaveAttribute("aria-current", "page");
 
   // Escape closes; focus goes back to the button that opened it.
   const opener = page.getByRole("button", { name: "Search sections" });
@@ -513,9 +513,9 @@ test("admin: Ctrl+K palette lists only allowed sections; the tour shows once", a
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
-  await page.getByRole("link", { name: "My account" }).click();
+  await page.getByRole("link", { name: "My account", exact: true }).click();
   await page.getByRole("button", { name: "Show tour again" }).click();
-  await expect(page.getByRole("heading", { level: 3, name: "The side menu" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: "The side menu" })).toBeFocused();
   await noSerious(page, "tour");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
@@ -537,7 +537,7 @@ test("admin: Leads screen shows the assignee and assigns a lead (agent role), no
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Leads" }).click();
+  await page.getByRole("link", { name: "Leads", exact: true }).click();
   const item = page.locator(".admin-lead").first();
   await expect(item.locator("dd").last()).toHaveText("Nobody");
   const picker = item.getByLabel("Assigned to");
@@ -566,7 +566,7 @@ test("admin: Privacy screen offers only allowed moves, checks identity, saves; n
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Privacy requests" }).click();
+  await page.getByRole("link", { name: "Privacy requests", exact: true }).click();
   const item = page.locator(".admin-lead").first();
   const move = item.getByLabel("Move to");
   // Unverified deletion: only "Rejected" is offered besides keeping the status.
@@ -578,7 +578,7 @@ test("admin: Privacy screen offers only allowed moves, checks identity, saves; n
   await item.getByRole("button", { name: "Save" }).click();
   await expect(item.getByRole("status").last()).toHaveText("PRQ-E2E001: saved.");
   expect(sent).toEqual([{ reference: "PRQ-E2E001", status: "action_in_progress", identityVerified: true, assignedTo: "Amal" }]);
-  await expect(item.locator(".admin-tag").first()).not.toHaveText("In review");
+  await expect(item.locator(".admin-badge")).not.toHaveText("In review");
   await noSerious(page, "privacy actions");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
@@ -600,7 +600,7 @@ test("admin: Outbox shows Try sending again only for events that gave up; no ser
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Email queue" }).click();
+  await page.getByRole("link", { name: "Email queue", exact: true }).click();
   const buttons = page.getByRole("button", { name: "Try sending again" });
   await expect(buttons).toHaveCount(1);
   await buttons.click();
@@ -631,7 +631,7 @@ test("admin: edit a policy text as a draft, then publish the draft (Super Admin)
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Policies" }).click();
+  await page.getByRole("link", { name: "Policies", exact: true }).click();
   await page.getByRole("button", { name: /Edit text/ }).first().click();
   await expect(page.getByLabel("Title")).toHaveValue("Terms of use");
   await expect(page.getByLabel("Section 1 text")).toHaveValue("First paragraph.\n\nSecond paragraph.");
@@ -668,11 +668,11 @@ test("admin: tour with blocked storage shows once per tab; Cancel on a staff con
   await expect(page.locator(".admin-tour")).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
-  await page.getByRole("link", { name: "Staff" }).first().click();
-  await page.getByRole("link", { name: "Overview" }).first().click();
+  await page.getByRole("link", { name: "Staff", exact: true }).first().click();
+  await page.getByRole("link", { name: "Overview", exact: true }).first().click();
   await expect(page.locator(".admin-tour")).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Staff" }).first().click();
+  await page.getByRole("link", { name: "Staff", exact: true }).first().click();
   const disable = page.getByRole("button", { name: "Disable account" });
   await disable.click();
   await page.locator("[data-reason-confirm]").getByRole("button", { name: "Cancel" }).click();
@@ -697,7 +697,7 @@ test("admin: Super Admin turns a site switch off with a reason; no serious axe",
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Site switches" }).first().click();
+  await page.getByRole("link", { name: "Site switches", exact: true }).first().click();
   const card = page.locator(".admin-flags");
   await expect(card.locator("[data-flag=pwa_install] .admin-tag")).toHaveText("On");
   await card.getByRole("button", { name: /Turn off/ }).click();
@@ -720,7 +720,7 @@ test("admin: product registry lists every product with its check date; Admin has
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Products" }).first().click();
+  await page.getByRole("link", { name: "Products", exact: true }).first().click();
   const reg = page.locator(".admin-products");
   await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible();
   expect(await reg.locator("li[data-product]").count()).toBeGreaterThanOrEqual(4);
@@ -747,7 +747,7 @@ test("admin: Admin edits the FAQ as a draft; no publish button for Admin; no ser
     return json(503, { error: { code: "unavailable", message: "e2e", retryable: true, requestId: "e2e" } });
   });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Pages and text" }).first().click();
+  await page.getByRole("link", { name: "Pages and text", exact: true }).first().click();
   const ed = page.locator(".admin-faq-editor");
   await expect(ed.getByLabel("Question 1")).toHaveValue("Where should I start?");
   await ed.getByLabel("Answer 1").fill("Start with Explore, or ask the guide.");

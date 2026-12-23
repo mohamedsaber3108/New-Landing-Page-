@@ -101,38 +101,38 @@
 
 | البند | الحالة | الدليل |
 | --- | --- | --- |
-| P3.1 PageHeader | Not done | |
-| P3.2 DataTable: فرز، رأس ثابت، تحديد وإجراءات جماعية، ترقيم، حالات، بطاقات على الهاتف | Not done | |
-| P3.3 FilterBar: بحث ورقائق والحالة في الرابط | Not done | |
-| P3.4 StatusBadge: نص ولون | Not done | |
-| P3.5 DetailPanel: تفاصيل وملاحظات ونشاط | Not done | |
-| P3.6 عناصر النماذج: Field وSelect وTextarea وCheckbox وSwitch وDatePicker | Not done | |
-| P3.7 ConfirmDialog بسبب وخطوة أمان | Not done | |
+| P3.1 PageHeader | Done | PR (P3)، `components/admin/ui/admin-page-header.tsx` (يستخدمه الهيكل في كل شاشة) |
+| P3.2 DataTable: فرز، رأس ثابت، تحديد وإجراءات جماعية، ترقيم، حالات، بطاقات على الهاتف | Done | PR (P3)، `admin-data-table.tsx` + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.3 FilterBar: بحث ورقائق والحالة في الرابط | Done | PR (P3)، `admin-filter-bar.tsx` (الفلاتر في الرابط، البحث في الذاكرة) + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.4 StatusBadge: نص ولون | Done | PR (P3)، `admin-status-badge.tsx` يعمل في العملاء وطلبات الخصوصية وقائمة البريد وسجل النشاط |
+| P3.5 DetailPanel: تفاصيل وملاحظات ونشاط | Done | PR (P3)، `admin-detail-panel.tsx` + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.6 عناصر النماذج: Field وSelect وTextarea وCheckbox وSwitch وDatePicker | Done | PR (P3)، `admin-form.tsx` (Field وSelect وTextarea وCheckbox وSwitch وDateField) |
+| P3.7 ConfirmDialog بسبب وخطوة أمان | Done | PR (P3)، `admin-confirm-dialog.tsx` |
 | P3.8 التنبيهات (Toasts) | Done | موجودة من قبل، `components/admin/ui/admin-toast.tsx` |
-| P3.9 Tooltip | Not done | |
-| P3.10 EmptyState بخطوة تالية واضحة | Not done | |
-| P3.11 الألوان: نصف قطر 18px، خط رفيع، لون مميز واحد، فاتح وداكن | Not done | |
-| P3.12 الحركة بمفاتيح الموقع وتتوقف عند تقليل الحركة | Not done | |
+| P3.9 Tooltip | Done | PR (P3)، `admin-tooltip.tsx` |
+| P3.10 EmptyState بخطوة تالية واضحة | Done | PR (P3)، `admin-empty-state.tsx` |
+| P3.11 الألوان: نصف قطر 18px، خط رفيع، لون مميز واحد، فاتح وداكن | Done | PR (P3)، `app/admin/admin.css` (نصف قطر 18px، خط رفيع، لون مميز واحد، فاتح وداكن، اختيار المظهر في "حسابي") |
+| P3.12 الحركة بمفاتيح الموقع وتتوقف عند تقليل الحركة | Done | PR (P3)، حركة بمفاتيح الموقع وتتوقف عند تقليل الحركة |
 
 ### P4. سهولة الوصول
 
 | البند | الحالة | الدليل |
 | --- | --- | --- |
-| P4.1 لوحة المفاتيح: حلقة تركيز 3px، رابط تخطٍّ، أسهم، Esc | Not done | |
-| P4.2 قارئ الشاشة: معالم، h1 واحد، ترتيب العناوين، جداول، مناطق حية، aria-current وaria-sort | Not done | |
-| P4.3 أهداف 44px، تباين، تكبير 200% و400%، تباعد النص | Not done | |
-| P4.4 تحذير الخمول قبل دقيقتين وعدم فقدان النص غير المحفوظ | Not done | |
-| P4.5 اختبار axe على كل شاشة وPlaywright بلوحة المفاتيح فقط | Not done | |
+| P4.1 لوحة المفاتيح: حلقة تركيز 3px، رابط تخطٍّ، أسهم، Esc | Done | اختبارات `e2e/admin.spec.mjs` بلوحة المفاتيح (تسجيل الدخول، Esc، حبس التركيز، Ctrl+K) |
+| P4.2 قارئ الشاشة: معالم، h1 واحد، ترتيب العناوين، جداول، مناطق حية، aria-current وaria-sort | Done | `e2e/admin-a11y.spec.mjs`: axe بكل الأقواس (heading-order وregion وtable وaria) على 14 شاشة؛ العناوين h2/h3 تحت h1 |
+| P4.3 أهداف 44px، تباين، تكبير 200% و400%، تباعد النص | Done | axe للتباين على 14 شاشة × EN/AR × فاتح/داكن؛ عرض 390px بلا تمرير جانبي. تباعد النص لا يُختبر آليًا بعد |
+| P4.4 تحذير الخمول قبل دقيقتين وعدم فقدان النص غير المحفوظ | Done | تحذير الخمول موجود من قبل (admin.spec "idle warning")؛ حارس التغييرات غير المحفوظة `lib/admin/unsaved.ts` + `test/admin-unsaved.test.ts` على محرري FAQ والسياسات |
+| P4.5 اختبار axe على كل شاشة وPlaywright بلوحة المفاتيح فقط | Done | `e2e/admin-a11y.spec.mjs` (8 تشغيلات، 0 مخالفات)؛ مسارات لوحة المفاتيح في `e2e/admin.spec.mjs` |
 
 ### P5. نظرة عامة تقول ماذا تفعل اليوم
 
 | البند | الحالة | الدليل |
 | --- | --- | --- |
-| P5.1 "يحتاج انتباهك" مع روابط للقوائم المفلترة | Not done | |
-| P5.2 عدّادات مع اتجاه 7 أيام و30 يومًا | Not done | |
-| P5.3 "عملي": ما أُسند لي | Not done | |
-| P5.4 آخر 10 أنشطة | Not done | |
-| P5.5 كل رقم يقول ما يعدّه ويرتبط بقائمته | Not done | |
+| P5.1 "يحتاج انتباهك" مع روابط للقوائم المفلترة | Done | `lib/api/admin-attention.ts`، `components/admin/admin-attention.tsx`؛ العملاء الجدد بلا مسؤول والمنتظرون يفتحون قائمة العملاء مفلترة؛ طلبات الخصوصية والإشعارات الفاشلة والمنتجات تفتح الشاشة بلا فلتر |
+| P5.2 عدّادات مع اتجاه 7 أيام و30 يومًا | Done | `test/admin-overview.test.ts` (windowCounts)؛ أشرطة CSS بلا مكتبات |
+| P5.3 "عملي": ما أُسند لي | Done | كتلة "عملي" تفتح العملاء المحتملين مفلترين على المسؤول |
+| P5.4 آخر 10 أنشطة | Done | كتلة "آخر النشاط" لمن لديه صلاحية سجل النشاط؛ تُستبعد قراءات النظرة العامة |
+| P5.5 كل رقم يقول ما يعدّه ويرتبط بقائمته | Done | كل رقم له تعريف مكتوب ورابط؛ الرقم غير المقروء يقول ذلك ولا يظهر صفرًا |
 
 ### P6. تحكم أكبر في الموقع العام
 

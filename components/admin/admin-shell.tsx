@@ -12,6 +12,7 @@ import { sectionPath, type AdminGroup, type AdminSection } from "@/lib/admin/nav
 import type { PaletteCopy } from "@/lib/admin/palette-copy";
 import { shellCopy } from "@/lib/admin/shell-copy";
 import { UsamLogo } from "../usam-logo";
+import { PageHeader } from "./ui/admin-page-header";
 
 const SECTION_ICON: Record<AdminSection, typeof Home> = {
   overview: Gauge, leads: Inbox, privacy: ShieldCheck, pages: FileText, products: Package, switches: ToggleLeft,
@@ -117,7 +118,7 @@ export function AdminShell(p: ShellProps) {
         <p className="admin-topbar-screen" aria-hidden="true">{current.name}</p>
         <span className="admin-env-badge">{env}</span>
         <div className="admin-topbar-tools">
-          <button type="button" className="admin-icon-button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={p.onOpenPalette}>
+          <button type="button" className="admin-icon-button" aria-haspopup="dialog" aria-label={p.pc.open} aria-keyshortcuts="Control+K Meta+K" onClick={p.onOpenPalette}>
             <Search size={18} aria-hidden="true" />
             <span className="admin-topbar-label">{p.pc.open}</span>
             <kbd className="admin-kbd" dir="ltr" aria-hidden="true">Ctrl K</kbd>
@@ -170,13 +171,7 @@ export function AdminShell(p: ShellProps) {
         </aside>
 
         <main id="main-content" tabIndex={-1} className="admin-panel admin-content">
-          <header className="admin-page-header">
-            <div className="admin-page-header-text">
-              <h1 id="admin-page-title" ref={headingRef} tabIndex={-1}>{current.name}</h1>
-              <p className="admin-page-about">{current.about}</p>
-            </div>
-            {action && <div className="admin-page-action">{action}</div>}
-          </header>
+          <PageHeader title={current.name} description={current.about} action={action} headingRef={headingRef} />
           {children}
         </main>
       </div>

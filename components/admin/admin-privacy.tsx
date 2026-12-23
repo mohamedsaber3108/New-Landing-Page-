@@ -10,6 +10,8 @@
 // offers only moves the workflow allows (lib/privacy-workflow.ts), the server
 // checks again. Nothing personal goes into the URL.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "./ui/admin-status-badge";
+import { privacyTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc, waited } from "./admin-leads";
@@ -79,7 +81,7 @@ function PrivacyWorkForm({ row, P, onSaved, onSessionEnd }: {
   };
   return (
     <form className="admin-privacy-work" onSubmit={save} aria-labelledby={`${id}-h`}>
-      <h4 id={`${id}-h`}>{P.work}</h4>
+      <h3 id={`${id}-h`}>{P.work}</h3>
       {options.length > 0 && (
         <p>
           <label htmlFor={`${id}-s`}>
@@ -210,8 +212,8 @@ export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t
             return (
               <li key={row.id} className="admin-lead" data-status={row.status}>
                 <div className="admin-lead-head">
-                  <h3><bdi dir="ltr">{row.reference}</bdi></h3>
-                  <span className="admin-tag">{P.statuses[row.status as keyof typeof P.statuses] ?? row.status}</span>
+                  <h2><bdi dir="ltr">{row.reference}</bdi></h2>
+                  <StatusBadge tone={privacyTone(row.status)}>{P.statuses[row.status as keyof typeof P.statuses] ?? row.status}</StatusBadge>
                   <span className="admin-tag">{P.types[row.requestType as keyof typeof P.types] ?? row.requestType}</span>
                   <span className="admin-tag">{verified ? P.verified : P.notVerified}</span>
                 </div>
@@ -302,7 +304,7 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
       </AdminZone>
       {data?.kind === "ok" && data.byType.length > 0 && (
         <>
-          <h3 id={`${ids}-t1`}>{C.byType}</h3>
+          <h2 id={`${ids}-t1`}>{C.byType}</h2>
           <table className="admin-table" aria-labelledby={`${ids}-t1`}>
             <thead><tr><th scope="col">{C.event}</th><th scope="col">{C.result}</th><th scope="col">{C.count}</th></tr></thead>
             <tbody>
@@ -315,7 +317,7 @@ export function AdminConsent({ t, onSessionEnd }: { t: AdminCopy; onSessionEnd: 
               ))}
             </tbody>
           </table>
-          <h3 id={`${ids}-t2`}>{C.byVersion}</h3>
+          <h2 id={`${ids}-t2`}>{C.byVersion}</h2>
           <table className="admin-table" aria-labelledby={`${ids}-t2`}>
             <thead><tr><th scope="col">{C.policy}</th><th scope="col">{C.version}</th><th scope="col">{C.count}</th></tr></thead>
             <tbody>

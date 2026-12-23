@@ -66,3 +66,43 @@ export const faqCopy = {
   },
 } as const;
 
+
+// Overview "Needs attention", trends, My work and Recent activity (redesign P5).
+export const attentionCopy = {
+  en: {
+    attentionTitle: "Needs your attention", nothing: "Nothing needs attention now.",
+    items: {
+      unassigned_leads: { title: "New leads with nobody assigned", definition: "Enquiries with status received and no assignee." },
+      waiting_leads: { title: "Leads waiting too long", definition: "Enquiries still at status received after more than 2 working days (Friday and Saturday are not counted)." },
+      privacy_deadline: { title: "Privacy requests near the deadline", definition: "Open requests received 20 or more days ago. The answer is due within 30 days." },
+      failed_outbox: { title: "Failed notifications", definition: "Outbox events that failed or gave up." },
+      products_down: { title: "Products failing their check", definition: "Products whose live status check is not operational." },
+    } as Record<string, { title: string; definition: string }>,
+    go: "Open the list", open: (title: string) => `Open the list: ${title}`,
+    trendsTitle: "Trends", last7: "Last 7 days", last30: "Last 30 days",
+    trend: { leads: "New leads", privacy: "New privacy requests" } as Record<string, string>,
+    trendDefinition: "Rows created in the period. The small number is the period before it.",
+    change: (now: number, before: number) => `${now} now, ${before} before`,
+    mineTitle: "My work", mineDefinition: "Leads assigned to you that are not resolved or closed.", mineEmpty: "Nothing is assigned to you.",
+    recentTitle: "Recent activity", recentDefinition: "The last 10 entries of the activity log, newest first.", recentNone: "No entries yet.",
+    openLog: "Open the activity log", unreadable: "Could not read this number.", count: (n: number) => String(n),
+  },
+  ar: {
+    attentionTitle: "يحتاج انتباهك", nothing: "لا شيء يحتاج انتباهًا الآن.",
+    items: {
+      unassigned_leads: { title: "عملاء جدد بلا مسؤول", definition: "استفسارات بحالة «مستلم» وليس لها مسؤول." },
+      waiting_leads: { title: "عملاء ينتظرون وقتًا طويلًا", definition: "استفسارات ما زالت بحالة «مستلم» بعد أكثر من يومي عمل (الجمعة والسبت لا يُحسبان)." },
+      privacy_deadline: { title: "طلبات خصوصية قرب الموعد النهائي", definition: "طلبات مفتوحة مرّ عليها 20 يومًا أو أكثر. الرد مطلوب خلال 30 يومًا." },
+      failed_outbox: { title: "إشعارات فاشلة", definition: "أحداث صندوق الإرسال التي فشلت أو توقفت المحاولات." },
+      products_down: { title: "منتجات فشل فحصها", definition: "منتجات فحص حالتها المباشر ليس «يعمل»." },
+    } as Record<string, { title: string; definition: string }>,
+    go: "افتح القائمة", open: (title: string) => `افتح القائمة: ${title}`,
+    trendsTitle: "الاتجاهات", last7: "آخر 7 أيام", last30: "آخر 30 يومًا",
+    trend: { leads: "عملاء جدد", privacy: "طلبات خصوصية جديدة" } as Record<string, string>,
+    trendDefinition: "الصفوف التي أُنشئت في المدة. الرقم الصغير هو المدة التي قبلها.",
+    change: (now: number, before: number) => `${now} الآن، و${before} قبلها`,
+    mineTitle: "عملي", mineDefinition: "العملاء المحتملون المُسندون إليك ولم يُحلّوا ولم يُغلقوا.", mineEmpty: "لا شيء مُسند إليك.",
+    recentTitle: "آخر النشاط", recentDefinition: "آخر 10 سجلات في سجل النشاط، الأحدث أولًا.", recentNone: "لا توجد سجلات بعد.",
+    openLog: "افتح سجل النشاط", unreadable: "تعذّرت قراءة هذا الرقم.", count: (n: number) => String(n),
+  },
+} as const;

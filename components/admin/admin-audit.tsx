@@ -8,6 +8,8 @@
 // A lost race on a write leaves two rows, success then failed: the failed row
 // carries the same request id and is shown as Failed (PR #34 low L3).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "./ui/admin-status-badge";
+import { auditTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
@@ -164,8 +166,8 @@ export function AdminAudit({ t, locale, onSessionEnd }: { t: AdminCopy; locale: 
             return (
               <li key={row.id} className={"admin-audit-row result-" + row.result} data-action={row.action}>
                 <div className="admin-lead-head">
-                  <h3>{actionLabel(row.action)}</h3>
-                  <span className="admin-tag">{resultLabel(row.result)}</span>
+                  <h2>{actionLabel(row.action)}</h2>
+                  <StatusBadge tone={auditTone(row.result)}>{resultLabel(row.result)}</StatusBadge>
                 </div>
                 <dl className="admin-lead-facts">
                   <dt>{A.when}</dt>

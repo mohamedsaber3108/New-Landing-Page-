@@ -26,7 +26,7 @@ export function AdminProducts({ locale }: { locale: AdminLocale }) {
           return (
             <li key={p.id} className={"admin-audit-row" + (r.due ? " result-failed" : " result-success")} data-product={p.id} data-review-due={r.due}>
               <div className="admin-lead-head">
-                <h4>{locale === "ar" ? p.arabicName : p.name}</h4>
+                <h3>{locale === "ar" ? p.arabicName : p.name}</h3>
                 <span className="admin-tag">{r.ageDays === null ? C.bad : r.due ? C.due : C.ok}</span>
               </div>
               <dl className="admin-lead-facts">

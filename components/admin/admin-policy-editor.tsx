@@ -7,6 +7,7 @@
 // (policies:publish, Super Admin, step-up) sends POST /api/v1/admin/policies with
 // fromDraft and a new version name. Nothing goes live from a save.
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useUnsavedGuard } from "./ui/use-unsaved-guard";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { PolicyRow } from "./admin-policies";
 import { AdminState } from "./admin-state";
@@ -62,6 +63,7 @@ export function AdminPolicyEditor({
   const [note, setNote] = useState("");
   const [askPublish, setAskPublish] = useState(false);
   const [version, setVersion] = useState("");
+  const baseline = useRef("");
   const toast = useAdminToast();
   const ended = useRef(onSessionEnd);
   const stepUp = useRef(onStepUp);
@@ -69,6 +71,7 @@ export function AdminPolicyEditor({
   useEffect(() => { ended.current = onSessionEnd; }, [onSessionEnd]);
   useEffect(() => { stepUp.current = onStepUp; }, [onStepUp]);
 
+  useUnsavedGuard(`policy-${row.policyType}-${row.locale}`, open && form !== null && (JSON.stringify(form) !== baseline.current || reason.trim() !== ""));
   const policy = P.types[row.policyType as keyof typeof P.types] ?? row.policyType;
   const lang = P.languages[row.locale as "en" | "ar"] ?? row.locale;
   const q = `${DRAFT}?type=${encodeURIComponent(row.policyType)}&locale=${encodeURIComponent(row.locale)}`;
@@ -81,7 +84,9 @@ export function AdminPolicyEditor({
       const j = (await res.json().catch(() => null)) as { data?: Loaded } | null;
       if (!res.ok || !j?.data?.text) { setLoaded("failed"); return; }
       setLoaded(j.data);
-      setForm(toForm(j.data.text));
+      const f = toForm(j.data.text);
+      baseline.current = JSON.stringify(f);
+      setForm(f);
     } catch {
       setLoaded("failed");
     }
@@ -105,6 +110,7 @@ export function AdminPolicyEditor({
     if (r === "refused") { setNote(E.refused); return; }
     if (r !== "ok") { setNote(E.saveFailed); return; }
     setNote(E.saved);
+    if (form) baseline.current = JSON.stringify(form);
     setReason("");
     setLoaded((l) => (l && l !== "failed" ? { ...l, source: "draft" } : l));
   };
@@ -162,7 +168,7 @@ export function AdminPolicyEditor({
         {open && loaded === "failed" && <AdminState kind="error" t={t} locale={locale} message={E.failed} />}
         {open && loaded && loaded !== "failed" && form && (
           <form className="admin-privacy-work" onSubmit={save} aria-labelledby={`${ids}-h`}>
-            <h4 id={`${ids}-h`}>{E.heading}</h4>
+            <h3 id={`${ids}-h`}>{E.heading}</h3>
             <p className="admin-hint">{loaded.source === "draft" ? E.fromDraft : E.fromCurrent}</p>
             {field("title", E.title, false)}
             {field("scope", E.scope, true)}

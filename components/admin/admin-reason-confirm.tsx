@@ -30,7 +30,7 @@ export function ReasonConfirm({
       onKeyDown={(e) => { if (e.key === "Escape" && !saving) { e.preventDefault(); onCancel(); } }}
     >
       <p id={`${id}-t`}>{title}</p>
-      <h4>{G.previewHeading}</h4>
+      <h3>{G.previewHeading}</h3>
       <dl className="admin-lead-facts">
         {preview.map(([k, v]) => (
           <Fragment key={k}><dt>{k}</dt><dd dir="auto">{v}</dd></Fragment>

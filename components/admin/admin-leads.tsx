@@ -9,6 +9,8 @@
 // role with leads:assign) goes through the audited PATCH /api/v1/admin/leads/assign;
 // the staff names come from GET on the same route (active staff only).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "./ui/admin-status-badge";
+import { leadTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
@@ -214,9 +216,16 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
 }) {
   const L = t.leads;
   const ids = useId();
-  const [status, setStatus] = useState("");
+  // The Overview links here with ?status= and ?assignee= (no personal data in the address).
+  const [start] = useState(() => {
+    const q = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
+    const st = q.get("status") ?? "";
+    const as = q.get("assignee") ?? "";
+    return { status: /^[a-z_]{1,20}$/.test(st) ? st : "", assignee: /^(none|\d{1,9})$/.test(as) ? as : "" };
+  });
+  const [status, setStatus] = useState(start.status);
   const [kind, setKind] = useState("");
-  const [assignee, setAssignee] = useState("");
+  const [assignee, setAssignee] = useState(start.assignee);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -224,7 +233,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
   const [failed, setFailed] = useState(false);
   const [forbidden, setForbidden] = useState(false);
   // The filters of the list on screen, as state (not read from a ref in render).
-  const [appliedKey, setAppliedKey] = useState("||");
+  const [appliedKey, setAppliedKey] = useState(`${start.status}||${start.assignee}`);
   const [updated, setUpdated] = useState<number | undefined>();
   const [open, setOpen] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -258,7 +267,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
 
   useEffect(() => {
     let live = true;
-    void load("", "", null).then((r) => { if (live) apply(r, false); });
+    void load(start.status, "", null, start.assignee).then((r) => { if (live) apply(r, false); });
     void loadStaff().then((s) => {
       if (!live) return;
       if (s === "ended") { ended.current(); return; }
@@ -270,7 +279,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
   // review-033: the list always belongs to ONE applied filter. "Show older"
   // and "Try again" reuse the request that made the list, never the menus.
   type Req = { status: string; kind: string; assignee: string; before: string | null };
-  const applied = useRef<Req>({ status: "", kind: "", assignee: "", before: null });
+  const applied = useRef<Req>({ status: start.status, kind: "", assignee: start.assignee, before: null });
   const lastFailed = useRef<Req | null>(null);
   const run = (req: Req) => {
     setBusy(true);
@@ -377,8 +386,8 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
             return (
               <li key={lead.id} className="admin-lead" data-status={lead.status}>
                 <div className="admin-lead-head">
-                  <h3><bdi dir="ltr">{lead.reference}</bdi></h3>
-                  <span className="admin-tag">{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</span>
+                  <h2><bdi dir="ltr">{lead.reference}</bdi></h2>
+                  <StatusBadge tone={leadTone(lead.status)}>{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</StatusBadge>
                   <span className="admin-tag">{L.kinds[lead.kind as keyof typeof L.kinds] ?? lead.kind}</span>
                 </div>
                 <dl className="admin-lead-facts">
