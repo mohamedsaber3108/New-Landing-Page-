@@ -338,6 +338,7 @@
 .admin-notes li{border-inline-start:3px solid var(--line-strong);padding-inline-start:12px}
 .admin-note-body{white-space:pre-wrap;margin:4px 0}
 .admin-reply{white-space:pre-wrap;font:inherit;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:var(--admin-radius,8px);padding:12px;margin:8px 0;max-inline-size:70ch}
+.admin-lead a.admin-link-button{display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px}
 .admin-lead-search{max-inline-size:480px;margin-block:12px}
 .admin-lead-search input{inline-size:100%}
 

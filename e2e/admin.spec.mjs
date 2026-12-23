@@ -576,6 +576,7 @@ test("admin: lead detail page by keyboard: breadcrumb, note with @mention, reply
   });
   await page.goto("/admin/leads");
   await expect(page.locator("[data-duplicate]")).toHaveCount(2);
+  await noSerious(page, "leads list with search and details links");
   // Main action at the end of the page header moves focus to the search box.
   await page.getByRole("button", { name: "Search leads" }).focus();
   await page.keyboard.press("Enter");
