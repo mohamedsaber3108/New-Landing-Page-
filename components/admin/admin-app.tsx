@@ -46,13 +46,13 @@ import { confirmLeave } from "@/lib/admin/unsaved";
 /** Staff who closed the tour in this tab (used when the browser blocks localStorage). */
 const TOUR_SEEN_THIS_TAB = new Set<string>();
 
-type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[] };
+type User = { email: string; displayName: string; role: StaffRole; permissions: Permission[]; language?: AdminLocale | null };
 type Mfa = { enabled: boolean; required: boolean; setupRequired: boolean };
 type Screen = "loading" | "signin" | "mfa" | "enrol" | "codes" | "home";
 type Dialog = "step-up" | "idle" | null;
 type ApiResult = { status: number; data: Record<string, unknown> | null };
 
-async function api(path: string, method: "GET" | "POST" = "GET", body?: unknown): Promise<ApiResult> {
+async function api(path: string, method: "GET" | "POST" | "PATCH" = "GET", body?: unknown): Promise<ApiResult> {
   try {
     const res = await fetch(`/api/v1/admin${path}`, {
       method,
@@ -255,7 +255,7 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
   }, [section, sc]);
 
   /** Every successful call while signed in counts as activity (the server touches the session). */
-  const call = useCallback(async (path: string, method: "GET" | "POST" = "GET", body?: unknown) => {
+  const call = useCallback(async (path: string, method: "GET" | "POST" | "PATCH" = "GET", body?: unknown) => {
     const r = await api(path, method, body);
     if (r.status > 0 && r.status < 400) lastActivity.current = Date.now();
     return r;
@@ -264,7 +264,13 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
   const loadMe = useCallback(async (): Promise<boolean> => {
     const r = await call("/auth/me");
     if (r.status !== 200 || !r.data) return false;
-    setUser(r.data.user as User);
+    const me = r.data.user as User;
+    setUser(me);
+    // The language saved on the account wins over the browser's cookie, on every device.
+    if (me.language === "ar" || me.language === "en") {
+      setLocale(me.language);
+      writeLocaleCookie(me.language);
+    }
     const m = r.data.mfa as Mfa;
     setMfa(m);
     setScreen(m.setupRequired ? "enrol" : "home");
@@ -352,6 +358,8 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
     document.documentElement.lang = next;
     document.documentElement.dir = dirFor(next);
     document.title = adminCopy[next].title;
+    // Saved on the staff account (best effort: the page already changed).
+    if (user) void call("/auth/language", "PATCH", { language: next });
   };
 
   /** 401 on a signed-in call means the session ended. */

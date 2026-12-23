@@ -37,6 +37,8 @@ export const AUTH_ACTIONS = [
   "auth:mfa-backup-codes",
   // O19-L14d: a new staff member set a passphrase through a one-time set-up link.
   "auth:setup",
+  // Redesign P2.1: a staff member saved their admin language.
+  "auth:language",
 ] as const;
 /** Written by server command-line tools (actor_type "server_cli"), e.g. scripts/create-staff.mjs. */
 export const CLI_ACTIONS = ["staff:create", "staff:mfa-reset", "staff:mfa-key-rotate", "staff:passphrase-reset"] as const;

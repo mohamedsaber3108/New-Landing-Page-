@@ -90,7 +90,7 @@
 
 | البند | الحالة | الدليل |
 | --- | --- | --- |
-| P2.1 العربية افتراضية والاختيار محفوظ في حساب الموظف على الخادم | Not done | الافتراضي عربي تم (PR P2)؛ الحفظ على الخادم يحتاج ترحيلًا (طلب منفصل P2b) |
+| P2.1 العربية افتراضية والاختيار محفوظ في حساب الموظف على الخادم | Done | PR 129: `drizzle/0014_staff_language.sql` + down file + `test/staff-language.test.ts`؛ المالك وافق |
 | P2.2 كل النصوص من ملفات النسخ، مع اختبار يفشل عند نص ثابت | Done | PR (P2)، `test/admin-copy-only.test.ts`، `lib/admin/screens-copy.ts` |
 | P2.3 اختبار: لا كلمات إنجليزية في الإدارة العربية | Done | PR (P2)، `test/admin-arabic-clean.test.ts`، اختبار e2e "Arabic screens contain no English UI words" |
 | P2.4 الخطوط والارتفاع 1.9 والأرقام الغربية واتجاه المعرفات | Done | PR (P2)، `app/admin/admin.css` |

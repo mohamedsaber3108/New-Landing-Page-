@@ -42,6 +42,8 @@ export function publicUser(user: StaffUser) {
     displayName: user.displayName,
     role: user.role,
     permissions: ROLE_PERMISSIONS[user.role as StaffRole] ?? [],
+    // The language this staff member chose ("ar" or "en"), or null when they have not chosen yet.
+    language: user.language === "ar" || user.language === "en" ? user.language : null,
   };
 }
 
