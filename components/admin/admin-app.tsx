@@ -20,6 +20,7 @@ import { sectionFromPathname, sectionPath, type AdminSection } from "@/lib/admin
 import { shellCopy } from "@/lib/admin/shell-copy";
 import { AdminShell } from "./admin-shell";
 import { AdminRoles } from "./admin-roles";
+import { SelectField } from "./ui/admin-form";
 import type { Permission, StaffRole } from "@/lib/api/staff-permissions";
 import { AdminOverview } from "./admin-overview";
 import { AdminLeads } from "./admin-leads";
@@ -158,6 +159,19 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
   const [section, setSection] = useState<AdminSection>(initialSection);
   // R20 (PR 71 low): one hidden line that names the section opened from the palette.
   const [paletteNote, setPaletteNote] = useState("");
+  // Appearance: follow the device, or light, or dark. Kept in this browser.
+  const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("usam-admin-theme");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved === "light" || saved === "dark") setTheme(saved);
+    } catch { /* storage blocked: follow the device */ }
+  }, []);
+  const chooseTheme = (next: "system" | "light" | "dark") => {
+    setTheme(next);
+    try { if (next === "system") window.localStorage.removeItem("usam-admin-theme"); else window.localStorage.setItem("usam-admin-theme", next); } catch { /* not remembered */ }
+  };
   const t = adminCopy[locale];
   const pc = paletteCopy[locale];
   const sc = shellCopy[locale];
@@ -455,7 +469,7 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
   // While one-time values are on screen the switch still works (no reload);
   // it is a plain button that only changes the words.
   return (
-    <div className="admin-app" dir={dirFor(locale)} lang={locale}>
+    <div className="admin-app" dir={dirFor(locale)} lang={locale} data-admin-theme={theme === "system" ? undefined : theme}>
       <AdminToastProvider locale={locale} active={user !== null}>
       {/* Outside <main>, like the toast regions: <main> keeps a single status line. */}
       <p className="sr-only" role="status" aria-live="polite" data-palette-note="">{paletteNote}</p>
@@ -502,6 +516,11 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
                   <dt>{t.home.role}</dt>
                   <dd>{t.roles[user.role] ?? user.role}</dd>
                 </dl>
+                <SelectField id="admin-theme" label={sc.account.theme} value={theme} onChange={(e) => chooseTheme(e.target.value as "system" | "light" | "dark")}>
+                  <option value="system">{sc.account.themeSystem}</option>
+                  <option value="light">{sc.account.themeLight}</option>
+                  <option value="dark">{sc.account.themeDark}</option>
+                </SelectField>
                 {codes && (
                   <section aria-labelledby="new-codes-heading">
                     <h2 id="new-codes-heading" ref={codesHeading} tabIndex={-1}>{t.enrol.codesHeading}</h2>

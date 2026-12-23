@@ -14,7 +14,7 @@ export type ShellCopy = {
   signedInAs: string;
   switchTo: string;
   roles: { intro: string; canLabel: string; mfa: string; nothing: string };
-  account: { intro: string };
+  account: { intro: string; theme: string; themeSystem: string; themeLight: string; themeDark: string };
   /** Said once by the page when it opens a section from the address or the menu. */
   openedTitle: (section: string) => string;
   breadcrumbLabel: string;
@@ -52,7 +52,7 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
       mfa: "Must use the authenticator app.",
       nothing: "Nothing else.",
     },
-    account: { intro: "Your account on this device and every other device." },
+    account: { intro: "Your account on this device and every other device.", theme: "Appearance", themeSystem: "Follow my device", themeLight: "Light", themeDark: "Dark" },
     openedTitle: (s) => `${s} | USAM admin`,
     breadcrumbLabel: "You are here",
   },
@@ -87,7 +87,7 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
       mfa: "يجب أن يستخدم تطبيق المصادقة.",
       nothing: "لا شيء غير ذلك.",
     },
-    account: { intro: "حسابك على هذا الجهاز وعلى كل جهاز آخر." },
+    account: { intro: "حسابك على هذا الجهاز وعلى كل جهاز آخر.", theme: "المظهر", themeSystem: "حسب جهازي", themeLight: "فاتح", themeDark: "داكن" },
     openedTitle: (s) => `${s} | إدارة يوزام`,
     breadcrumbLabel: "أنت هنا",
   },
