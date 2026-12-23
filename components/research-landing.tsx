@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "./nav-link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BookOpen, BriefcaseBusiness, Blocks, Baby, Check, CheckCircle2, GraduationCap, UserRound, Building2, Landmark, Code2, FileText, MessageSquare, Compass, Layers, ShieldCheck, X, Plus, Bot, RotateCcw } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { products, type ProductId } from "@/data/products";
@@ -84,7 +84,7 @@ export function ConnectedJourney({ locale, onChoose }: { locale: Locale; onChoos
       <div className="journey-sticky"><div className="journey-screen">
         <div className="journey-screen-top"><span><Compass size={18}/>{ar ? "رحلة ممكنة" : "A POSSIBLE JOURNEY"}</span><span>0{active+1} / 03</span></div>
         <div className="goal-ticket"><span>{ar ? "الهدف" : "THE GOAL"}</span><h3>{story.goal}</h3></div>
-        <div className="journey-progress" aria-label={ar ? "مراحل المثال" : "Example stages"}>{story.steps.map((s,i)=><button key={i} aria-pressed={active===i} onClick={()=>{manualUntil.current=Date.now()+30000;setActive(i);}}><span>{i<active ? <Check size={14}/> : `0${i+1}`}</span>{s.verb}</button>)}</div>
+        <div className="journey-progress" style={{ "--journey-p": active / Math.max(story.steps.length - 1, 1) } as CSSProperties} aria-label={ar ? "مراحل المثال" : "Example stages"}>{story.steps.map((s,i)=><button key={i} aria-pressed={active===i} onClick={()=>{manualUntil.current=Date.now()+30000;setActive(i);}}><span>{i<active ? <Check size={14}/> : `0${i+1}`}</span>{s.verb}</button>)}</div>
         <div className="journey-output" key={`${scenario}-${active}`}><div className="output-icon"><Icon size={28}/></div><span className="eyebrow">{names[locale][item.id]}</span><h3>{item.output}</h3><p>{item.detail}</p><div className="feature-tags">{item.tags.map(t=><span key={t}>{t}</span>)}</div></div>
         <div className="journey-screen-bottom"><span>{ar ? "أنت تختار نقطة البداية" : "YOUR STARTING POINT. YOUR CHOICE."}</span><Layers size={18}/></div>
       </div><p className="journey-caption">{ar ? "مثال توضيحي للرحلة. لا يعني نقل بياناتك تلقائيًا بين المنصات." : "An illustrative journey. Your data is not automatically transferred between platforms."}</p></div>

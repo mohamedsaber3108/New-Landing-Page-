@@ -108,6 +108,22 @@ html[data-intro="play"] .hero-reframe h1 .hero-w {
     opacity var(--usam-motion-duration-hover) var(--usam-motion-easing-standard);
 }
 
+/* 8b. The line behind the steps fills as the steps light up (transform only; the same side in Arabic). */
+.journey-progress::after {
+  content: "";
+  position: absolute;
+  inset-inline: 50px;
+  top: 44px;
+  height: 1px;
+  background: #d9b04d;
+  transform: scaleX(var(--journey-p, 0));
+  transform-origin: left center;
+  transition: transform var(--usam-motion-duration-panel) var(--usam-motion-easing-standard);
+  pointer-events: none;
+}
+[dir="rtl"] .journey-progress::after { transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) { .journey-progress::after { transition: none; } }
+
 /* 9. FAQ accordion: the answer opens and closes by height (browsers with
    interpolate-size); the chevron turns 180 degrees. */
 .faq-list summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
