@@ -6,6 +6,7 @@
 // live from a save. API: /api/v1/admin/content/faq.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
+import { useUnsavedGuard } from "./ui/use-unsaved-guard";
 import { faqCopy } from "@/lib/admin/screens-copy";
 import { AdminState } from "./admin-state";
 import { ReasonConfirm } from "./admin-reason-confirm";
@@ -58,6 +59,7 @@ export function AdminFaqEditor({ t, locale, canEdit, canPublish, onStepUp, onSes
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [ask, setAsk] = useState<"publish" | "reset" | null>(null);
+  const baseline = useRef("");
   const toast = useAdminToast();
   const ended = useRef(onSessionEnd);
   const stepUp = useRef(onStepUp);
@@ -66,13 +68,18 @@ export function AdminFaqEditor({ t, locale, canEdit, canPublish, onStepUp, onSes
   const take = useCallback((r: Data | "failed" | "ended") => {
     if (r === "ended") { ended.current(); return; }
     setData(r);
-    if (r !== "failed") setItems((r.draft ?? r.published ?? { items: r.builtIn }).items.map((i) => ({ ...i })));
+    if (r !== "failed") {
+      const start = (r.draft ?? r.published ?? { items: r.builtIn }).items.map((i) => ({ ...i }));
+      baseline.current = JSON.stringify(start);
+      setItems(start);
+    }
   }, []);
   useEffect(() => {
     let live = true;
     void fetchFaq(lang).then((r) => { if (live) take(r); });
     return () => { live = false; };
   }, [lang, take]);
+  useUnsavedGuard("faq-editor", data !== null && data !== "failed" && (JSON.stringify(items) !== baseline.current || reason.trim() !== ""));
   const reload = () => { void fetchFaq(lang).then(take); };
 
   const save = async (e: FormEvent) => {

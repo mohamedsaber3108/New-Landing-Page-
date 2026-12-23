@@ -41,6 +41,7 @@ import { AdminTour } from "./admin-tour";
 import { TOUR_KEY, ignoreMacCtrlK, sectionLabel, tourMarkSeen, tourSeen } from "@/lib/admin/palette";
 import { paletteCopy } from "@/lib/admin/palette-copy";
 import { UsamLogo } from "../usam-logo";
+import { confirmLeave } from "@/lib/admin/unsaved";
 
 /** Staff who closed the tour in this tab (used when the browser blocks localStorage). */
 const TOUR_SEEN_THIS_TAB = new Set<string>();
@@ -231,6 +232,7 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
 
   // Open a screen: change the address without a reload, then move focus to the new heading.
   const navigate = useCallback((next: AdminSection, replace = false) => {
+    if (!replace && !confirmLeave(document.documentElement.lang === "ar" ? "ar" : "en")) return;
     setSection(next);
     const url = sectionPath(next);
     if (window.location.pathname.replace(/\/+$/, "") !== url) window.history[replace ? "replaceState" : "pushState"](null, "", url);
