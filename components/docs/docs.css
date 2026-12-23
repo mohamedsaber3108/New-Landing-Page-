@@ -95,11 +95,12 @@
 
 .docs-toc-col{position:sticky;top:calc(var(--docs-top) + 48px)}
 .docs-toc-title{margin:0 0 10px;font-size:.8125rem;font-weight:500;color:var(--ink-soft)}
-.docs-toc ul{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--line)}
+.docs-toc ul{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--line);position:relative}
+.docs-toc-marker{position:absolute;inset-block-start:0;inset-inline-start:-1px;inline-size:1px;background:var(--ink);transition:transform var(--usam-motion-duration-panel,250ms) var(--docs-ease),height var(--usam-motion-duration-panel,250ms) var(--docs-ease);pointer-events:none}
 .docs-toc a{display:block;padding:5px 0 5px 14px;padding-inline:14px 0;margin-inline-start:-1px;border-inline-start:1px solid transparent;font-size:.8125rem;line-height:1.45;color:var(--ink-soft);transition:color var(--docs-hover) var(--docs-ease),border-color var(--docs-hover) var(--docs-ease)}
 .docs-toc .is-sub a{padding-inline-start:26px}
 .docs-toc a:hover{color:var(--ink)}
-.docs-toc a.is-active{color:var(--ink);border-inline-start-color:var(--ink)}
+.docs-toc a.is-active{color:var(--ink)}
 
 /* Search dialog: fade + scale in .2s, page dimmed behind. */
 .docs-dialog-backdrop{position:fixed;inset:0;z-index:60;background:rgba(3,24,22,.4);transition:opacity var(--usam-motion-duration-dialog,200ms) var(--docs-ease)}
@@ -198,3 +199,4 @@
 @media(prefers-reduced-motion:reduce){
   .docs-app *,.docs-dialog,.docs-dialog-backdrop,.docs-menu,.docs-tooltip{transition:none!important;animation:none!important}
 }
+@media (prefers-reduced-motion:reduce){.docs-toc-marker{transition:none}}
