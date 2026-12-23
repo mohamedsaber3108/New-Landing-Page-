@@ -215,7 +215,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   await card.getByRole("button", { name: "Save status" }).click();
   // Two forms per card since ADM-06 (status, assignee): read the status form's own line.
   await expect(card.locator("form.admin-lead-status", { has: page.getByLabel("Change status") }).locator(".admin-lead-note")).toContainText("status is now Triaged");
-  await expect(card.locator(".admin-tag").first()).toHaveText("Triaged");
+  await expect(card.locator(".admin-badge")).toHaveText("Triaged");
   // PR 34 L6: Save on the same status says so, and sends nothing.
   let samePatch = 0;
   const countPatch = (r) => { if (r.method() === "PATCH" && new URL(r.url()).pathname === "/api/v1/admin/leads") samePatch++; };
@@ -277,7 +277,7 @@ test("admin: sign in, enrol MFA, backup codes once (language switch keeps them),
   const auditRow = page.locator(".admin-audit-row[data-action=\"leads:update-status\"]", { hasText: reference });
   await expect(auditRow).toBeVisible();
   await expect(auditRow).toContainText("status: received -> triaged");
-  await expect(auditRow.locator(".admin-tag")).toHaveText("Done");
+  await expect(auditRow.locator(".admin-badge")).toHaveText("Done");
   await page.getByLabel("Result", { exact: true }).selectOption("denied");
   await page.getByRole("button", { name: "Show", exact: true }).click();
   await expect(page.locator(".admin-audit-row.result-success")).toHaveCount(0);
@@ -578,7 +578,7 @@ test("admin: Privacy screen offers only allowed moves, checks identity, saves; n
   await item.getByRole("button", { name: "Save" }).click();
   await expect(item.getByRole("status").last()).toHaveText("PRQ-E2E001: saved.");
   expect(sent).toEqual([{ reference: "PRQ-E2E001", status: "action_in_progress", identityVerified: true, assignedTo: "Amal" }]);
-  await expect(item.locator(".admin-tag").first()).not.toHaveText("In review");
+  await expect(item.locator(".admin-badge")).not.toHaveText("In review");
   await noSerious(page, "privacy actions");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
