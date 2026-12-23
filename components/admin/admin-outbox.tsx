@@ -7,6 +7,8 @@
 // never sent. R13b: a role with outbox:retry can put an event that gave up
 // (dead letter or failed) back in the queue; the next worker run sends it.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "./ui/admin-status-badge";
+import { outboxTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc } from "./admin-leads";
@@ -157,7 +159,7 @@ export function AdminOutbox({ t, locale, onSessionEnd, canRetry = false }: { t: 
             <li key={row.id} className={"admin-audit-row result-" + (row.status === "failed" || row.status === "dead_letter" ? "failed" : "success")} data-status={row.status}>
               <div className="admin-lead-head">
                 <h3>{O.types[row.eventType] ?? row.eventType}</h3>
-                <span className="admin-tag">{O.statuses[row.status as keyof typeof O.statuses] ?? row.status}</span>
+                <StatusBadge tone={outboxTone(row.status)}>{O.statuses[row.status as keyof typeof O.statuses] ?? row.status}</StatusBadge>
               </div>
               <dl className="admin-lead-facts">
                 <dt>{O.created}</dt>

@@ -9,6 +9,8 @@
 // role with leads:assign) goes through the audited PATCH /api/v1/admin/leads/assign;
 // the staff names come from GET on the same route (active staff only).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "./ui/admin-status-badge";
+import { leadTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { ListStatus } from "./admin-state";
@@ -378,7 +380,7 @@ export function AdminLeads({ t, locale, onSessionEnd, canUpdate = false, canAssi
               <li key={lead.id} className="admin-lead" data-status={lead.status}>
                 <div className="admin-lead-head">
                   <h3><bdi dir="ltr">{lead.reference}</bdi></h3>
-                  <span className="admin-tag">{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</span>
+                  <StatusBadge tone={leadTone(lead.status)}>{L.statuses[lead.status as keyof typeof L.statuses] ?? lead.status}</StatusBadge>
                   <span className="admin-tag">{L.kinds[lead.kind as keyof typeof L.kinds] ?? lead.kind}</span>
                 </div>
                 <dl className="admin-lead-facts">

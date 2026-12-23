@@ -101,18 +101,18 @@
 
 | البند | الحالة | الدليل |
 | --- | --- | --- |
-| P3.1 PageHeader | Not done | |
-| P3.2 DataTable: فرز، رأس ثابت، تحديد وإجراءات جماعية، ترقيم، حالات، بطاقات على الهاتف | Not done | |
-| P3.3 FilterBar: بحث ورقائق والحالة في الرابط | Not done | |
-| P3.4 StatusBadge: نص ولون | Not done | |
-| P3.5 DetailPanel: تفاصيل وملاحظات ونشاط | Not done | |
-| P3.6 عناصر النماذج: Field وSelect وTextarea وCheckbox وSwitch وDatePicker | Not done | |
-| P3.7 ConfirmDialog بسبب وخطوة أمان | Not done | |
+| P3.1 PageHeader | Done | PR (P3)، `components/admin/ui/admin-page-header.tsx` (يستخدمه الهيكل في كل شاشة) |
+| P3.2 DataTable: فرز، رأس ثابت، تحديد وإجراءات جماعية، ترقيم، حالات، بطاقات على الهاتف | Done | PR (P3)، `admin-data-table.tsx` + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.3 FilterBar: بحث ورقائق والحالة في الرابط | Done | PR (P3)، `admin-filter-bar.tsx` (الفلاتر في الرابط، البحث في الذاكرة) + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.4 StatusBadge: نص ولون | Done | PR (P3)، `admin-status-badge.tsx` يعمل في العملاء وطلبات الخصوصية وقائمة البريد وسجل النشاط |
+| P3.5 DetailPanel: تفاصيل وملاحظات ونشاط | Done | PR (P3)، `admin-detail-panel.tsx` + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.6 عناصر النماذج: Field وSelect وTextarea وCheckbox وSwitch وDatePicker | Done | PR (P3)، `admin-form.tsx` (Field وSelect وTextarea وCheckbox وSwitch وDateField) |
+| P3.7 ConfirmDialog بسبب وخطوة أمان | Done | PR (P3)، `admin-confirm-dialog.tsx` |
 | P3.8 التنبيهات (Toasts) | Done | موجودة من قبل، `components/admin/ui/admin-toast.tsx` |
-| P3.9 Tooltip | Not done | |
-| P3.10 EmptyState بخطوة تالية واضحة | Not done | |
-| P3.11 الألوان: نصف قطر 18px، خط رفيع، لون مميز واحد، فاتح وداكن | Not done | |
-| P3.12 الحركة بمفاتيح الموقع وتتوقف عند تقليل الحركة | Not done | |
+| P3.9 Tooltip | Done | PR (P3)، `admin-tooltip.tsx` |
+| P3.10 EmptyState بخطوة تالية واضحة | Done | PR (P3)، `admin-empty-state.tsx` |
+| P3.11 الألوان: نصف قطر 18px، خط رفيع، لون مميز واحد، فاتح وداكن | Done | PR (P3)، `app/admin/admin.css` (نصف قطر 18px، خط رفيع، لون مميز واحد، فاتح وداكن، اختيار المظهر في "حسابي") |
+| P3.12 الحركة بمفاتيح الموقع وتتوقف عند تقليل الحركة | Done | PR (P3)، حركة بمفاتيح الموقع وتتوقف عند تقليل الحركة |
 
 ### P4. سهولة الوصول
 

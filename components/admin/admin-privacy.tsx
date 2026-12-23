@@ -10,6 +10,8 @@
 // offers only moves the workflow allows (lib/privacy-workflow.ts), the server
 // checks again. Nothing personal goes into the URL.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { StatusBadge } from "./ui/admin-status-badge";
+import { privacyTone } from "@/lib/admin/status-tone";
 import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import { parseUtc, waited } from "./admin-leads";
@@ -211,7 +213,7 @@ export function AdminPrivacy({ t, locale, onSessionEnd, canAnswer = false }: { t
               <li key={row.id} className="admin-lead" data-status={row.status}>
                 <div className="admin-lead-head">
                   <h3><bdi dir="ltr">{row.reference}</bdi></h3>
-                  <span className="admin-tag">{P.statuses[row.status as keyof typeof P.statuses] ?? row.status}</span>
+                  <StatusBadge tone={privacyTone(row.status)}>{P.statuses[row.status as keyof typeof P.statuses] ?? row.status}</StatusBadge>
                   <span className="admin-tag">{P.types[row.requestType as keyof typeof P.types] ?? row.requestType}</span>
                   <span className="admin-tag">{verified ? P.verified : P.notVerified}</span>
                 </div>
