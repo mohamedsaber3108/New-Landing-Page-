@@ -67,7 +67,11 @@ for (const lang of ["en", "ar"]) {
       await expect(page.locator("#admin-page-title")).toBeVisible();
       await page.addStyleTag({ content: SPACING });
       await page.waitForTimeout(200);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `sideways scroll on /admin/${slug}`).toBe(true);
+      // On failure, name the widest elements so the cause is in the log.
+      const wide = await page.evaluate(() => (document.documentElement.scrollWidth <= window.innerWidth + 1 ? [] : [...document.querySelectorAll("body *")]
+        .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1 || e.getBoundingClientRect().left < -1)
+        .slice(-6).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]} "${(e.textContent || "").trim().slice(0, 30)}"`)));
+      expect(wide, `sideways scroll on /admin/${slug}`).toEqual([]);
       const clipped = await page.evaluate(() => {
         const out = [];
         for (const el of document.querySelectorAll("main p, main h1, main h2, main h3, main label, main button, main a, main dd")) {

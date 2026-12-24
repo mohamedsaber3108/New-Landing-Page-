@@ -353,7 +353,11 @@
 /* P1.5 / P7.1: page header actions and the help panel. */
 .admin-page-action{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;min-inline-size:0;max-inline-size:100%}
 .admin-page-action .admin-button{white-space:normal;max-inline-size:100%;text-align:center;overflow-wrap:anywhere}
-@media (max-width:600px){.admin-page-action{flex:1 1 100%;justify-content:flex-start}.admin-page-action .admin-button{flex:1 1 0;min-inline-size:0}}
+/* WCAG 1.4.10/1.4.12: a long word (or a wide fallback font) wraps instead of pushing the page sideways. */
+.admin-app{overflow-wrap:break-word}
+.admin-page-header h1,.admin-page-header-text{overflow-wrap:anywhere;min-inline-size:0}
+.admin-app .admin-button,.admin-app .admin-tag,.admin-app .admin-badge{overflow-wrap:anywhere}
+@media (max-width:600px){.admin-page-action{flex:1 1 100%;justify-content:flex-start}.admin-page-action .admin-button{flex:1 1 0}}
 .admin-help-panel{flex-basis:100%;order:3;border:1px solid var(--line-strong);border-radius:var(--admin-radius,8px);padding:12px 16px;background:var(--surface-2);color:var(--ink);text-align:start}
 .admin-help-panel[hidden]{display:none}
 .admin-help-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
