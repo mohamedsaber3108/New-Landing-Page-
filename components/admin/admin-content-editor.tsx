@@ -146,7 +146,7 @@ export function AdminContentEditor({ contentKey, name, locale, canEdit, canPubli
                 const val = vals[l][f.name] ?? "";
                 const label = f.shared ? f.label[locale] : `${f.label[locale]} (${l === "en" ? C.english : C.arabic})`;
                 return (
-                  <p key={id} className="admin-field">
+                  <p key={id} className={f.shared ? "admin-field is-shared" : "admin-field"}>
                     <label htmlFor={id}>{label}{f.shared ? ` · ${C.sharedNote}` : ""}</label>
                     {f.kind === "long" || f.kind === "lines" ? (
                       <textarea id={id} rows={f.kind === "lines" ? 4 : 3} maxLength={f.max} value={val} dir={dir} lang={l} readOnly={!canEdit} data-main-action={f.name === data.fields[0]?.name && l === "en" ? "" : undefined} onChange={(e) => setField(f, l, e.target.value)} />

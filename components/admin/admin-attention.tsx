@@ -58,7 +58,7 @@ export function AttentionBlocks({ data, locale, onOpen, actionLabel }: { data: P
           <h2 id="mine-h">{c.mineTitle}</h2>
           <p className="admin-card-value" dir="auto">{data.mine.ok ? c.count(data.mine.count) : c.unreadable}</p>
           <p className="admin-card-definition">{data.mine.ok && data.mine.count === 0 ? c.mineEmpty : c.mineDefinition}</p>
-          <Link section={data.mine.section} search={data.mine.search} label={c.mineTitle} onOpen={onOpen}>{c.mineTitle}</Link>
+          <Link section={data.mine.section} search={data.mine.search} label={c.open(c.mineTitle)} onOpen={onOpen}>{c.go}</Link>
         </section>
       )}
       {data.trends.length > 0 && (
@@ -75,7 +75,7 @@ export function AttentionBlocks({ data, locale, onOpen, actionLabel }: { data: P
                     <div><dt>{c.last30}</dt><dd>{c.change(t.days30, t.before30)}<Bars now={t.days30} before={t.before30} /></dd></div>
                   </dl>
                 ) : <p>{c.unreadable}</p>}
-                <Link section={t.section} search={t.search} label={c.trend[t.id]} onOpen={onOpen}>{c.trend[t.id]}</Link>
+                <Link section={t.section} search={t.search} label={c.open(c.trend[t.id])} onOpen={onOpen}>{c.go}</Link>
               </li>
             ))}
           </ul>

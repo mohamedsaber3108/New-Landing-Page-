@@ -28,7 +28,7 @@ export const contentCopy = {
     announcementsIntro: "One bar at the top of every public page. It shows only while it is published, inside its dates, and the “Announcement bar” switch is on.",
     switchMessages: "Messages for the switches", switchMessagesIntro: "The text shown when the “Maintenance message” switch is on, and when the “Contact form” switch is off.",
     feedbackIntro: "How many readers said a page was helpful or not. Counts the newest 5,000 answers. Read only.",
-    feedbackPage: "Page", feedbackYes: "Helpful", feedbackNo: "Not helpful", feedbackShare: "Share helpful", feedbackNone: "No answers yet.", feedbackFailed: "The feedback could not be loaded.",
+    feedbackCaption: "Answers per page", feedbackPage: "Page", feedbackYes: "Helpful", feedbackNo: "Not helpful", feedbackShare: "Share helpful", feedbackNone: "No answers yet.", feedbackFailed: "The feedback could not be loaded.",
   },
   ar: {
     loading: "جارٍ تحميل النص…", failed: "تعذّر تحميل النص.", retry: "حاول مرة أخرى",
@@ -56,6 +56,6 @@ export const contentCopy = {
     announcementsIntro: "شريط واحد أعلى كل صفحة عامة. يظهر فقط عند نشره وداخل تواريخه وعندما يكون مفتاح «شريط الإعلان» مشغّلًا.",
     switchMessages: "رسائل المفاتيح", switchMessagesIntro: "النص الذي يظهر عند تشغيل مفتاح «رسالة الصيانة»، وعند إيقاف مفتاح «نموذج التواصل».",
     feedbackIntro: "عدد القرّاء الذين قالوا إن الصفحة مفيدة أو غير مفيدة. يحسب أحدث 5000 إجابة. للقراءة فقط.",
-    feedbackPage: "الصفحة", feedbackYes: "مفيد", feedbackNo: "غير مفيد", feedbackShare: "نسبة المفيد", feedbackNone: "لا توجد إجابات بعد.", feedbackFailed: "تعذّر تحميل التقييمات.",
+    feedbackCaption: "الإجابات لكل صفحة", feedbackPage: "الصفحة", feedbackYes: "مفيد", feedbackNo: "غير مفيد", feedbackShare: "نسبة المفيد", feedbackNone: "لا توجد إجابات بعد.", feedbackFailed: "تعذّر تحميل التقييمات.",
   },
 } as const satisfies Record<AdminLocale, unknown>;
