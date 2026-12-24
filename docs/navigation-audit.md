@@ -52,6 +52,7 @@ NEW TAB = opens a USAM product site in a new tab. DUP = same target as the top l
 | Individuals | Learning | التعلّم | Education site | NEW TAB |
 | | Career opportunities | الفرص المهنية | Career site | NEW TAB |
 | | Freelancing | العمل الحر | Freelancing site | NEW TAB |
+| | Languages | اللغات | Languages site | NEW TAB |
 | | Kids & Parents | الأطفال وأولياء الأمور | /kids | same page; also in footer Explore column |
 | Enterprises | Hiring & talent | التوظيف والمواهب | Career site | NEW TAB |
 | | Workforce development | تطوير القوى العاملة | Education site | NEW TAB |
@@ -69,13 +70,15 @@ NEW TAB = opens a USAM product site in a new tab. DUP = same target as the top l
 | | Grow — Career | تطوّر — المسار المهني | Career site | NEW TAB |
 | | Earn — Freelancing | اكسب — العمل الحر | Freelancing site | NEW TAB |
 | | Discover — Kids | اكتشف — الأطفال | Kids site | NEW TAB |
+| | Speak — Languages | تحدّث — اللغات | Languages site | NEW TAB |
+| | Connect — Communities | تواصل — المجتمعات | Communities site | NEW TAB |
 | | The connected journey | الرحلة المتصلة | /ecosystem | DUP of parent |
 
 ### Other places that link to the same things
 
 | Place | Items | Notes |
 |---|---|---|
-| Strip under the header ("Product destinations") | USAM Education, Career, Freelancing, Kids (all NEW TAB), plus "Not sure where to start?" button (opens the Ask USAM dialog) | On phones (720 px and below) the product names are hidden and only icons show |
+| Strip under the header ("Product destinations") | USAM Education, Career, Freelancing, Kids, Languages, Communities (all NEW TAB), plus "Not sure where to start?" button (opens the Ask USAM dialog) | On phones (720 px and below) the product names are hidden and only icons show |
 | Footer, Product column | The same 4 product sites (NEW TAB) | |
 | Footer, Explore column | Individuals, Enterprises, Government, Kids & Parents (/kids) | No link to /explore or /ecosystem |
 | Footer, Company | About, Trust, FAQ, Contact, How it works, Pricing | |

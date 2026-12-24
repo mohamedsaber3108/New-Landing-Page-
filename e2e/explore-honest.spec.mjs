@@ -43,9 +43,9 @@ for (const locale of LOCALES) {
     await expect(page.locator(".explore-search .state-art svg")).toBeVisible();
     await expect(page.locator(".explore-search .explore-status[role=status]")).toBeVisible();
     const alts = page.locator(".explore-alternatives a");
-    await expect(alts).toHaveCount(4);
+    await expect(alts).toHaveCount(6);
     await expect(page.locator(".explore-next-newtab")).toBeVisible();
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       await expect(alts.nth(i)).toHaveAttribute("href", new RegExp(`^https://[a-z-]+\\.usamif\\.com/\\?from=usam&lang=${locale}$`));
     }
     // The guide button opens the drawer, which says it is not live AI.

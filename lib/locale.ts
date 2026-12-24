@@ -24,6 +24,17 @@ export function dirFor(locale: SiteLocale): "rtl" | "ltr" {
   return locale === "ar" ? "rtl" : "ltr";
 }
 
+/** True when the first language in Accept-Language (highest q, then order) is Arabic. */
+export function prefersArabic(header: string | null | undefined): boolean {
+  const langs = (header ?? "").split(",").map((part) => {
+    const [tag, ...params] = part.trim().toLowerCase().split(";");
+    const q = params.map((p) => /^\s*q=([\d.]+)\s*$/.exec(p)?.[1]).find(Boolean);
+    return { tag, q: q === undefined ? 1 : Number(q) };
+  }).filter((l) => l.tag && l.q > 0);
+  const best = langs.reduce<{ tag: string; q: number } | null>((a, b) => (!a || b.q > a.q ? b : a), null);
+  return !!best && /^ar(-|$)/.test(best.tag);
+}
+
 /** Browser only. Call ONLY on an explicit user choice (persistence guard). */
 export function writeLocaleCookie(locale: SiteLocale): void {
   if (typeof document === "undefined") return;

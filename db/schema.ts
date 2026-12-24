@@ -1,7 +1,7 @@
 // USAM Master ecosystem backend schema.
 //
-// The Master site is a bilingual gateway that routes visitors to the four
-// products (Education, Career, Freelancing, Kids). The only data it genuinely
+// The Master site is a bilingual gateway that routes visitors to the six
+// products (Education, Career, Freelancing, Kids, Languages, Communities). The only data it genuinely
 // owns is:
 //   1. Contact / partnership enquiries submitted from the Contact page.
 //   2. Anonymous guide routing signals used to understand where visitors want
@@ -43,6 +43,8 @@ export const ENQUIRY_PRODUCTS = [
   "career",
   "freelancing",
   "kids",
+  "languages",
+  "communities",
   "ecosystem",
 ] as const;
 
@@ -178,6 +180,8 @@ export const GUIDE_INTENTS = [
   "career",
   "freelancing",
   "kids",
+  "languages",
+  "communities",
   "clarify",
   "unknown",
 ] as const;

@@ -94,9 +94,9 @@ const common = {
     nextNote: "يظهر رقمك المرجعي في هذه الصفحة فور الإرسال. لا نرسل لك نسخة بالبريد الإلكتروني حاليًا، فاحتفظ بالرقم.",
     choose: "اختر…",
     optional: "اختياري",
-    timelines: { immediate: "في أقرب وقت", "1-3-months": "١–٣ أشهر", "3-6-months": "٣–٦ أشهر", "6-12-months": "٦–١٢ شهرًا", "not-decided": "لم يُحدَّد بعد" } as Record<string, string>,
-    ranges: { "1-10": "١–١٠", "11-50": "١١–٥٠", "51-200": "٥١–٢٠٠", "201-1000": "٢٠١–١٠٠٠", "1000+": "+١٠٠٠" } as Record<string, string>,
-    budgets: { "under-10k": "أقل من ١٠ آلاف", "10k-50k": "١٠–٥٠ ألفًا", "50k-250k": "٥٠–٢٥٠ ألفًا", "250k-plus": "+٢٥٠ ألفًا", "prefer-to-discuss": "أفضّل المناقشة" } as Record<string, string>,
+    timelines: { immediate: "في أقرب وقت", "1-3-months": "1–3 أشهر", "3-6-months": "3–6 أشهر", "6-12-months": "6–12 شهرًا", "not-decided": "لم يُحدَّد بعد" } as Record<string, string>,
+    ranges: { "1-10": "1–10", "11-50": "11–50", "51-200": "51–200", "201-1000": "201–1000", "1000+": "+1000" } as Record<string, string>,
+    budgets: { "under-10k": "أقل من 10 آلاف", "10k-50k": "10–50 ألفًا", "50k-250k": "50–250 ألفًا", "250k-plus": "+250 ألفًا", "prefer-to-discuss": "أفضّل المناقشة" } as Record<string, string>,
   },
 } as const;
 

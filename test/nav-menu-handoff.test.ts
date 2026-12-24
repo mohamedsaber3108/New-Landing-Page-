@@ -8,8 +8,8 @@ import { products } from "@/data/products";
 describe("header menu product links (LM-NF-01)", () => {
   const external = NAV_MENUS.flatMap((m) => m.links).filter((l) => l.external);
 
-  it("finds the 12 product links, each tied to a real product", () => {
-    expect(external).toHaveLength(12);
+  it("finds the 15 product links, each tied to a real product", () => {
+    expect(external).toHaveLength(15);
     for (const l of external) expect(products.map((p) => p.id)).toContain(l.product);
   });
 

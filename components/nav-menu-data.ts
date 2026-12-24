@@ -4,7 +4,7 @@
 //  - internal info pages registered in data/products.ts `routes`
 //    (/for-individuals, /for-enterprises, /government, /explore, /ecosystem,
 //     /how-it-works, /for-talent, /kids, /pricing, /trust, /faq, /guide, ...)
-//  - the four external product domains from data/products.ts `products`,
+//  - the six external product domains from data/products.ts `products`,
 //    rendered with ?from=usam&lang=<page language> (lib/handoff.ts, LM-NF-01)
 //  - the in-page section anchors that the landing page already renders
 //    (#ecosystem, #guidance) — present in components/research-landing.tsx.
@@ -21,6 +21,7 @@ import {
   Compass,
   GraduationCap,
   Landmark,
+  Languages,
   Layers,
   Network,
   Route,
@@ -28,6 +29,7 @@ import {
   ShieldCheck,
   Sparkles,
   UserRound,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { products, type ProductId } from "@/data/products";
@@ -80,6 +82,14 @@ export const NAV_MENUS: MenuSection[] = [
         icon: Blocks,
         en: { title: "Freelancing", desc: "Offer expertise or find project work in USAM Freelancing." },
         ar: { title: "العمل الحر", desc: "قدّم خبرتك أو اعثر على مشاريع في يوزام للعمل الحر." },
+      },
+      {
+        href: domain("languages"),
+        product: "languages",
+        external: true,
+        icon: Languages,
+        en: { title: "Languages", desc: "Speak from the first week in USAM Languages." },
+        ar: { title: "اللغات", desc: "تحدّث من الأسبوع الأول في يوزام للغات." },
       },
       {
         href: "/kids",
@@ -224,6 +234,22 @@ export const NAV_MENUS: MenuSection[] = [
         icon: Baby,
         en: { title: "Discover — Kids", desc: "A separate learning journey for children." },
         ar: { title: "اكتشف — الأطفال", desc: "رحلة تعلّم مستقلة للأطفال." },
+      },
+      {
+        href: domain("languages"),
+        product: "languages",
+        external: true,
+        icon: Languages,
+        en: { title: "Speak — Languages", desc: "Real situations, with speaking from the first week." },
+        ar: { title: "تحدّث — اللغات", desc: "مواقف حقيقية وتحدّث من الأسبوع الأول." },
+      },
+      {
+        href: domain("communities"),
+        product: "communities",
+        external: true,
+        icon: Users,
+        en: { title: "Connect — Communities", desc: "Peers, employers and clients in one place." },
+        ar: { title: "تواصل — المجتمعات", desc: "زملاء وأصحاب عمل وعملاء في مكان واحد." },
       },
       {
         href: "/ecosystem",

@@ -2,350 +2,350 @@
 
 exports[`server HTML (ar) > /about 1`] = `
 {
-  "bytes": 36930,
-  "sha256": "22e4520bc1718181f37ee5a88dace44f6b482b33e93d349d8d066653f35d5810",
+  "bytes": 40364,
+  "sha256": "42140e9f6f6d210a7e8140ed47ac3684b57572f751982530bc4dbb613315d56b",
 }
 `;
 
 exports[`server HTML (ar) > /ai-use 1`] = `
 {
-  "bytes": 36884,
-  "sha256": "4400c6beb0864e2d06a9365811b99ca24696f43181e35739c0f8fb1e7161609b",
+  "bytes": 39370,
+  "sha256": "b19127682499c5c44f3399494807a40145a6ddc370cbd0dca492095772766258",
 }
 `;
 
 exports[`server HTML (ar) > /contact 1`] = `
 {
-  "bytes": 40136,
-  "sha256": "ca2315b1dc7f19836c234f034d58b2cf54464ceb16137c824304db6326c6cbfc",
+  "bytes": 43657,
+  "sha256": "4422e4f4fc1aa2423e13df457b656e90c529cfd3ac1e88953683bc95d7620578",
 }
 `;
 
 exports[`server HTML (ar) > /cookies 1`] = `
 {
-  "bytes": 39604,
-  "sha256": "37ced32a1066d8c81b7e705ec128577f3688e18cd7ee165f6b0012d76dd1f7cb",
+  "bytes": 42090,
+  "sha256": "73e66f25c8b2ac4ef9debe79e1bea2a1716017838fdfb44d8821c25d457cbbbc",
 }
 `;
 
 exports[`server HTML (ar) > /ecosystem 1`] = `
 {
-  "bytes": 44460,
-  "sha256": "9c010dd4bb8ab5b4e238fa142d13114b999039499052f767a68a04da09d18ca1",
+  "bytes": 48958,
+  "sha256": "e46df71d00c16d8fcdbfb67b35e83200c3e9e78dcbf26fb5df344b22bc245405",
 }
 `;
 
 exports[`server HTML (ar) > /explore 1`] = `
 {
-  "bytes": 36707,
-  "sha256": "9fb01bff0c49d317f53616298aa64cd9df47dbc60126124b1862f375ed6c65cc",
+  "bytes": 40141,
+  "sha256": "e11c8c036e7bb34c23d264d748128caef3a4a9034a943c859d500dba0db3e970",
 }
 `;
 
 exports[`server HTML (ar) > /faq 1`] = `
 {
-  "bytes": 35344,
-  "sha256": "855c8a966af94e0243a9cf983d34482946238c90ab8553afe08ba605f360a141",
+  "bytes": 37836,
+  "sha256": "a3983af30c2decd9c644c215ac4b6726f08b4feaaf9bb2b0169a09ed2ca1bd0f",
 }
 `;
 
 exports[`server HTML (ar) > /for-enterprises 1`] = `
 {
-  "bytes": 40390,
-  "sha256": "27d5d36dee74be852db71e60a54971f93ee366f753de1d53313a21d7ae00bb63",
+  "bytes": 43824,
+  "sha256": "ee385f1de4b81223c4583518643757aeddb36aa076d6fdd4d0295d5bae694ed2",
 }
 `;
 
 exports[`server HTML (ar) > /for-individuals 1`] = `
 {
-  "bytes": 36889,
-  "sha256": "9a6d6710452197ce5e73b22d446e1dcb7277965f06045b8755967b1fc092e2b1",
+  "bytes": 40323,
+  "sha256": "c9e028a5006086dc521709a59655b9f32225bdd599913cf5f677c8f7ca6f1285",
 }
 `;
 
 exports[`server HTML (ar) > /for-talent 1`] = `
 {
-  "bytes": 35715,
-  "sha256": "f727c4cacf64c736bdc5ab03cc07acb8452cbd61bdb9b8eba443f566545f3a4d",
+  "bytes": 38201,
+  "sha256": "055add9f4cdba312e2d21cb480d3e4474b4bca07065430d462d11d9cdfb3f571",
 }
 `;
 
 exports[`server HTML (ar) > /government 1`] = `
 {
-  "bytes": 40094,
-  "sha256": "a8e9ae157a01264eeeafc299ec8fa271e16116367dcaec7a499a17ace0a3d754",
+  "bytes": 43528,
+  "sha256": "52c6342276892720746668fb617d9bcb7ac457ff11893cbe4d0c71c10f45300e",
 }
 `;
 
 exports[`server HTML (ar) > /guide 1`] = `
 {
-  "bytes": 36798,
-  "sha256": "2543ad44920dc1647829497ef9253f8e03a5806fd6fc6b0ba5cd84262af1a757",
+  "bytes": 40230,
+  "sha256": "5e9e9afaa71719bf20a224d5c82ec47e0889b7b94ae1c98a8ed24f39a66e6f47",
 }
 `;
 
 exports[`server HTML (ar) > /how-it-works 1`] = `
 {
-  "bytes": 36930,
-  "sha256": "08d0a74eebe948424155947682bd8d6be95c3e5b0e4bc86f5053bac5b6634d33",
+  "bytes": 40364,
+  "sha256": "b856fb07d9ecbb081fa1f100ad5fcfd9a47b82bd068b3079adac06c52aa9eb74",
 }
 `;
 
 exports[`server HTML (ar) > /kids 1`] = `
 {
-  "bytes": 35452,
-  "sha256": "868b54d696632740d3b798e7238c86806025cbfd0f3e8a19483f7b322ab13024",
+  "bytes": 37938,
+  "sha256": "57fe1550a41de4226f8f29c90d4db351a81af42b1555b1d9bce98dd6221f6db5",
 }
 `;
 
 exports[`server HTML (ar) > /legal 1`] = `
 {
-  "bytes": 38188,
-  "sha256": "295c30b9ec4b0029b8b15963faa829f27d6e7024b289ad09e1a48219f1aec9c1",
+  "bytes": 40674,
+  "sha256": "53ed509fe668371b1bdd2cb3fc4cc3c5f8a68e17301bc1a568f6cf4811599a94",
 }
 `;
 
 exports[`server HTML (ar) > /payments 1`] = `
 {
-  "bytes": 39965,
-  "sha256": "0e13dcff738a5e25087e4410dfc072f450fcd359fc1de35aa34b9b94e0843f66",
+  "bytes": 42909,
+  "sha256": "59436a662dc5ed44a221398539cd4d94797224357ec7150fce8ad05bc164bfaf",
 }
 `;
 
 exports[`server HTML (ar) > /pricing 1`] = `
 {
-  "bytes": 42704,
-  "sha256": "3ec750acfd525aabf0ccbe8b868144b6d55cb5588c9526ddb29b7b983e352b45",
+  "bytes": 46140,
+  "sha256": "e811f53e660453908956ff2959ff947a5fe9c78a460891040edcb02080f3dfcc",
 }
 `;
 
 exports[`server HTML (ar) > /privacy 1`] = `
 {
-  "bytes": 42879,
-  "sha256": "0a49045a911efbbca2456de8405bf79dff0a2f0a597ee1a1f80199a1dbe9b513",
+  "bytes": 45365,
+  "sha256": "49bf45d43f8c6ee5be19011925bd51fc4927f0cebfc1ff1ba0f19b06aba52359",
 }
 `;
 
 exports[`server HTML (ar) > /privacy-requests 1`] = `
 {
-  "bytes": 38868,
-  "sha256": "e4c457c4e16e388bda4f3ab86b52397023f6d184b954ba3b79bddb508a8f6369",
+  "bytes": 41354,
+  "sha256": "c3163cdff5f955c57dbc28a2a5e1df4337656c9201a0ab419c45e3745b91d82b",
 }
 `;
 
 exports[`server HTML (ar) > /refunds 1`] = `
 {
-  "bytes": 37685,
-  "sha256": "856f61c6703ff01cc8aafc7249581cff12c14cbda4b5238d6520f4f4be081bd1",
+  "bytes": 40171,
+  "sha256": "446e608b28323c76f00d9176ea6b7b1e5e67ec724e3ea08248f78c4220c54259",
 }
 `;
 
 exports[`server HTML (ar) > /sitemap 1`] = `
 {
-  "bytes": 36360,
-  "sha256": "cdf21467e1902047800b478b539fb50c1a6d115f150ff867d805e227572cf6cd",
+  "bytes": 39094,
+  "sha256": "ea04c8a99217a26c0acd3a5ad462011c62f6a7003ee63f7c3ade4858be084f1c",
 }
 `;
 
 exports[`server HTML (ar) > /status 1`] = `
 {
-  "bytes": 38777,
-  "sha256": "05bdfe25fdd284cb9322648cfcc49d597669ced20a50ecd63a2090d560a1fb6b",
+  "bytes": 42259,
+  "sha256": "33e60d38d0c303918dc9be38fc8bd4c4cdae6b2edfe67c087c4c512c0844ccd6",
 }
 `;
 
 exports[`server HTML (ar) > /terms 1`] = `
 {
-  "bytes": 37896,
-  "sha256": "83d05eec56fcd385c3875577502bf28e1ef9fcb2aacc69a7cead41a03e72dfc3",
+  "bytes": 40382,
+  "sha256": "5e88678631697d7014e0fba2ea6e54d21f2e96078cfa01dace0a5042a50d60c9",
 }
 `;
 
 exports[`server HTML (ar) > /trust 1`] = `
 {
-  "bytes": 36967,
-  "sha256": "a17d302f9684290da055c7b759b25c79bd0259f7299a98a9b4fdf0dd64426131",
+  "bytes": 40401,
+  "sha256": "f93fa3f0123b6ca28ef87c9cada3905df6cf256aa163b458ee54b87983ee5153",
 }
 `;
 
 exports[`server HTML (ar) > home 1`] = `
 {
-  "bytes": 79605,
-  "sha256": "61ee35f97014d44f98d145f5bbbcae220b5d227e6b311425e15c1ec36243c7d6",
+  "bytes": 84288,
+  "sha256": "b4704894d0a0234c0b7c24313168a077df3051470b0f054f1242f554f659d7e8",
 }
 `;
 
 exports[`server HTML (en) > /about 1`] = `
 {
-  "bytes": 37237,
-  "sha256": "9b9c7cc9e29f5922f3e8c4391e3e0db9fb59dd9859bc994c2c1a46d51f6c5e79",
+  "bytes": 40798,
+  "sha256": "c71882fdb7e9dad40396f080f3b50be580517a37a44ac7c2b3980c7a56e4b85f",
 }
 `;
 
 exports[`server HTML (en) > /ai-use 1`] = `
 {
-  "bytes": 37275,
-  "sha256": "ca5ab2758b2e02f576b0e6ffe16ed07752becc11d3cb51b4f932928318cf6626",
+  "bytes": 39796,
+  "sha256": "1b13c7a617b3c6b445d4540392ba9c299de3e4de7dd80192fa732d5204b059d1",
 }
 `;
 
 exports[`server HTML (en) > /contact 1`] = `
 {
-  "bytes": 40518,
-  "sha256": "6ae1d4ba3f020282a19f50024728fcb02b7cff781fee8def82378860112dc6a4",
+  "bytes": 44171,
+  "sha256": "692c4f989e573a99c346889212823944ba68e434c98b254cd7da26ad36149af2",
 }
 `;
 
 exports[`server HTML (en) > /cookies 1`] = `
 {
-  "bytes": 40177,
-  "sha256": "5fd03c8e1c846d3cd4fbeb800d4f6ad209beec30f022d956ed0ae5017e7317ee",
+  "bytes": 42698,
+  "sha256": "7ec61fa99d381e5cd95d474c40fd9eeec853e80d2822f9363694b13c52c1d2e0",
 }
 `;
 
 exports[`server HTML (en) > /ecosystem 1`] = `
 {
-  "bytes": 44871,
-  "sha256": "678a42b81da957feb07990ece2e71f3d2b1a09126c56ec57d0b152c6c88c2095",
+  "bytes": 49500,
+  "sha256": "b4d919c151dc1d7438ee9f8ed5072a2d555f8e8e9409d1477594c656c97ae289",
 }
 `;
 
 exports[`server HTML (en) > /explore 1`] = `
 {
-  "bytes": 36934,
-  "sha256": "2447363af8d716702aa03cce961ccc1362c845930cd3a51e814c2b4cfc8818ec",
+  "bytes": 40495,
+  "sha256": "5ecee35a6aadf0c81bbe86bab1c17afd0861be4f66f776f82fc840ed3d9bf3b4",
 }
 `;
 
 exports[`server HTML (en) > /faq 1`] = `
 {
-  "bytes": 35654,
-  "sha256": "9402183fcea506b82a5bf8af27ace3dd9a7cab5ebcbc707e141f56536c24249d",
+  "bytes": 38161,
+  "sha256": "c6975269eea18762033aff31bb0986278bf99ddecb048fd3ffa45d405702370c",
 }
 `;
 
 exports[`server HTML (en) > /for-enterprises 1`] = `
 {
-  "bytes": 40811,
-  "sha256": "a8b314196e9ea478b3cdfa366e1f79ad56d0fedfa19ecd309f50442bdf955439",
+  "bytes": 44372,
+  "sha256": "171c25f023064d8f0ed80cffa00f39d5a081e18a9526c27ec40358140ab5abb8",
 }
 `;
 
 exports[`server HTML (en) > /for-individuals 1`] = `
 {
-  "bytes": 37181,
-  "sha256": "e675a695f391364e2205a17f6dd302736e732feafd49b6ca70ff77f69e044ca2",
+  "bytes": 40742,
+  "sha256": "79448b712c525ca7f231c5b1bf3a1ce30f11f987cf18b289f9f95f4736376392",
 }
 `;
 
 exports[`server HTML (en) > /for-talent 1`] = `
 {
-  "bytes": 35969,
-  "sha256": "21323df2c04a5cf066117d1d31474054c25d8bc284c3be9f6fad8e5bdf340003",
+  "bytes": 38490,
+  "sha256": "d28cbbf043a87003e1a450529f78745b84d776423973cd66ef0851d43d4791ee",
 }
 `;
 
 exports[`server HTML (en) > /government 1`] = `
 {
-  "bytes": 40608,
-  "sha256": "85510f7fdd69d6d1defe78cfc807859cf5f581e5bfb62f9312d784b2870d4e8b",
+  "bytes": 44169,
+  "sha256": "7b767eabd1bbf6a48ea84c895c6195f7f3fb182e8950eea342a271fdfa4a9bd0",
 }
 `;
 
 exports[`server HTML (en) > /guide 1`] = `
 {
-  "bytes": 37134,
-  "sha256": "703453523135b190074157e889f0971e62578650f4c0fdad182a58643ef928f3",
+  "bytes": 40694,
+  "sha256": "d1a58325983537855f98d978a43ce980bbdc517c2b961156c813f2a2a884d5be",
 }
 `;
 
 exports[`server HTML (en) > /how-it-works 1`] = `
 {
-  "bytes": 37254,
-  "sha256": "122b82ae5cdbeba108f64af32c8ec717c0ed06237fc125cbb0ecebd75286dffe",
+  "bytes": 40815,
+  "sha256": "1b4292ebed1e61c3ac4ecce80167521ec530fdf45d7edb0913c2ca50de7b98e0",
 }
 `;
 
 exports[`server HTML (en) > /kids 1`] = `
 {
-  "bytes": 35673,
-  "sha256": "866d94839e5c606f09944340a63893cccaaeaa3175c36f04c547c3568bf75b8b",
+  "bytes": 38194,
+  "sha256": "e4a9c2d0d9190909ed1eea38d189c7f97bd9a49a5df97115a0883737b8c0a08d",
 }
 `;
 
 exports[`server HTML (en) > /legal 1`] = `
 {
-  "bytes": 38560,
-  "sha256": "2d13a026e310b3f577c8429ea4db8e85116c026cc45c6fc5cb09b3c95e4c4788",
+  "bytes": 41081,
+  "sha256": "4f63eac96cbad5faddb4139cdeec8fc8a40d2cc95e03e5220227c87aec936546",
 }
 `;
 
 exports[`server HTML (en) > /payments 1`] = `
 {
-  "bytes": 40792,
-  "sha256": "01b60678bad3d28d83b3513c00fcb4123383ee33eb0c3c38f30ff2adff15e1b9",
+  "bytes": 43779,
+  "sha256": "a9a01e2fb16aa0b57481816439ca73b7248299b6f29e34a8661d7ed698281e45",
 }
 `;
 
 exports[`server HTML (en) > /pricing 1`] = `
 {
-  "bytes": 43179,
-  "sha256": "19b7cddfc3f14ca11588add76a0f18eb8d44362264ce09f2db2414cb139c1fbd",
+  "bytes": 46742,
+  "sha256": "14f1e877a96339048fe9dd73ae4d740885a159bedfdd525f971e15ce0220d1bf",
 }
 `;
 
 exports[`server HTML (en) > /privacy 1`] = `
 {
-  "bytes": 44413,
-  "sha256": "b65acb9c4ef59d089b2341aaa8c062e4f014906b846e9fdb93cdada695f7331a",
+  "bytes": 46934,
+  "sha256": "ea70797370d98929eee146926f383e6883d02a65f2f4cf54ed7a9308ed72a604",
 }
 `;
 
 exports[`server HTML (en) > /privacy-requests 1`] = `
 {
-  "bytes": 39520,
-  "sha256": "8c0a2b0c6bb3b4eac0e3df32269dc17444cd8c9d080762bf97942cc3ae6dcbee",
+  "bytes": 42041,
+  "sha256": "e1bfbc6551fe27c375961f8cc3119816c79cd02d59d3ffe241e109f69c9b728e",
 }
 `;
 
 exports[`server HTML (en) > /refunds 1`] = `
 {
-  "bytes": 38447,
-  "sha256": "701c5c5835bbcf28057c0eac83264e826eebb573e9a0e47ca31849581b538cae",
+  "bytes": 40968,
+  "sha256": "6d64885ff3b77f484c3163e542016c85811f2a862153d7c8c551be79aaad2845",
 }
 `;
 
 exports[`server HTML (en) > /sitemap 1`] = `
 {
-  "bytes": 36528,
-  "sha256": "15d86ca8f671a7a69dddc2e5ef8267f212d3af371d0b6c00d37dc04fc8ed29aa",
+  "bytes": 39301,
+  "sha256": "5216fae85b5069ab9a0e94cc5ff69f9be973a0ab56f550aaba922e9c3e156f03",
 }
 `;
 
 exports[`server HTML (en) > /status 1`] = `
 {
-  "bytes": 38487,
-  "sha256": "21cfa9cdd3d26dc32f016bac7d9e08c803631044012b275687496aa27633f9d6",
+  "bytes": 41770,
+  "sha256": "26e8c4fe9058a1430239864d999fff53ceacddaaaaf4992f8a3d5114231a9a8b",
 }
 `;
 
 exports[`server HTML (en) > /terms 1`] = `
 {
-  "bytes": 38534,
-  "sha256": "e5d23bb93ee749cc44ce39e2016eac72032a0914a194e5e948678708a7c9d4dc",
+  "bytes": 41055,
+  "sha256": "34d3f4f334783803ecab633f0dad12283f970819c973457ffbfdf7393968417a",
 }
 `;
 
 exports[`server HTML (en) > /trust 1`] = `
 {
-  "bytes": 37250,
-  "sha256": "86711729237d055adf0a73d9ba1a45fc9e2a09f12a1e4cf6203071866ec8b445",
+  "bytes": 40811,
+  "sha256": "df1baf0420aa2e5f54ee4e868853e878e101db5f1df7ffeb2fd0d7e016c39b53",
 }
 `;
 
 exports[`server HTML (en) > home 1`] = `
 {
-  "bytes": 81239,
-  "sha256": "5392012c5f4e1118346dd33c4f70aee2f2f991889f77e99924842f1e652f0732",
+  "bytes": 85993,
+  "sha256": "cc4c410d1948455e3c50042112759548a3e42b2f93b9e91bcb0f323f87fdeca3",
 }
 `;

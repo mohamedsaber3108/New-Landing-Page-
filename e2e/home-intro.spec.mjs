@@ -69,6 +69,8 @@ test("reduced motion: never plays", async ({ browser, baseURL }) => {
 
 for (const locale of ["en", "ar"]) {
   test(`Skip button does not cover the Ask USAM button (${locale})`, async ({ page, context, baseURL }) => {
+    // The floating button shows on phones only; wider screens have the header button.
+    await page.setViewportSize({ width: 390, height: 844 });
     await context.addCookies([{ name: "usam-locale", value: locale, url: baseURL }]);
     await page.goto("/");
     const a = await page.locator("button.intro-skip").boundingBox();

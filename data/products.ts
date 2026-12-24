@@ -1,4 +1,4 @@
-export type ProductId = "education" | "career" | "freelancing" | "kids";
+export type ProductId = "education" | "career" | "freelancing" | "kids" | "languages" | "communities";
 export type AccountNeed = "required" | "not_required" | "unknown";
 
 export type Product = {
@@ -11,7 +11,8 @@ export type Product = {
   domain: string;
   cta: string;
   tone: string;
-  agent: string;
+  /** The named guide inside the product. Absent when Docs names none. */
+  agent?: string;
   features: string[];
   arabicTitle: string;
   arabicDescription: string;
@@ -124,6 +125,50 @@ export const products: Product[] = [
     pricingUrl: null,
     reviewedAt: "2026-12-04",
   },
+  {
+    id: "languages",
+    name: "USAM Languages",
+    arabicName: "يوزام للغات",
+    eyebrow: "SPEAK",
+    title: "Speak from the first week.",
+    description: "An Arabic-first language platform built on real situations, with speaking from the first week.",
+    domain: "https://languages.usamif.com",
+    cta: "Explore Languages",
+    tone: "violet",
+    features: ["Real situations", "Speaking", "Feedback", "Placement by level", "Teams"],
+    arabicTitle: "تحدّث من الأسبوع الأول.",
+    arabicDescription: "منصة لغات تبدأ بالعربية ومبنية على مواقف حقيقية، تتحدث فيها من الأسبوع الأول.",
+    arabicCta: "استكشف اللغات",
+    arabicFeatures: ["مواقف حقيقية", "التحدث", "الملاحظات", "بداية حسب مستواك", "الفرق"],
+    // Source: content/docs/*/languages/*.mdx.
+    task: "Learn a language through real situations, and speak early.",
+    arabicTask: "تعلّم لغة عبر مواقف حقيقية، وتحدّث مبكرًا.",
+    account: "unknown",
+    pricingUrl: null,
+    reviewedAt: "2026-12-24",
+  },
+  {
+    id: "communities",
+    name: "USAM Communities",
+    arabicName: "يوزام للمجتمعات",
+    eyebrow: "CONNECT",
+    title: "One professional identity, in every room.",
+    description: "Peers, employers and clients in one place: four rooms and one professional identity that goes with you.",
+    domain: "https://communities.usamif.com",
+    cta: "Explore Communities",
+    tone: "teal",
+    features: ["Four rooms", "Professional identity", "Peers", "Employers", "Clients"],
+    arabicTitle: "هوية مهنية واحدة، في كل غرفة.",
+    arabicDescription: "زملاء وأصحاب عمل وعملاء في مكان واحد: أربع غرف وهوية مهنية واحدة تنتقل معك.",
+    arabicCta: "استكشف المجتمعات",
+    arabicFeatures: ["أربع غرف", "الهوية المهنية", "الزملاء", "أصحاب العمل", "العملاء"],
+    // Source: content/docs/*/communities/*.mdx.
+    task: "Meet peers, employers and clients with one professional identity.",
+    arabicTask: "تعرّف على زملاء وأصحاب عمل وعملاء بهوية مهنية واحدة.",
+    account: "unknown",
+    pricingUrl: null,
+    reviewedAt: "2026-12-24",
+  },
 ];
 
 export const trustedDomain = (url: string) => {
@@ -137,7 +182,7 @@ export const trustedDomain = (url: string) => {
 
 export const routes: Record<string, { title: string; label: string; intro: string }> = {
   about: { title: "An ecosystem built around progress.", label: "ABOUT USAM", intro: "USAM connects learning, career growth, work, and early discovery—without making you guess where to begin." },
-  ecosystem: { title: "Four products. One connected ecosystem.", label: "THE ECOSYSTEM", intro: "Each product has a distinct purpose. Together, they create more ways to move forward." },
+  ecosystem: { title: "Six products. One connected ecosystem.", label: "THE ECOSYSTEM", intro: "Each product has a distinct purpose. Together, they create more ways to move forward." },
   explore: { title: "Explore by goal, not by platform.", label: "EXPLORE", intro: "Start with the outcome you want. USAM helps identify the right place to continue." },
   "how-it-works": { title: "Your goal is the starting point.", label: "HOW USAM WORKS", intro: "Tell the guide what you are trying to achieve. It routes you to the right product and the next useful action." },
   "for-individuals": { title: "Your next step starts here.", label: "FOR INDIVIDUALS", intro: "Build skills, prepare your career, find opportunities, and grow through real work." },

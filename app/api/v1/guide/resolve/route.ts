@@ -39,8 +39,8 @@ function suggestionFor(intent: GuideIntent, locale: "en" | "ar"): Suggestion | n
 }
 
 const CLARIFY_QUESTION = {
-  en: "Would you like to start with learning, career preparation, or independent work?",
-  ar: "هل تفضّل أن تبدأ بالتعلّم، أو الاستعداد المهني، أو العمل المستقل؟",
+  en: "Would you like to start with learning, a language, career preparation, independent work, or a community?",
+  ar: "هل تفضّل أن تبدأ بالتعلّم، أو بلغة، أو بالاستعداد المهني، أو بالعمل المستقل، أو بمجتمع مهني؟",
 } as const;
 
 export async function POST(request: Request) {

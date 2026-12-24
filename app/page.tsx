@@ -1,5 +1,5 @@
 import { USAMSite } from "@/components/usam-site";
-import { requestLocale } from "@/lib/request-locale";
+import { offerArabic, requestLocale } from "@/lib/request-locale";
 import { loadPublicOverrides } from "@/lib/content/public-overrides";
 import { JsonLd } from "@/components/json-ld";
 import { organizationLd, websiteLd } from "@/lib/seo/json-ld";
@@ -12,7 +12,7 @@ export default async function Home() {
     <>
       <JsonLd id="ld-organization" data={organizationLd()} />
       <JsonLd id="ld-website" data={websiteLd()} />
-      <USAMSite initialLocale={await requestLocale()} overrides={await loadPublicOverrides()} />
+      <USAMSite initialLocale={await requestLocale()} offerArabic={await offerArabic()} overrides={await loadPublicOverrides()} />
     </>
   );
 }

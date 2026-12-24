@@ -2,9 +2,9 @@
 
 The intelligent front door for the USAM ecosystem — a bilingual (English / Arabic,
 full RTL) gateway that helps a visitor start with a **goal** and continue in the
-right specialist product: **Education · Career · Freelancing · Kids**.
+right specialist product: **Education · Career · Freelancing · Kids · Languages · Communities**.
 
-This repository is the **Master website + its own backend**. The four specialist
+This repository is the **Master website + its own backend**. The six specialist
 products are external services; this project links to them and owns only the data
 the gateway itself needs (contact leads, anonymous guide signals, content
 feedback).
