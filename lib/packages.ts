@@ -22,6 +22,8 @@ export const packageCards: PackageCard[] = [
   { product: "career", packageId: "career-plans", checkoutPath: "/pricing" },
   { product: "freelancing", packageId: "freelancing-plans", checkoutPath: "/pricing" },
   { product: "kids", packageId: "kids-plans", checkoutPath: "/pricing" },
+  { product: "languages", packageId: "languages-plans", checkoutPath: "/#pricing" },
+  { product: "communities", packageId: "communities-plans", checkoutPath: "/pricing" },
 ];
 
 /** Link to the product checkout. Only trusted product hosts; query has the package id and a source tag only (no personal data). */

@@ -20,7 +20,7 @@ export function publicProducts() {
     description: p.description,
     arabicDescription: p.arabicDescription,
     destination: p.domain,
-    agent: p.agent,
+    agent: p.agent ?? null,
     features: p.features,
     arabicFeatures: p.arabicFeatures,
     // Integration level is link-only until a verified adapter exists.
@@ -71,7 +71,7 @@ export function publicPage(slug: string, locale: Locale) {
 /** Published FAQ answers (handoff C06). */
 const faqs: Section[] = [
   ["Where should I start?", "Choose Explore or describe your goal to the guide. You can open any product directly.", "من أين أبدأ؟", "اختر استكشف أو صف هدفك للدليل. ويمكنك فتح أي منتج مباشرة."],
-  ["Is this one account for every product?", "Account requirements are determined by each destination. Check the sign-in options on the platform you choose.", "هل يوجد حساب واحد لكل المنتجات؟", "تحدّد كل منصة متطلبات الحساب. راجع خيارات تسجيل الدخول في المنصة التي تختارها."],
+  ["Is this one account for every product?", "You sign up on the product you start with. Check the sign-in options on the platform you choose.", "هل يوجد حساب واحد لكل المنتجات؟", "تنشئ حسابك على المنتج الذي تبدأ به. راجع خيارات تسجيل الدخول في المنصة التي تختارها."],
   ["Can I move between learning and career preparation?", "Yes. Use Education to build skills and Career to explore opportunities and prepare applications.", "هل يمكنني الانتقال بين التعلم والاستعداد المهني؟", "نعم. استخدم التعليم لبناء المهارات، والمسار المهني لاستكشاف الفرص وتجهيز طلبات التقديم."],
   ["Does this guide provide live AI answers?", "This gateway uses a local goal matcher. Specialist experiences are available through the product links.", "هل يقدم هذا الدليل إجابات ذكاء اصطناعي مباشرة؟", "تستخدم هذه البوابة مطابقة محلية للأهداف. تتوفر التجارب المتخصصة عبر روابط المنتجات."],
   ["Where are prices and subscriptions?", "Open the relevant product to review its current plans and conditions.", "أين الأسعار والاشتراكات؟", "افتح المنتج المناسب لمراجعة خططه وشروطه الحالية."],
@@ -166,6 +166,8 @@ const PRODUCT_AUDIENCES: Record<string, SearchAudience[]> = {
   career: ["individual", "talent", "enterprise"],
   freelancing: ["talent", "enterprise", "individual"],
   kids: ["kids", "government"],
+  languages: ["individual", "talent", "enterprise"],
+  communities: ["individual", "talent", "enterprise"],
 };
 
 /** Build the in-memory search index from published products + their features. */

@@ -17,11 +17,12 @@ import { MotionEffects } from "./motion-effects";
 import Link from "./nav-link";
 import { ContactInfo } from "./contact-info";
 import { FooterInstallButton } from "./pwa-install";
-import { COMMUNITIES_URL, LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links";
+import { SOCIAL_LINKS } from "@/lib/footer-links";
 import { UsamLogo } from "./usam-logo";
 import { persistPreferences } from "@/lib/locale";
 import { siteCopy, type LinkCopy } from "@/lib/copy";
 import { SiteNoticeBars } from "./site-notices";
+import { LanguageOffer } from "./language-offer";
 import type { PublicOverrides } from "@/lib/content/apply";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
@@ -31,14 +32,12 @@ import { PageContent } from "./page-content";
 import { NavMenu, MobileNavSection, currentProps } from "./nav-menu";
 import { MENU_UI } from "./nav-menu-data";
 import { CookieConsent, CookieSettingsModal, openCookieSettings } from "./cookie-consent";
-import { products, type Product, type ProductId } from "@/data/products";
+import { products, type Product } from "@/data/products";
 
 type RouteKind = "home" | "info";
 type Locale = "en" | "ar";
 
 // All visible copy lives in lib/copy/en.ts and lib/copy/ar.ts (one typed shape).
-
-const focusByPage: Record<string, ProductId[]> = { "for-individuals": ["education", "career", "freelancing"], "for-enterprises": ["freelancing", "career", "education"], government: ["education", "career", "kids"], kids: ["kids"], "for-talent": ["career", "freelancing"], trust: ["kids", "education"], pricing: ["education", "career", "freelancing", "kids"] };
 
 function ProductLink({ product, locale, compact = false }: { product: Product; locale: Locale; compact?: boolean }) { return <a className={compact ? "product-link compact" : "product-link"} href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer">{locale === "ar" ? product.arabicCta : product.cta}</a>; }
 
@@ -112,10 +111,10 @@ function Nav({ locale, setLocale, theme, setTheme, onGuide, currentPath }: { loc
     { id: "explore", label: t.explore },
     { id: "ecosystem", label: t.ecosystem },
   ];
-  const productsMenu = [{ id: "education", icon: GraduationCap }, { id: "career", icon: BriefcaseBusiness }, { id: "freelancing", icon: Blocks }, { id: "kids", icon: Baby }] as const;
+  const productsMenu = [{ id: "education", icon: GraduationCap }, { id: "career", icon: BriefcaseBusiness }, { id: "freelancing", icon: Blocks }, { id: "kids", icon: Baby }, { id: "languages", icon: LanguagesIcon }, { id: "communities", icon: UsersIcon }] as const;
   const closeMobile = () => { setOpen(false); setMobileExpanded(null); };
 
-  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} currentPath={currentPath} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button ref={menuButtonRef} className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open} aria-controls="mobile-nav">{open ? <X /> : <Menu />}</button></div>{open && <nav id="mobile-nav" className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} currentPath={currentPath} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile} {...currentProps(item.href, currentPath)}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a>; })}<a href={LANGUAGES_URL} target="_blank" rel="noreferrer"><LanguagesIcon size={15} /><span>{siteCopy[locale].footer.languagesName}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a><a href={COMMUNITIES_URL} target="_blank" rel="noreferrer"><UsersIcon size={15} /><span>{siteCopy[locale].footer.communitiesName}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a><button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
+  return <><a className="skip-link" href="#main-content">{t.skipToContent}</a><header ref={headerRef} className="site-header section-shell" onMouseLeave={() => setOpenMenu(null)}><UsamLogo variant="nav" height={48} href="/" linkAs={Link} locale={locale} className="brand" priority /><nav className="desktop-nav" aria-label={t.mainNavigation}>{navItems.map((item) => <NavMenu key={item.id} section={item.id} label={item.label} locale={locale} openId={openMenu} setOpenId={setOpenMenu} hoverEnabled={hoverEnabled} currentPath={currentPath} />)}</nav><div className="nav-actions"><button className="guide-trigger" onClick={onGuide}><Sparkles size={16} />{t.ask}</button><button className="locale-button" onClick={() => setLocale(locale === "en" ? "ar" : "en")}><Globe2 size={16} /><span lang={locale === "en" ? "ar" : "en"}>{t.language}</span></button><button className="icon-button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? t.dark : t.light}>{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</button><button ref={menuButtonRef} className="menu-button" onClick={() => setOpen(!open)} aria-label={t.navigationMenu} aria-expanded={open} aria-controls="mobile-nav">{open ? <X /> : <Menu />}</button></div>{open && <nav id="mobile-nav" className="mobile-nav" aria-label={t.mobileNavigation}>{navItems.map((item) => <MobileNavSection key={item.id} section={item.id} label={item.label} locale={locale} expanded={mobileExpanded === item.id} setExpanded={setMobileExpanded} onNavigate={closeMobile} currentPath={currentPath} />)}<div className="mobile-nav-extra">{[{ label: t.kidsParents, href: "/kids", icon: Baby }, { label: t.about, href: "/about", icon: Info }, { label: t.how, href: "/how-it-works", icon: Route }].map((item) => { const Icon = item.icon; return <Link key={item.href} href={item.href} onClick={closeMobile} {...currentProps(item.href, currentPath)}><span><Icon size={17} />{item.label}</span></Link>; })}</div></nav>}</header><nav className="discovery-strip" aria-label={t.productDestinations}><div className="section-shell">{productsMenu.map(({ id, icon: Icon }) => { const product = products.find((item) => item.id === id)!; return <a href={handoffUrl(product.id, { lang: locale })} target="_blank" rel="noreferrer" key={id}><Icon size={15} /><span>{locale === "ar" ? product.arabicName : product.name}<span className="sr-only">{MENU_UI[locale].opensNewTab}</span></span></a>; })}<button onClick={onGuide}><Bot size={15} />{t.notSure}</button></div></nav></>;
 }
 
 const wordsOf = (text: string) => text.split(" ").filter(Boolean);
@@ -203,8 +202,6 @@ function FooterColumns({ locale, currentPath }: { locale: Locale; currentPath: s
   return <nav className="footer-columns" aria-label={f.navLabel}>
     <FooterColumn id="footer-product" heading={f.platformsHeading}>
       {products.map((product) => <ExternalItem key={product.id} href={handoffUrl(product.id, { lang: locale })} opensNewTab={newTab}>{locale === "ar" ? product.arabicName : product.name}</ExternalItem>)}
-      <ExternalItem href={LANGUAGES_URL} opensNewTab={newTab}>{f.languagesName}</ExternalItem>
-      <ExternalItem href={COMMUNITIES_URL} opensNewTab={newTab}>{f.communitiesName}</ExternalItem>
     </FooterColumn>
     <FooterColumn id="footer-company" heading={f.companyHeading}><FooterLinks links={f.companyLinks} currentPath={currentPath} /></FooterColumn>
     <FooterColumn id="footer-resources" heading={f.resourcesHeading}>
@@ -230,7 +227,7 @@ export function Footer({ locale, currentPath }: { locale: Locale; currentPath: s
 /** R14c: published FAQ text per language from the server (absent = the built-in text). */
 export type FaqOverride = Partial<Record<Locale, { title: string; body: string }[]>>;
 
-export function USAMSite({ kind = "home", slug, initialLocale = "en", faq, overrides }: { kind?: RouteKind; slug?: string; initialLocale?: Locale; faq?: FaqOverride; overrides?: PublicOverrides }) {
+export function USAMSite({ kind = "home", slug, initialLocale = "en", faq, overrides, offerArabic = false }: { kind?: RouteKind; offerArabic?: boolean; slug?: string; initialLocale?: Locale; faq?: FaqOverride; overrides?: PublicOverrides }) {
   // initialLocale comes from the usam-locale cookie on the server, so the first
   // HTML is already in the chosen language (no flash, works without JS).
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -262,9 +259,13 @@ export function USAMSite({ kind = "home", slug, initialLocale = "en", faq, overr
     // The guard itself lives in lib/locale.ts (persistPreferences) and is tested there.
     persistPreferences({ ready, userChose: userChose.current, localeChosen: localeChosen.current, locale, theme });
   }, [locale,theme,ready]);
-  const chooseLocale = (value: Locale) => { userChose.current = true; localeChosen.current = true; setLocale(value); };
+  const chooseLocale = (value: Locale) => {
+    userChose.current = true; localeChosen.current = true; setLocale(value);
+    // Choosing the language already shown changes no state, so the effect above does not run: save it here.
+    if (value === locale) persistPreferences({ ready: true, userChose: true, localeChosen: true, locale: value, theme });
+  };
   const chooseTheme = (value: "light" | "dark") => { userChose.current = true; setTheme(value); };
   // K6: the path of the page being shown, for aria-current="page" on nav and footer links.
   const currentPath = kind === "home" ? "/" : `/${slug ?? "explore"}`;
-  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}<SiteNoticeBars locale={locale} /><Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} currentPath={currentPath} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} overrides={overrides} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} faq={faq} overrides={overrides} />}<Footer locale={locale} currentPath={currentPath} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
+  return <div className={`usam-app theme-${theme} locale-${locale}${theme === "dark" ? " usam-dark" : ""}`} dir={locale === "ar" ? "rtl" : "ltr"}>{kind === "home" && <HomeIntroSkip locale={locale} />}{offerArabic && locale === "en" && <LanguageOffer onChoose={chooseLocale} />}<SiteNoticeBars locale={locale} /><Nav locale={locale} setLocale={chooseLocale} theme={theme} setTheme={chooseTheme} onGuide={() => setGuideOpen(true)} currentPath={currentPath} />{kind === "home" ? <Home locale={locale} onGuide={() => setGuideOpen(true)} overrides={overrides} /> : <InfoPage slug={slug ?? "explore"} locale={locale} onGuide={() => setGuideOpen(true)} faq={faq} overrides={overrides} />}<Footer locale={locale} currentPath={currentPath} /><GuideConnector theme={theme} locale={locale} open={guideOpen} setOpen={setGuideOpen} /><CookieConsent locale={locale} /><CookieSettingsModal locale={locale} /><ScrollReveal routeKey={kind + ":" + (slug ?? "")} /><MotionEffects /></div>;
 }

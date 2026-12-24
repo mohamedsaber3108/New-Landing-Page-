@@ -37,7 +37,7 @@ export const en: SiteCopy = {
     fromGoal: "From goal to next step",
     steps: [
       { title: "Describe what you need", body: "In your own words, not by product name." },
-      { title: "Discover the right experience", body: "Education, career, freelancing, or kids." },
+      { title: "Discover the right experience", body: "Education, languages, career, freelancing, communities, or kids." },
       { title: "Take the next step", body: "With a specialist guide inside the product." },
     ],
   },
@@ -155,13 +155,13 @@ export const en: SiteCopy = {
         { title: "Having trouble?", body: "Record the time, affected page, and error message, then contact the destination's support channel." },
       ],
       guide: [
-        { title: "Describe your situation", body: "Choose a starting point or type what you want to achieve. The guide matches your goal to one of the four products." },
+        { title: "Describe your situation", body: "Choose a starting point or type what you want to achieve. The guide matches your goal to one of the six products." },
         { title: "Continue with a specialist", body: "Open the relevant platform to explore its specialist guidance and available tools. Your message is not automatically transferred from this guide." },
       ],
     },
     faq: [
       { title: "Where should I start?", body: "Choose Explore or describe your goal to the guide. You can open any product directly." },
-      { title: "Is this one account for every product?", body: "Account requirements are determined by each destination. Check the sign-in options on the platform you choose." },
+      { title: "Is this one account for every product?", body: "You sign up on the product you start with. Check the sign-in options on the platform you choose." },
       { title: "Can I move between learning and career preparation?", body: "Yes. Use Education to build skills and Career to explore opportunities and prepare applications." },
       { title: "Does this guide provide live AI answers?", body: "This gateway uses a local goal matcher. Specialist experiences are available through the product links." },
       { title: "Where are prices and subscriptions?", body: "Open the relevant product to review its current plans and conditions." },

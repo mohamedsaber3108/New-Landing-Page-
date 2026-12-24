@@ -14,6 +14,8 @@ export const HANDOFF_GOALS = {
   career: "career-prep",
   freelancing: "freelance-work",
   kids: "kids-explore",
+  languages: "speak-language",
+  communities: "join-community",
 } as const satisfies Record<ProductId, string>;
 
 export type HandoffGoal = (typeof HANDOFF_GOALS)[ProductId];

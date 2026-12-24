@@ -1,5 +1,5 @@
 // Footer columns (owner decisions F0, 2026-12-10).
-// Platforms: the products in data/products.ts, then USAM Languages (direct link, no ?from=usam).
+// Platforms: the products in data/products.ts. All six use the hand-off link (?from=usam&lang=).
 // Company (About, Trust, FAQ, Contact), Resources, Connect (LinkedIn, Facebook, Instagram, Contact us, address and e-mail),
 // Legal (8 policy pages incl. Privacy Requests, then Cookie Settings).
 // Docs is shown in Resources since /docs went live (D5).
@@ -15,7 +15,7 @@ import { USAMSite } from "@/components/usam-site";
 import { products } from "@/data/products";
 import { handoffUrl } from "@/lib/handoff";
 import { siteCopy } from "@/lib/copy";
-import { COMMUNITIES_URL, LANGUAGES_URL, SOCIAL_LINKS } from "@/lib/footer-links";
+import { SOCIAL_LINKS } from "@/lib/footer-links";
 
 const footerOf = (locale: "en" | "ar") =>
   /<footer class="site-footer[\s\S]*?<\/footer>/.exec(renderToStaticMarkup(createElement(USAMSite, { initialLocale: locale })))![0];
@@ -40,11 +40,10 @@ describe.each(["en", "ar"] as const)("footer (%s)", (locale) => {
     for (const id of IDS) expect(html).toContain(`<ul id="${id}-list" aria-labelledby="${id}">`);
   });
 
-  it("Platforms lists the products, then USAM Languages and USAM Communities with direct links", () => {
+  it("Platforms lists all six products with hand-off links", () => {
     const hrefs = [...col("footer-product").matchAll(/<a href="([^"]+)" target="_blank" rel="noreferrer">/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-    expect(hrefs).toEqual([...products.map((p) => handoffUrl(p.id, { lang: locale })), LANGUAGES_URL, COMMUNITIES_URL]);
-    expect(LANGUAGES_URL).not.toContain("from=usam");
-    expect(COMMUNITIES_URL).toBe("https://communities.usamif.com/");
+    expect(hrefs).toEqual(products.map((p) => handoffUrl(p.id, { lang: locale })));
+    expect(hrefs).toHaveLength(6);
   });
 
   it("Company and Resources hold the agreed pages; Legal keeps the policies and the Cookie Settings button", () => {

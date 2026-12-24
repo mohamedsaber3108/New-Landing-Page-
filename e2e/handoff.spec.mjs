@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 
 test("guide hand-off link: fixed codes only, no typed text", async ({ page }) => {
   await page.goto("/");
-  await page.locator("button.ai-connector").click();
+  await page.locator("button.guide-trigger").click();
   const dialog = page.locator("[role=dialog].guide-dialog");
   await expect(dialog).toBeVisible();
   const typed = "I want to learn data analysis, my name is Test Person";

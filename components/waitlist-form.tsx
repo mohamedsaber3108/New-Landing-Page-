@@ -41,7 +41,7 @@ const t = {
     errorTitle: "We could not add you",
     required: "Please enter a valid email.",
     offline: "Could not reach the server. Please try again.",
-    products: { education: "Education", career: "Career", freelancing: "Freelancing", kids: "Kids", ecosystem: "Ecosystem" } as Record<string, string>,
+    products: { education: "Education", career: "Career", freelancing: "Freelancing", kids: "Kids", languages: "Languages", communities: "Communities", ecosystem: "Ecosystem" } as Record<string, string>,
   },
   ar: {
     heading: "انضم إلى قائمة الانتظار",
@@ -55,7 +55,7 @@ const t = {
     errorTitle: "تعذّرت إضافتك",
     required: "يرجى إدخال بريد إلكتروني صحيح.",
     offline: "تعذّر الاتصال. حاول مرة أخرى.",
-    products: { education: "التعليم", career: "المسار المهني", freelancing: "العمل الحر", kids: "الأطفال", ecosystem: "المنظومة" } as Record<string, string>,
+    products: { education: "التعليم", career: "المسار المهني", freelancing: "العمل الحر", kids: "الأطفال", languages: "اللغات", communities: "المجتمعات", ecosystem: "المنظومة" } as Record<string, string>,
   },
 } as const;
 

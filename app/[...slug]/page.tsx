@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { USAMSite } from "@/components/usam-site";
 import { routes } from "@/data/products";
 import { notFound, redirect } from "next/navigation";
-import { requestLocale } from "@/lib/request-locale";
+import { offerArabic, requestLocale } from "@/lib/request-locale";
 import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
 import { loadPublicOverrides } from "@/lib/content/public-overrides";
@@ -53,7 +53,7 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
   return (
     <>
       {faqItems && <JsonLd id="ld-faq" data={faqLd(faqItems)} />}
-      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} overrides={await loadPublicOverrides()} />
+      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} offerArabic={await offerArabic()} overrides={await loadPublicOverrides()} />
     </>
   );
 }
