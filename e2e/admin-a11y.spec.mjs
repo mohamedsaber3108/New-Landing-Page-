@@ -50,3 +50,35 @@ for (const lang of ["en", "ar"]) {
     }
   }
 }
+
+// P4.3: WCAG 1.4.10 reflow at 320 px (1280 px at 400% zoom) and 1.4.12 text spacing
+// (line height 1.5, paragraph spacing 2em, letter spacing 0.12em, word spacing 0.16em).
+// Every screen: no sideways scroll, and no text cut off inside a box that hides overflow.
+const SPACING = "*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}";
+for (const lang of ["en", "ar"]) {
+  test(`admin reflow 320px and text spacing, ${lang}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 720 } });
+    await context.addCookies([{ name: "usam-locale", value: lang, url: baseURL }]);
+    await context.addInitScript(() => { try { localStorage.setItem("usam-admin-tour-v1", JSON.stringify(["*"])); } catch {} });
+    const page = await context.newPage();
+    await mock(page);
+    for (const slug of SCREENS) {
+      await page.goto(`/admin/${slug}`);
+      await expect(page.locator("#admin-page-title")).toBeVisible();
+      await page.addStyleTag({ content: SPACING });
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `sideways scroll on /admin/${slug}`).toBe(true);
+      const clipped = await page.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll("main p, main h1, main h2, main h3, main label, main button, main a, main dd")) {
+          const s = getComputedStyle(el);
+          if (el.closest("[hidden],.sr-only") || s.display === "none" || s.visibility === "hidden") continue;
+          if ((s.overflow === "hidden" || s.overflowY === "hidden") && el.scrollHeight > el.clientHeight + 2) out.push(el.textContent.trim().slice(0, 40));
+        }
+        return out;
+      });
+      expect(clipped, `text cut off on /admin/${slug}`).toEqual([]);
+    }
+    await context.close();
+  });
+}

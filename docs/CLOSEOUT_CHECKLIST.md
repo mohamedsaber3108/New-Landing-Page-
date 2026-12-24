@@ -102,10 +102,10 @@
 | البند | الحالة | الدليل |
 | --- | --- | --- |
 | P3.1 PageHeader | Done | PR (P3)، `components/admin/ui/admin-page-header.tsx` (يستخدمه الهيكل في كل شاشة) |
-| P3.2 DataTable: فرز، رأس ثابت، تحديد وإجراءات جماعية، ترقيم، حالات، بطاقات على الهاتف | Done | PR (P3)، `admin-data-table.tsx` + اختبار؛ يدخل شاشة العملاء في P6.6 |
-| P3.3 FilterBar: بحث ورقائق والحالة في الرابط | Done | PR (P3)، `admin-filter-bar.tsx` (الفلاتر في الرابط، البحث في الذاكرة) + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.2 DataTable: فرز، رأس ثابت، تحديد وإجراءات جماعية، ترقيم، حالات، بطاقات على الهاتف | Done | `admin-data-table.tsx` + اختبار؛ مستخدم في شاشة "تقييم الصفحات" (فرز وبطاقات على الهاتف)، `test/admin-feedback-table.test.ts` |
+| P3.3 FilterBar: بحث ورقائق والحالة في الرابط | Done | `admin-filter-bar.tsx` + اختبار؛ مستخدم في "تقييم الصفحات"؛ شاشة العملاء لها بحث وفلاتر خاصة بها (P6.6) |
 | P3.4 StatusBadge: نص ولون | Done | PR (P3)، `admin-status-badge.tsx` يعمل في العملاء وطلبات الخصوصية وقائمة البريد وسجل النشاط |
-| P3.5 DetailPanel: تفاصيل وملاحظات ونشاط | Done | PR (P3)، `admin-detail-panel.tsx` + اختبار؛ يدخل شاشة العملاء في P6.6 |
+| P3.5 DetailPanel: تفاصيل وملاحظات ونشاط | Done | `admin-detail-panel.tsx` + اختبار. تفاصيل العميل صارت صفحة كاملة `/admin/leads/<رقم>` (P1.3) بدل لوحة جانبية |
 | P3.6 عناصر النماذج: Field وSelect وTextarea وCheckbox وSwitch وDatePicker | Done | PR (P3)، `admin-form.tsx` (Field وSelect وTextarea وCheckbox وSwitch وDateField) |
 | P3.7 ConfirmDialog بسبب وخطوة أمان | Done | PR (P3)، `admin-confirm-dialog.tsx` |
 | P3.8 التنبيهات (Toasts) | Done | موجودة من قبل، `components/admin/ui/admin-toast.tsx` |
@@ -120,7 +120,7 @@
 | --- | --- | --- |
 | P4.1 لوحة المفاتيح: حلقة تركيز 3px، رابط تخطٍّ، أسهم، Esc | Done | اختبارات `e2e/admin.spec.mjs` بلوحة المفاتيح (تسجيل الدخول، Esc، حبس التركيز، Ctrl+K) |
 | P4.2 قارئ الشاشة: معالم، h1 واحد، ترتيب العناوين، جداول، مناطق حية، aria-current وaria-sort | Done | `e2e/admin-a11y.spec.mjs`: axe بكل الأقواس (heading-order وregion وtable وaria) على 14 شاشة؛ العناوين h2/h3 تحت h1 |
-| P4.3 أهداف 44px، تباين، تكبير 200% و400%، تباعد النص | Done | axe للتباين على 14 شاشة × EN/AR × فاتح/داكن؛ عرض 390px بلا تمرير جانبي. تباعد النص لا يُختبر آليًا بعد |
+| P4.3 أهداف 44px، تباين، تكبير 200% و400%، تباعد النص | Done | axe على 16 شاشة × EN/AR × فاتح/داكن؛ e2e "admin reflow 320px and text spacing" (400% وWCAG 1.4.12) على كل الشاشات |
 | P4.4 تحذير الخمول قبل دقيقتين وعدم فقدان النص غير المحفوظ | Done | تحذير الخمول موجود من قبل (admin.spec "idle warning")؛ حارس التغييرات غير المحفوظة `lib/admin/unsaved.ts` + `test/admin-unsaved.test.ts` على محرري FAQ والسياسات |
 | P4.5 اختبار axe على كل شاشة وPlaywright بلوحة المفاتيح فقط | Done | `e2e/admin-a11y.spec.mjs` (8 تشغيلات، 0 مخالفات)؛ مسارات لوحة المفاتيح في `e2e/admin.spec.mjs` |
 
@@ -163,5 +163,5 @@
 | --- | --- | --- |
 | تسليم P1: لقطات EN وAR، فاتح وداكن، 1280 و390 | Done | في مجلد مؤقت، ووصف PR 124 |
 | تسليم P1: نتائج الاختبارات وقائمة القرارات | Done | PR 124 |
-| تسليم P2 إلى P7 | Done | أوصاف PR 128 إلى 133: نتائج الاختبارات وقائمة القرارات؛ axe على 16 شاشة × EN/AR × فاتح/داكن × 1280/390 |
+| تسليم P2 إلى P7 | Done | لقطات الإدارة EN/AR فاتح/داكن 390/1280 لكل الشاشات في `e2e/screenshots.spec.mjs` (artifact في CI)؛ نتائج الاختبارات والقرارات في PR 128 إلى 134 |
 | الرد الأخير: جدول المراحل وأمر النشر | Done | الرد النهائي بعد دمج PR 133 |
