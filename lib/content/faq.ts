@@ -23,9 +23,9 @@ export function builtInFaq(locale: FaqLocale): FaqItem[] {
   return siteCopy[locale].page.faq.map((f) => ({ title: f.title, body: f.body }));
 }
 
-/** Same number of questions as the built-in FAQ, or an error message. */
-export function checkFaqShape(locale: FaqLocale, items: FaqItem[]): string | null {
-  return items.length === builtInFaq(locale).length ? null : "Keep the same questions, in the same order. Only the text can change.";
+/** The number of questions in the built-in FAQ, or in the published one (kept when the built-in list changes), or an error message. */
+export function checkFaqShape(locale: FaqLocale, items: FaqItem[], publishedCount?: number): string | null {
+  return items.length === builtInFaq(locale).length || items.length === publishedCount ? null : "Keep the same questions, in the same order. Only the text can change.";
 }
 
 type Failure = { ok: false; error: { code: "dependency_unavailable"; message: string } };
@@ -45,7 +45,8 @@ export async function readFaqEntry(locale: FaqLocale, state: State): Promise<
     const row = rows[0];
     if (!row) return { ok: true, entry: null };
     const parsed = faqItemsSchema.safeParse(JSON.parse(row.content));
-    if (!parsed.success || checkFaqShape(locale, parsed.data)) return { ok: true, entry: null };
+    // The owner's published text stays as it is, even when the built-in list has more questions now.
+    if (!parsed.success) return { ok: true, entry: null };
     return { ok: true, entry: { items: parsed.data, updatedBy: row.updatedBy, updatedAt: row.updatedAt } };
   } catch {
     return UNAVAILABLE;

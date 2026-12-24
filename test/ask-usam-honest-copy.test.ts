@@ -33,7 +33,7 @@ describe("Ask USAM wording (LM-AI-01)", () => {
     expect(drawer).toContain("ليس محادثة ذكاء اصطناعي حية");
     expect(drawer).toContain("يطابق الكلمات التي تكتبها");
   });
-  it("the FAQ still says the guide is a local goal matcher", () => {
-    expect(en.page.faq.some((f) => /local goal matcher/.test(f.body))).toBe(true);
+  it("the FAQ still says the guide matches words with fixed rules", () => {
+    expect(en.page.faq.some((f) => /matches your words to a product with fixed rules/.test(f.body))).toBe(true);
   });
 });

@@ -7,6 +7,8 @@
 
 import { products, routes, type Product } from "@/data/products";
 import { normalizeSearch, synonymsFor, termIn, wordsOf } from "@/lib/search-synonyms";
+import { siteCopy } from "@/lib/copy";
+import { isRich, richView } from "@/lib/copy/rich";
 import { allPages, docsTree } from "@/lib/docs/nav";
 
 export type Locale = "en" | "ar";
@@ -34,28 +36,15 @@ export function publicProducts() {
  * components/page-content.tsx. Marked as the Master's own canonical records;
  * these are editorial, not legal, claims.
  */
-type Section = [string, string, string, string];
-
-const pageSections: Record<string, Section[]> = {
-  about: [
-    ["One starting point", "Begin with a goal, then continue in a specialist product. USAM Master brings the destinations together.", "نقطة بداية واحدة", "ابدأ بهدفك ثم أكمل داخل المنتج المتخصص. تجمع يوزام الرئيسية الوجهات في مكان واحد."],
-    ["Learning that connects to work", "Build a skill in Education, prepare for opportunities in Career, and apply your expertise through Freelancing.", "تعلّم يرتبط بالعمل", "ابنِ مهارة في التعليم، واستعد للفرص في المسار المهني، وطبّق خبرتك من خلال العمل الحر."],
-    ["A place for early discovery", "Kids offers a separate route for children and parents to explore learning through missions and projects.", "مساحة للاكتشاف المبكر", "يقدم منتج الأطفال مسارًا مستقلًا للأطفال وأولياء الأمور لاكتشاف التعلم بالمهمات والمشروعات."],
-  ],
-  contact: [
-    ["Product help", "Open the platform where you need help and use its support channel. Include the page, what happened, and the result you expected.", "مساعدة في منتج", "افتح المنصة التي تحتاج المساعدة فيها واستخدم قناة دعمها. وضّح الصفحة وما حدث والنتيجة المتوقعة."],
-    ["Partnership enquiries", "Prepare a brief with your organization, audience, objective, timeline, and a reply address.", "استفسارات الشراكات", "جهّز نبذة تشمل مؤسستك والفئة المستهدفة والهدف والموعد ووسيلة الرد."],
-    ["Protect your information", "Do not include passwords, payment details, or sensitive personal documents in a general enquiry.", "احمِ معلوماتك", "لا تُدرج كلمات المرور أو بيانات الدفع أو المستندات الشخصية الحساسة في الاستفسار العام."],
-  ],
-};
+function pageSections(slug: string, locale: Locale): { title: string; body: string }[] {
+  if (isRich(slug)) return richView(slug, locale).flatMap((b) => b.items.map(({ title, body }) => ({ title, body })));
+  return siteCopy[locale].page.sections[slug] ?? [];
+}
 
 export function publicPage(slug: string, locale: Locale) {
   const route = routes[slug];
   if (!route) return null;
-  const sections = (pageSections[slug] ?? []).map(([tEn, bEn, tAr, bAr]) => ({
-    title: locale === "ar" ? tAr : tEn,
-    body: locale === "ar" ? bAr : bEn,
-  }));
+  const sections = pageSections(slug, locale);
   return {
     slug,
     locale,
@@ -69,21 +58,10 @@ export function publicPage(slug: string, locale: Locale) {
 }
 
 /** Published FAQ answers (handoff C06). */
-const faqs: Section[] = [
-  ["Where should I start?", "Choose Explore or describe your goal to the guide. You can open any product directly.", "من أين أبدأ؟", "اختر استكشف أو صف هدفك للدليل. ويمكنك فتح أي منتج مباشرة."],
-  ["Is this one account for every product?", "You sign up on the product you start with. Check the sign-in options on the platform you choose.", "هل يوجد حساب واحد لكل المنتجات؟", "تنشئ حسابك على المنتج الذي تبدأ به. راجع خيارات تسجيل الدخول في المنصة التي تختارها."],
-  ["Can I move between learning and career preparation?", "Yes. Use Education to build skills and Career to explore opportunities and prepare applications.", "هل يمكنني الانتقال بين التعلم والاستعداد المهني؟", "نعم. استخدم التعليم لبناء المهارات، والمسار المهني لاستكشاف الفرص وتجهيز طلبات التقديم."],
-  ["Does this guide provide live AI answers?", "This gateway uses a local goal matcher. Specialist experiences are available through the product links.", "هل يقدم هذا الدليل إجابات ذكاء اصطناعي مباشرة؟", "تستخدم هذه البوابة مطابقة محلية للأهداف. تتوفر التجارب المتخصصة عبر روابط المنتجات."],
-  ["Where are prices and subscriptions?", "Open the relevant product to review its current plans and conditions.", "أين الأسعار والاشتراكات؟", "افتح المنتج المناسب لمراجعة خططه وشروطه الحالية."],
-  ["How do parents begin?", "Visit Kids & Parents, review the activities, and continue to the Kids platform together.", "كيف يبدأ أولياء الأمور؟", "زوروا صفحة الأطفال وأولياء الأمور، وراجعوا الأنشطة، ثم انتقلوا إلى منصة الأطفال معًا."],
-];
+const faqs = siteCopy.en.page.faq;
 
 export function publicFaqs(locale: Locale) {
-  return faqs.map(([qEn, aEn, qAr, aAr], i) => ({
-    id: `faq-${i + 1}`,
-    question: locale === "ar" ? qAr : qEn,
-    answer: locale === "ar" ? aAr : aEn,
-  }));
+  return siteCopy[locale].page.faq.map((f, i) => ({ id: `faq-${i + 1}`, question: f.title, answer: f.body }));
 }
 
 /**

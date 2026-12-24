@@ -88,21 +88,6 @@ export const en: SiteCopy = {
   },
   page: {
     sections: {
-      about: [
-        { title: "One starting point", body: "Begin with a goal, then continue in a specialist product. USAM Master brings the destinations together." },
-        { title: "Learning that connects to work", body: "Build a skill in Education, prepare for opportunities in Career, and apply your expertise through Freelancing." },
-        { title: "A place for early discovery", body: "Kids offers a separate route for children and parents to explore learning through missions and projects." },
-      ],
-      "how-it-works": [
-        { title: "1. Describe your goal", body: "Use your own words: learning a skill, preparing for an interview, hiring talent, or helping your child learn." },
-        { title: "2. Review a starting point", body: "The guide suggests a product based on your description. You can also browse every product directly." },
-        { title: "3. Continue in the product", body: "Open the specialist platform to use its tools. Account, plan, and service conditions are managed there." },
-      ],
-      "for-individuals": [
-        { title: "Build a skill", body: "Explore courses, practice, and simulations in Education. Choose a learning path that supports your goal." },
-        { title: "Prepare for an opportunity", body: "Use Career to explore jobs and prepare your CV and interviews. Continue learning when a role calls for a new skill." },
-        { title: "Apply your expertise", body: "Explore independent work and specialist services in Freelancing." },
-      ],
       "for-enterprises": [
         { title: "Hiring and talent", body: "Start with Career for employment opportunities, or Freelancing for a defined project or specialist service." },
         { title: "Workforce learning", body: "Identify the skills your team needs, the audience, and the desired outcomes before exploring Education." },
@@ -112,15 +97,6 @@ export const en: SiteCopy = {
         { title: "Define the audience", body: "Identify the beneficiaries, locations, skills, and intended outcomes of your initiative." },
         { title: "Select the delivery pathway", body: "Explore learning, career readiness, or youth discovery. A combined program needs an agreed scope." },
         { title: "Agree responsibilities", body: "Confirm delivery, reporting, data handling, and participant support before launching a partnership." },
-      ],
-      "for-talent": [
-        { title: "Show what you can do", body: "Prepare a portfolio with clear examples of your role, skills, and completed work." },
-        { title: "Choose your route", body: "Explore employment opportunities in Career or project-based work in Freelancing." },
-      ],
-      kids: [
-        { title: "Explore through doing", body: "Discover coding, English, stories, and creative projects for ages 7–15." },
-        { title: "For parents", body: "Review the activities and product terms together. Choose learning that fits your child's interests and needs." },
-        { title: "Meet Azouz", body: "Continue in USAM Kids to discover the specialist learning experience and its guide." },
       ],
       pricing: [
         { title: "Choose the product first", body: "Each product has its own plans. Open the product you want and pick the plan that fits you." },
@@ -132,11 +108,6 @@ export const en: SiteCopy = {
         { title: "Product help", body: "Open the platform where you need help and use its support channel. Include the page, what happened, and the result you expected." },
         { title: "Partnership enquiries", body: "Prepare a brief with your organization, audience, objective, timeline, and a reply address. Start with the platform relevant to your proposal." },
         { title: "Protect your information", body: "Do not include passwords, payment details, or sensitive personal documents in a general enquiry." },
-      ],
-      trust: [
-        { title: "Product boundaries", body: "This gateway helps you discover products. Review the privacy and service information of each destination before sharing data." },
-        { title: "AI guidance", body: "Treat suggestions as starting points. Review information and use your judgment before making career or learning decisions." },
-        { title: "Children and parents", body: "Parents should review the Kids experience, applicable terms, and suitability before a child uses it." },
       ],
       privacy: [
         { title: "Your destination matters", body: "Each specialist platform may process different information. Review the privacy notice available within that platform before using its services." },
@@ -154,19 +125,26 @@ export const en: SiteCopy = {
         { title: "Check your destination", body: "Each product below shows whether it is operational right now. Open a platform to check access." },
         { title: "Having trouble?", body: "Record the time, affected page, and error message, then contact the destination's support channel." },
       ],
-      guide: [
-        { title: "Describe your situation", body: "Choose a starting point or type what you want to achieve. The guide matches your goal to one of the six products." },
-        { title: "Continue with a specialist", body: "Open the relevant platform to explore its specialist guidance and available tools. Your message is not automatically transferred from this guide." },
-      ],
     },
     faq: [
-      { title: "Where should I start?", body: "Choose Explore or describe your goal to the guide. You can open any product directly." },
-      { title: "Is this one account for every product?", body: "You sign up on the product you start with. Check the sign-in options on the platform you choose." },
-      { title: "Can I move between learning and career preparation?", body: "Yes. Use Education to build skills and Career to explore opportunities and prepare applications." },
-      { title: "Does this guide provide live AI answers?", body: "This gateway uses a local goal matcher. Specialist experiences are available through the product links." },
-      { title: "Where are prices and subscriptions?", body: "Open the relevant product to review its current plans and conditions." },
-      { title: "How do parents begin?", body: "Visit Kids & Parents, review the activities, and continue to the Kids platform together." },
+      { title: "What is USAM?", body: "Six connected products that take you from a skill to work." },
+      { title: "Where do I start?", body: "Choose your goal in the guide. You can also open any product directly." },
+      { title: "Do I have to follow an order?", body: "No. Start with what you need now." },
+      { title: "Is the guide here an AI chat?", body: "No. It matches your words to a product with fixed rules. The AI guides are inside the products." },
+      { title: "Is Education a video library?", body: "No. You learn with cards, simulations and practice." },
+      { title: "Do I get a certificate?", body: "Yes, at the end of every learning path in Education." },
+      { title: "Are the jobs real?", body: "Each listing is checked against its source before it appears." },
+      { title: "Which countries do the jobs cover?", body: "Egypt, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman." },
+      { title: "Do you guarantee a job?", body: "No. You get practice, feedback and real openings. The employer decides." },
+      { title: "How is a freelance payment protected?", body: "It is held for each milestone and released after the delivery is checked." },
+      { title: "What age is Kids for?", body: "7 to 15." },
+      { title: "Can my child sign up alone?", body: "No. A verified parent account comes first." },
+      { title: "Do I need a new account for each product?", body: "You sign up on the product you start with. Each product tells you what it needs." },
+      { title: "Does what I write here move to a product?", body: "No. A link carries only the language and a goal code." },
+      { title: "Where are the prices?", body: "Open the product. Each one shows its own plans before you pay." },
+      { title: "I have a charge or refund question.", body: "Contact the product where you paid. If you get no answer, write to support@usamif.com." },
     ],
+    faqGroups: [{ title: "Start", count: 4 }, { title: "Learn and work", count: 6 }, { title: "Children", count: 2 }, { title: "Account and payment", count: 4 }],
     directoryLabels: Object.fromEntries(Object.entries(routes).map(([slug, page]) => [slug, page.label.replace("FOR ", "")])),
     directoryAria: "All pages",
     directoryHeading: "Explore all of USAM",
@@ -227,8 +205,7 @@ export const en: SiteCopy = {
     contactCardTitle: "Our official contact details",
     contactCardNote: "Email us or use the form below, and we will point you to the right team or platform.",
     chooseDestination: "Choose your destination",
-    noMatches: "No matches. Try another term.",
-    needHelp: "Need help choosing a starting point?",
+    guideBoxLabel: "Describe your goal",
     openGuide: "Open USAM Guide",
     statusHelp: {
       stepsHeading: "If a platform will not open",

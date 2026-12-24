@@ -64,6 +64,8 @@ for (const locale of LOCALES) {
 // R20 (PR 83 lows): a slow older answer never replaces a newer one; the result
 // count is announced; one letter does not search; the box caps the length.
 test("search: newest answer wins, count is announced, one letter waits, length is capped (en)", async ({ page, context, baseURL }) => {
+  // Products only here: the Docs part of the search has its own test.
+  await page.route("**/docs-search/*", (r) => r.abort());
   await page.route("**/api/v1/search?**", async (route) => {
     const q = new URL(route.request().url()).searchParams.get("q");
     const result = (title) => ({ id: title, type: "product", productId: "edu", title, summary: "s", destination: "https://edu.usamif.com/" });

@@ -13,6 +13,9 @@ export async function loadPublicOverrides(): Promise<PublicOverrides | undefined
     const products: NonNullable<PublicOverrides["products"]> = {};
     for (const [k, v] of Object.entries(all)) if (k.startsWith("product_")) products[k.slice(8)] = v;
     if (Object.keys(products).length) out.products = products;
+    const pages: NonNullable<PublicOverrides["pages"]> = {};
+    for (const [k, v] of Object.entries(all)) if (k.startsWith("page_")) pages[k.slice(5)] = v;
+    if (Object.keys(pages).length) out.pages = pages;
     return Object.keys(out).length ? out : undefined;
   } catch {
     return undefined;

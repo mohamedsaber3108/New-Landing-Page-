@@ -13,6 +13,7 @@ export function organizationLd(): Json {
     "@id": `${base}/#organization`,
     name: "USAM",
     url: base,
+    description: "USAM is an ecosystem of six products (Education, Career, Freelancing, Languages, Communities and Kids) that turns learning into skills, jobs and income.",
     logo: `${base}/brand/usam-logo.png`,
     sameAs: SOCIAL_LINKS.map((l) => l.href),
   };

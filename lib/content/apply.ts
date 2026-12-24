@@ -6,6 +6,8 @@ import { isUsamHttps } from "./links";
 export type PublicOverrides = {
   home?: Partial<Record<Lang, Values>>;
   contact?: Partial<Record<Lang, Values>>;
+  /** Inner pages of lib/copy/rich.ts, by slug. */
+  pages?: Record<string, Partial<Record<Lang, Values>>>;
   products?: Record<string, Partial<Record<Lang, Values>>>;
 };
 
