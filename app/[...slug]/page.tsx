@@ -44,7 +44,7 @@ export default async function InformationPage({ params, searchParams }: { params
   if (slug.length !== 1 || !Object.hasOwn(routes, slug[0])) notFound(); // own keys only, never constructor or __proto__
   // R14c: the FAQ page shows the published text (both languages, so a language switch
   // keeps it); without a published row the built-in text in lib/copy is used.
-  const faq = slug[0] === "faq" ? await publishedFaqOverride() : undefined;
+const faq = undefined;
   const locale = await requestLocale();
   const faqItems = slug[0] === "faq" ? (faq?.[locale] ?? siteCopy[locale].page.faq) : null;
   const plans = slug[0] === "pricing" ? await plansStart(await searchParams) : null;
