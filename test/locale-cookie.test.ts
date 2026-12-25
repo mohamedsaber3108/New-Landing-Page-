@@ -73,6 +73,7 @@ describe("usam-locale cookie guard", () => {
     const removed = resetSavedPreferences();
     expect(removed.sort()).toEqual(["usam-locale", "usam-theme"]);
     expect(jar.cookie).toBe("");
-    expect(jar.writes.at(-1)).toMatch(/^usam-locale=; Path=\/; Max-Age=0/);
+    expect(jar.writes).toContainEqual(expect.stringMatching(/^usam-locale=; Path=\/; Max-Age=0/));
+    expect(jar.writes).toContainEqual(expect.stringMatching(/^usam-region=; Path=\/; Max-Age=0/));
   });
 });

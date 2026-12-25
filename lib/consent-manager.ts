@@ -17,6 +17,7 @@
 // (remembering a legal choice), described in the Cookie Policy.
 
 import { clearLocaleCookie } from "./locale";
+import { clearRegionCookie } from "./pricing/region-cookie";
 
 export type ConsentCategory = "necessary" | "functional" | "analytics" | "marketing";
 
@@ -123,6 +124,13 @@ export const STORAGE_ITEMS = [
     duration: { en: "Until you clear it (cookie: 1 year)", ar: "حتى تقوم بمسحه (ملف الارتباط: سنة واحدة)" },
   },
   {
+    key: "usam-region",
+    kind: "functional" as const,
+    purpose: { en: "Remembers the country you choose for prices.", ar: "يتذكّر الدولة التي تختارها لعرض الأسعار." },
+    storage: { en: "A first-party cookie, set only when you choose a country", ar: "ملف ارتباط من الموقع نفسه، يُضبط فقط عندما تختار دولة" },
+    duration: { en: "1 year, or until you clear it", ar: "سنة واحدة، أو حتى تقوم بمسحه" },
+  },
+  {
     key: "usam-theme",
     kind: "functional" as const,
     purpose: { en: "Remembers your light/dark appearance choice.", ar: "يتذكّر اختيارك للمظهر الفاتح/الداكن." },
@@ -161,6 +169,7 @@ export function resetSavedPreferences(): string[] {
   }
   // The server-readable language cookie is part of the same preference.
   clearLocaleCookie();
+  clearRegionCookie();
   return removed;
 }
 

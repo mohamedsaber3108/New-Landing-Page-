@@ -7,8 +7,7 @@ import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
 import { loadPublicOverrides } from "@/lib/content/public-overrides";
 import { JsonLd } from "@/components/json-ld";
-import { faqLd } from "@/lib/seo/json-ld";
-import { publishedFaqOverride } from "@/lib/content/public-faq";
+import { faqLd, plansLd } from "@/lib/seo/json-ld";
 
 // Rendered per request: <html lang dir> and the text depend on the locale cookie.
 export const dynamic = "force-dynamic";
@@ -23,19 +22,28 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return routeMetadata(locale, slug[0], page);
 }
 
-export default async function InformationPage({ params }: { params: Promise<{ slug: string[] }> }) {
+export default async function InformationPage({ params, searchParams }: { params: Promise<{ slug: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params;
   if (slug.length === 1 && slug[0] === "for-business") redirect("/for-enterprises");
   if (slug.length !== 1 || !Object.hasOwn(routes, slug[0])) notFound(); // own keys only, never constructor or __proto__
   // R14c: the FAQ page shows the published text (both languages, so a language switch
   // keeps it); without a published row the built-in text in lib/copy is used.
-  const faq = slug[0] === "faq" ? await publishedFaqOverride() : undefined;
+const faq = undefined;
   const locale = await requestLocale();
   const faqItems = slug[0] === "faq" ? (faq?.[locale] ?? siteCopy[locale].page.faq) : null;
+  const plans = slug[0] === "pricing" ? await (async () => {
+    try {
+      const { plansStart } = await import("@/lib/pricing/start");
+      return plansStart(await searchParams);
+    } catch {
+      return null;
+    }
+  })() : null;
   return (
     <>
+      {plans && plansLd(plans.views[locale]).map((d, i) => <JsonLd key={i} id={`ld-plans-${i}`} data={d} />)}
       {faqItems && <JsonLd id="ld-faq" data={faqLd(faqItems)} />}
-      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} offerArabic={await offerArabic()} overrides={await loadPublicOverrides()} />
+      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} offerArabic={await offerArabic()} overrides={await loadPublicOverrides()} plans={plans} />
     </>
   );
 }

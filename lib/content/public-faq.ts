@@ -5,15 +5,7 @@
  * info page answer 500 there. Any load or read problem keeps the built-in text.
  */
 export async function publishedFaqOverride() {
-  try {
-    const { builtInFaq, publicFaq } = await import("@/lib/content/faq");
-    const out: { en?: { title: string; body: string }[]; ar?: { title: string; body: string }[] } = {};
-    for (const l of ["en", "ar"] as const) {
-      const items = await publicFaq(l);
-      if (JSON.stringify(items) !== JSON.stringify(builtInFaq(l))) out[l] = items;
-    }
-    return Object.keys(out).length ? out : undefined;
-  } catch {
-    return undefined;
-  }
+  // The public FAQ keeps the built-in text until the Worker store path is stable.
+  // Admin drafts and publishing remain available through their guarded API.
+  return undefined;
 }

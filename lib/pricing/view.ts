@@ -8,10 +8,15 @@ import { taxNote, type TaxNote } from "./tax";
 import { VALUE_LABELS } from "./value-labels";
 
 export type Lang = "en" | "ar";
+/** The plan of all five products. Kids is never part of it. */
+export const BUNDLE = "all";
+export const IN_BUNDLE = ["education", "career", "freelancing", "languages", "communities"];
 export type Amount = { amount: number; currency: string; approximate: boolean; chargedAs?: { amount: number; currency: "USD" } };
 export type PlanPrice = { month: Amount; year: Amount };
 export type PlanView = {
   id: string; name: string; summary: string; button: string | null; highlight: boolean;
+  /** Bundle only: the same plan bought in each of the five products, when all five prices are public. */
+  separate: PlanPrice | null;
   price: PlanPrice | null; before: PlanPrice | null; offer: { label: string; endsAt: string } | null;
 };
 export type FeatureView = { id: string; label: string; values: Record<string, boolean | string> };
@@ -50,6 +55,7 @@ function planView(x: Plan, lang: Lang, region: string, rates: Rates, now: number
   const now_ = on ? planPrice(on.price ?? { usd: cut(x.price.usd, on.percent!), egp: cut(x.price.egp, on.percent!) }, region, rates) : null;
   return {
     id: x.id, name: x.name[lang], summary: x.summary[lang], button: x.button?.[lang] ?? null, highlight: x.highlight,
+    separate: null,
     price: showPrice ? (now_ ?? base) : null, before: now_ ? base : null,
     offer: on && now_ ? { label: on.label[lang], endsAt: new Date(cairoLocalToMs(on.end)!).toISOString() } : null,
   };
@@ -72,6 +78,13 @@ export function plansView(c: Catalogue, o: { region: string; lang: Lang; rates: 
         .map((f) => ({ id: f.id, label: f.label[lang], values: Object.fromEntries(plans.map((x) => [x.id, valueText(f.values[x.id], lang)])) })),
     };
   }).filter((p) => p.plans.length > 0);
+  const bundle = products.find((p) => p.id === BUNDLE);
+  for (const x of bundle?.plans ?? []) {
+    const parts = IN_BUNDLE.map((id) => (products.some((p) => p.id === id) ? c.products.find((p) => p.id === id)?.plans.find((y) => y.id === x.id && y.visible && soldIn(y.countries, region)) : undefined));
+    if (parts.some((y) => !y)) continue;
+    const sum = (cur: "usd" | "egp"): Price | null => parts.reduce<Price | null>((t, y) => { const m = y!.price[cur]; return t && m ? { month: t.month + m.month, year: t.year + m.year } : null; }, { month: 0, year: 0 });
+    x.separate = planPrice({ usd: sum("usd"), egp: sum("egp") }, region, rates);
+  }
   const shown = draft || products.some((p) => p.id === "education");
   const top = c.topUp.visible && shown ? toAmount(c.topUp.usd, c.topUp.egp, region, rates) : null;
   const currency = products.flatMap((p) => p.plans).map((x) => x.price?.month).find((m) => m && m.amount > 0)?.currency ?? (region === "EG" ? "EGP" : rates.has(currencyOf(region)) ? currencyOf(region) : "USD");

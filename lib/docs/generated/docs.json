@@ -1,5 +1,5 @@
 {
- "hash": "b8884d3a4bf5aaad",
+ "hash": "59c53ac97c859185",
  "langs": {
   "en": {
    "sections": [
@@ -5537,8 +5537,8 @@
      "icon": "card",
      "order": 3,
      "parent": null,
-     "updated": "2026-12-10",
-     "markdown": "# Plans\n\nEach USAM product has its own plans. Open the product you want and choose there.\n\n## Summary\n\nEach USAM product has its own plans. You choose and pay on the product site.\n\n### Choose the product first\n\nOpen the pricing page of the product you want:\n\n- [USAM Education](https://edu.usamif.com/pricing)\n- [USAM Career](https://jobs.usamif.com/pricing)\n- [USAM Freelancing](https://freelancing-platform.usamif.com/pricing)\n- [USAM Kids](https://kids.usamif.com/pricing)\n- [USAM Languages](https://languages.usamif.com/#pricing)\n- [USAM Communities](https://communities.usamif.com/pricing)\n\n### Before you pay\n\nThe product site shows the final amount, currency, taxes and fees before you pay. See Payment Security & Currency.\n\n### For teams and institutions\n\nTeams and institutions can ask for a custom plan. Tell us the number of participants, the services you need and the delivery period through the [contact page](/contact) or the [enterprise page](/for-enterprises).\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the product where you paid first. For anything else about plans, email [support@usamif.com](mailto:support@usamif.com).\n\n## Full page\n\nRead [Plans across USAM](/pricing).\n",
+     "updated": "2026-12-25",
+     "markdown": "# Plans\n\nEach USAM product has its own plans. Open the product you want and choose there.\n\n## Summary\n\nEach USAM product has its own plans. You choose and pay on the product site. The [Pricing page](/pricing) brings them together.\n\n### Choose the product first\n\nOpen the pricing page of the product you want:\n\n- [USAM Education](https://edu.usamif.com/pricing)\n- [USAM Career](https://jobs.usamif.com/pricing)\n- [USAM Freelancing](https://freelancing-platform.usamif.com/pricing)\n- [USAM Kids](https://kids.usamif.com/pricing)\n- [USAM Languages](https://languages.usamif.com/#pricing)\n- [USAM Communities](https://communities.usamif.com/pricing)\n\n### Before you pay\n\nThe product site shows the final amount, currency, taxes and fees before you pay. See Payment Security & Currency.\n\n### For teams and institutions\n\nTeams and institutions can ask for a custom plan. Tell us the number of participants, the services you need and the delivery period through the [contact page](/contact) or the [enterprise page](/for-enterprises).\n\n### Billing and payment questions\n\nFor a charge, invoice or refund, contact the product where you paid first. For anything else about plans, email [support@usamif.com](mailto:support@usamif.com).\n\n## Full page\n\nRead [Plans across USAM](/pricing).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/en/payments-and-billing/plans.mdx",
      "toc": [
       {
@@ -5588,7 +5588,21 @@
        "c": [
         {
          "t": "text",
-         "v": "Each USAM product has its own plans. You choose and pay on the product site."
+         "v": "Each USAM product has its own plans. You choose and pay on the product site. The "
+        },
+        {
+         "t": "link",
+         "href": "/pricing",
+         "c": [
+          {
+           "t": "text",
+           "v": "Pricing page"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": " brings them together."
         }
        ]
       },
@@ -14117,8 +14131,8 @@
      "icon": "card",
      "order": 3,
      "parent": null,
-     "updated": "2026-12-10",
-     "markdown": "# الخطط\n\nلكل منتج من يوزام خططه الخاصة. افتح المنتج الذي تريده واختر هناك.\n\n## ملخص\n\nلكل منتج من يوزام خططه الخاصة. تختار وتدفع على موقع المنتج.\n\n### اختر المنتج أولًا\n\nافتح صفحة أسعار المنتج الذي تريده:\n\n- [يوزام للتعليم](https://edu.usamif.com/pricing)\n- [يوزام للمسار المهني](https://jobs.usamif.com/pricing)\n- [يوزام للعمل الحر](https://freelancing-platform.usamif.com/pricing)\n- [يوزام للأطفال](https://kids.usamif.com/pricing)\n- [يوزام للغات](https://languages.usamif.com/#pricing)\n- [يوزام للمجتمعات](https://communities.usamif.com/pricing)\n\n### قبل الدفع\n\nيعرض موقع المنتج المبلغ النهائي وعملته والضرائب والرسوم قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للفرق والمؤسسات\n\nيمكن للفرق والمؤسسات طلب خطة مخصصة. أخبرنا بعدد المشاركين والخدمات المطلوبة ومدة التنفيذ عبر [صفحة التواصل](/contact) أو [صفحة المؤسسات](/for-enterprises).\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنتج الذي دفعت فيه. ولأي سؤال آخر عن الخطط، راسلنا على [support@usamif.com](mailto:support@usamif.com).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط في يوزام](/pricing).\n",
+     "updated": "2026-12-25",
+     "markdown": "# الخطط\n\nلكل منتج من يوزام خططه الخاصة. افتح المنتج الذي تريده واختر هناك.\n\n## ملخص\n\nلكل منتج من يوزام خططه الخاصة. تختار وتدفع على موقع المنتج. وتجمعها [صفحة الأسعار](/pricing) في مكان واحد.\n\n### اختر المنتج أولًا\n\nافتح صفحة أسعار المنتج الذي تريده:\n\n- [يوزام للتعليم](https://edu.usamif.com/pricing)\n- [يوزام للمسار المهني](https://jobs.usamif.com/pricing)\n- [يوزام للعمل الحر](https://freelancing-platform.usamif.com/pricing)\n- [يوزام للأطفال](https://kids.usamif.com/pricing)\n- [يوزام للغات](https://languages.usamif.com/#pricing)\n- [يوزام للمجتمعات](https://communities.usamif.com/pricing)\n\n### قبل الدفع\n\nيعرض موقع المنتج المبلغ النهائي وعملته والضرائب والرسوم قبل الدفع. راجع «أمان الدفع والعملة».\n\n### للفرق والمؤسسات\n\nيمكن للفرق والمؤسسات طلب خطة مخصصة. أخبرنا بعدد المشاركين والخدمات المطلوبة ومدة التنفيذ عبر [صفحة التواصل](/contact) أو [صفحة المؤسسات](/for-enterprises).\n\n### أسئلة الفوترة والدفع\n\nلأي خصم أو فاتورة أو استرداد، تواصل أولًا مع المنتج الذي دفعت فيه. ولأي سؤال آخر عن الخطط، راسلنا على [support@usamif.com](mailto:support@usamif.com).\n\n## الصفحة الكاملة\n\nاقرأ [الخطط في يوزام](/pricing).\n",
      "editUrl": "https://github.com/mohamedsaber3108/New-Landing-Page-/edit/main/content/docs/ar/payments-and-billing/plans.mdx",
      "toc": [
       {
@@ -14168,7 +14182,21 @@
        "c": [
         {
          "t": "text",
-         "v": "لكل منتج من يوزام خططه الخاصة. تختار وتدفع على موقع المنتج."
+         "v": "لكل منتج من يوزام خططه الخاصة. تختار وتدفع على موقع المنتج. وتجمعها "
+        },
+        {
+         "t": "link",
+         "href": "/pricing",
+         "c": [
+          {
+           "t": "text",
+           "v": "صفحة الأسعار"
+          }
+         ]
+        },
+        {
+         "t": "text",
+         "v": " في مكان واحد."
         }
        ]
       },

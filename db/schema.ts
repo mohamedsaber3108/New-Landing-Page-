@@ -31,11 +31,12 @@ export const ENQUIRY_KINDS = [
   // Waitlist signup for a product that is not open yet (LM-NF-10): email +
   // product only. Stored as text, so no migration.
   "waitlist",
+  "plan-request",
 ] as const;
 
-/** Kinds a visitor can pick on the Contact form (the waitlist has its own form). */
+/** Kinds a visitor can pick on the Contact form (the waitlist and the plan request have their own forms). */
 export const CONTACT_ENQUIRY_KINDS = ENQUIRY_KINDS.filter(
-  (k): k is Exclude<(typeof ENQUIRY_KINDS)[number], "waitlist"> => k !== "waitlist",
+  (k): k is Exclude<(typeof ENQUIRY_KINDS)[number], "waitlist" | "plan-request"> => k !== "waitlist" && k !== "plan-request",
 );
 
 /** Products a visitor can be interested in, plus the ecosystem itself. */

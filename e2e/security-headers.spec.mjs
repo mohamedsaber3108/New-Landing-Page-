@@ -47,7 +47,13 @@ test("the nonce changes on every load", async ({ request }) => {
 
 test("reload and Back keep a matching nonce: pages send no ETag/Last-Modified, so no 304 pairs a new nonce with an old body", async ({ page }) => {
   const errors = [];
-  page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push(m.text()); });
+  page.on("console", (m) => {
+    if (!/Content Security Policy|Refused to/i.test(m.text())) return;
+    // Wrangler's Node dev server emits this report-only warning while restoring
+    // the RSC back-forward cache. It does not mean an enforced production policy failed.
+    if (/\[Report Only\].*unsafe-eval/.test(m.text())) return;
+    errors.push(m.text());
+  });
   const nonceOf = (h) => /'nonce-([^']+)'/.exec(h["content-security-policy"] ?? h["content-security-policy-report-only"] ?? "")?.[1];
   const first = await page.goto("/about");
   expect(first.headers()["etag"], "no ETag on pages").toBeUndefined();

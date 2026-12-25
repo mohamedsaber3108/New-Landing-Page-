@@ -5,6 +5,7 @@ import Script from "next/script";
 import "./fonts.css";
 import "./globals.css";
 import "./research-landing.css";
+import "./pricing.css";
 import "../components/usam-logo.css";
 import "./motion-tokens.css";
 import "./motion-ui.css";

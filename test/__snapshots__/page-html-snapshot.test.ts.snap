@@ -23,8 +23,8 @@ exports[`server HTML (ar) > /contact 1`] = `
 
 exports[`server HTML (ar) > /cookies 1`] = `
 {
-  "bytes": 42090,
-  "sha256": "73e66f25c8b2ac4ef9debe79e1bea2a1716017838fdfb44d8821c25d457cbbbc",
+  "bytes": 42384,
+  "sha256": "13a715212be5367f5211e343b287b9b4b4e4a7814acd7e3c46c88c2f2e258515",
 }
 `;
 
@@ -44,8 +44,8 @@ exports[`server HTML (ar) > /explore 1`] = `
 
 exports[`server HTML (ar) > /faq 1`] = `
 {
-  "bytes": 39202,
-  "sha256": "e8174f04504bc414832abdcce521f191ea25d53ab13e28fc6d65c1c6ef08888f",
+  "bytes": 39213,
+  "sha256": "71af3711b644f027a0e2e253b6ff661b6fa3ae0333c56a7ce8a20a82288f75d0",
 }
 `;
 
@@ -170,8 +170,8 @@ exports[`server HTML (ar) > /trust 1`] = `
 
 exports[`server HTML (ar) > home 1`] = `
 {
-  "bytes": 76795,
-  "sha256": "ab03f513f9ce38740bdf5f778309b5d2b6c6989dd3fa910b34e5e6361811763c",
+  "bytes": 76806,
+  "sha256": "8d7ab24cfd2c8473b74202501cb0930e8dbdf71b2440a250ddc0fd67a450b255",
 }
 `;
 
@@ -198,8 +198,8 @@ exports[`server HTML (en) > /contact 1`] = `
 
 exports[`server HTML (en) > /cookies 1`] = `
 {
-  "bytes": 42698,
-  "sha256": "7ec61fa99d381e5cd95d474c40fd9eeec853e80d2822f9363694b13c52c1d2e0",
+  "bytes": 43000,
+  "sha256": "61feb66083df2a0d759cc9d643f4ea6f793cfadc0896cdfb1490082704e424c8",
 }
 `;
 
@@ -219,8 +219,8 @@ exports[`server HTML (en) > /explore 1`] = `
 
 exports[`server HTML (en) > /faq 1`] = `
 {
-  "bytes": 39731,
-  "sha256": "17408f9d63d937486d0605b65faa5d903f17b6c7c2f88148a44470be31b9f3fc",
+  "bytes": 39746,
+  "sha256": "7bfb26678043eeaedc2b8fec91039dbc565763f858e37da1a2cf6e0fc4674cf9",
 }
 `;
 
@@ -345,7 +345,7 @@ exports[`server HTML (en) > /trust 1`] = `
 
 exports[`server HTML (en) > home 1`] = `
 {
-  "bytes": 78329,
-  "sha256": "e8d55ec9c2f117a9de0dbf3a99c9dbefa62fb03cb7f77ff4a1e65d7cac4bdd3b",
+  "bytes": 78344,
+  "sha256": "6609d72326cc1dd0706e56875cd77055a29f42eefe63cf79ad43105713c05582",
 }
 `;

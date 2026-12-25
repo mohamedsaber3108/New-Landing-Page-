@@ -1,6 +1,7 @@
 // Structured data (JSON-LD) for search and AI answers. Plain objects, no runtime library.
 // Every value comes from the site's own data: name, address, logo, social links, FAQ text.
 import { SOCIAL_LINKS } from "@/lib/footer-links";
+import type { PlansView } from "@/lib/pricing/view";
 import { siteUrl } from "@/lib/site";
 
 type Json = Record<string, unknown>;
@@ -56,4 +57,18 @@ export function faqLd(items: { title: string; body: string }[]): Json {
 /** JSON for a script tag: "<" is escaped so the text can never close the tag. */
 export function ldString(data: Json): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** Public prices only, in the currency the visitor is charged in. No ratings: we have none to show. */
+export function plansLd(view: PlansView): Json[] {
+  return view.products.filter((p) => p.plans.some((x) => x.price)).map((p) => ({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `USAM ${p.name}`,
+    brand: { "@type": "Brand", name: "USAM" },
+    offers: p.plans.filter((x) => x.price).map((x) => {
+      const m = x.price!.month.chargedAs ?? x.price!.month;
+      return { "@type": "Offer", name: x.name, price: String(m.amount), priceCurrency: m.currency, url: `${siteUrl()}/pricing?product=${p.id}` };
+    }),
+  }));
 }
