@@ -39,6 +39,7 @@ vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
+import * as usageRoute from "@/app/api/v1/usage/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
@@ -138,6 +139,7 @@ const CASES: Case[] = [
   { route: "privacy-requests", method: "GET", handler: privacyRoute.GET },
   { route: "audit", method: "GET", handler: auditRoute.GET },
   { route: "overview", method: "GET", handler: overviewRoute.GET },
+  { route: "usage", method: "GET", handler: usageRoute.GET, url: "/api/v1/usage" },
   { route: "health", method: "GET", handler: healthRoute.GET },
   { route: "staff", method: "GET", handler: staffRoute.GET },
   { route: "staff", method: "PATCH", handler: staffRoute.PATCH, body: () => ({ id: 7, action: "disable", reason: "matrix check" }) },

@@ -29,6 +29,7 @@ export const contentCopy = {
     switchMessages: "Messages for the switches", switchMessagesIntro: "The text shown when the “Maintenance message” switch is on, and when the “Contact form” switch is off.",
     feedbackIntro: "How many readers said a page was helpful or not. Counts the newest 5,000 answers. Read only.",
     feedbackCaption: "Answers per page", feedbackPage: "Page", feedbackYes: "Helpful", feedbackNo: "Not helpful", feedbackShare: "Share helpful", feedbackNone: "No answers yet.", feedbackFailed: "The feedback could not be loaded.",
+    usageTitle: "Free tools, last 30 days", usageIntro: "Anonymous counts only. No person, IP, cookie or typed text.", usageEmpty: "No tool use recorded yet.", usageFailed: "Tool counts could not be loaded.", usageTotal: (n: number) => `${n} uses`,
   },
   ar: {
     loading: "جارٍ تحميل النص…", failed: "تعذّر تحميل النص.", retry: "حاول مرة أخرى",
@@ -57,5 +58,6 @@ export const contentCopy = {
     switchMessages: "رسائل المفاتيح", switchMessagesIntro: "النص الذي يظهر عند تشغيل مفتاح «رسالة الصيانة»، وعند إيقاف مفتاح «نموذج التواصل».",
     feedbackIntro: "عدد القرّاء الذين قالوا إن الصفحة مفيدة أو غير مفيدة. يحسب أحدث 5000 إجابة. للقراءة فقط.",
     feedbackCaption: "الإجابات لكل صفحة", feedbackPage: "الصفحة", feedbackYes: "مفيد", feedbackNo: "غير مفيد", feedbackShare: "نسبة المفيد", feedbackNone: "لا توجد إجابات بعد.", feedbackFailed: "تعذّر تحميل التقييمات.",
+    usageTitle: "استخدام الأدوات خلال 30 يومًا", usageIntro: "أعداد مجهّلة فقط. لا شخص ولا عنوان ولا نص.", usageEmpty: "لا يوجد استخدام مسجل بعد.", usageFailed: "تعذّر تحميل أعداد الأدوات.", usageTotal: (n: number) => `${n} استخدام`,
   },
 } as const satisfies Record<AdminLocale, unknown>;

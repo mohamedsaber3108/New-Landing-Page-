@@ -28,6 +28,7 @@ vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
+import * as usageRoute from "@/app/api/v1/usage/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
@@ -78,6 +79,7 @@ const READS: Read[] = [
   { name: "policy draft", key: "GET /api/v1/admin/policies/draft", path: "/api/v1/admin/policies/draft?type=terms&locale=en", handler: policyDraftRoute.GET },
   { name: "audit", key: "GET /api/v1/admin/audit", path: "/api/v1/admin/audit", handler: auditRoute.GET },
   { name: "overview", key: "GET /api/v1/admin/overview", path: "/api/v1/admin/overview", handler: overviewRoute.GET },
+  { name: "usage", key: "GET /api/v1/usage", path: "/api/v1/usage", handler: usageRoute.GET },
   { name: "health", key: "GET /api/v1/admin/health", path: "/api/v1/admin/health", handler: healthRoute.GET },
   { name: "staff", key: "GET /api/v1/admin/staff", path: "/api/v1/admin/staff", handler: staffRoute.GET },
   { name: "flags", key: "GET /api/v1/admin/flags", path: "/api/v1/admin/flags", handler: flagsRoute.GET },

@@ -1,0 +1,5 @@
+// Phase 7.5: finish dates use calendar days and Cairo-local date inputs. No reminders are sent.
+export type FinishInput = { totalHours: number; weeklyHours: number; start: string };
+export type FinishResult = { finish: string | null; weeks: number; weeklyHours: number };
+export function finishDate(input: FinishInput): FinishResult { const total = Math.max(0, input.totalHours); const weekly = Math.max(0, input.weeklyHours); if (!weekly || !input.start || !Number.isFinite(total)) return { finish: null, weeks: 0, weeklyHours: weekly }; const weeks = Math.ceil(total / weekly); const d = new Date(`${input.start}T12:00:00Z`); if (Number.isNaN(d.getTime())) return { finish: null, weeks, weeklyHours: weekly }; d.setUTCDate(d.getUTCDate() + weeks * 7); return { finish: d.toISOString().slice(0, 10), weeks, weeklyHours: weekly }; }
+export function calendarFile(title: string, result: FinishResult): string { if (!result.finish) return ""; const stamp = result.finish.replaceAll("-", ""); return `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:${stamp}\nSUMMARY:${title.replace(/[\r\n]/g, " ")}\nEND:VEVENT\nEND:VCALENDAR\n`; }

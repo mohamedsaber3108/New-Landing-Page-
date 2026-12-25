@@ -12,6 +12,7 @@ import { siteCopy } from "@/lib/copy";
 import { handoffUrl } from "@/lib/handoff";
 import { patchProduct, type PublicOverrides } from "@/lib/content/apply";
 import { StatusHelp } from "./status-help";
+import { FreeTools } from "./tools/free-tools";
 import { ProductFacts } from "./product-facts";
 import { PackageCards } from "./package-cards";
 import { PublicPlans, type PlansStart } from "./pricing/public-plans";
@@ -73,6 +74,7 @@ function HumanSitemap({ locale }: { locale: Locale }) {
 export function PageContent({slug,locale,onGuide,faq,overrides,plans}:{plans?:PlansStart|null;slug:string;locale:Locale;onGuide:()=>void;faq?:{title:string;body:string}[];overrides?:PublicOverrides}) {
  const ar=locale==="ar";
  const c = siteCopy[locale].page;
+ if (["tools","start","try","offer-check","price-my-work","finish-date","templates","job-or-independent"].includes(slug)) return <FreeTools locale={locale} slug={slug} />;
  // Legal Center + policy pages render their own structured content (ToC,
  // anchored sections, embedded cookie settings / privacy-request form) and must
  // NOT show the product grid or guide CTA.
