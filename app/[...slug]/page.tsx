@@ -8,7 +8,6 @@ import { routeMetadata } from "@/lib/site-metadata";
 import { loadPublicOverrides } from "@/lib/content/public-overrides";
 import { JsonLd } from "@/components/json-ld";
 import { faqLd, plansLd } from "@/lib/seo/json-ld";
-import { plansStart } from "@/lib/pricing/start";
 
 // Rendered per request: <html lang dir> and the text depend on the locale cookie.
 export const dynamic = "force-dynamic";
@@ -32,7 +31,14 @@ export default async function InformationPage({ params, searchParams }: { params
 const faq = undefined;
   const locale = await requestLocale();
   const faqItems = slug[0] === "faq" ? (faq?.[locale] ?? siteCopy[locale].page.faq) : null;
-  const plans = slug[0] === "pricing" ? await plansStart(await searchParams) : null;
+  const plans = slug[0] === "pricing" ? await (async () => {
+    try {
+      const { plansStart } = await import("@/lib/pricing/start");
+      return plansStart(await searchParams);
+    } catch {
+      return null;
+    }
+  })() : null;
   return (
     <>
       {plans && plansLd(plans.views[locale]).map((d, i) => <JsonLd key={i} id={`ld-plans-${i}`} data={d} />)}
