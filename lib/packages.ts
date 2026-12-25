@@ -3,6 +3,7 @@
 // no merchant id and no payment config (owner decision 2026-11-28).
 // Prices are NOT set here: they are an owner decision (matrix LM-NF-07). Until a
 // product publishes a price, the card says plans and prices live on that product.
+import { isUsamHttps } from "@/lib/content/links";
 import { products, trustedDomain, type ProductId } from "@/data/products";
 
 export type PackageCard = {
@@ -25,6 +26,17 @@ export const packageCards: PackageCard[] = [
   { product: "languages", packageId: "languages-plans", checkoutPath: "/#pricing" },
   { product: "communities", packageId: "communities-plans", checkoutPath: "/pricing" },
 ];
+
+/** Link of a paid or free plan: the product's own pricing page from the catalogue, with the plan, interval and language. */
+export function planUrl(pricingUrl: string | null, o: { plan: string; interval: "month" | "year"; lang: "en" | "ar" }): string | null {
+  if (!pricingUrl || !isUsamHttps(pricingUrl)) return null;
+  const url = new URL(pricingUrl);
+  url.searchParams.set("package", o.plan);
+  url.searchParams.set("interval", o.interval);
+  url.searchParams.set("lang", o.lang);
+  url.searchParams.set("from", "usam");
+  return url.toString();
+}
 
 /** Link to the product checkout. Only trusted product hosts; query has the package id and a source tag only (no personal data). */
 export function checkoutUrl(

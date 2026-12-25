@@ -7,7 +7,8 @@ import { siteCopy } from "@/lib/copy";
 import { routeMetadata } from "@/lib/site-metadata";
 import { loadPublicOverrides } from "@/lib/content/public-overrides";
 import { JsonLd } from "@/components/json-ld";
-import { faqLd } from "@/lib/seo/json-ld";
+import { faqLd, plansLd } from "@/lib/seo/json-ld";
+import { plansStart } from "@/lib/pricing/start";
 import { publishedFaqOverride } from "@/lib/content/public-faq";
 
 // Rendered per request: <html lang dir> and the text depend on the locale cookie.
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return routeMetadata(locale, slug[0], page);
 }
 
-export default async function InformationPage({ params }: { params: Promise<{ slug: string[] }> }) {
+export default async function InformationPage({ params, searchParams }: { params: Promise<{ slug: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params;
   if (slug.length === 1 && slug[0] === "for-business") redirect("/for-enterprises");
   if (slug.length !== 1 || !Object.hasOwn(routes, slug[0])) notFound(); // own keys only, never constructor or __proto__
@@ -32,10 +33,12 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
   const faq = slug[0] === "faq" ? await publishedFaqOverride() : undefined;
   const locale = await requestLocale();
   const faqItems = slug[0] === "faq" ? (faq?.[locale] ?? siteCopy[locale].page.faq) : null;
+  const plans = slug[0] === "pricing" ? await plansStart(await searchParams) : null;
   return (
     <>
+      {plans && plansLd(plans.views[locale]).map((d, i) => <JsonLd key={i} id={`ld-plans-${i}`} data={d} />)}
       {faqItems && <JsonLd id="ld-faq" data={faqLd(faqItems)} />}
-      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} offerArabic={await offerArabic()} overrides={await loadPublicOverrides()} />
+      <USAMSite kind="info" slug={slug[0]} initialLocale={locale} faq={faq} offerArabic={await offerArabic()} overrides={await loadPublicOverrides()} plans={plans} />
     </>
   );
 }

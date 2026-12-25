@@ -21,6 +21,7 @@ const ENQUIRY_LABELS: Record<(typeof ENQUIRY_KINDS)[number], { en: string; ar: s
   partnership: { en: "Discuss a partnership proposal", ar: "مناقشة مقترح شراكة" },
   government: { en: "Discuss a government partnership", ar: "مناقشة شراكة مع جهة حكومية" },
   enterprise: { en: "Discuss an enterprise request", ar: "مناقشة طلب مؤسسة" },
+  "plan-request": { en: "Answer a plan request", ar: "الرد على طلب باقة" },
   waitlist: { en: "Tell you when a product opens", ar: "إبلاغك عند افتتاح منتج" },
 };
 

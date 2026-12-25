@@ -141,7 +141,7 @@ export const en: SiteCopy = {
       { title: "Can my child sign up alone?", body: "No. A verified parent account comes first." },
       { title: "Do I need a new account for each product?", body: "You sign up on the product you start with. Each product tells you what it needs." },
       { title: "Does what I write here move to a product?", body: "No. A link carries only the language and a goal code." },
-      { title: "Where are the prices?", body: "Open the product. Each one shows its own plans before you pay." },
+      { title: "Where are the prices?", body: "Open the Pricing page and choose a product. You see its plans before you pay." },
       { title: "I have a charge or refund question.", body: "Contact the product where you paid. If you get no answer, write to support@usamif.com." },
     ],
     faqGroups: [{ title: "Start", count: 4 }, { title: "Learn and work", count: 6 }, { title: "Children", count: 2 }, { title: "Account and payment", count: 4 }],

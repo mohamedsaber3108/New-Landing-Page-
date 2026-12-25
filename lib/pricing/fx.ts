@@ -8,7 +8,7 @@ import { CONVERTED_CURRENCIES } from "./regions";
 import type { Rates } from "./view";
 
 export const FX_SOURCE = "open.er-api.com";
-export const FX_LINK = { href: "https://www.exchangerate-api.com", label: "Rates By Exchange Rate API" };
+export { FX_LINK } from "./fx-link";
 const URL_ = "https://open.er-api.com/v6/latest/USD";
 const HOUR = 3_600_000;
 export const REFRESH_AFTER_MS = 20 * HOUR;

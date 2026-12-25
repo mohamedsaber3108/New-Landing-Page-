@@ -32,7 +32,7 @@ export type AdminCopy = {
     assignee: string; unassigned: string; assign: string; assigned: (reference: string, who: string) => string; assignConflict: string; assignFailed: string;
     exportCsv: string; exporting: string; exportDone: string; exportTruncated: string; exportFailed: string; exportLimited: string; exportLimitedIn: (minutes: number) => string;
     statuses: Record<"received" | "triaged" | "assigned" | "in_progress" | "resolved" | "closed", string>;
-    kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise" | "waitlist", string>;
+    kinds: Record<"general" | "product-help" | "partnership" | "government" | "enterprise" | "waitlist" | "plan-request", string>;
   };
   audit: {
     tab: string; heading: string; intro: string; result: string; from: string; to: string; all: string; apply: string;
@@ -235,7 +235,7 @@ const en: AdminCopy = {
     exportLimited: "Too many exports for now. You can export up to 10 times an hour. Please wait a little and try again.",
     exportLimitedIn: (m) => `Too many exports for now. You can export up to 10 times an hour. Try again in ${m} minute${m === 1 ? "" : "s"}.`,
     statuses: { received: "Received", triaged: "Triaged", assigned: "Assigned", in_progress: "In progress", resolved: "Resolved", closed: "Closed" },
-    kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise", waitlist: "Waitlist" },
+    kinds: { general: "General", "product-help": "Product help", partnership: "Partnership", government: "Government", enterprise: "Enterprise", waitlist: "Waitlist", "plan-request": "Plan request" },
   },
   audit: {
     tab: "Audit log",
@@ -692,7 +692,7 @@ const ar: AdminCopy = {
     // Arabic number agreement: 1 دقيقة واحدة, 2 دقيقتين, 3-10 دقائق, 11+ دقيقة.
     exportLimitedIn: (m) => `عدد مرات التصدير كبير حاليًا. يمكنك التصدير حتى 10 مرات في الساعة. حاول مرة أخرى بعد ${m === 1 ? "دقيقة واحدة" : m === 2 ? "دقيقتين" : m <= 10 ? `${m} دقائق` : `${m} دقيقة`}.`,
     statuses: { received: "مستلم", triaged: "تم الفرز", assigned: "مُسند", in_progress: "قيد المعالجة", resolved: "تم الحل", closed: "مغلق" },
-    kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال", waitlist: "قائمة الانتظار" },
+    kinds: { general: "عام", "product-help": "مساعدة في منتج", partnership: "شراكة", government: "جهة حكومية", enterprise: "قطاع الأعمال", waitlist: "قائمة الانتظار", "plan-request": "طلب باقة" },
   },
   audit: {
     tab: "سجل التدقيق",

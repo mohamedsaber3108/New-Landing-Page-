@@ -10,7 +10,7 @@ export const ALLOWED = [
   /USAM(-X+)?/g,
   /[\w.+-]+@[\w.-]+\.[a-z]{2,}/g,
   /\b(?:[\w-]+\.)+[a-z]{2,}\b/g,
-  /\busam-(?:locale|theme|consent)\b/g,
+  /\busam-(?:locale|region|theme|consent)\b/g,
   /\+20 1XX XXX XXXX/g,
   // Real names and codes kept in Latin script inside Arabic legal text.
   /\b(?:Google Workspace|Google|ChatGPT|AWS|IP|EGP)\b/g,

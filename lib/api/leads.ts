@@ -107,6 +107,20 @@ export const waitlistLeadSchema = z.object({
   structured: structuredEnquirySchema.optional(),
 });
 
+/** Plan request from the pricing page: which plan, how it is paid and the country, with no free text from the visitor. */
+export const planRequestSchema = z.object({
+  kind: z.literal("plan-request"),
+  name: createLeadSchema.shape.name,
+  email: createLeadSchema.shape.email,
+  product: z.enum(ENQUIRY_PRODUCTS),
+  plan: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  interval: z.enum(["month", "year"]),
+  country: z.string().regex(/^[A-Z]{2}$/),
+  locale: localeSchema,
+  marketingOptIn: z.boolean().default(false).catch(false),
+  structured: structuredEnquirySchema.optional(),
+});
+
 /** Parse a POST /api/v1/leads body: the waitlist shape for kind "waitlist", else the canonical one. */
 export function parseLeadInput(
   raw: unknown,
@@ -129,6 +143,12 @@ export function parseLeadInput(
         structured,
       },
     };
+  }
+  if (typeof raw === "object" && raw !== null && (raw as { kind?: unknown }).kind === "plan-request") {
+    const r = planRequestSchema.safeParse(raw);
+    if (!r.success) return { success: false, error: r.error };
+    const { plan, interval, country, ...rest } = r.data;
+    return { success: true, data: { ...rest, organization: undefined, message: `Plan request: ${rest.product} / ${plan}, ${interval === "year" ? "annual" : "monthly"}, ${country}`, structured: { ...rest.structured, country } } };
   }
   return createLeadSchema.safeParse(raw);
 }

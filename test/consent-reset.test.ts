@@ -35,9 +35,9 @@ const store = () => g.localStorage as MemStorage;
 describe("resetSavedPreferences — scoped, allowlisted reset", () => {
   beforeEach(() => store().clear());
 
-  it("documents exactly the three first-party keys and nothing else", () => {
+  it("documents exactly the four first-party keys and nothing else", () => {
     expect(USAM_STORAGE_KEYS.slice().sort()).toEqual(
-      ["usam-consent", "usam-locale", "usam-theme"].sort(),
+      ["usam-consent", "usam-locale", "usam-region", "usam-theme"].sort(),
     );
     // Every documented storage item is one of the owned keys (UI table == reality).
     for (const item of STORAGE_ITEMS) {
