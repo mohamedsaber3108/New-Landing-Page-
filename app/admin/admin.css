@@ -365,3 +365,28 @@
 .admin-help-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .admin-help-head h2{margin:0;font-size:1rem}
 .admin-help-panel ul{margin:8px 0 0;padding-inline-start:20px}
+/* Plans and prices. A phone shows one plan at a time, chosen from a list. */
+.admin-plans{min-inline-size:0}
+.admin-plans-bar{border:1px solid var(--line-strong);border-radius:var(--admin-radius,8px);background:var(--surface-2);padding:12px 16px;margin-block-end:16px}
+.admin-plans-bar p{margin:0 0 8px}
+.admin-plans-pair{display:grid;gap:4px 16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.admin-plans-pair input,.admin-plans-value select,.admin-plans-value input{inline-size:100%;min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+.admin-plans-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;margin-block:8px 24px}
+.admin-plans-card{min-inline-size:0;border:1px solid var(--line-strong);border-radius:var(--admin-radius,8px);padding:12px 16px}
+.admin-plans-card h4{margin:0 0 8px;font-size:1rem}
+.admin-plans-card summary{min-block-size:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.admin-plans-warning{margin:8px 0;padding-inline-start:10px;border-inline-start:3px solid currentColor;font-size:.9rem}
+.admin-plans-offer,.admin-plans-tax{min-inline-size:0;border:1px solid var(--line-strong);border-radius:var(--admin-radius,8px);padding:12px;margin:12px 0}
+.admin-plans-scroll{max-inline-size:100%;overflow-x:auto;margin-block-end:12px}
+.admin-plans-table th[scope=row]{min-inline-size:180px;text-align:start}
+.admin-plans-table td{vertical-align:top}
+.admin-plans-table tr[data-hidden] th{font-style:italic}
+.admin-plans-row{min-block-size:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.admin-plans-value{display:grid;gap:6px;min-inline-size:132px}
+.admin-plans-value select,.admin-plans-value input{min-block-size:44px}
+.admin-plans-preflight,.admin-plans-rows{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.admin-plans-rows li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;border-block-end:1px solid var(--line-strong);padding-block-end:8px}
+.admin-plans-phone-pick{display:none}
+@media (max-width:700px){.admin-plans-phone-pick{display:block}.admin-plans [data-phone=off]{display:none}.admin-plans-pair{grid-template-columns:minmax(0,1fr)}.admin-plans-table th[scope=row]{min-inline-size:120px}}
+.admin-plans h3{margin:24px 0 8px;font-size:1.05rem;font-weight:700}
+.admin-plans .admin-tour+.admin-plans-bar,.admin-plans{margin-block-start:16px}

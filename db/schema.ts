@@ -15,6 +15,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -740,3 +741,39 @@ export const leadNotes = sqliteTable(
   },
   (table) => [index("lead_notes_lead_idx").on(table.leadId, table.id)],
 );
+
+/**
+ * Upgrade phase 4 (migration 0017): the plans catalogue. One JSON document with a draft and a published
+ * copy (lib/pricing/schema.ts). With nothing published, the site shows the product cards with no price.
+ */
+export const pricingCatalogue = sqliteTable("pricing_catalogue", {
+  // "draft" or "published".
+  state: text("state").primaryKey(),
+  content: text("content").notNull(),
+  // Goes up by one with each save, so a second editor cannot overwrite the first.
+  revision: integer("revision").notNull(),
+  // "staff:<id>" or "break_glass"; never a free name.
+  updatedBy: text("updated_by"),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const pricingVersions = sqliteTable("pricing_versions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  content: text("content").notNull(),
+  // Plain list of changes (lib/pricing/diff.ts).
+  summary: text("summary").notNull(),
+  publishedBy: text("published_by"),
+  publishedAt: text("published_at").notNull(),
+});
+
+/**
+ * Units of a currency for one USD. Never EGP: Egypt has its own price. Two helper rows are not used for
+ * any price: "info:EGP" (a staff warning) and "pending:<code>" (a large move that waits for staff).
+ */
+export const fxRates = sqliteTable("fx_rates", {
+  currency: text("currency").primaryKey(),
+  perUsd: real("per_usd").notNull(),
+  // Provider name or "manual".
+  source: text("source").notNull(),
+  fetchedAt: text("fetched_at").notNull(),
+});

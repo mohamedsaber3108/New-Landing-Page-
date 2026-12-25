@@ -5,7 +5,7 @@
 // focus returns to the menu button). Every item is a real link, so a screen has its own address.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import {
-  Activity, FileText, Gauge, Globe, Home, Inbox, LayoutGrid, Lock, Mail, Megaphone, Menu, Package, Scale, Search, ShieldCheck, ThumbsUp, ToggleLeft, User, UserCog, Users, X,
+  Activity, FileText, Gauge, Globe, Home, Inbox, LayoutGrid, Lock, Mail, Megaphone, Menu, Package, Scale, Search, ShieldCheck, Tags, ThumbsUp, ToggleLeft, User, UserCog, Users, X,
 } from "lucide-react";
 import { adminEnvName, type AdminCopy, type AdminLocale } from "@/lib/admin/copy";
 import { sectionPath, type AdminGroup, type AdminSection } from "@/lib/admin/nav";
@@ -15,7 +15,7 @@ import { UsamLogo } from "../usam-logo";
 import { PageHeader } from "./ui/admin-page-header";
 
 const SECTION_ICON: Record<AdminSection, typeof Home> = {
-  overview: Gauge, leads: Inbox, privacy: ShieldCheck, pages: FileText, announcements: Megaphone, products: Package, switches: ToggleLeft, feedback: ThumbsUp,
+  overview: Gauge, leads: Inbox, privacy: ShieldCheck, pages: FileText, announcements: Megaphone, products: Package, plans: Tags, switches: ToggleLeft, feedback: ThumbsUp,
   policies: Scale, consent: LayoutGrid, staff: Users, roles: UserCog, health: Activity, outbox: Mail, audit: Lock, account: User,
 };
 const GROUP_ICON: Record<AdminGroup, typeof Home> = { home: Home, inbox: Inbox, website: Globe, legal: Scale, team: Users, system: Activity, me: User };

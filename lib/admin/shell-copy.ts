@@ -39,6 +39,7 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
       pages: { name: "Pages and text", about: "The text on the home, contact and FAQ pages of usamif.com. Save a draft, check it in English and Arabic, then publish it." },
       announcements: { name: "Announcements", about: "One bar at the top of every page of usamif.com, in English and Arabic, with an optional link and dates." },
       products: { name: "Products", about: "The USAM products shown on usamif.com. Edit their description, tags and links as a draft, then publish." },
+      plans: { name: "Plans and prices", about: "Every plan, price, limit and feature shown on usamif.com. Change them as a draft; a Super Admin publishes." },
       switches: { name: "Site switches", about: "On and off switches that change what visitors see on usamif.com, and the messages they show." },
       feedback: { name: "Page feedback", about: "How many readers said a page was helpful or not. Read only." },
       policies: { name: "Policies", about: "The privacy, terms and cookie texts shown on usamif.com. Edit a draft here; a Super Admin publishes it." },
@@ -74,7 +75,7 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
     breadcrumbLabel: "You are here",
     mainAction: {
       overview: "Refresh", leads: "Search leads", privacy: "Filter requests",
-      pages: "Edit the text", announcements: "Edit the announcement", products: "Refresh",
+      pages: "Edit the text", announcements: "Edit the announcement", products: "Refresh", plans: "Refresh",
       switches: "Refresh", feedback: "Refresh", policies: "Refresh",
       consent: "Refresh", staff: "Invite a person", roles: "Refresh",
       health: "Check again", outbox: "Refresh", audit: "Refresh",
@@ -91,6 +92,7 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
       pages: { name: "الصفحات والنصوص", about: "نصوص الصفحة الرئيسية والتواصل والأسئلة الشائعة في usamif.com. احفظ مسودة وراجعها بالإنجليزية والعربية ثم انشرها." },
       announcements: { name: "الإعلانات", about: "شريط واحد أعلى كل صفحة في usamif.com، بالإنجليزية والعربية، مع رابط وتواريخ اختيارية." },
       products: { name: "المنتجات", about: "منتجات يوزام المعروضة في usamif.com. عدّل الوصف والوسوم والروابط كمسودة ثم انشر." },
+      plans: { name: "الباقات والأسعار", about: "كل باقة وسعر وحد وميزة تظهر في usamif.com. غيّرها كمسودة، وينشرها المدير العام." },
       switches: { name: "مفاتيح الموقع", about: "مفاتيح تشغيل وإيقاف تغيّر ما يراه الزوار في usamif.com، والرسائل التي تعرضها." },
       feedback: { name: "تقييم الصفحات", about: "عدد القرّاء الذين قالوا إن الصفحة مفيدة أو غير مفيدة. للقراءة فقط." },
       policies: { name: "السياسات", about: "نصوص الخصوصية والشروط وملفات الارتباط المعروضة في usamif.com. حرّر المسودة هنا، ويقوم المدير العام بنشرها." },
@@ -126,7 +128,7 @@ export const shellCopy: Record<AdminLocale, ShellCopy> = {
     breadcrumbLabel: "أنت هنا",
     mainAction: {
       overview: "تحديث", leads: "ابحث في العملاء", privacy: "تصفية الطلبات",
-      pages: "تعديل النص", announcements: "تعديل الإعلان", products: "تحديث",
+      pages: "تعديل النص", announcements: "تعديل الإعلان", products: "تحديث", plans: "تحديث",
       switches: "تحديث", feedback: "تحديث", policies: "تحديث",
       consent: "تحديث", staff: "دعوة شخص", roles: "تحديث",
       health: "افحص مجددًا", outbox: "تحديث", audit: "تحديث",

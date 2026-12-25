@@ -53,8 +53,8 @@ OLD=$(git rev-parse HEAD)
 echo "deploying $NEW (live now $OLD)"
 usam_check() {
   F=0
-  for p in / /pricing /about /faq /contact /docs /docs/getting-started/what-is-usam /api/v1/status /api/v1/flags /api/v1/faqs /api/v1/site-notices /robots.txt /sitemap.xml \
-           /admin /admin/overview /admin/leads /admin/leads/1 /admin/pages /admin/announcements /admin/products /admin/site-switches /admin/page-feedback /admin/staff /admin/my-account; do
+  for p in / /pricing /about /faq /contact /docs /docs/getting-started/what-is-usam /api/v1/status /api/v1/flags /api/v1/faqs /api/v1/site-notices /api/v1/plans /robots.txt /sitemap.xml \
+           /admin /admin/overview /admin/leads /admin/leads/1 /admin/pages /admin/announcements /admin/products /admin/plans /admin/site-switches /admin/page-feedback /admin/staff /admin/my-account; do
     c=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8787$p"); [ "$c" = 200 ] || { echo "FAIL $p $c"; F=1; }
   done
   for p in /api/v1/admin/leads/assign "/api/v1/admin/leads/notes?leadId=1" "/api/v1/admin/content/entry?key=home" /api/v1/admin/feedback; do
@@ -80,7 +80,7 @@ usam_deploy() {
   printf 'OLD=%s\nB=%s\n' "$OLD" "$B" > /home/ubuntu/usam-last-deploy.env
   if ! { git checkout --detach "$NEW" && rm -rf dist .vinext && npm ci && npm ls wrangler workerd && npm run build; }; then echo "BUILD FAILED"; usam_rollback; return 1; fi
   for m in $(ls drizzle/*.sql | sort); do
-    n=$(basename "$m" .sql); case "$n" in 0010_*|0011_*|0012_*|0013_*|0014_*|0015_*|0016_*) ;; *) continue ;; esac
+    n=$(basename "$m" .sql); case "$n" in 0010_*|0011_*|0012_*|0013_*|0014_*|0015_*|0016_*|0017_*) ;; *) continue ;; esac
     echo "migration $n"
     if ! node scripts/apply-migration-local.mjs "$m"; then echo "MIGRATION FAILED"; usam_rollback; return 1; fi
   done
@@ -94,11 +94,12 @@ usam_deploy
 Expect a line `DEPLOY PASS <commit> backup <folder>`. Keep the backup folder name.
 
 Notes:
-- The migration step applies 0010 to 0016. Live `79a941c` already has 0010 to 0013; the helper skips objects that already exist, so they do nothing. New since `79a941c`:
+- The migration step applies 0010 to 0017. Live `79a941c` already has 0010 to 0013; the helper skips objects that already exist, so they do nothing. New since `79a941c`:
   - `0014_staff_language` adds one empty column `staff_users.language` (no existing value changes).
   - `0015_content_versions` adds a new table `content_versions` (history of published page text).
   - `0016_lead_notes` adds a new table `lead_notes` (internal notes on leads).
-  None of them deletes or changes existing data. The state backup above is the copy taken first. Undo files: `drizzle/down/0014_*.down.sql`, `0015_*`, `0016_*` (0016 says how to save the notes before it drops them).
+  - `0017_pricing` adds three new tables: `pricing_catalogue`, `pricing_versions` and `fx_rates` (plans, prices and exchange rates). They start empty and no price is public.
+  None of them deletes or changes existing data. The state backup above is the copy taken first. Undo files: `drizzle/down/0014_*.down.sql`, `0015_*`, `0016_*`, `0017_*` (0016 says how to save the notes before it drops them).
 - New screens checked by `usam_check`: `/admin/pages`, `/admin/announcements`, `/admin/page-feedback`, `/admin/leads/<id>`, and the public `/api/v1/site-notices`. New admin APIs must answer 401 or 403 without a session.
 - After the deploy, in a browser: sign in to `/admin`, open Pages and text, Announcements, Products (Edit text and links), Site switches (three new switches and their messages), Page feedback, a lead's details (add a note), Staff (Reset buttons, Super Admin only) and My account (Change passphrase). Nothing goes live until a Super Admin publishes.
 - The runtime packages (wrangler 4.92.0, workerd 1.20260515.1) do not change in this deploy; `npm ls wrangler workerd` prints them.

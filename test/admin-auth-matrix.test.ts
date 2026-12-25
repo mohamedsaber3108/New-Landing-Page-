@@ -13,6 +13,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import pricingSeed from "@/data/pricing-seed.json";
+import { fromSeed } from "@/lib/pricing/schema";
 import { FakeStore } from "./fake-db";
 
 vi.mock("drizzle-orm", () => ({
@@ -53,6 +55,8 @@ import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
 import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as pricingRoute from "@/app/api/v1/admin/pricing/route";
+import * as fxRoute from "@/app/api/v1/admin/fx/route";
 import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import { siteCopy } from "@/lib/copy";
 import { getPolicy, localizedPolicy } from "@/lib/legal/policies";
@@ -101,6 +105,12 @@ const CASES: Case[] = [
   { route: "content/faq", method: "DELETE", handler: faqContentRoute.DELETE, body: () => ({ locale: "en", reason: "matrix check" }) },
   { route: "content/faq", method: "POST", handler: faqContentRoute.POST, body: () => ({ locale: "en", action: "reset", reason: "matrix check" }) },
   { route: "feedback", method: "GET", handler: feedbackRoute.GET, url: "/api/v1/admin/feedback" },
+  { route: "pricing", method: "GET", handler: pricingRoute.GET },
+  { route: "pricing", method: "PUT", handler: pricingRoute.PUT, body: () => ({ content: fromSeed(pricingSeed), revision: 1, reason: "matrix check" }) },
+  { route: "pricing", method: "POST", handler: pricingRoute.POST, body: () => ({ action: "publish", revision: 1, reason: "matrix check" }) },
+  { route: "pricing", method: "DELETE", handler: pricingRoute.DELETE, body: () => ({ reason: "matrix check" }) },
+  { route: "fx", method: "GET", handler: fxRoute.GET },
+  { route: "fx", method: "POST", handler: fxRoute.POST, body: () => ({ action: "manual", currency: "SAR", perUsd: 3.75, reason: "matrix check" }) },
   { route: "content/entry", method: "GET", handler: entryContentRoute.GET, url: "/api/v1/admin/content/entry?key=home" },
   { route: "content/entry", method: "PUT", handler: entryContentRoute.PUT, body: () => ({ key: "maintenance", values: { en: { message: "Back soon." }, ar: { message: "نعود قريبًا." } }, reason: "matrix check" }) },
   { route: "content/entry", method: "DELETE", handler: entryContentRoute.DELETE, body: () => ({ key: "maintenance", reason: "matrix check" }) },
@@ -169,6 +179,8 @@ async function seed() {
     // one Admin account for the staff PATCH case (disable needs a real target)
     staff_users: [{ id: 7, email: "matrix-admin@example.test", displayName: "Matrix Admin", role: "admin", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null },
       { id: 8, email: "matrix-pending@example.test", displayName: "Matrix Pending", role: "lead_inbox_agent", passwordHash: "x", createdAt: new Date().toISOString(), disabledAt: null, failedCount: 0, lockedUntil: null, mfaSecretEnc: null, mfaLastStep: 0, mfaEnabledAt: null }] };
+  // A saved draft, for the publish and discard cases.
+  store.tables.pricing_catalogue = [{ state: "draft", content: JSON.stringify(fromSeed(pricingSeed)), revision: 1, updatedBy: null, updatedAt: "2026-12-01T00:00:00.000Z" }];
   const lead = await createLead({
     input: { name: SECRET_NAME, email: SECRET_EMAIL, kind: "general", locale: "en", message: "A private enquiry for the matrix test.", marketingOptIn: false },
   });
