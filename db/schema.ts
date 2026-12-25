@@ -758,6 +758,19 @@ export const pricingCatalogue = sqliteTable("pricing_catalogue", {
   updatedAt: text("updated_at").notNull(),
 });
 
+/** Phase 7.8: anonymous daily tool counts. No person, IP, cookie or typed text. */
+export const usageDays = sqliteTable(
+  "usage_days",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    day: text("day").notNull(),
+    event: text("event").notNull(),
+    locale: text("locale").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [uniqueIndex("usage_days_day_event_locale_uq").on(table.day, table.event, table.locale), index("usage_days_event_day_idx").on(table.event, table.day)],
+);
+
 export const pricingVersions = sqliteTable("pricing_versions", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   content: text("content").notNull(),

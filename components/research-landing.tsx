@@ -131,8 +131,10 @@ export function ResearchLanding({ locale, onGuide, hero, faq }: { locale: Locale
   const t=homeCopy[locale];
   const [client,setClient]=useState(false);
   const [chosen,setChosen]=useState<ProductId|null>(null);
+  const [toolFlags,setToolFlags]=useState<Record<string,boolean>>({});
+  useEffect(()=>{void fetch("/api/v1/flags").then(r=>r.json() as Promise<{data?:{flags?:Record<string,boolean>}}>).then((j)=>setToolFlags(j.data?.flags??{})).catch(()=>{});},[]);
   return <main id="main-content" tabIndex={-1} className="research-home">{hero}
-    <section className="entry-section section-shell" aria-labelledby="entry-heading"><span className="eyebrow">{t.audience.eyebrow}</span><h2 id="entry-heading">{t.audience.title}</h2><div className="entry-grid">{t.audience.items.map((e,i)=>{const I=audienceIcons[i];return <Link key={e.href} href={e.href}><I size={24}/><h3>{e.title}</h3><p>{e.text}</p></Link>;})}</div></section>
+    <section className="free-tool-links section-shell" aria-labelledby="free-tools-title"><span className="eyebrow">{locale === "ar" ? "أدوات مجانية" : "FREE TOOLS"}</span><h2 id="free-tools-title">{locale === "ar" ? "خطوة مفيدة قبل التسجيل." : "A useful step before sign-up."}</h2><div className="tool-grid">{toolFlags.goal_finder!==false&&<Link className="tool-card" href="/start">{locale === "ar" ? "اعثر على مسارك" : "Find your path"}</Link>}{toolFlags.free_task!==false&&<Link className="tool-card" href="/try">{locale === "ar" ? "أنجز مهمة" : "Finish one task"}</Link>}{toolFlags.offer_check!==false&&<Link className="tool-card" href="/offer-check">{locale === "ar" ? "افحص عرض عمل" : "Check an offer"}</Link>}</div></section>
     <ConnectedJourney locale={locale} onChoose={setChosen}/>
     <div className="platforms-intro section-shell"><span className="eyebrow">{t.products.eyebrow}</span><h2>{t.products.title}</h2><p>{t.products.text}</p></div>
     <ProductChapters locale={locale}>

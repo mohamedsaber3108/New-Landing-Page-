@@ -11,6 +11,7 @@ import { AdminTime } from "./ui/admin-time";
 import type { AdminCopy, AdminLocale } from "@/lib/admin/copy";
 import type { OverviewCard } from "@/lib/api/admin-overview";
 import { AdminState, AdminZone } from "./admin-state";
+import { contentCopy } from "@/lib/admin/content-copy";
 import { AttentionBlocks } from "./admin-attention";
 import type { Attention } from "@/lib/api/admin-attention";
 import type { AdminSection } from "@/lib/admin/nav";
@@ -54,6 +55,13 @@ export function OverviewCards({ cards, t, locale }: { cards: OverviewCard[]; t: 
       })}
     </ul>
   );
+}
+
+export function AdminUsageCard({ locale }: { locale: AdminLocale }) {
+  const C = contentCopy[locale];
+  const [state, setState] = useState<"loading" | "failed" | { total: number; byEvent: Record<string, number> }>("loading");
+  useEffect(() => { let live = true; void fetch("/api/v1/usage", { credentials: "same-origin", cache: "no-store" }).then(async (r) => { if (!r.ok) throw new Error(); const j = await r.json() as { data?: { rows?: { event: string; count: number }[] } }; const rows = j.data?.rows ?? []; const byEvent: Record<string, number> = {}; for (const x of rows) byEvent[x.event] = (byEvent[x.event] ?? 0) + x.count; if (live) setState({ total: Object.values(byEvent).reduce((a, b) => a + b, 0), byEvent }); }).catch(() => { if (live) setState("failed"); }); return () => { live = false; }; }, []);
+  return <section className="admin-attention-block" data-block="usage" aria-labelledby="usage-h"><h2 id="usage-h">{C.usageTitle}</h2><p className="admin-card-definition">{C.usageIntro}</p>{state === "loading" ? <p role="status">{C.loading}</p> : state === "failed" ? <p role="alert">{C.usageFailed}</p> : state.total === 0 ? <p>{C.usageEmpty}</p> : <p className="admin-card-value">{C.usageTotal(state.total)}</p>}</section>;
 }
 
 export function AdminOverview({ t, locale, onSessionEnd, onOpen }: { t: AdminCopy; locale: AdminLocale; onSessionEnd: () => void; onOpen: (section: AdminSection, search: string) => void }) {
@@ -103,6 +111,7 @@ export function AdminOverview({ t, locale, onSessionEnd, onOpen }: { t: AdminCop
         {failed && !data && !busy && (forbidden ? <AdminState kind="forbidden" t={t} locale={locale} /> : <AdminState kind="error" t={t} locale={locale} message={o.failed} />)}
       </AdminZone>
       {data && <AttentionBlocks data={data.extra} locale={locale} onOpen={onOpen} actionLabel={(a) => t.audit.actions[a] ?? (t.permissions as Record<string, string>)[a] ?? a} />}
+      {data && <AdminUsageCard locale={locale} />}
       {data && data.cards.length > 0 && <OverviewCards cards={data.cards} t={t} locale={locale} />}
       <p className="admin-overview-asof">
         {data && <>{o.asOf}: <AdminTime iso={data.asOf} locale={locale} />{" "}</>}

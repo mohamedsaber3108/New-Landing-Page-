@@ -20,6 +20,7 @@ export const SITEMAP_PATHS = [
   "/for-talent",
   "/kids",
   "/pricing",
+  "/tools", "/start", "/try", "/offer-check", "/price-my-work", "/finish-date", "/templates", "/job-or-independent",
   "/contact",
   "/trust",
   "/faq",

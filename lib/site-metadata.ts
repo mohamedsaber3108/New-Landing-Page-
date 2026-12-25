@@ -51,11 +51,13 @@ export function routeMetadata(locale: SiteLocale, slug: string, page: { title: s
   const brand = locale === "ar" ? "يوزام" : "USAM";
   const title = `${page.title.replace(/[.。]$/, "")} | ${brand}`;
   const path = `/${slug}`;
+  const ogSlug = ["tools", "start", "try", "offer-check", "price-my-work", "finish-date", "templates", "job-or-independent"].includes(slug) ? "home" : slug;
+  const image = `/og/${ogSlug}-${locale}.png`;
   return {
     title,
     description: page.intro,
     alternates: { canonical: path, languages: { en: path, ar: path, "x-default": path } },
-    openGraph: { title, description: page.intro, url: `${siteUrl()}${path}`, siteName: brand, locale: text[locale].ogLocale, alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"], type: "website", images: [{ url: `/og/${slug}-${locale}.png`, width: 1200, height: 630, alt: title }] },
-    twitter: { card: "summary_large_image", title, description: page.intro, images: [`/og/${slug}-${locale}.png`] },
+    openGraph: { title, description: page.intro, url: `${siteUrl()}${path}`, siteName: brand, locale: text[locale].ogLocale, alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"], type: "website", images: [{ url: image, width: 1200, height: 630, alt: title }] },
+    twitter: { card: "summary_large_image", title, description: page.intro, images: [image] },
   };
 }

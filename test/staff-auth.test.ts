@@ -21,6 +21,7 @@ vi.mock("@/app/chatgpt-auth", () => ({ getChatGPTUser: async () => null }));
 
 import * as auditRoute from "@/app/api/v1/admin/audit/route";
 import * as overviewRoute from "@/app/api/v1/admin/overview/route";
+import * as usageRoute from "@/app/api/v1/usage/route";
 import * as healthRoute from "@/app/api/v1/admin/health/route";
 import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
@@ -304,6 +305,7 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "DELETE /api/v1/admin/policies/draft": { handler: policyDraftRoute.DELETE, body: { policyType: "terms", locale: "en", reason: "role test" } },
   "GET /api/v1/admin/audit": { handler: auditRoute.GET },
   "GET /api/v1/admin/overview": { handler: overviewRoute.GET },
+  "GET /api/v1/usage": { handler: usageRoute.GET },
   "GET /api/v1/admin/health": { handler: healthRoute.GET },
   "GET /api/v1/admin/content/faq": { handler: faqContentRoute.GET },
   "PUT /api/v1/admin/content/faq": { handler: faqContentRoute.PUT, body: { locale: "en", items: siteCopy.en.page.faq.map((f) => ({ title: f.title, body: f.body })), reason: "role test" } },

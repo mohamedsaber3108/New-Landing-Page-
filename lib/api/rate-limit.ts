@@ -28,6 +28,7 @@ export const RATE_LIMITS = {
   staffSetup: { limit: 10, windowMs: 15 * 60_000 },
   // Leads CSV export (O19-L09b), per staff user id; the break-glass token has its own bucket.
   leadsExport: { limit: 10, windowMs: 60 * 60_000 },
+  publicUsage: { limit: 30, windowMs: 10 * 60_000 },
 } satisfies Record<string, RateLimitRule>;
 
 export type LimitName = keyof typeof RATE_LIMITS;

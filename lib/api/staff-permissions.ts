@@ -148,6 +148,7 @@ export const ROUTE_PERMISSIONS = {
   "PUT /api/v1/admin/content/entry": "pages:edit-draft",
   "DELETE /api/v1/admin/content/entry": "pages:edit-draft",
   "POST /api/v1/admin/content/entry": "pages:publish",
+  "GET /api/v1/usage": "overview:view",
   // Upgrade phase 4: the plans catalogue and the exchange rates.
   "GET /api/v1/admin/pricing": "pricing:view",
   "PUT /api/v1/admin/pricing": "pricing:edit-draft",

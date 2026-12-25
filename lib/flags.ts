@@ -2,7 +2,7 @@
 // here and something in the site reads it (no switch "for later"). Adding one
 // is a reviewed code change. Safe in client code (no imports).
 
-export type FlagKey = "pwa_install" | "announcement_banner" | "contact_form" | "maintenance";
+export type FlagKey = "pwa_install" | "announcement_banner" | "contact_form" | "maintenance" | "goal_finder" | "free_task" | "offer_check" | "price_my_work" | "finish_date" | "templates";
 
 export type FlagDefinition = {
   /** Value used when no row is stored, or the store cannot be read. */
@@ -44,6 +44,12 @@ export const FLAGS: Record<FlagKey, FlagDefinition> = {
       ar: "عند التشغيل تعرض كل صفحة عامة رسالة الصيانة في أعلاها. يبقى الموقع يعمل.",
     },
   },
+  goal_finder: { default: true, label: { en: "Goal finder", ar: "مكتشف الهدف" }, help: { en: "Free goal path", ar: "مسار هدف مجاني" } },
+  free_task: { default: true, label: { en: "Free task", ar: "مهمة مجانية" }, help: { en: "Five-card task", ar: "مهمة من خمس بطاقات" } },
+  offer_check: { default: true, label: { en: "Offer check", ar: "فحص العرض" }, help: { en: "Job offer safety check", ar: "فحص أمان عرض العمل" } },
+  price_my_work: { default: true, label: { en: "Price my work", ar: "سعّر عملي" }, help: { en: "Work price math", ar: "حساب سعر العمل" } },
+  finish_date: { default: true, label: { en: "Finish date", ar: "موعد الإنجاز" }, help: { en: "Finish date tool", ar: "أداة موعد الإنجاز" } },
+  templates: { default: true, label: { en: "Templates", ar: "قوالب" }, help: { en: "Free work templates", ar: "قوالب عمل مجانية" } },
 };
 
 export const FLAG_KEYS = Object.keys(FLAGS) as FlagKey[];
