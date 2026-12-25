@@ -274,6 +274,9 @@ const en: AdminCopy = {
       "pages:view": "Page text viewed",
       "pages:edit-draft": "Page text draft saved or discarded",
       "pages:publish": "Page text published or reset",
+      "pricing:view": "Plans and prices viewed",
+      "pricing:edit-draft": "Plans draft saved or discarded",
+      "pricing:publish": "Plans published or restored, or an exchange rate changed",
     },
   },
   privacy: {
@@ -571,6 +574,9 @@ const en: AdminCopy = {
     "pages:view": "See page text drafts",
     "pages:edit-draft": "Edit page text as a draft",
     "pages:publish": "Publish page text",
+    "pricing:view": "See plans and prices",
+    "pricing:edit-draft": "Edit plans and prices as a draft",
+    "pricing:publish": "Publish plans, prices and exchange rates",
   },
 };
 
@@ -725,6 +731,9 @@ const ar: AdminCopy = {
       "pages:view": "عرض نصوص الصفحات",
       "pages:edit-draft": "حفظ مسودة نص صفحة أو حذفها",
       "pages:publish": "نشر نص صفحة أو إعادته",
+      "pricing:view": "عرض الباقات والأسعار",
+      "pricing:edit-draft": "حفظ مسودة الباقات أو حذفها",
+      "pricing:publish": "نشر الباقات أو استعادتها أو تغيير سعر صرف",
     },
   },
   privacy: {
@@ -1022,6 +1031,9 @@ const ar: AdminCopy = {
     "pages:view": "عرض مسودات نصوص الصفحات",
     "pages:edit-draft": "تعديل نصوص الصفحات كمسودة",
     "pages:publish": "نشر نصوص الصفحات",
+    "pricing:view": "عرض الباقات والأسعار",
+    "pricing:edit-draft": "تعديل الباقات والأسعار كمسودة",
+    "pricing:publish": "نشر الباقات والأسعار وأسعار الصرف",
   },
 };
 

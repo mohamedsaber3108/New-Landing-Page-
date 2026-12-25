@@ -26,6 +26,8 @@ import * as staffRoute from "@/app/api/v1/admin/staff/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
 import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as pricingRoute from "@/app/api/v1/admin/pricing/route";
+import * as fxRoute from "@/app/api/v1/admin/fx/route";
 import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import { siteCopy } from "@/lib/copy";
 import * as staffInviteRoute from "@/app/api/v1/admin/staff/invite/route";
@@ -308,6 +310,12 @@ const ROUTES: Record<keyof typeof ROUTE_PERMISSIONS, { handler: Handler; body?: 
   "DELETE /api/v1/admin/content/faq": { handler: faqContentRoute.DELETE, body: { locale: "en", reason: "role test" } },
   "POST /api/v1/admin/content/faq": { handler: faqContentRoute.POST, body: { locale: "en", action: "reset", reason: "role test" } },
   "GET /api/v1/admin/feedback": { handler: feedbackRoute.GET },
+  "GET /api/v1/admin/pricing": { handler: pricingRoute.GET },
+  "PUT /api/v1/admin/pricing": { handler: pricingRoute.PUT, body: { seed: true, revision: 0, reason: "role test" } },
+  "DELETE /api/v1/admin/pricing": { handler: pricingRoute.DELETE, body: { reason: "role test" } },
+  "POST /api/v1/admin/pricing": { handler: pricingRoute.POST, body: { action: "restore", version: 1, reason: "role test" } },
+  "GET /api/v1/admin/fx": { handler: fxRoute.GET },
+  "POST /api/v1/admin/fx": { handler: fxRoute.POST, body: { action: "manual", currency: "SAR", perUsd: 3.75, reason: "role test" } },
   "GET /api/v1/admin/content/entry": { handler: entryContentRoute.GET },
   "PUT /api/v1/admin/content/entry": { handler: entryContentRoute.PUT, body: { key: "maintenance", values: { en: { message: "Back soon." }, ar: { message: "نعود قريبًا." } }, reason: "role test" } },
   "DELETE /api/v1/admin/content/entry": { handler: entryContentRoute.DELETE, body: { key: "maintenance", reason: "role test" } },

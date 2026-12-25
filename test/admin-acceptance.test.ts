@@ -44,6 +44,8 @@ import * as policyDraftRoute from "@/app/api/v1/admin/policies/draft/route";
 import * as flagsRoute from "@/app/api/v1/admin/flags/route";
 import * as faqContentRoute from "@/app/api/v1/admin/content/faq/route";
 import * as feedbackRoute from "@/app/api/v1/admin/feedback/route";
+import * as pricingRoute from "@/app/api/v1/admin/pricing/route";
+import * as fxRoute from "@/app/api/v1/admin/fx/route";
 import * as entryContentRoute from "@/app/api/v1/admin/content/entry/route";
 import * as staffReissueRoute from "@/app/api/v1/admin/staff/invite/reissue/route";
 import * as staffResetRoute from "@/app/api/v1/admin/staff/reset/route";
@@ -81,11 +83,13 @@ const READS: Read[] = [
   { name: "flags", key: "GET /api/v1/admin/flags", path: "/api/v1/admin/flags", handler: flagsRoute.GET },
   { name: "faq text", key: "GET /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq?locale=en", handler: faqContentRoute.GET },
   { name: "page feedback", key: "GET /api/v1/admin/feedback", path: "/api/v1/admin/feedback", handler: feedbackRoute.GET },
+  { name: "plans", key: "GET /api/v1/admin/pricing", path: "/api/v1/admin/pricing", handler: pricingRoute.GET },
+  { name: "exchange rates", key: "GET /api/v1/admin/fx", path: "/api/v1/admin/fx", handler: fxRoute.GET },
   { name: "page text", key: "GET /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry?key=home", handler: entryContentRoute.GET },
 ];
 // Written out on purpose (independent of roleHas); S-01 also checks it against staff-permissions.
 const DENIED: Record<string, string[]> = {
-  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text", "page text", "page feedback"],
+  lead_inbox_agent: ["export", "privacy", "consent", "outbox", "policies", "policy draft", "audit", "health", "staff", "flags", "faq text", "page text", "page feedback", "plans", "exchange rates"],
   admin: ["staff", "flags"],
   super_admin: [],
 };
@@ -195,6 +199,10 @@ const WRITES: Write[] = [
   { name: "faq save", key: "PUT /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "PUT", handler: faqContentRoute.PUT },
   { name: "faq discard", key: "DELETE /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "DELETE", handler: faqContentRoute.DELETE },
   { name: "faq publish", key: "POST /api/v1/admin/content/faq", path: "/api/v1/admin/content/faq", method: "POST", handler: faqContentRoute.POST },
+  { name: "plans save", key: "PUT /api/v1/admin/pricing", path: "/api/v1/admin/pricing", method: "PUT", handler: pricingRoute.PUT },
+  { name: "plans discard", key: "DELETE /api/v1/admin/pricing", path: "/api/v1/admin/pricing", method: "DELETE", handler: pricingRoute.DELETE },
+  { name: "plans publish", key: "POST /api/v1/admin/pricing", path: "/api/v1/admin/pricing", method: "POST", handler: pricingRoute.POST },
+  { name: "exchange rate change", key: "POST /api/v1/admin/fx", path: "/api/v1/admin/fx", method: "POST", handler: fxRoute.POST },
   { name: "page text save", key: "PUT /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "PUT", handler: entryContentRoute.PUT },
   { name: "page text discard", key: "DELETE /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "DELETE", handler: entryContentRoute.DELETE },
   { name: "page text publish", key: "POST /api/v1/admin/content/entry", path: "/api/v1/admin/content/entry", method: "POST", handler: entryContentRoute.POST },

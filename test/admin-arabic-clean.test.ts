@@ -8,6 +8,7 @@ import { paletteCopy } from "@/lib/admin/palette-copy";
 import { shellCopy } from "@/lib/admin/shell-copy";
 import { inviteCopy, reissueCopy, setupCopy } from "@/lib/admin/staff-invite-copy";
 import { toastCopy } from "@/lib/admin/toast-copy";
+import { plansCopy } from "@/lib/admin/plans-copy";
 import { faqCopy, flagsCopy, productsCopy } from "@/lib/admin/screens-copy";
 import { ALLOWED } from "../e2e/arabic-rule.mjs";
 
@@ -39,7 +40,7 @@ function strings(value: unknown, path: string, out: { path: string; text: string
 describe("Arabic admin copy has no English words", () => {
   const files: Record<string, unknown> = {
     copy: adminCopy.ar, shell: shellCopy.ar, palette: paletteCopy.ar, guard: guardCopy.ar,
-    products: productsCopy.ar, flags: flagsCopy.ar, faq: faqCopy.ar, invite: inviteCopy.ar, reissue: reissueCopy.ar, setup: setupCopy.ar, toast: toastCopy.ar,
+    plans: plansCopy.ar, products: productsCopy.ar, flags: flagsCopy.ar, faq: faqCopy.ar, invite: inviteCopy.ar, reissue: reissueCopy.ar, setup: setupCopy.ar, toast: toastCopy.ar,
   };
   for (const [name, value] of Object.entries(files)) {
     it(name, () => {

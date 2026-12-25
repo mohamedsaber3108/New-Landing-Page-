@@ -19,7 +19,7 @@ describe("nav groups", () => {
     expect(adminNavGroups(PERMISSIONS)).toEqual([
       { id: "home", sections: ["overview"] },
       { id: "inbox", sections: ["leads", "privacy"] },
-      { id: "website", sections: ["pages", "announcements", "products", "switches", "feedback"] },
+      { id: "website", sections: ["pages", "announcements", "products", "plans", "switches", "feedback"] },
       { id: "legal", sections: ["policies", "consent"] },
       { id: "team", sections: ["staff", "roles"] },
       { id: "system", sections: ["health", "outbox", "audit"] },
@@ -65,7 +65,7 @@ describe("nav groups", () => {
       expect(sectionFromPathname(path + "/")).toBe(s);
       slugs.add(path);
     }
-    expect(slugs.size).toBe(16);
+    expect(slugs.size).toBe(17);
     expect(sectionFromPathname("/admin")).toBe("overview");
     expect(sectionFromPathname("/admin/nope")).toBeNull();
     // P1.3: one lead has its own address; other sub-paths stay unknown.
@@ -118,7 +118,7 @@ describe("admin.css", () => {
 // alone, or in one render guard in components/admin/admin-app.tsx alone, fails here.
 const EXPECTED = {
   overview: null, leads: "leads:view", privacy: "privacy_requests:view",
-  pages: "pages:view", announcements: "pages:view", products: "health:view", switches: "flags:view", feedback: "pages:view",
+  pages: "pages:view", announcements: "pages:view", products: "health:view", plans: "pricing:view", switches: "flags:view", feedback: "pages:view",
   policies: "policies:view", consent: "consent:view",
   staff: "staff:view", roles: "staff:view",
   health: "health:view", outbox: "outbox:view", audit: "audit:view",

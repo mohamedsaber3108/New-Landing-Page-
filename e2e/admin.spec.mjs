@@ -907,8 +907,8 @@ test("admin: palette announces the opened section; toast Close keeps focus on th
 // Redesign P2.3: on every screen the Arabic admin shows no English words, except names, e-mails,
 // URLs, IDs and codes (anything inside bdi, code, kbd or a dir="ltr" element is left out).
 test("admin: Arabic screens contain no English UI words", async ({ browser, baseURL }) => {
-  const SCREENS = ["overview", "leads", "privacy-requests", "pages", "announcements", "products", "site-switches", "page-feedback", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
-  const PERMS = [...ALL_PERMS, "pages:view", "pages:edit-draft", "pages:publish", "flags:view", "flags:manage"];
+  const SCREENS = ["overview", "leads", "privacy-requests", "pages", "announcements", "products", "plans", "site-switches", "page-feedback", "policies", "consent-records", "staff", "roles", "status", "email-queue", "activity-log", "my-account"];
+  const PERMS = [...ALL_PERMS, "pages:view", "pages:edit-draft", "pages:publish", "flags:view", "flags:manage", "pricing:view", "pricing:edit-draft", "pricing:publish"];
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addCookies([{ name: "usam-locale", value: "ar", url: baseURL }]);
   await context.addInitScript(() => { try { window.localStorage.setItem("usam-admin-tour-v1", JSON.stringify(["*"])); } catch {} });

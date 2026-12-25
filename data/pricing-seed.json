@@ -1,0 +1,2520 @@
+{
+ "schemaVersion": 1,
+ "currencyRule": {
+  "base": "USD",
+  "fixedRegions": {
+   "EG": "EGP"
+  },
+  "others": "convert from USD, never from EGP"
+ },
+ "settings": {
+  "defaultRegion": "EG",
+  "annualMonths": 10,
+  "showPerDay": true,
+  "plusCountries": [
+   "IN",
+   "PK",
+   "BD",
+   "ID",
+   "NG",
+   "KE"
+  ]
+ },
+ "products": [
+  {
+   "id": "all",
+   "name": {
+    "en": "All five products",
+    "ar": "المنتجات الخمسة معًا"
+   },
+   "pricesPublic": false,
+   "cta": "request",
+   "pricingUrl": null,
+   "plans": [
+    {
+     "id": "plus",
+     "name": {
+      "en": "Plus",
+      "ar": "Plus"
+     },
+     "summary": {
+      "en": "Start with one goal.",
+      "ar": "ابدأ بهدف واحد."
+     },
+     "visible": true,
+     "countries": [
+      "IN",
+      "PK",
+      "BD",
+      "ID",
+      "NG",
+      "KE"
+     ],
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 5.99,
+       "year": 59.9
+      },
+      "egp": null
+     }
+    },
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": true,
+     "price": {
+      "usd": {
+       "month": 9.99,
+       "year": 99.9
+      },
+      "egp": {
+       "month": 499,
+       "year": 4990
+      }
+     }
+    },
+    {
+     "id": "max",
+     "name": {
+      "en": "Max",
+      "ar": "Max"
+     },
+     "summary": {
+      "en": "For more than one goal at once.",
+      "ar": "لأكثر من هدف في الوقت نفسه."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 18.99,
+       "year": 189.9
+      },
+      "egp": {
+       "month": 899,
+       "year": 8990
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "tokens",
+     "label": {
+      "en": "AI balance with each guide, each month",
+      "ar": "رصيد كل دليل كل شهر"
+     },
+     "values": {
+      "plus": "5M",
+      "pro": "10M",
+      "max": "25M"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "rollover",
+     "label": {
+      "en": "Unused balance rolls over",
+      "ar": "ترحيل الرصيد المتبقي"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs balance metering in the product."
+    },
+    {
+     "id": "library",
+     "label": {
+      "en": "Every course in the library",
+      "ar": "كل دورات المكتبة"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/courses"
+    },
+    {
+     "id": "active-courses",
+     "label": {
+      "en": "Courses in progress at once",
+      "ar": "الدورات النشطة في الوقت نفسه"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 2,
+      "max": 4
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "practice",
+     "label": {
+      "en": "Cards, practice and simulations",
+      "ar": "البطاقات والتدريب والمحاكاة"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/simulations-and-practice"
+    },
+    {
+     "id": "learning-plans",
+     "label": {
+      "en": "Learning plans with Masar",
+      "ar": "خطط التعلم مع مسار"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "job-match",
+     "label": {
+      "en": "Job matching and an ATS-ready CV",
+      "ar": "ترشيح الوظائف وسيرة ذاتية متوافقة مع أنظمة الفرز"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/career/profile-and-applications"
+    },
+    {
+     "id": "rasheed-applies",
+     "label": {
+      "en": "Rasheed applies to jobs for you, with your approval",
+      "ar": "رشيد يقدّم على الوظائف نيابةً عنك بموافقتك"
+     },
+     "values": {
+      "plus": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "hold",
+     "evidence": "Docs describe fast-apply sent by the user. Publish only after the agent sends and records real applications."
+    },
+    {
+     "id": "job-tracks",
+     "label": {
+      "en": "Job tracks at once",
+      "ar": "المسارات الوظيفية في الوقت نفسه"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "project-match",
+     "label": {
+      "en": "Projects that match your skills, with Daleel",
+      "ar": "مشاريع تناسب مهاراتك مع دليل"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/daleel"
+    },
+    {
+     "id": "daleel-applies",
+     "label": {
+      "en": "Daleel applies to projects for you, with your approval",
+      "ar": "دليل يقدّم على المشاريع نيابةً عنك بموافقتك"
+     },
+     "values": {
+      "plus": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "hold",
+     "evidence": "Same rule as Rasheed."
+    },
+    {
+     "id": "specialties",
+     "label": {
+      "en": "Freelance specialties at once",
+      "ar": "تخصصات العمل الحر في الوقت نفسه"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "languages",
+     "label": {
+      "en": "Languages",
+      "ar": "اللغات"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "hold",
+     "evidence": "English is the only language available. Show 'English' on every plan, never '2', until a second language opens."
+    },
+    {
+     "id": "rooms",
+     "label": {
+      "en": "All four community rooms",
+      "ar": "غرف المجتمعات الأربع"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/communities/four-rooms"
+    },
+    {
+     "id": "profile-ai",
+     "label": {
+      "en": "AI improves your profile",
+      "ar": "تحسين ملفك بالذكاء الاصطناعي"
+     },
+     "values": {
+      "plus": false,
+      "pro": true,
+      "max": "ongoing"
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "shared-context",
+     "label": {
+      "en": "Guides share what they know about you",
+      "ar": "الأدلة تتشارك ما تعرفه عنك"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "hold",
+     "evidence": "Accounts are separate today; nothing is shared between products."
+    },
+    {
+     "id": "weekly-report",
+     "label": {
+      "en": "Weekly report from each guide",
+      "ar": "تقرير أسبوعي من كل دليل"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "own-key",
+     "label": {
+      "en": "Connect your own AI key",
+      "ar": "توصيل مفتاح الذكاء الاصطناعي الخاص بك"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/bring-your-own-key"
+    },
+    {
+     "id": "usam-certificate",
+     "label": {
+      "en": "USAM certificate for each completed path",
+      "ar": "شهادة يوزام لكل مسار مكتمل"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/bundles-and-paths"
+    },
+    {
+     "id": "eu-certificate",
+     "label": {
+      "en": "Accredited European university certificate (annual plans)",
+      "ar": "شهادة جامعة أوروبية معتمدة (مع الاشتراك السنوي)"
+     },
+     "values": {
+      "plus": false,
+      "pro": "annual",
+      "max": "annual"
+     },
+     "status": "hold",
+     "evidence": "Needs the university name, a signed agreement and the accreditation reference."
+    },
+    {
+     "id": "perks",
+     "label": {
+      "en": "Communities Perks: member discounts (annual plans)",
+      "ar": "مزايا المجتمعات: خصومات للأعضاء (مع الاشتراك السنوي)"
+     },
+     "values": {
+      "plus": false,
+      "pro": "annual",
+      "max": "annual"
+     },
+     "status": "hold",
+     "evidence": "Needs at least one signed partner offer with its terms."
+    },
+    {
+     "id": "priority",
+     "label": {
+      "en": "Early access and priority support",
+      "ar": "وصول مبكر ودعم بأولوية"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs a support queue that really gives priority."
+    }
+   ]
+  },
+  {
+   "id": "education",
+   "name": {
+    "en": "USAM Education",
+    "ar": "يوزام للتعليم"
+   },
+   "pricesPublic": false,
+   "cta": "open_product",
+   "pricingUrl": "https://edu.usamif.com/pricing",
+   "plans": [
+    {
+     "id": "plus",
+     "name": {
+      "en": "Plus",
+      "ar": "Plus"
+     },
+     "summary": {
+      "en": "Start with one goal.",
+      "ar": "ابدأ بهدف واحد."
+     },
+     "visible": true,
+     "countries": [
+      "IN",
+      "PK",
+      "BD",
+      "ID",
+      "NG",
+      "KE"
+     ],
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 3.99,
+       "year": 39.9
+      },
+      "egp": null
+     }
+    },
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": true,
+     "price": {
+      "usd": {
+       "month": 6.99,
+       "year": 69.9
+      },
+      "egp": {
+       "month": 349,
+       "year": 3490
+      }
+     }
+    },
+    {
+     "id": "max",
+     "name": {
+      "en": "Max",
+      "ar": "Max"
+     },
+     "summary": {
+      "en": "For more than one goal at once.",
+      "ar": "لأكثر من هدف في الوقت نفسه."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 11.99,
+       "year": 119.9
+      },
+      "egp": {
+       "month": 599,
+       "year": 5990
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "tokens",
+     "label": {
+      "en": "AI balance with Masar, each month",
+      "ar": "رصيد مسار كل شهر"
+     },
+     "values": {
+      "plus": "5M",
+      "pro": "10M",
+      "max": "25M"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "rollover",
+     "label": {
+      "en": "Unused balance rolls over",
+      "ar": "ترحيل الرصيد المتبقي"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs balance metering in the product."
+    },
+    {
+     "id": "library",
+     "label": {
+      "en": "Every course in the library",
+      "ar": "كل دورات المكتبة"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/courses"
+    },
+    {
+     "id": "active-courses",
+     "label": {
+      "en": "Courses in progress at once",
+      "ar": "الدورات النشطة في الوقت نفسه"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 2,
+      "max": 4
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "learning-plans",
+     "label": {
+      "en": "Learning plans at once",
+      "ar": "خطط التعلم في الوقت نفسه"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "weekly-goals",
+     "label": {
+      "en": "Weekly goals with Masar",
+      "ar": "أهداف أسبوعية مع مسار"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "explain",
+     "label": {
+      "en": "Another explanation of the card you are on",
+      "ar": "شرح آخر للبطاقة التي تقف عندها"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/masar"
+    },
+    {
+     "id": "cards",
+     "label": {
+      "en": "Five card types",
+      "ar": "خمسة أنواع من البطاقات"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/courses"
+    },
+    {
+     "id": "simulations",
+     "label": {
+      "en": "Practice and simulations",
+      "ar": "التدريب والمحاكاة"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/simulations-and-practice"
+    },
+    {
+     "id": "field-simulations",
+     "label": {
+      "en": "Simulations built around your field",
+      "ar": "محاكاة مبنية على مجالك"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "leaderboard",
+     "label": {
+      "en": "Leaderboard, points and badges",
+      "ar": "لوحة الصدارة والنقاط والشارات"
+     },
+     "values": {
+      "plus": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Confirm it is limited by plan in the product."
+    },
+    {
+     "id": "projects",
+     "label": {
+      "en": "Projects and downloads",
+      "ar": "المشروعات والملفات القابلة للتنزيل"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/education-overview"
+    },
+    {
+     "id": "instructor-chat",
+     "label": {
+      "en": "Chat with instructors",
+      "ar": "محادثة مع المدرّسين"
+     },
+     "values": {
+      "plus": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "The feature is in Docs; confirm the plan limit."
+    },
+    {
+     "id": "accessibility",
+     "label": {
+      "en": "Screen reader, audio description and Braille",
+      "ar": "قارئ الشاشة والوصف الصوتي وبرايل"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/accessibility"
+    },
+    {
+     "id": "weekly-report",
+     "label": {
+      "en": "Weekly report from Masar",
+      "ar": "تقرير أسبوعي من مسار"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "own-key",
+     "label": {
+      "en": "Connect your own AI key",
+      "ar": "توصيل مفتاح الذكاء الاصطناعي الخاص بك"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/bring-your-own-key"
+    },
+    {
+     "id": "usam-certificate",
+     "label": {
+      "en": "USAM certificate",
+      "ar": "شهادة يوزام"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/education/bundles-and-paths"
+    },
+    {
+     "id": "eu-certificate",
+     "label": {
+      "en": "Accredited European university certificate (annual plans)",
+      "ar": "شهادة جامعة أوروبية معتمدة (مع الاشتراك السنوي)"
+     },
+     "values": {
+      "plus": false,
+      "pro": "annual",
+      "max": "annual"
+     },
+     "status": "hold",
+     "evidence": "Needs the university name, a signed agreement and the accreditation reference."
+    },
+    {
+     "id": "priority",
+     "label": {
+      "en": "Early access and priority support",
+      "ar": "وصول مبكر ودعم بأولوية"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs a support queue that really gives priority."
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "name": {
+    "en": "USAM Career",
+    "ar": "يوزام للمسار المهني"
+   },
+   "pricesPublic": false,
+   "cta": "open_product",
+   "pricingUrl": "https://jobs.usamif.com/pricing",
+   "plans": [
+    {
+     "id": "free",
+     "name": {
+      "en": "Free",
+      "ar": "المجانية"
+     },
+     "summary": {
+      "en": "Start without a card.",
+      "ar": "ابدأ بلا بطاقة."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 0,
+       "year": 0
+      },
+      "egp": {
+       "month": 0,
+       "year": 0
+      }
+     }
+    },
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": true,
+     "price": {
+      "usd": {
+       "month": 2.99,
+       "year": 29.9
+      },
+      "egp": {
+       "month": 99,
+       "year": 990
+      }
+     }
+    },
+    {
+     "id": "max",
+     "name": {
+      "en": "Max",
+      "ar": "Max"
+     },
+     "summary": {
+      "en": "For more than one goal at once.",
+      "ar": "لأكثر من هدف في الوقت نفسه."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 4.99,
+       "year": 49.9
+      },
+      "egp": {
+       "month": 169,
+       "year": 1690
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "tokens",
+     "label": {
+      "en": "AI balance with Rasheed, each month",
+      "ar": "رصيد رشيد كل شهر"
+     },
+     "values": {
+      "free": "trial",
+      "pro": "10M",
+      "max": "25M"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "rollover",
+     "label": {
+      "en": "Unused balance rolls over",
+      "ar": "ترحيل الرصيد المتبقي"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs balance metering in the product."
+    },
+    {
+     "id": "rasheed-applies",
+     "label": {
+      "en": "Rasheed applies to jobs for you, with your approval",
+      "ar": "رشيد يقدّم على الوظائف نيابةً عنك بموافقتك"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "hold",
+     "evidence": "See the All five row."
+    },
+    {
+     "id": "job-tracks",
+     "label": {
+      "en": "Job tracks at once",
+      "ar": "المسارات الوظيفية في الوقت نفسه"
+     },
+     "values": {
+      "free": false,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "cv-per-role",
+     "label": {
+      "en": "CV and letter for each role",
+      "ar": "سيرة ذاتية وخطاب لكل وظيفة"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Docs describe CV feedback for a role, not a letter."
+    },
+    {
+     "id": "follow-ups",
+     "label": {
+      "en": "Follow-ups after applying",
+      "ar": "رسائل متابعة بعد التقديم"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "weekly-report",
+     "label": {
+      "en": "Weekly report from Rasheed",
+      "ar": "تقرير أسبوعي من رشيد"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "search",
+     "label": {
+      "en": "Search and save jobs",
+      "ar": "البحث عن الوظائف وحفظها"
+     },
+     "values": {
+      "free": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/career/job-search-and-alerts"
+    },
+    {
+     "id": "tracking",
+     "label": {
+      "en": "Track your applications",
+      "ar": "متابعة طلباتك"
+     },
+     "values": {
+      "free": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "matches",
+     "label": {
+      "en": "Matches with the reason",
+      "ar": "ترشيحات مع سبب كل ترشيح"
+     },
+     "values": {
+      "free": "10/month",
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "alerts",
+     "label": {
+      "en": "Job alerts",
+      "ar": "تنبيهات الوظائف"
+     },
+     "values": {
+      "free": 1,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Feature is in Docs; Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "ats-cv",
+     "label": {
+      "en": "ATS-ready CV",
+      "ar": "سيرة ذاتية متوافقة مع أنظمة الفرز"
+     },
+     "values": {
+      "free": 1,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Feature is in Docs; Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "interviews",
+     "label": {
+      "en": "AI interview practice with feedback",
+      "ar": "تدريب على المقابلات مع ملاحظات"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/career/interview-practice"
+    },
+    {
+     "id": "company-interview",
+     "label": {
+      "en": "Interview for a specific company",
+      "ar": "مقابلة لشركة محددة"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "job-simulation",
+     "label": {
+      "en": "Job simulation before you apply",
+      "ar": "محاكاة الوظيفة قبل التقديم"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/career/interview-practice"
+    },
+    {
+     "id": "coding-interview",
+     "label": {
+      "en": "Coding interview practice",
+      "ar": "تدريب على مقابلات البرمجة"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "skill-tests",
+     "label": {
+      "en": "Skill tests and badges",
+      "ar": "اختبارات المهارات والشارات"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "talent-score",
+     "label": {
+      "en": "Talent Score and how to raise it",
+      "ar": "درجة الموهبة وكيف ترفعها"
+     },
+     "values": {
+      "free": "score",
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "salary",
+     "label": {
+      "en": "Salary data",
+      "ar": "بيانات الرواتب"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Listed as a tag on the site; confirm the source and coverage."
+    },
+    {
+     "id": "profile-ai",
+     "label": {
+      "en": "AI improves your profile",
+      "ar": "تحسين ملفك بالذكاء الاصطناعي"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": "ongoing"
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "two-languages",
+     "label": {
+      "en": "Profile in two languages",
+      "ar": "ملف بلغتين"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "own-key",
+     "label": {
+      "en": "Connect your own AI key",
+      "ar": "توصيل مفتاح الذكاء الاصطناعي الخاص بك"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/bring-your-own-key"
+    }
+   ]
+  },
+  {
+   "id": "freelancing",
+   "name": {
+    "en": "USAM Freelancing",
+    "ar": "يوزام للعمل الحر"
+   },
+   "pricesPublic": false,
+   "cta": "open_product",
+   "pricingUrl": "https://freelancing-platform.usamif.com/pricing",
+   "plans": [
+    {
+     "id": "free",
+     "name": {
+      "en": "Free",
+      "ar": "المجانية"
+     },
+     "summary": {
+      "en": "Start without a card.",
+      "ar": "ابدأ بلا بطاقة."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 0,
+       "year": 0
+      },
+      "egp": {
+       "month": 0,
+       "year": 0
+      }
+     }
+    },
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": true,
+     "price": {
+      "usd": {
+       "month": 2.99,
+       "year": 29.9
+      },
+      "egp": {
+       "month": 99,
+       "year": 990
+      }
+     }
+    },
+    {
+     "id": "max",
+     "name": {
+      "en": "Max",
+      "ar": "Max"
+     },
+     "summary": {
+      "en": "For more than one goal at once.",
+      "ar": "لأكثر من هدف في الوقت نفسه."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 4.99,
+       "year": 49.9
+      },
+      "egp": {
+       "month": 169,
+       "year": 1690
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "tokens",
+     "label": {
+      "en": "AI balance with Daleel, each month",
+      "ar": "رصيد دليل كل شهر"
+     },
+     "values": {
+      "free": "trial",
+      "pro": "10M",
+      "max": "25M"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "rollover",
+     "label": {
+      "en": "Unused balance rolls over",
+      "ar": "ترحيل الرصيد المتبقي"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs balance metering in the product."
+    },
+    {
+     "id": "daleel-applies",
+     "label": {
+      "en": "Daleel applies to projects for you, with your approval",
+      "ar": "دليل يقدّم على المشاريع نيابةً عنك بموافقتك"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "hold",
+     "evidence": "See the All five row."
+    },
+    {
+     "id": "specialties",
+     "label": {
+      "en": "Specialties at once",
+      "ar": "التخصصات في الوقت نفسه"
+     },
+     "values": {
+      "free": false,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "versions",
+     "label": {
+      "en": "Versions of each proposal",
+      "ar": "نسخ كل عرض"
+     },
+     "values": {
+      "free": false,
+      "pro": 1,
+      "max": 2
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "pricing-help",
+     "label": {
+      "en": "Price and scope for each project",
+      "ar": "تسعير كل مشروع وتحديد نطاقه"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Docs describe scoping for the client brief; confirm for freelancers."
+    },
+    {
+     "id": "follow-ups",
+     "label": {
+      "en": "Follow-up messages to clients",
+      "ar": "رسائل متابعة للعملاء"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "weekly-report",
+     "label": {
+      "en": "Weekly report from Daleel",
+      "ar": "تقرير أسبوعي من دليل"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "profile",
+     "label": {
+      "en": "Profile and portfolio",
+      "ar": "ملف شخصي ومعرض أعمال"
+     },
+     "values": {
+      "free": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/freelancing/posting-and-finding-work"
+    },
+    {
+     "id": "milestones",
+     "label": {
+      "en": "Protected milestone payments",
+      "ar": "دفعات محمية على مراحل"
+     },
+     "values": {
+      "free": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/freelancing/payments-and-milestones"
+    },
+    {
+     "id": "record",
+     "label": {
+      "en": "Project tracking and delivery record",
+      "ar": "متابعة المشاريع وسجل التسليم"
+     },
+     "values": {
+      "free": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/freelancing/how-a-project-runs"
+    },
+    {
+     "id": "matched-projects",
+     "label": {
+      "en": "Matched projects",
+      "ar": "مشاريع مرشحة لك"
+     },
+     "values": {
+      "free": "3/month",
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "alerts",
+     "label": {
+      "en": "Instant project alerts",
+      "ar": "تنبيه فوري بالمشاريع"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "demand",
+     "label": {
+      "en": "Skills in demand now",
+      "ar": "المهارات المطلوبة الآن"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/daleel"
+    },
+    {
+     "id": "programme",
+     "label": {
+      "en": "Become a freelancer programme",
+      "ar": "برنامج كيف تصبح مستقلًا"
+     },
+     "values": {
+      "free": "first-step",
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "portfolio-review",
+     "label": {
+      "en": "Portfolio review",
+      "ar": "مراجعة معرض الأعمال"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "profile-ai",
+     "label": {
+      "en": "AI improves your profile",
+      "ar": "تحسين ملفك بالذكاء الاصطناعي"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": "ongoing"
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "two-languages",
+     "label": {
+      "en": "Profile in two languages",
+      "ar": "ملف بلغتين"
+     },
+     "values": {
+      "free": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "own-key",
+     "label": {
+      "en": "Connect your own AI key",
+      "ar": "توصيل مفتاح الذكاء الاصطناعي الخاص بك"
+     },
+     "values": {
+      "free": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/bring-your-own-key"
+    }
+   ]
+  },
+  {
+   "id": "languages",
+   "name": {
+    "en": "USAM Languages",
+    "ar": "يوزام للغات"
+   },
+   "pricesPublic": false,
+   "cta": "open_product",
+   "pricingUrl": "https://languages.usamif.com/#pricing",
+   "plans": [
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": true,
+     "price": {
+      "usd": {
+       "month": 5.99,
+       "year": 59.9
+      },
+      "egp": {
+       "month": 299,
+       "year": 2990
+      }
+     }
+    },
+    {
+     "id": "max",
+     "name": {
+      "en": "Max",
+      "ar": "Max"
+     },
+     "summary": {
+      "en": "For more than one goal at once.",
+      "ar": "لأكثر من هدف في الوقت نفسه."
+     },
+     "visible": false,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 8.99,
+       "year": 89.9
+      },
+      "egp": {
+       "month": 449,
+       "year": 4490
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "tokens",
+     "label": {
+      "en": "AI balance with your coach, each month",
+      "ar": "رصيد مدربك كل شهر"
+     },
+     "values": {
+      "pro": "10M",
+      "max": "25M"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "rollover",
+     "label": {
+      "en": "Unused balance rolls over",
+      "ar": "ترحيل الرصيد المتبقي"
+     },
+     "values": {
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs balance metering in the product."
+    },
+    {
+     "id": "languages",
+     "label": {
+      "en": "Languages",
+      "ar": "اللغات"
+     },
+     "values": {
+      "pro": 1,
+      "max": 2
+     },
+     "status": "hold",
+     "evidence": "English is the only language available. Languages Max stays hidden until the second language opens."
+    },
+    {
+     "id": "work-situations",
+     "label": {
+      "en": "Situations built around your work",
+      "ar": "مواقف مبنية على عملك"
+     },
+     "values": {
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Docs describe this for teams only."
+    },
+    {
+     "id": "weekly-report",
+     "label": {
+      "en": "Weekly report",
+      "ar": "تقرير أسبوعي"
+     },
+     "values": {
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "level",
+     "label": {
+      "en": "Starts at your real level",
+      "ar": "يبدأ من مستواك الفعلي"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/languages/situations-and-speaking"
+    },
+    {
+     "id": "situations",
+     "label": {
+      "en": "Work, travel and life situations",
+      "ar": "مواقف للعمل والسفر والحياة"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/languages/languages-overview"
+    },
+    {
+     "id": "speaking",
+     "label": {
+      "en": "Speaking with feedback",
+      "ar": "تحدّث مع ملاحظات"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/languages/languages-overview"
+    },
+    {
+     "id": "writing",
+     "label": {
+      "en": "Writing with feedback",
+      "ar": "كتابة مع ملاحظات"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "The product home page mentions writing; confirm feedback."
+    },
+    {
+     "id": "stories",
+     "label": {
+      "en": "Interactive stories",
+      "ar": "قصص تفاعلية"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "The product home page mentions stories; confirm."
+    },
+    {
+     "id": "review",
+     "label": {
+      "en": "Spaced review of words and mistakes",
+      "ar": "مراجعة متباعدة للكلمات والأخطاء"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "The product home page mentions spaced review; confirm."
+    },
+    {
+     "id": "daily-goals",
+     "label": {
+      "en": "Daily goals and progress",
+      "ar": "أهداف يومية وتقدّم"
+     },
+     "values": {
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "early-access",
+     "label": {
+      "en": "Early access",
+      "ar": "وصول مبكر"
+     },
+     "values": {
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Needs a real early-access list."
+    }
+   ]
+  },
+  {
+   "id": "communities",
+   "name": {
+    "en": "USAM Communities",
+    "ar": "يوزام للمجتمعات"
+   },
+   "pricesPublic": false,
+   "cta": "open_product",
+   "pricingUrl": "https://communities.usamif.com/pricing",
+   "plans": [
+    {
+     "id": "free",
+     "name": {
+      "en": "Free",
+      "ar": "المجانية"
+     },
+     "summary": {
+      "en": "Start without a card.",
+      "ar": "ابدأ بلا بطاقة."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 0,
+       "year": 0
+      },
+      "egp": {
+       "month": 0,
+       "year": 0
+      }
+     }
+    },
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 1.99,
+       "year": 19.9
+      },
+      "egp": {
+       "month": 99,
+       "year": 990
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "rooms",
+     "label": {
+      "en": "StudentZone, LaunchPad, FreelanceSpace and HR Connect",
+      "ar": "StudentZone وLaunchPad وFreelanceSpace وHR Connect"
+     },
+     "values": {
+      "free": true,
+      "pro": true
+     },
+     "status": "live",
+     "evidence": "/docs/communities/four-rooms"
+    },
+    {
+     "id": "read",
+     "label": {
+      "en": "Read, comment and save",
+      "ar": "القراءة والتعليق والحفظ"
+     },
+     "values": {
+      "free": true,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "posts",
+     "label": {
+      "en": "Posts",
+      "ar": "المنشورات"
+     },
+     "values": {
+      "free": "3/month",
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "contacts",
+     "label": {
+      "en": "Contact members",
+      "ar": "التواصل مع الأعضاء"
+     },
+     "values": {
+      "free": "5/month",
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "share-work",
+     "label": {
+      "en": "Share your work and open-source projects",
+      "ar": "مشاركة أعمالك ومشروعاتك المفتوحة"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "lead-group",
+     "label": {
+      "en": "Lead a group",
+      "ar": "قيادة مجموعة"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "matching",
+     "label": {
+      "en": "AI matching with the right people",
+      "ar": "ترشيح الأشخاص المناسبين بالذكاء الاصطناعي"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "events",
+     "label": {
+      "en": "Webinars and online events",
+      "ar": "الندوات والفعاليات عبر الإنترنت"
+     },
+     "values": {
+      "free": "open-events",
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Webinars are in Docs; confirm the plan limit."
+    },
+    {
+     "id": "in-person",
+     "label": {
+      "en": "Priority for in-person events",
+      "ar": "أولوية للفعاليات الحضورية"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "programmes",
+     "label": {
+      "en": "3 to 5 week programmes in each room",
+      "ar": "برامج من 3 إلى 5 أسابيع في كل غرفة"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "curated-rooms",
+     "label": {
+      "en": "Curated small rooms",
+      "ar": "غرف صغيرة مختارة"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "guides",
+     "label": {
+      "en": "Guides and templates",
+      "ar": "أدلة وقوالب"
+     },
+     "values": {
+      "free": true,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "profile-ai",
+     "label": {
+      "en": "AI improves your profile",
+      "ar": "تحسين ملفك بالذكاء الاصطناعي"
+     },
+     "values": {
+      "free": false,
+      "pro": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "perks",
+     "label": {
+      "en": "Communities Perks: member discounts (annual plans)",
+      "ar": "مزايا المجتمعات: خصومات للأعضاء (مع الاشتراك السنوي)"
+     },
+     "values": {
+      "free": false,
+      "pro": "annual"
+     },
+     "status": "hold",
+     "evidence": "Needs at least one signed partner offer with its terms."
+    }
+   ]
+  },
+  {
+   "id": "kids",
+   "name": {
+    "en": "USAM Kids",
+    "ar": "يوزام للأطفال"
+   },
+   "pricesPublic": false,
+   "cta": "open_product",
+   "pricingUrl": "https://kids.usamif.com/pricing",
+   "plans": [
+    {
+     "id": "plus",
+     "name": {
+      "en": "Plus",
+      "ar": "Plus"
+     },
+     "summary": {
+      "en": "Start with one goal.",
+      "ar": "ابدأ بهدف واحد."
+     },
+     "visible": true,
+     "countries": [
+      "IN",
+      "PK",
+      "BD",
+      "ID",
+      "NG",
+      "KE"
+     ],
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 3.99,
+       "year": 39.9
+      },
+      "egp": null
+     }
+    },
+    {
+     "id": "pro",
+     "name": {
+      "en": "Pro",
+      "ar": "Pro"
+     },
+     "summary": {
+      "en": "Room for steady progress.",
+      "ar": "مساحة لتقدّم منتظم."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": true,
+     "price": {
+      "usd": {
+       "month": 5.99,
+       "year": 59.9
+      },
+      "egp": {
+       "month": 299,
+       "year": 2990
+      }
+     }
+    },
+    {
+     "id": "max",
+     "name": {
+      "en": "Max",
+      "ar": "Max"
+     },
+     "summary": {
+      "en": "For more than one goal at once.",
+      "ar": "لأكثر من هدف في الوقت نفسه."
+     },
+     "visible": true,
+     "countries": "all",
+     "highlight": false,
+     "price": {
+      "usd": {
+       "month": 9.99,
+       "year": 99.9
+      },
+      "egp": {
+       "month": 499,
+       "year": 4990
+      }
+     }
+    }
+   ],
+   "features": [
+    {
+     "id": "teachers",
+     "label": {
+      "en": "Learning companions",
+      "ar": "رفقاء التعلم"
+     },
+     "values": {
+      "plus": "1 of 7",
+      "pro": "2 of 7",
+      "max": 7
+     },
+     "status": "confirm",
+     "evidence": "The file says 7. Docs describe one companion per world plus Adam. Confirm the names and the number."
+    },
+    {
+     "id": "worlds",
+     "label": {
+      "en": "Worlds",
+      "ar": "العوالم"
+     },
+     "values": {
+      "plus": 1,
+      "pro": 2,
+      "max": 5
+     },
+     "status": "confirm",
+     "evidence": "Five worlds are in Docs; confirm the plan limit."
+    },
+    {
+     "id": "azouz",
+     "label": {
+      "en": "Azouz leads the journey",
+      "ar": "عزوز يقود الرحلة"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/ai-guides/azouz"
+    },
+    {
+     "id": "tokens",
+     "label": {
+      "en": "AI balance with Azouz and the companions, each month",
+      "ar": "رصيد عزوز والرفقاء كل شهر"
+     },
+     "values": {
+      "plus": "5M",
+      "pro": "10M",
+      "max": "25M"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "level",
+     "label": {
+      "en": "Journey by age and level",
+      "ar": "رحلة حسب العمر والمستوى"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Docs describe age-appropriate content; confirm levels."
+    },
+    {
+     "id": "adjusts",
+     "label": {
+      "en": "Azouz adjusts the journey",
+      "ar": "عزوز يضبط الرحلة"
+     },
+     "values": {
+      "plus": "monthly",
+      "pro": "monthly",
+      "max": "weekly"
+     },
+     "status": "confirm",
+     "evidence": "Confirm the product enforces this number before showing it."
+    },
+    {
+     "id": "project",
+     "label": {
+      "en": "A game or project at the end of each level",
+      "ar": "لعبة أو مشروع في نهاية كل مستوى"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/kids-and-families/kids-overview"
+    },
+    {
+     "id": "big-project",
+     "label": {
+      "en": "A big project with several companions",
+      "ar": "مشروع كبير مع عدة رفقاء"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "start-assessment",
+     "label": {
+      "en": "Starting assessment",
+      "ar": "تقييم البداية"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "weekly-assessment",
+     "label": {
+      "en": "Weekly assessment",
+      "ar": "تقييم أسبوعي"
+     },
+     "values": {
+      "plus": false,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "parent-report",
+     "label": {
+      "en": "Monthly report to the parent",
+      "ar": "تقرير شهري لولي الأمر"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/kids-and-families/progress-reports"
+    },
+    {
+     "id": "weekly-message",
+     "label": {
+      "en": "Weekly message from Azouz to the parent",
+      "ar": "رسالة أسبوعية من عزوز لولي الأمر"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "progress-3m",
+     "label": {
+      "en": "Progress compared every 3 months",
+      "ar": "مقارنة التقدم كل 3 أشهر"
+     },
+     "values": {
+      "plus": false,
+      "pro": false,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "home-activity",
+     "label": {
+      "en": "10-minute home activity",
+      "ar": "نشاط منزلي لمدة 10 دقائق"
+     },
+     "values": {
+      "plus": false,
+      "pro": "weekly",
+      "max": "personal"
+     },
+     "status": "confirm",
+     "evidence": "Not described in Docs today."
+    },
+    {
+     "id": "private-record",
+     "label": {
+      "en": "Private record of projects",
+      "ar": "سجل خاص بالمشروعات"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "No open public sharing is in Docs; confirm the record."
+    },
+    {
+     "id": "parent-controls",
+     "label": {
+      "en": "Parent account and controls",
+      "ar": "حساب ولي الأمر وأدوات التحكم"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "live",
+     "evidence": "/docs/kids-and-families/parent-controls"
+    },
+    {
+     "id": "child-data",
+     "label": {
+      "en": "Export or delete your child's data",
+      "ar": "تصدير بيانات طفلك أو حذفها"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Test it in the product before showing it."
+    },
+    {
+     "id": "safety",
+     "label": {
+      "en": "Safety limits and parent alerts",
+      "ar": "حدود الأمان وتنبيهات ولي الأمر"
+     },
+     "values": {
+      "plus": true,
+      "pro": true,
+      "max": true
+     },
+     "status": "confirm",
+     "evidence": "Test the 30-minute limit and the alert before showing them."
+    }
+   ]
+  }
+ ],
+ "singleCourse": {
+  "visible": false,
+  "levels": [
+   {
+    "id": "beginner",
+    "usd": 6.99,
+    "egp": 349
+   },
+   {
+    "id": "intermediate",
+    "usd": 8.99,
+    "egp": 449
+   },
+   {
+    "id": "advanced",
+    "usd": 11.99,
+    "egp": 599
+   }
+  ],
+  "note": "Includes 5M AI balance with Masar and a USAM certificate (confirm)."
+ },
+ "topUp": {
+  "visible": false,
+  "balance": "10M",
+  "egp": 99,
+  "usd": null,
+  "note": "The files give no USD price. The owner must set one before it shows outside Egypt."
+ },
+ "taxes": [
+  {
+   "country": "EG",
+   "ratePercent": 14,
+   "mode": "included",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "AU",
+   "ratePercent": 10,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "BD",
+   "ratePercent": 15,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "FR",
+   "ratePercent": 20,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "DE",
+   "ratePercent": 19,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "IN",
+   "ratePercent": 18,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "ID",
+   "ratePercent": 11,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "IT",
+   "ratePercent": 22,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "JP",
+   "ratePercent": 10,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "JO",
+   "ratePercent": 16,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "KE",
+   "ratePercent": 16,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "MY",
+   "ratePercent": 8,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "MA",
+   "ratePercent": 20,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "NL",
+   "ratePercent": 21,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "NG",
+   "ratePercent": 7.5,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "PH",
+   "ratePercent": 12,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "SA",
+   "ratePercent": 15,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "SG",
+   "ratePercent": 9,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "ZA",
+   "ratePercent": 15,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "ES",
+   "ratePercent": 21,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "TH",
+   "ratePercent": 7,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "TR",
+   "ratePercent": 20,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "AE",
+   "ratePercent": 5,
+   "mode": "added",
+   "source": "owner file, not verified"
+  },
+  {
+   "country": "GB",
+   "ratePercent": 20,
+   "mode": "added",
+   "source": "owner file, not verified"
+  }
+ ],
+ "taxNotes": {
+  "PK": "File says 15 to 18%: varies by province.",
+  "US": "Varies by state."
+ }
+}

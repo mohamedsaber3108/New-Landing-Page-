@@ -14,7 +14,7 @@
 // code builds. This is enough to test idempotency races, replay, body-mismatch
 // conflicts, and the lead+outbox transactional write without native modules.
 
-import { adminAudit, content_feedback, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, siteFlags, contentEntries, contentVersions, leadNotes, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
+import { adminAudit, content_feedback, consentEvents, enquiries, idempotencyKeys, outboxEvents, policyDrafts, siteFlags, contentEntries, contentVersions, leadNotes, pricingCatalogue, pricingVersions, fxRates, policyPublications, privacyRequests, staffBackupCodes, staffInvites, staffSessions, staffUsers } from "@/db/schema";
 
 type Row = Record<string, unknown>;
 
@@ -66,6 +66,9 @@ function ensureRegistry() {
   register("site_flags", siteFlags as unknown as Record<string, unknown>);
   register("content_entries", contentEntries as unknown as Record<string, unknown>);
   register("content_versions", contentVersions as unknown as Record<string, unknown>);
+  register("pricing_catalogue", pricingCatalogue as unknown as Record<string, unknown>);
+  register("pricing_versions", pricingVersions as unknown as Record<string, unknown>);
+  register("fx_rates", fxRates as unknown as Record<string, unknown>);
   register("lead_notes", leadNotes as unknown as Record<string, unknown>);
   register("content_feedback", content_feedback as unknown as Record<string, unknown>);
   registryBuilt = true;
@@ -94,6 +97,9 @@ function tableKey(table: unknown): string {
   if (table === siteFlags) return "site_flags";
   if (table === contentEntries) return "content_entries";
   if (table === contentVersions) return "content_versions";
+  if (table === pricingCatalogue) return "pricing_catalogue";
+  if (table === pricingVersions) return "pricing_versions";
+  if (table === fxRates) return "fx_rates";
   if (table === leadNotes) return "lead_notes";
   if (table === content_feedback) return "content_feedback";
   throw new Error("Unknown table");
@@ -205,6 +211,11 @@ export class FakeStore {
         let conflictDoNothing = false;
         const chain = {
           onConflictDoNothing() {
+            conflictDoNothing = true;
+            return chain;
+          },
+          // Only the plans tables use it; they are tested on a real SQLite (test/pricing-sql.test.ts).
+          onConflictDoUpdate() {
             conflictDoNothing = true;
             return chain;
           },

@@ -120,6 +120,13 @@
       "when": 1798050651653,
       "tag": "0016_lead_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798157248687,
+      "tag": "0017_pricing",
+      "breakpoints": true
     }
   ]
 }

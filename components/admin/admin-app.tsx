@@ -32,6 +32,7 @@ import { AdminHealth } from "./admin-health";
 import { AdminFlags } from "./admin-flags";
 import { AdminProducts } from "./admin-products";
 import { AdminPages } from "./admin-pages";
+import { AdminPlans } from "./plans/admin-plans";
 import { AdminAnnouncements } from "./admin-announcements";
 import { AdminFeedback } from "./admin-feedback";
 import { AdminAccountPassphrase } from "./admin-account-passphrase";
@@ -529,6 +530,8 @@ export function AdminApp({ locale: initialLocale, initialSection = "overview" }:
             ? <AdminHealth t={t} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "products" && user.permissions.includes("health:view")
             ? <AdminProducts locale={locale} edit={user.permissions.includes("pages:view") ? { canEdit: user.permissions.includes("pages:edit-draft"), canPublish: user.permissions.includes("pages:publish"), onStepUp: requestStepUp, onSessionEnd: () => endSession(t.signIn.ended) } : undefined} />
+            : activeSection === "plans" && user.permissions.includes("pricing:view")
+            ? <AdminPlans locale={locale} canEdit={user.permissions.includes("pricing:edit-draft")} canPublish={user.permissions.includes("pricing:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "switches" && user.permissions.includes("flags:view")
             ? <AdminFlags t={t} locale={locale} canManage={user.permissions.includes("flags:manage")} canEditMessages={user.permissions.includes("pages:edit-draft")} canPublishMessages={user.permissions.includes("pages:publish")} onStepUp={requestStepUp} onSessionEnd={() => endSession(t.signIn.ended)} />
             : activeSection === "staff" && user.permissions.includes("staff:view")
