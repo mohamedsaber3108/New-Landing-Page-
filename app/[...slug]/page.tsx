@@ -10,21 +10,6 @@ import { JsonLd } from "@/components/json-ld";
 import { faqLd, plansLd } from "@/lib/seo/json-ld";
 import { plansStart } from "@/lib/pricing/start";
 
-async function publishedFaqOverride() {
-  try {
-    const { builtInFaq, publicFaq } = await import("@/lib/content/faq");
-    const out: { en?: { title: string; body: string }[]; ar?: { title: string; body: string }[] } = {};
-    for (const l of ["en", "ar"] as const) {
-      const items = await publicFaq(l);
-      if (JSON.stringify(items) !== JSON.stringify(builtInFaq(l))) out[l] = items;
-    }
-    return Object.keys(out).length ? out : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-
 // Rendered per request: <html lang dir> and the text depend on the locale cookie.
 export const dynamic = "force-dynamic";
 
