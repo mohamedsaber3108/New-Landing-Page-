@@ -14,6 +14,8 @@ export const ALLOWED = [
   /\+20 1XX XXX XXXX/g,
   // Real names and codes kept in Latin script inside Arabic legal text.
   /\b(?:Google Workspace|Google|ChatGPT|AWS|IP|EGP)\b/g,
+  // The four Communities rooms: product names, Latin in the Arabic Docs too.
+  /\b(?:StudentZone|LaunchPad|FreelanceSpace|HR Connect)\b/g,
   /\ben أو ar\b/g, // cookie value "en or ar"
   /\bEsc\b/g, // the key name printed on the keyboard (intro Skip hint, PR #30)
 ];

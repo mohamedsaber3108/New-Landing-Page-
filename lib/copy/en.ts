@@ -27,12 +27,12 @@ export const en: SiteCopy = {
     productDestinations: "Product destinations",
   },
   home: {
-    kicker: "THE INTELLIGENT FRONT DOOR",
-    heading: { line1: "Start with your goal.", em: "Let the system", line3: "clarify the path." },
+    kicker: "LEARN. GROW. EARN.",
+    heading: { line1: "Start with your goal.", em: "Leave with", line3: "a clear next step." },
     intro:
-      "USAM connects learning, career growth, independent work, and early discovery. Describe what you are trying to achieve and move directly to the right experience.",
-    describe: "Describe your situation",
-    seeEcosystem: "See how the ecosystem connects",
+      "Six connected products take you from a first skill to a job or paid work. Choose your goal, and see where to start.",
+    describe: "Find my path",
+    seeEcosystem: "Try 5 minutes",
     howYouStart: "HOW YOU START",
     fromGoal: "From goal to next step",
     steps: [
