@@ -25,6 +25,9 @@ async function publishedFaqOverride() {
 }
 
 
+// Rendered per request: <html lang dir> and the text depend on the locale cookie.
+export const dynamic = "force-dynamic";
+
 // Each info page names itself as canonical (the layout's "/" would point every page at the home page)
 // and has its own title and description in the visitor's language.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }): Promise<Metadata> {
