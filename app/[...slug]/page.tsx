@@ -9,10 +9,21 @@ import { loadPublicOverrides } from "@/lib/content/public-overrides";
 import { JsonLd } from "@/components/json-ld";
 import { faqLd, plansLd } from "@/lib/seo/json-ld";
 import { plansStart } from "@/lib/pricing/start";
-import { publishedFaqOverride } from "@/lib/content/public-faq";
 
-// Rendered per request: <html lang dir> and the text depend on the locale cookie.
-export const dynamic = "force-dynamic";
+async function publishedFaqOverride() {
+  try {
+    const { builtInFaq, publicFaq } = await import("@/lib/content/faq");
+    const out: { en?: { title: string; body: string }[]; ar?: { title: string; body: string }[] } = {};
+    for (const l of ["en", "ar"] as const) {
+      const items = await publicFaq(l);
+      if (JSON.stringify(items) !== JSON.stringify(builtInFaq(l))) out[l] = items;
+    }
+    return Object.keys(out).length ? out : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 
 // Each info page names itself as canonical (the layout's "/" would point every page at the home page)
 // and has its own title and description in the visitor's language.
