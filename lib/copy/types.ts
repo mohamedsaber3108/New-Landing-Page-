@@ -75,6 +75,8 @@ export type SiteCopy = {
     /** Editorial sections per informational page slug. */
     sections: Record<string, SectionCopy[]>;
     faq: SectionCopy[];
+    /** Headings over the FAQ, in order. Used only while the FAQ has the built-in number of questions. */
+    faqGroups: { title: string; count: number }[];
     /** Labels for the (currently unused) SiteDirectory component. */
     directoryLabels: Record<string, string>;
     directoryAria: string;
@@ -90,8 +92,7 @@ export type SiteCopy = {
     contactCardTitle: string;
     contactCardNote: string;
     chooseDestination: string;
-    noMatches: string;
-    needHelp: string;
+    guideBoxLabel: string;
     openGuide: string;
     /** LM-NF-21: /status fallback. No live monitoring, so no status badge. */
     statusHelp: {

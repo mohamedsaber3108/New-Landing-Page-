@@ -61,7 +61,8 @@ export async function PUT(request: Request) {
   if (raw === undefined) return fail({ code: "bad_request", message: "Request body must be valid JSON.", requestId });
   const parsed = putSchema.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error, requestId, "Every question and answer needs text, within the length limits.");
-  const shape = checkFaqShape(parsed.data.locale, parsed.data.items);
+  const live = await readFaqEntry(parsed.data.locale, "published");
+  const shape = checkFaqShape(parsed.data.locale, parsed.data.items, live.ok ? live.entry?.items.length : undefined);
   if (shape) return fail({ code: "validation_failed", message: shape, requestId });
   const before = await readFaqEntry(parsed.data.locale, "draft");
   if (!before.ok) return fail({ code: before.error.code, message: before.error.message, requestId });

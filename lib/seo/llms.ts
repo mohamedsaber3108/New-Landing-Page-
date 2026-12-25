@@ -5,8 +5,8 @@ import { siteUrl } from "@/lib/site";
 import type { DocsLocale } from "@/lib/docs/types";
 
 const LOCALES: { id: DocsLocale; heading: string; summary: string }[] = [
-  { id: "en", heading: "Documentation (English)", summary: "USAM connects learning, career growth, freelancing, and early discovery in one ecosystem." },
-  { id: "ar", heading: "الوثائق (العربية)", summary: "يوزام تربط بين التعلّم والنمو المهني والعمل الحر واكتشاف الأطفال في منظومة واحدة." },
+  { id: "en", heading: "Documentation (English)", summary: "USAM is an ecosystem of six products (Education, Career, Freelancing, Languages, Communities and Kids) that turns learning into skills, jobs and income." },
+  { id: "ar", heading: "الوثائق (العربية)", summary: "يوزام منظومة من ستة منتجات (التعليم والمسار المهني والعمل الحر واللغات والمجتمعات والأطفال) تحوّل التعلّم إلى مهارات ووظائف ودخل." },
 ];
 
 const url = (slug: string) => `${siteUrl()}/docs/${slug}`;

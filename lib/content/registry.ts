@@ -3,6 +3,7 @@
 // (or one of its subdomains), or a path on this site.
 import { products } from "@/data/products";
 import { siteCopy } from "@/lib/copy";
+import { RICH_SLUGS, richPages } from "@/lib/copy/rich";
 import { cairoLocalToMs } from "./cairo-time";
 
 export type Lang = "en" | "ar";
@@ -66,6 +67,25 @@ export const CONTENT_KEYS: ContentKeyDef[] = [
     key: "contact", group: "pages", label: { en: "Contact page", ar: "صفحة التواصل" }, fields: CONTACT_FIELDS,
     builtIn: (l) => { const c = siteCopy[l].routes.contact; return { title: c.title, intro: c.intro }; },
   },
+  // Inner pages: title, intro and the text of each part. A new line in a body makes a list item. Order and links stay in code.
+  ...RICH_SLUGS.map((slug): ContentKeyDef => {
+    const items = richPages[slug].flatMap((b) => b.items);
+    return {
+      key: `page_${slug}`, group: "pages", label: { en: `Page: ${siteCopy.en.routes[slug].label.toLowerCase()}`, ar: `صفحة: ${siteCopy.ar.routes[slug].label}` },
+      fields: [
+        ...CONTACT_FIELDS,
+        ...items.flatMap((x) => [
+          f(`${x.id}_title`, "text", 120, `Title: ${x.title[0]}`, `عنوان: ${x.title[1]}`),
+          f(`${x.id}_body`, "long", 700, `Text: ${x.title[0]}`, `نص: ${x.title[1]}`),
+        ]),
+      ],
+      builtIn: (l) => {
+        const i = l === "ar" ? 1 : 0;
+        const r = siteCopy[l].routes[slug];
+        return { title: r.title, intro: r.intro, ...Object.fromEntries(items.flatMap((x) => [[`${x.id}_title`, x.title[i]], [`${x.id}_body`, x.body[i]]])) };
+      },
+    };
+  }),
   {
     key: "announcement", group: "announcement", label: { en: "Announcement bar", ar: "شريط الإعلان" },
     fields: [
