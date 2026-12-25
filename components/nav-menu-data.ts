@@ -7,7 +7,7 @@
 //  - the six external product domains from data/products.ts `products`,
 //    rendered with ?from=usam&lang=<page language> (lib/handoff.ts, LM-NF-01)
 //  - the in-page section anchors that the landing page already renders
-//    (#ecosystem, #guidance) — present in components/research-landing.tsx.
+//    (#ecosystem, #products) — present in components/research-landing.tsx.
 //
 // No service, feature, or route is invented. Bilingual (EN/AR) labels and
 // descriptions are provided; the component picks the active locale.
